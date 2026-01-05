@@ -34,11 +34,11 @@ export function useCreateRoleplay() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ title, persona }: { title?: string; persona?: string }) => {
+    mutationFn: async ({ title, persona, track }: { title?: string; persona?: string; track?: 'k12' | 'enterprise' }) => {
       const res = await fetch(api.roleplays.create.path, {
         method: api.roleplays.create.method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, persona }),
+        body: JSON.stringify({ title, persona, track }),
       });
       if (!res.ok) throw new Error("Failed to create roleplay");
       return api.roleplays.create.responses[201].parse(await res.json());

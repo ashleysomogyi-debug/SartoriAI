@@ -1,43 +1,98 @@
+import { useState } from "react";
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3 } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
+
+type MarketKey = "k12" | "enterprise";
+
+const marketData = {
+  k12: {
+    label: "K-12 EdTech (District)",
+    description: "Focus on Board approvals, Grants, and Teacher Adoption.",
+    icon: GraduationCap,
+    personas: [
+      { id: 'economic_buyer', name: "Robert 'Bob' Sterling", title: 'CFO / Assistant Superintendent of Finance', difficulty: 'Hard', description: 'Economic Buyer - Obsessed with ROI' },
+      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of Innovation / Digital Learning', difficulty: 'Easy', description: 'Champion - Your internal ally' },
+      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer (CIO)', difficulty: 'Medium', description: 'Tech Gatekeeper - Cold, technical' },
+      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Data Privacy & Security Officer', difficulty: 'Hard', description: 'Compliance Blocker - The Risk Manager' },
+      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Professional Development (PD) Coordinator', difficulty: 'Medium', description: 'Influencer - The Skeptical Trainer' },
+    ]
+  },
+  enterprise: {
+    label: "Enterprise EdTech (B2B)",
+    description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
+    icon: Building2,
+    personas: [
+      { id: 'economic_buyer', name: "Robert 'Bob' Sterling", title: 'CFO / VP of Finance', difficulty: 'Hard', description: 'Economic Buyer - Controls the budget' },
+      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer', difficulty: 'Medium', description: 'Tech Gatekeeper - Integration focused' },
+      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of L&D', difficulty: 'Easy', description: 'Champion - Needs ammunition to sell internally' },
+      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Legal/Compliance Officer', difficulty: 'Hard', description: 'Compliance Blocker - Data privacy guardian' },
+      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Training Manager', difficulty: 'Medium', description: 'Influencer - End user advocate' },
+    ]
+  }
+};
+
+const difficultyColor = (difficulty: string) => {
+  switch (difficulty) {
+    case 'Easy': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+    case 'Medium': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
+    case 'Hard': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+    default: return 'bg-slate-100 text-slate-700';
+  }
+};
 
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
+  const [selectorOpen, setSelectorOpen] = useState(false);
+  const [selectedMarket, setSelectedMarket] = useState<MarketKey | null>(null);
 
-  const handleCreate = async (persona: string) => {
+  const handleCreate = async (persona: string, market: MarketKey) => {
     try {
+      const track = market === "enterprise" ? "enterprise" : "k12";
       const newRoleplay = await createMutation.mutateAsync({
         title: `Session with ${persona}`,
-        persona
+        persona,
+        track
       });
+      setSelectorOpen(false);
+      setSelectedMarket(null);
       setLocation(`/roleplay/${newRoleplay.id}`);
     } catch (e) {
       console.error(e);
     }
   };
 
-  const personas = [
-    { name: "Robert 'Bob' Sterling", description: 'Economic Buyer (CFO) - Obsessed with ROI' },
-    { name: 'Dr. Maya Patel', description: 'Champion (Director of Innovation) - Your internal ally' },
-    { name: 'Greg Simmons', description: 'Tech Gatekeeper (CIO) - Cold, technical, no fluff' },
-    { name: 'Linda Wu', description: 'Compliance Blocker (Privacy Officer) - The Risk Manager' },
-    { name: 'Karen Whitmore', description: 'Influencer (PD Coordinator) - The Skeptical Trainer' },
-  ];
+  const handleRandomCreate = async () => {
+    const markets: MarketKey[] = ["k12", "enterprise"];
+    const randomMarket = markets[Math.floor(Math.random() * markets.length)];
+    const personas = marketData[randomMarket].personas;
+    const randomPersona = personas[Math.floor(Math.random() * personas.length)];
+    try {
+      const newRoleplay = await createMutation.mutateAsync({
+        title: `Session with ${randomPersona.name}`,
+        persona: randomPersona.name,
+        track: randomMarket
+      });
+      setLocation(`/roleplay/${newRoleplay.id}`);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -49,7 +104,6 @@ export default function Dashboard() {
     );
   }
 
-  // Calculate stats
   const totalSessions = roleplays?.length || 0;
   const avgScore = totalSessions > 0 ? (roleplays?.reduce((acc, curr) => acc + (curr.score || 0), 0) || 0) / totalSessions : 0;
   const bestScore = totalSessions > 0 ? Math.max(...(roleplays?.map(r => r.score || 0) || [0])) : 0;
@@ -58,8 +112,6 @@ export default function Dashboard() {
     <Layout>
       <div className="p-6 md:p-8 lg:p-12 space-y-12 max-w-6xl mx-auto">
         
-        {/* Hero / Welcome */}
-        {/* Quick Links */}
         <div className="flex gap-4 flex-wrap">
           <Link href="/diagnostic">
             <Button variant="outline" className="gap-2" data-testid="link-diagnostic">
@@ -77,105 +129,167 @@ export default function Dashboard() {
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div className="space-y-2">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Ready to practice?
             </h1>
-            <p className="text-lg text-slate-500 max-w-xl leading-relaxed">
+            <p className="text-lg text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
               Master the MEDDIC framework through realistic AI role-plays. Sharpen your skills before the real deal.
             </p>
           </div>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <div className="flex gap-4">
-                <Button 
-                  disabled={createMutation.isPending}
-                  size="lg"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCreate("");
-                  }}
-                  className="
-                    text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 
-                    hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300
-                  "
-                >
-                  {createMutation.isPending ? (
-                    <Loader2 className="w-6 h-6 animate-spin mr-2" />
-                  ) : (
-                    <Sparkles className="w-6 h-6 mr-2 stroke-[3]" />
-                  )}
-                  Start Random Simulation
-                </Button>
-                <Button 
-                  variant="outline"
-                  size="lg"
-                  className="text-lg px-8 py-6 rounded-2xl border-2 hover:bg-slate-50 transition-all duration-300"
-                >
-                  <Plus className="w-6 h-6 mr-2" />
-                  Pick Persona
-                </Button>
-              </div>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-72 p-2 rounded-xl" align="end">
-              <DropdownMenuLabel>Choose a Persona</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {personas.map((p) => (
-                <DropdownMenuItem 
-                  key={p.name}
-                  onClick={() => handleCreate(p.name)}
-                  className="flex flex-col items-start gap-1 p-3 rounded-lg cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
-                    <User className="w-4 h-4 text-primary" />
-                    {p.name}
-                  </div>
-                  <div className="text-xs text-slate-500">{p.description}</div>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex gap-4 flex-wrap">
+            <Button 
+              disabled={createMutation.isPending}
+              size="lg"
+              onClick={handleRandomCreate}
+              className="text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300"
+              data-testid="button-random-simulation"
+            >
+              {createMutation.isPending ? (
+                <Loader2 className="w-6 h-6 animate-spin mr-2" />
+              ) : (
+                <Sparkles className="w-6 h-6 mr-2 stroke-[3]" />
+              )}
+              Start Random Simulation
+            </Button>
+            <Button 
+              variant="outline"
+              size="lg"
+              onClick={() => setSelectorOpen(true)}
+              className="text-lg px-8 py-6 rounded-2xl border-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300"
+              data-testid="button-pick-persona"
+            >
+              <Plus className="w-6 h-6 mr-2" />
+              Pick Persona
+            </Button>
+          </div>
         </div>
 
-        {/* Stats Grid */}
+        <Dialog open={selectorOpen} onOpenChange={(open) => {
+          setSelectorOpen(open);
+          if (!open) setSelectedMarket(null);
+        }}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {selectedMarket ? "Select Your Roleplay Partner" : "Choose Your Market"}
+              </DialogTitle>
+              <DialogDescription>
+                {selectedMarket 
+                  ? "Pick a buyer persona to practice your MEDDIC skills with."
+                  : "Select the market you want to train for."}
+              </DialogDescription>
+            </DialogHeader>
+
+            {!selectedMarket ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                {(Object.entries(marketData) as [MarketKey, typeof marketData.k12][]).map(([key, data]) => {
+                  const Icon = data.icon;
+                  return (
+                    <Card 
+                      key={key}
+                      className="cursor-pointer hover-elevate transition-all"
+                      onClick={() => setSelectedMarket(key)}
+                      data-testid={`card-market-${key}`}
+                    >
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4">
+                          <div className="p-3 rounded-xl bg-primary/10">
+                            <Icon className="w-6 h-6 text-primary" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-bold mb-1">{data.label}</h3>
+                            <p className="text-sm text-muted-foreground">{data.description}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setSelectedMarket(null)}
+                  className="gap-2"
+                  data-testid="button-back-to-markets"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Market Selection
+                </Button>
+
+                <div className="grid gap-3">
+                  {marketData[selectedMarket].personas.map((persona) => (
+                    <Card
+                      key={persona.id}
+                      className="cursor-pointer hover-elevate transition-all"
+                      onClick={() => handleCreate(persona.name, selectedMarket)}
+                      data-testid={`card-persona-${persona.id}`}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
+                              <User className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                            </div>
+                            <div>
+                              <div className="font-bold">{persona.name}</div>
+                              <div className="text-sm text-muted-foreground">{persona.title}</div>
+                              <div className="text-xs text-muted-foreground mt-0.5">{persona.description}</div>
+                            </div>
+                          </div>
+                          <Badge variant="secondary" className={difficultyColor(persona.difficulty)}>
+                            {persona.difficulty}
+                          </Badge>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { label: "Total Sessions", value: totalSessions, icon: MessageSquare, color: "text-blue-600 bg-blue-50" },
-            { label: "Average Score", value: `${Math.round(avgScore)}%`, icon: Trophy, color: "text-amber-600 bg-amber-50" },
-            { label: "Best Performance", value: `${Math.round(bestScore)}%`, icon: AwardIcon, color: "text-purple-600 bg-purple-50" },
+            { label: "Total Sessions", value: totalSessions, icon: MessageSquare, color: "text-blue-600 bg-blue-50 dark:bg-blue-900/30" },
+            { label: "Average Score", value: `${Math.round(avgScore)}%`, icon: Trophy, color: "text-amber-600 bg-amber-50 dark:bg-amber-900/30" },
+            { label: "Best Performance", value: `${Math.round(bestScore)}%`, icon: AwardIcon, color: "text-purple-600 bg-purple-50 dark:bg-purple-900/30" },
           ].map((stat, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="flex items-center gap-4">
                 <div className={`p-3 rounded-xl ${stat.color}`}>
                   <stat.icon className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-slate-500">{stat.label}</p>
-                  <p className="text-3xl font-bold font-display text-slate-900">{stat.value}</p>
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
+                  <p className="text-3xl font-bold font-display text-slate-900 dark:text-slate-100">{stat.value}</p>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Recent Activity List */}
         <div className="space-y-6">
-          <h2 className="text-2xl font-bold font-display text-slate-900">Recent Sessions</h2>
+          <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-slate-100">Recent Sessions</h2>
           
           <div className="grid gap-4">
             {roleplays?.length === 0 ? (
-              <div className="text-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                <div className="inline-flex p-4 rounded-full bg-white shadow-sm mb-4">
-                  <MessageSquare className="w-8 h-8 text-slate-300" />
+              <div className="text-center py-20 bg-slate-50 dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700">
+                <div className="inline-flex p-4 rounded-full bg-white dark:bg-slate-800 shadow-sm mb-4">
+                  <MessageSquare className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                 </div>
-                <h3 className="text-lg font-medium text-slate-900">No sessions yet</h3>
-                <p className="text-slate-500">Start your first roleplay to see your progress.</p>
+                <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100">No sessions yet</h3>
+                <p className="text-slate-500 dark:text-slate-400">Start your first roleplay to see your progress.</p>
               </div>
             ) : (
               roleplays?.map((rp, i) => (
@@ -185,27 +299,24 @@ export default function Dashboard() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={() => setLocation(`/roleplay/${rp.id}`)}
-                  className="
-                    group bg-white p-5 rounded-2xl border border-slate-100 shadow-sm 
-                    hover:shadow-lg hover:border-primary/20 hover:scale-[1.01] 
-                    cursor-pointer transition-all duration-300 flex items-center justify-between
-                  "
+                  className="group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-primary/20 hover:scale-[1.01] cursor-pointer transition-all duration-300 flex items-center justify-between"
+                  data-testid={`card-session-${rp.id}`}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-primary group-hover:text-white transition-colors">
                       <MessageSquare className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-slate-900 group-hover:text-primary transition-colors">
+                      <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
                         {rp.title || "Untitled Session"}
                       </h3>
-                      <div className="flex items-center gap-3 text-sm text-slate-500">
+                      <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400 flex-wrap">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" />
-                          {rp.createdAt ? format(new Date(rp.createdAt), "MMM d, yyyy • h:mm a") : "Just now"}
+                          {rp.createdAt ? format(new Date(rp.createdAt), "MMM d, yyyy") : "Just now"}
                         </span>
                         {rp.score !== null && (
-                          <span className="px-2 py-0.5 rounded-md bg-green-100 text-green-700 font-medium text-xs">
+                          <span className="px-2 py-0.5 rounded-md bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium text-xs">
                             Score: {rp.score}%
                           </span>
                         )}
@@ -220,7 +331,7 @@ export default function Dashboard() {
                         {Object.values(rp.meddicStatus || {}).map((done, idx) => (
                           <div 
                             key={idx} 
-                            className={`w-2 h-2 rounded-full ${done ? "bg-green-500" : "bg-slate-200"}`}
+                            className={`w-2 h-2 rounded-full ${done ? "bg-green-500" : "bg-slate-200 dark:bg-slate-700"}`}
                           />
                         ))}
                       </div>
