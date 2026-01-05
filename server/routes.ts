@@ -125,19 +125,30 @@ export async function registerRoutes(
       // Merge MEDDIC status (keep true if ever true)
       const currentMeddic = roleplay.meddicStatus;
       const updates = parsed.meddic_updates || {};
-      const newMeddic = {
-        metrics: currentMeddic.metrics || updates.metrics || false,
-        economic_buyer: currentMeddic.economic_buyer || updates.economic_buyer || false,
-        decision_criteria: currentMeddic.decision_criteria || updates.decision_criteria || false,
-        decision_process: currentMeddic.decision_process || updates.decision_process || false,
-        identify_pain: currentMeddic.identify_pain || updates.identify_pain || false,
-        champion: currentMeddic.champion || updates.champion || false,
+      
+      // Implement specific keyword/intent detection for scorecard
+      const text = userMessage.toLowerCase();
+      const detectedUpdates = {
+        metrics: text.includes("roi") || text.includes("test scores") || text.includes("retention") || text.includes("efficiency"),
+        economic_buyer: text.includes("final sign-off") || text.includes("sign off") || text.includes("owns the budget") || text.includes("budget authority"),
+        decision_criteria: text.includes("technical requirements") || text.includes("security standards") || text.includes("compliance") || text.includes("sso"),
+        decision_process: text.includes("timeline") || text.includes("board approval") || text.includes("steps"),
+        identify_pain: text.includes("pain") || text.includes("struggle") || text.includes("problem") || text.includes("challenge"),
+        champion: text.includes("help me navigate") || text.includes("internal politics") || text.includes("advocate")
       };
 
-      // Calculate score based on MEDDIC completeness
+      const newMeddic = {
+        metrics: currentMeddic.metrics || updates.metrics || detectedUpdates.metrics || false,
+        economic_buyer: currentMeddic.economic_buyer || updates.economic_buyer || detectedUpdates.economic_buyer || false,
+        decision_criteria: currentMeddic.decision_criteria || updates.decision_criteria || detectedUpdates.decision_criteria || false,
+        decision_process: currentMeddic.decision_process || updates.decision_process || detectedUpdates.decision_process || false,
+        identify_pain: currentMeddic.identify_pain || updates.identify_pain || detectedUpdates.identify_pain || false,
+        champion: currentMeddic.champion || updates.champion || detectedUpdates.champion || false,
+      };
+
+      // Calculate score based on MEDDIC completeness (16.6 pts each)
       const completedCount = Object.values(newMeddic).filter(Boolean).length;
-      const totalCount = Object.keys(newMeddic).length;
-      const calculatedScore = Math.round((completedCount / totalCount) * 100);
+      const calculatedScore = Math.min(100, Math.round(completedCount * 16.666));
 
       // Simple feedback generation logic
       let feedback = roleplay.feedback || "";
