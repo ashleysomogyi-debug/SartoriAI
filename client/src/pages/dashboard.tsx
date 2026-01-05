@@ -1,24 +1,41 @@
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2 } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
 
-  const handleCreate = async () => {
+  const handleCreate = async (persona: string) => {
     try {
-      const newRoleplay = await createMutation.mutateAsync(`Roleplay ${new Date().toLocaleDateString()}`);
+      const newRoleplay = await createMutation.mutateAsync({
+        title: `Session with ${persona}`,
+        persona
+      });
       setLocation(`/roleplay/${newRoleplay.id}`);
     } catch (e) {
       console.error(e);
     }
   };
+
+  const personas = [
+    { name: 'K-12 Superintendent', description: 'Focus: Literacy & Budgets' },
+    { name: 'University Provost', description: 'Focus: Enrollment & Overhead' },
+    { name: 'Charter School Principal', description: 'Focus: Turnover & Title I' },
+  ];
 
   if (isLoading) {
     return (
@@ -49,22 +66,43 @@ export default function Dashboard() {
               Master the MEDDIC framework through realistic AI role-plays. Sharpen your skills before the real deal.
             </p>
           </div>
-          <Button 
-            onClick={handleCreate}
-            disabled={createMutation.isPending}
-            size="lg"
-            className="
-              text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 
-              hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300
-            "
-          >
-            {createMutation.isPending ? (
-              <Loader2 className="w-6 h-6 animate-spin mr-2" />
-            ) : (
-              <Plus className="w-6 h-6 mr-2 stroke-[3]" />
-            )}
-            Start New Session
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                disabled={createMutation.isPending}
+                size="lg"
+                className="
+                  text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 
+                  hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300
+                "
+              >
+                {createMutation.isPending ? (
+                  <Loader2 className="w-6 h-6 animate-spin mr-2" />
+                ) : (
+                  <Plus className="w-6 h-6 mr-2 stroke-[3]" />
+                )}
+                Start New Session
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-64 p-2 rounded-xl">
+              <DropdownMenuLabel>Choose a Persona</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {personas.map((p) => (
+                <DropdownMenuItem 
+                  key={p.name}
+                  onClick={() => handleCreate(p.name)}
+                  className="flex flex-col items-start gap-1 p-3 rounded-lg cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                    <User className="w-4 h-4 text-primary" />
+                    {p.name}
+                  </div>
+                  <div className="text-xs text-slate-500">{p.description}</div>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Stats Grid */}
