@@ -1,75 +1,95 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Slate/Blue-Grey Theme - Professional & Trustworthy */
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
+  /* Sana Labs-Inspired: Clean, Minimal, Premium */
+  --background: 220 20% 98%;
+  --foreground: 224 71% 4%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 224 71% 4%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
+  --popover-foreground: 224 71% 4%;
 
-  /* Primary Blue - Energetic but Corporate */
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  /* Soft Indigo Primary */
+  --primary: 239 84% 67%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 224 71% 4%;
 
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
 
-  --accent: 262 83% 58%; /* Purple accent for "AI" moments */
-  --accent-foreground: 210 40% 98%;
+  /* Subtle Blue Accent */
+  --accent: 221 83% 53%;
+  --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 221 83% 53%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 239 84% 67%;
 
   --radius: 0.75rem;
 
-  --font-sans: 'DM Sans', sans-serif;
-  --font-display: 'Outfit', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
+
+  /* Sidebar colors - soft and subtle */
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 224 71% 4%;
+  --sidebar-primary: 239 84% 67%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 14% 96%;
+  --sidebar-accent-foreground: 224 71% 4%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 239 84% 67%;
 }
 
 .dark {
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
+  --background: 224 71% 4%;
+  --foreground: 220 14% 96%;
 
-  --card: 222 47% 13%;
-  --card-foreground: 210 40% 98%;
+  --card: 224 71% 7%;
+  --card-foreground: 220 14% 96%;
 
-  --popover: 222 47% 13%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 224 71% 7%;
+  --popover-foreground: 220 14% 96%;
 
-  --primary: 217 91% 60%;
-  --primary-foreground: 222 47% 11%;
+  --primary: 239 84% 67%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 217 32% 17%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 215 28% 17%;
+  --secondary-foreground: 220 14% 96%;
 
-  --muted: 217 32% 17%;
-  --muted-foreground: 215 20% 65%;
+  --muted: 215 28% 17%;
+  --muted-foreground: 218 11% 65%;
 
-  --accent: 262 83% 65%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 221 83% 60%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 217 32% 17%;
-  --input: 217 32% 17%;
-  --ring: 224 76% 48%;
+  --border: 215 28% 17%;
+  --input: 215 28% 17%;
+  --ring: 239 84% 67%;
+
+  /* Sidebar dark mode */
+  --sidebar-background: 224 71% 7%;
+  --sidebar-foreground: 220 14% 96%;
+  --sidebar-primary: 239 84% 67%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 215 28% 17%;
+  --sidebar-accent-foreground: 220 14% 96%;
+  --sidebar-border: 215 28% 17%;
+  --sidebar-ring: 239 84% 67%;
 }
 
 @layer base {
@@ -82,11 +102,11 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    @apply font-bold tracking-tight;
+    @apply font-semibold tracking-tight;
   }
 }
 
-/* Custom Scrollbar for Chat */
+/* Clean, minimal scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
@@ -94,24 +114,90 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted-foreground) / 0.3);
+  background-color: hsl(var(--muted-foreground) / 0.2);
   border-radius: 20px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 0.5);
+  background-color: hsl(var(--muted-foreground) / 0.4);
 }
 
-/* Glassmorphism utility */
+/* Glassmorphism utility - more subtle */
 .glass-panel {
-  @apply bg-card/80 backdrop-blur-md border border-white/20 shadow-xl;
+  @apply bg-white/90 dark:bg-card/90 backdrop-blur-xl border border-white/50 dark:border-white/10 shadow-xl shadow-black/5;
+}
+
+/* Soft shadow utilities */
+.shadow-soft {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+}
+
+.shadow-soft-lg {
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.06), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* Hover elevation - subtle lift */
+.hover-elevate {
+  @apply transition-all duration-200 ease-out;
+}
+.hover-elevate:hover {
+  @apply -translate-y-0.5;
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* Active state - pressed effect */
+.active-elevate-2:active {
+  @apply translate-y-0;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+}
+
+/* Toggle elevation */
+.toggle-elevate {
+  @apply transition-all duration-200;
+}
+.toggle-elevated {
+  @apply bg-primary/10 dark:bg-primary/20;
+}
+
+/* Gradient text utility */
+.text-gradient {
+  @apply bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent;
+}
+
+/* Soft card styling */
+.card-soft {
+  @apply bg-white dark:bg-card rounded-2xl border border-border/50 shadow-soft;
 }
 
 /* Animations */
 @keyframes pulse-subtle {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(0.98); }
+  50% { opacity: 0.9; transform: scale(0.99); }
 }
 
 .animate-pulse-subtle {
   animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+/* Progress bar gradient */
+.progress-gradient {
+  @apply bg-gradient-to-r from-indigo-500 to-blue-500;
+}
+
+/* Disable default button hover states for override */
+.no-default-hover-elevate:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.no-default-active-elevate:active {
+  transform: none !important;
 }

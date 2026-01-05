@@ -163,56 +163,56 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="p-6 md:p-8 lg:p-12 space-y-12 max-w-6xl mx-auto">
+      <div className="p-8 md:p-12 lg:p-16 space-y-16 max-w-5xl mx-auto">
         
-        <div className="flex gap-4 flex-wrap">
+        <div className="flex gap-3 flex-wrap">
           <Link href="/diagnostic">
-            <Button variant="outline" className="gap-2" data-testid="link-diagnostic">
+            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground" data-testid="link-diagnostic">
               <ClipboardCheck className="w-4 h-4" />
-              Take Sales IQ Diagnostic
+              Sales IQ Diagnostic
             </Button>
           </Link>
           <Link href="/manager">
-            <Button variant="outline" className="gap-2" data-testid="link-manager">
+            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground" data-testid="link-manager">
               <BarChart3 className="w-4 h-4" />
               Manager Dashboard
             </Button>
           </Link>
         </div>
 
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-          <div className="space-y-2">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+          <div className="space-y-4">
+            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
               Ready to practice?
             </h1>
-            <p className="text-lg text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
-              Master the MEDDIC framework through realistic AI role-plays. Sharpen your skills before the real deal.
+            <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
+              Master the MEDDIC framework through realistic AI role-plays.
             </p>
           </div>
           
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-3 flex-wrap">
             <Button 
               disabled={createMutation.isPending}
               size="lg"
               onClick={handleRandomCreate}
-              className="text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300"
+              className="px-6 rounded-xl shadow-soft transition-all duration-200"
               data-testid="button-random-simulation"
             >
               {createMutation.isPending ? (
-                <Loader2 className="w-6 h-6 animate-spin mr-2" />
+                <Loader2 className="w-5 h-5 animate-spin mr-2" />
               ) : (
-                <Sparkles className="w-6 h-6 mr-2 stroke-[3]" />
+                <Sparkles className="w-5 h-5 mr-2" />
               )}
-              Start Random Simulation
+              Start Simulation
             </Button>
             <Button 
               variant="outline"
               size="lg"
               onClick={() => setSelectorOpen(true)}
-              className="text-lg px-8 py-6 rounded-2xl border-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300"
+              className="px-6 rounded-xl transition-all duration-200"
               data-testid="button-pick-persona"
             >
-              <Plus className="w-6 h-6 mr-2" />
+              <Plus className="w-5 h-5 mr-2" />
               Pick Persona
             </Button>
           </div>
@@ -306,26 +306,26 @@ export default function Dashboard() {
           </DialogContent>
         </Dialog>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { label: "Total Sessions", value: totalSessions, icon: MessageSquare, color: "text-blue-600 bg-blue-50 dark:bg-blue-900/30" },
-            { label: "Average Score", value: `${Math.round(avgScore)}%`, icon: Trophy, color: "text-amber-600 bg-amber-50 dark:bg-amber-900/30" },
-            { label: "Best Performance", value: `${Math.round(bestScore)}%`, icon: AwardIcon, color: "text-purple-600 bg-purple-50 dark:bg-purple-900/30" },
+            { label: "Total Sessions", value: totalSessions, icon: MessageSquare },
+            { label: "Average Score", value: `${Math.round(avgScore)}%`, icon: Trophy },
+            { label: "Best Performance", value: `${Math.round(bestScore)}%`, icon: AwardIcon },
           ].map((stat, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-card p-6 rounded-2xl border border-border/50 shadow-soft"
             >
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-xl ${stat.color}`}>
-                  <stat.icon className="w-6 h-6" />
+                <div className="p-3 rounded-xl bg-muted">
+                  <stat.icon className="w-5 h-5 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                  <p className="text-3xl font-bold font-display text-slate-900 dark:text-slate-100">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="text-3xl font-semibold">{stat.value}</p>
                 </div>
               </div>
             </motion.div>
@@ -337,31 +337,31 @@ export default function Dashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm"
+          className="bg-card p-8 rounded-2xl border border-border/50 shadow-soft"
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30">
-              <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-2.5 rounded-xl bg-primary/10">
+              <Target className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">Your MEDDIC Skills</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Based on your conversation outcomes</p>
+              <h2 className="text-xl font-semibold">Your MEDDIC Skills</h2>
+              <p className="text-sm text-muted-foreground">Based on your conversation outcomes</p>
             </div>
           </div>
           
           {totalSessions === 0 ? (
-            <div className="text-center py-12 text-slate-400 dark:text-slate-500">
-              <Target className="w-12 h-12 mx-auto mb-3 opacity-30" />
+            <div className="text-center py-16 text-muted-foreground">
+              <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
               <p>Complete roleplay sessions to see your skills develop</p>
             </div>
           ) : (
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart data={skillsData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-                  <PolarGrid stroke="hsl(var(--border))" />
+                  <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
                   <PolarAngleAxis 
                     dataKey="skill" 
-                    tick={{ fill: "hsl(var(--foreground))", fontSize: 11 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                   />
                   <PolarRadiusAxis 
                     angle={30} 
@@ -373,7 +373,7 @@ export default function Dashboard() {
                     dataKey="value"
                     stroke="hsl(var(--primary))"
                     fill="hsl(var(--primary))"
-                    fillOpacity={0.3}
+                    fillOpacity={0.2}
                     strokeWidth={2}
                   />
                 </RadarChart>
@@ -382,11 +382,11 @@ export default function Dashboard() {
           )}
           
           {totalSessions > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/50">
               {skillsData.map((skill) => (
                 <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-slate-600 dark:text-slate-400 truncate">{skill.skill}</span>
-                  <span className={`font-semibold ${skill.value >= 70 ? 'text-green-600 dark:text-green-400' : skill.value >= 40 ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`}>
+                  <span className="text-muted-foreground truncate">{skill.skill}</span>
+                  <span className="font-medium">
                     {skill.value}%
                   </span>
                 </div>
@@ -396,16 +396,16 @@ export default function Dashboard() {
         </motion.div>
 
         <div className="space-y-6">
-          <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-slate-100">Recent Sessions</h2>
+          <h2 className="text-2xl font-semibold">Recent Sessions</h2>
           
-          <div className="grid gap-4">
+          <div className="grid gap-3">
             {roleplays?.length === 0 ? (
-              <div className="text-center py-20 bg-slate-50 dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700">
-                <div className="inline-flex p-4 rounded-full bg-white dark:bg-slate-800 shadow-sm mb-4">
-                  <MessageSquare className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+              <div className="text-center py-20 bg-muted/50 rounded-2xl border border-dashed border-border">
+                <div className="inline-flex p-4 rounded-full bg-card shadow-soft mb-4">
+                  <MessageSquare className="w-8 h-8 text-muted-foreground/50" />
                 </div>
-                <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100">No sessions yet</h3>
-                <p className="text-slate-500 dark:text-slate-400">Start your first roleplay to see your progress.</p>
+                <h3 className="text-lg font-medium">No sessions yet</h3>
+                <p className="text-muted-foreground">Start your first roleplay to see your progress.</p>
               </div>
             ) : (
               roleplays?.slice(0, 5).map((rp, i) => (
@@ -415,25 +415,25 @@ export default function Dashboard() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={() => setLocation(`/roleplay/${rp.id}`)}
-                  className="group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-primary/20 hover:scale-[1.01] cursor-pointer transition-all duration-300 flex items-center justify-between"
+                  className="group bg-card p-5 rounded-xl border border-border/50 shadow-soft hover:shadow-soft-lg cursor-pointer transition-all duration-200 flex items-center justify-between"
                   data-testid={`card-session-${rp.id}`}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-primary group-hover:text-white transition-colors">
-                      <MessageSquare className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                      <MessageSquare className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                      <h3 className="font-medium group-hover:text-primary transition-colors">
                         {rp.title || "Untitled Session"}
                       </h3>
-                      <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400 flex-wrap">
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" />
                           {rp.createdAt ? format(new Date(rp.createdAt), "MMM d, yyyy") : "Just now"}
                         </span>
                         {rp.score !== null && (
-                          <span className="px-2 py-0.5 rounded-md bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium text-xs">
-                            Score: {rp.score}%
+                          <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-xs">
+                            {rp.score}%
                           </span>
                         )}
                       </div>
@@ -442,17 +442,16 @@ export default function Dashboard() {
                   
                   <div className="flex items-center gap-4">
                     <div className="text-right hidden sm:block">
-                      <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">MEDDIC Progress</p>
                       <div className="flex gap-1 justify-end">
                         {Object.values(rp.meddicStatus || {}).map((done, idx) => (
                           <div 
                             key={idx} 
-                            className={`w-2 h-2 rounded-full ${done ? "bg-green-500" : "bg-slate-200 dark:bg-slate-700"}`}
+                            className={`w-2 h-2 rounded-full transition-colors ${done ? "bg-primary" : "bg-border"}`}
                           />
                         ))}
                       </div>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </div>
                 </motion.div>
               ))
