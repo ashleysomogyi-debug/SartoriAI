@@ -1,0 +1,19 @@
+{
+  "matrix": [
+    {
+      "feature": "Automated Grading",
+      "k12_pain": "Teachers spending 10+ hours/week on manual work.",
+      "enterprise_pain": "N/A"
+    },
+    {
+      "feature": "AI Personalization",
+      "k12_pain": "Massive 'Learning Loss' gaps after summer.",
+      "enterprise_pain": "Completion rates for training are < 5%."
+    },
+    {
+      "feature": "Reporting Dashboard",
+      "k12_pain": "State compliance audits take months to prepare.",
+      "enterprise_pain": "Managers spend hours manually creating CSV reports."
+    }
+  ]
+}

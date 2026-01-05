@@ -7,6 +7,7 @@ import OpenAI from "openai";
 
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
+import painMatrix from "../shared/pain_matrix.json";
 
 const openai = new OpenAI({ 
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
@@ -34,6 +35,9 @@ INDUSTRY CONTEXT (${trackInfo.name}):
 - Identify Pain: ${trackInfo.identify_pain}
 - Champion: ${trackInfo.champion}
 
+PAIN VS FEATURE MATRIX (Use this for coaching):
+${JSON.stringify(painMatrix.matrix, null, 2)}
+
 Difficulty Level: ${difficultyMultiplier}x. 
 ${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
 
@@ -41,7 +45,7 @@ ITERATIVE DIALOGUE:
 You must respond to the user's last message naturally as the persona. Always ask a follow-up question or present a realistic objection to keep the conversation going unless the user has explicitly finished.
 
 BROADER COACHING:
-If the user asks for sales coaching or advice mid-conversation, briefly step out of character to provide a high-level tip, then immediately return to character to continue the simulation.
+If the user asks for sales coaching, advice, or general sales topics (like the difference between K-12 and Enterprise buyers), briefly step out of character to provide a high-level tip using the industry context and pain matrix provided, then immediately return to character to continue the simulation.
 
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
