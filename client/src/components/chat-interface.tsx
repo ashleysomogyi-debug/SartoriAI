@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { type ChatMessage } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 
 interface ChatInterfaceProps {
   messages: ChatMessage[];
@@ -35,7 +36,14 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     }
   };
 
-  const isFinished = roleplay?.score !== null && roleplay?.feedback !== null;
+  const chartData = [
+    { subject: 'Metrics', A: meddicStatus.metrics ? 100 : 0, fullMark: 100 },
+    { subject: 'Economic Buyer', A: meddicStatus.economic_buyer ? 100 : 0, fullMark: 100 },
+    { subject: 'Decision Criteria', A: meddicStatus.decision_criteria ? 100 : 0, fullMark: 100 },
+    { subject: 'Decision Process', A: meddicStatus.decision_process ? 100 : 0, fullMark: 100 },
+    { subject: 'Identify Pain', A: meddicStatus.identify_pain ? 100 : 0, fullMark: 100 },
+    { subject: 'Champion', A: meddicStatus.champion ? 100 : 0, fullMark: 100 },
+  ];
 
   return (
     <div className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-white rounded-2xl shadow-xl border border-border/50 overflow-hidden relative">
@@ -137,26 +145,47 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {Object.entries(meddicStatus).map(([key, done]: [string, any]) => (
-                    <div key={key} className={`p-4 rounded-2xl border ${done ? 'bg-green-500/20 border-green-500/50' : 'bg-white/5 border-white/10'}`}>
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">{key.replace('_', ' ')}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold">{done ? 'Qualified' : 'Missing'}</span>
-                        {done ? <Check className="w-4 h-4 text-green-400" /> : <Lock className="w-4 h-4 text-slate-500" />}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                  <div className="h-[300px] w-full bg-white/5 rounded-3xl p-4 border border-white/10">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
+                        <PolarGrid stroke="#ffffff20" />
+                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                        <Radar
+                          name="MEDDIC"
+                          dataKey="A"
+                          stroke="#6366f1"
+                          fill="#6366f1"
+                          fillOpacity={0.6}
+                        />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  </div>
 
-                <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
-                  <p className="font-bold text-sm text-indigo-300 mb-2 flex items-center gap-2">
-                    <Lightbulb className="w-4 h-4" />
-                    Strategic Advice
-                  </p>
-                  <p className="text-sm text-slate-200 leading-relaxed italic">
-                    "{roleplay?.feedback}"
-                  </p>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      {Object.entries(meddicStatus).map(([key, done]: [string, any]) => (
+                        <div key={key} className={`p-4 rounded-2xl border ${done ? 'bg-green-500/20 border-green-500/50' : 'bg-white/5 border-white/10'}`}>
+                          <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">{key.replace('_', ' ')}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-sm">{done ? 'Qualified' : 'Missing'}</span>
+                            {done ? <Check className="w-4 h-4 text-green-400" /> : <Lock className="w-4 h-4 text-slate-500" />}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
+                      <p className="font-bold text-sm text-indigo-300 mb-2 flex items-center gap-2">
+                        <Lightbulb className="w-4 h-4" />
+                        Strategic Advice
+                      </p>
+                      <p className="text-sm text-slate-200 leading-relaxed italic">
+                        "{roleplay?.feedback}"
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <Button 
