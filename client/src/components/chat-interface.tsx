@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -248,24 +248,37 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </Button>
         </form>
-        <div className="flex items-center justify-center gap-4 mt-3">
-          <p className="text-xs text-muted-foreground font-medium">
-            Practice identifying the <span className="text-primary">Economic Buyer</span> and uncover <span className="text-primary">Pain Points</span>.
-          </p>
-          {!isFinished && messages.length > 0 && (
+        {!isFinished && messages.length > 0 && (
+          <div className="flex items-center justify-center gap-3 mt-3 flex-wrap">
             <Button
-              variant="outline"
+              variant="ghost"
+              size="sm"
+              onClick={() => onSendMessage("Continue the conversation. Ask me another MEDDIC question.")}
+              disabled={isLoading}
+              className="gap-1.5 text-xs"
+              data-testid="button-continue-dialogue"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Continue Dialogue
+            </Button>
+            <Button
+              variant="destructive"
               size="sm"
               onClick={() => onSendMessage("/end")}
               disabled={isLoading}
               className="gap-1.5 text-xs"
-              data-testid="button-finish-session"
+              data-testid="button-complete-simulation"
             >
               <Flag className="w-3.5 h-3.5" />
-              Finish Session
+              Complete Simulation
             </Button>
-          )}
-        </div>
+          </div>
+        )}
+        {!isFinished && messages.length === 0 && (
+          <p className="text-center text-xs text-muted-foreground mt-3 font-medium">
+            Practice identifying the <span className="text-primary">Economic Buyer</span> and uncover <span className="text-primary">Pain Points</span>.
+          </p>
+        )}
       </div>
     </div>
   );
