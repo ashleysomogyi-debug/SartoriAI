@@ -49,8 +49,8 @@ export default function Dashboard() {
 
   // Calculate stats
   const totalSessions = roleplays?.length || 0;
-  const avgScore = roleplays?.reduce((acc, curr) => acc + (curr.score || 0), 0) / (totalSessions || 1);
-  const bestScore = Math.max(...(roleplays?.map(r => r.score || 0) || [0]));
+  const avgScore = totalSessions > 0 ? (roleplays?.reduce((acc, curr) => acc + (curr.score || 0), 0) || 0) / totalSessions : 0;
+  const bestScore = totalSessions > 0 ? Math.max(...(roleplays?.map(r => r.score || 0) || [0])) : 0;
 
   return (
     <Layout>

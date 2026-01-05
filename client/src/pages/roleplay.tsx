@@ -72,6 +72,7 @@ export default function RoleplayPage() {
               messages={messages} 
               onSendMessage={handleSendMessage}
               isLoading={chatMutation.isPending}
+              meddicStatus={meddicStatus}
             />
           </div>
 
@@ -80,15 +81,49 @@ export default function RoleplayPage() {
             <MeddicTracker status={meddicStatus} />
             
             {/* Context Card */}
-            <div className="mt-6 bg-slate-900 text-white p-6 rounded-2xl shadow-xl bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center relative overflow-hidden group">
-              {/* Unsplash abstract gradient background */}
-              <div className="absolute inset-0 bg-slate-900/90 group-hover:bg-slate-900/80 transition-all duration-500" />
-              
-              <div className="relative z-10">
-                <h3 className="font-display font-bold text-lg mb-2 text-white">Coach's Tip</h3>
-                <p className="text-slate-300 text-sm leading-relaxed">
-                  "Don't forget to ask about the budget cycle early. Finding the <span className="text-primary-foreground font-semibold">Economic Buyer</span> is key to closing before Q4."
-                </p>
+            <div className="mt-6 space-y-4">
+              {meddicStatus.champion && (
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-center gap-3"
+                >
+                  <div className="bg-amber-100 p-2 rounded-xl">
+                    <Trophy className="w-5 h-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-amber-900 text-sm">Champion Identified!</h4>
+                    <p className="text-amber-700 text-xs">You've earned the "Trust Builder" badge.</p>
+                  </div>
+                </motion.div>
+              )}
+
+              {!meddicStatus.metrics && messages.length > 5 && (
+                <motion.div 
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="bg-blue-50 border border-blue-200 p-4 rounded-2xl"
+                >
+                  <h4 className="font-bold text-blue-900 text-sm flex items-center gap-2 mb-1">
+                    <AlertCircle className="w-4 h-4 text-blue-600" />
+                    ROI Tip
+                  </h4>
+                  <p className="text-blue-700 text-xs leading-relaxed">
+                    In school districts, "Metrics" aren't just about dollars. Ask: "How would a 5% increase in literacy scores impact your Title I funding next year?"
+                  </p>
+                </motion.div>
+              )}
+
+              <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-xl bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center relative overflow-hidden group">
+                {/* Unsplash abstract gradient background */}
+                <div className="absolute inset-0 bg-slate-900/90 group-hover:bg-slate-900/80 transition-all duration-500" />
+                
+                <div className="relative z-10">
+                  <h3 className="font-display font-bold text-lg mb-2 text-white">Coach's Tip</h3>
+                  <p className="text-slate-300 text-sm leading-relaxed">
+                    "Don't forget to ask about the budget cycle early. Finding the <span className="text-primary-foreground font-semibold">Economic Buyer</span> is key to closing before Q4."
+                  </p>
+                </div>
               </div>
             </div>
           </div>
