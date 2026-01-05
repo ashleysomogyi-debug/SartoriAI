@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,9 +13,10 @@ interface ChatInterfaceProps {
   onSendMessage: (msg: string) => void;
   isLoading: boolean;
   meddicStatus?: any;
+  roleplay?: any;
 }
 
-export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus }: ChatInterfaceProps) {
+export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -34,30 +35,27 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     }
   };
 
-  const isFinished = messages.some(m => {
-    try {
-      if (m.role === 'assistant') {
-        const parsed = JSON.parse(m.content);
-        return parsed.is_finished;
-      }
-    } catch (e) {}
-    return false;
-  });
+  const isFinished = roleplay?.score !== null && roleplay?.feedback !== null;
 
   return (
     <div className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-white rounded-2xl shadow-xl border border-border/50 overflow-hidden relative">
       {/* Header */}
       <div className="p-4 md:p-6 border-b border-border/50 bg-white/80 backdrop-blur-sm z-10 flex justify-between items-center">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-800 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            Roleplay Session
-          </h2>
-          <p className="text-sm text-slate-500">Persuade the skeptic. Qualify the deal.</p>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 border border-indigo-200">
+            <User className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-display font-bold text-slate-800 flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full animate-pulse ${isFinished ? "bg-slate-300" : "bg-green-500"}`}></span>
+              {roleplay?.persona || "Roleplay Session"}
+            </h2>
+            <p className="text-sm text-slate-500 font-medium">B2B EdTech Decision Maker</p>
+          </div>
         </div>
         <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-400 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-          <Sparkles className="w-3.5 h-3.5 text-accent" />
-          <span>AI Persona Active</span>
+          <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+          <span>{isFinished ? "Audit Complete" : "AI Simulation Active"}</span>
         </div>
       </div>
 
@@ -125,43 +123,48 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-4"
           >
-            <Card className="p-6 bg-gradient-to-br from-slate-900 to-slate-800 text-white border-none shadow-xl rounded-2xl overflow-hidden relative">
-              <Sparkles className="absolute top-[-10px] right-[-10px] w-24 h-24 text-white/5 rotate-12" />
-              <div className="relative z-10 space-y-4">
-                <h3 className="text-xl font-display font-bold flex items-center gap-2">
-                  <Trophy className="text-amber-400" />
-                  Session Analysis
-                </h3>
-                
-                <div className="space-y-3">
-                  {meddicStatus?.champion && (
-                    <div className="flex items-center gap-3 bg-white/10 p-3 rounded-xl border border-white/10">
-                      <div className="p-2 bg-amber-400 rounded-lg text-slate-900">
-                        <Trophy size={16} />
-                      </div>
-                      <div>
-                        <p className="font-bold text-sm">Champion Identified!</p>
-                        <p className="text-xs text-white/60">You found your internal advocate.</p>
-                      </div>
-                      <Badge className="ml-auto bg-amber-400 text-slate-900 border-none">Badge Earned</Badge>
-                    </div>
-                  )}
-                  
-                  {!meddicStatus?.metrics && (
-                    <div className="flex items-start gap-3 bg-primary/10 p-3 rounded-xl border border-primary/20 text-primary-foreground">
-                      <div className="p-2 bg-primary rounded-lg text-white mt-1">
-                        <Lightbulb size={16} />
-                      </div>
-                      <div>
-                        <p className="font-bold text-sm text-white">ROI Strategy Tip</p>
-                        <p className="text-xs text-white/70">
-                          In school districts, 'Metrics' often tie back to student outcomes or operational savings. 
-                          Try: "How are you currently measuring the impact of literacy initiatives on state test scores?"
-                        </p>
-                      </div>
-                    </div>
-                  )}
+            <Card className="p-8 bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-none shadow-2xl rounded-3xl overflow-hidden relative">
+              <Sparkles className="absolute top-[-20px] right-[-20px] w-32 h-32 text-white/5 rotate-12" />
+              <div className="relative z-10 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-display font-bold flex items-center gap-3">
+                    <Trophy className="text-amber-400 w-8 h-8" />
+                    MEDDIC Audit
+                  </h3>
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-slate-400 uppercase tracking-widest">Total Score</p>
+                    <p className="text-4xl font-black text-primary-foreground">{roleplay?.score}%</p>
+                  </div>
                 </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {Object.entries(meddicStatus).map(([key, done]: [string, any]) => (
+                    <div key={key} className={`p-4 rounded-2xl border ${done ? 'bg-green-500/20 border-green-500/50' : 'bg-white/5 border-white/10'}`}>
+                      <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">{key.replace('_', ' ')}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold">{done ? 'Qualified' : 'Missing'}</span>
+                        {done ? <Check className="w-4 h-4 text-green-400" /> : <Lock className="w-4 h-4 text-slate-500" />}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
+                  <p className="font-bold text-sm text-indigo-300 mb-2 flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4" />
+                    Strategic Advice
+                  </p>
+                  <p className="text-sm text-slate-200 leading-relaxed italic">
+                    "{roleplay?.feedback}"
+                  </p>
+                </div>
+
+                <Button 
+                  onClick={() => window.location.href = '/'}
+                  className="w-full py-6 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold"
+                >
+                  Return to Dashboard
+                </Button>
               </div>
             </Card>
           </motion.div>

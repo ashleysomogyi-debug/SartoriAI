@@ -73,6 +73,7 @@ export default function RoleplayPage() {
               onSendMessage={handleSendMessage}
               isLoading={chatMutation.isPending}
               meddicStatus={meddicStatus}
+              roleplay={roleplay}
             />
           </div>
 

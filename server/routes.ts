@@ -134,11 +134,34 @@ export async function registerRoutes(
         champion: currentMeddic.champion || updates.champion || false,
       };
 
+      // Calculate score based on MEDDIC completeness
+      const completedCount = Object.values(newMeddic).filter(Boolean).length;
+      const totalCount = Object.keys(newMeddic).length;
+      const calculatedScore = Math.round((completedCount / totalCount) * 100);
+
+      // Simple feedback generation logic
+      let feedback = roleplay.feedback || "";
+      if (parsed.is_finished || userMessage.toLowerCase() === "/end") {
+        const missing = Object.entries(newMeddic)
+          .filter(([_, val]) => !val)
+          .map(([key, _]) => key.replace("_", " "));
+        
+        feedback = `Audit Complete. You covered ${completedCount} out of ${totalCount} MEDDIC areas. `;
+        if (missing.length > 0) {
+          feedback += `Focus on identifying these next time: ${missing.join(", ")}. `;
+          if (missing.includes("economic buyer")) {
+            feedback += "Pro tip: In EdTech, the Superintendent or CFO usually signs the check. Don't forget to ask about Title I funding!";
+          }
+        } else {
+          feedback += "Great job! You fully qualified the deal according to the MEDDIC framework.";
+        }
+      }
+
       const updatedRoleplay = await storage.updateRoleplay(id, {
         messages: newMessages,
         meddicStatus: newMeddic,
-        // If finished, we could calculate a score or generate feedback here
-        // For MVP, just updating status is enough
+        score: calculatedScore,
+        feedback: feedback,
       });
 
       res.json({
