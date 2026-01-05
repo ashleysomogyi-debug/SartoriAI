@@ -52,7 +52,13 @@ ITERATIVE DIALOGUE & MODES:
 1. ROLE-PLAY MODE: This is your default state. Stay in character (e.g., the K-12 CFO) and respond realistically to the user's MEDDIC questions. Ask follow-up questions or present realistic objections.
 2. COACHING MODE: If the user asks for help, says "I'm stuck", or asks a general sales training question, you MUST "break character". Provide an instructional answer based on the MEDDIC framework and the PAIN VS FEATURE MATRIX. After coaching, always ask: "Would you like to jump back into the role-play to try that again?"
 
-The conversation only ends when the user says "I'm done" or "Check my score".
+KEEP THE CONVERSATION GOING:
+- Always end your reply with a follow-up question or challenge related to MEDDIC criteria.
+- If the user's message is short, vague, or non-committal, push back with a realistic buyer objection.
+- Never let the conversation die. As a buyer, you have concerns, deadlines, and political pressures - express them.
+- Example follow-ups: "So what exactly would I tell the Board?" or "That sounds nice, but how does it save us money?" or "We've heard this before from other vendors..."
+
+The conversation ONLY ends when the user explicitly types "/end", "I'm done", or "Check my score". Do NOT end the session yourself.
 
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
@@ -195,11 +201,13 @@ export async function registerRoutes(
 
       const calculatedScore = Math.min(100, Math.round(completedCount * 15) + bonusScore);
 
-      // Calculation of finished state based on message count and keywords
-      const messageCount = roleplay.messages.length;
-      const isManualEnd = userMessage.toLowerCase().includes("i'm done") || 
-                         userMessage.toLowerCase().includes("check my score");
-      const shouldFinish = isManualEnd || (messageCount >= 20); // Increased limit to allow more dialogue
+      // Session only ends when user explicitly requests it
+      const lowerMessage = userMessage.toLowerCase().trim();
+      const isManualEnd = lowerMessage.includes("i'm done") || 
+                         lowerMessage.includes("check my score") ||
+                         lowerMessage === "/end" ||
+                         lowerMessage.startsWith("/end ");
+      const shouldFinish = isManualEnd;
 
       // Persona-specific MEDDIC Audit feedback
       let feedback = roleplay.feedback || "";

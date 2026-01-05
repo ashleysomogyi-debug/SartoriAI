@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -248,9 +248,24 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </Button>
         </form>
-        <p className="text-center text-xs text-muted-foreground mt-3 font-medium">
-          Practice identifying the <span className="text-primary">Economic Buyer</span> and uncover <span className="text-primary">Pain Points</span>.
-        </p>
+        <div className="flex items-center justify-center gap-4 mt-3">
+          <p className="text-xs text-muted-foreground font-medium">
+            Practice identifying the <span className="text-primary">Economic Buyer</span> and uncover <span className="text-primary">Pain Points</span>.
+          </p>
+          {!isFinished && messages.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onSendMessage("/end")}
+              disabled={isLoading}
+              className="gap-1.5 text-xs"
+              data-testid="button-finish-session"
+            >
+              <Flag className="w-3.5 h-3.5" />
+              Finish Session
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
