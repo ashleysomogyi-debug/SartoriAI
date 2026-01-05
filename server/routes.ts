@@ -303,12 +303,18 @@ export async function registerRoutes(
         }
       }
 
-      const updatedRoleplay = await storage.updateRoleplay(id, {
+      // Only update score and feedback when session is explicitly ended
+      const updateData: any = {
         messages: newMessages,
         meddicStatus: newMeddic,
-        score: calculatedScore,
-        feedback: feedback,
-      });
+      };
+      
+      if (shouldFinish) {
+        updateData.score = calculatedScore;
+        updateData.feedback = feedback;
+      }
+      
+      const updatedRoleplay = await storage.updateRoleplay(id, updateData);
 
       res.json({
         roleplay: updatedRoleplay,

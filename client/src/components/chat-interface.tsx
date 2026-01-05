@@ -20,7 +20,8 @@ interface ChatInterfaceProps {
 export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  const isFinished = roleplay?.score !== null && roleplay?.feedback !== null;
+  // Session is only finished when there's a real score (> 0) AND meaningful feedback (not empty string)
+  const isFinished = roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10;
 
   // Auto-scroll to bottom
   useEffect(() => {
