@@ -45,6 +45,31 @@ The `shared/` directory contains code used by both frontend and backend:
 - `schema.ts`: Database table definitions and Zod insert schemas
 - `routes.ts`: API endpoint definitions with request/response schemas
 - `models/chat.ts`: Additional conversation/message models for the chat integration
+- `curriculum.json`: Comprehensive 6-lesson MEDDIC curriculum for both tracks
+
+### MEDDIC Curriculum Structure
+Located in `shared/curriculum.json`, the curriculum contains two complete learning paths:
+
+**K-12 Track (B2C)** - Focused on selling EdTech to school districts:
+- Examples use district funding, Title I, FERPA compliance, school boards
+- Personas include Superintendents, Curriculum Directors, Tech Directors
+
+**Enterprise Track (B2B)** - Focused on selling learning software to corporations:
+- Examples use ROI, CHRO relationships, procurement processes
+- Personas include VP of L&D, CHRO, Digital Transformation leaders
+
+Each track has 6 lessons (one per MEDDIC letter):
+1. **M - Metrics**: Quantifying impact with relevant KPIs
+2. **E - Economic Buyer**: Identifying budget authority
+3. **D - Decision Criteria**: Understanding requirements
+4. **D - Decision Process**: Navigating buying cycles
+5. **I - Identify Pain**: Uncovering challenges at all levels
+6. **C - Champion**: Building internal advocates
+
+Each lesson contains:
+- ~300-word Theory section with market-specific examples
+- 3 Discovery Questions for reps to practice
+- Final Exam scenario for assessment
 
 ### Build System
 - Development: `tsx` for TypeScript execution with Vite dev server
