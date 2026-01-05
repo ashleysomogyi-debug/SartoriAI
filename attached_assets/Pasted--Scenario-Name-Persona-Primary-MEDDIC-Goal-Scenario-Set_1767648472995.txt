@@ -1,0 +1,29 @@
+| Scenario Name | Persona | Primary MEDDIC Goal | Scenario Setup |
+|---|---|---|---|
+| The Funding Hunt | CFO (Bob) | Metrics / Economic Buyer | The district has "ESSER" funds expiring. The rep must prove long-term ROI to get the CFO to sign off before the deadline. |
+| The Tech Wall | CIO (Greg) | Decision Criteria | The rep has the Champion's support, but the CIO is worried about "Data Interoperability" and Student Privacy (FERPA). |
+| The Board Hurdles | Director (Maya) | Decision Process | The rep must uncover the exact dates for the School Board voting sessions to ensure the contract isn't delayed by a year. |
+Pro Tip for Vibe Coding:
+Tell your Replit Agent: "For each scenario, create a 'Hidden Objective' that the AI will only reveal if the user asks a 'Layer 2' MEDDIC question (e.g., asking about the specific budget code)."
+Part 2: LMS Curriculum (The "Knowledge Base")
+This is the content you would host on a platform like Teachable or build directly into your app. It prepares the rep before they talk to the AI.
+Module 1: The EdTech "Economic Buyer"
+ * The Content: Understanding how K-12 and Higher-Ed budgets work.
+ * Key Lesson: "The 3 Checkbooks" (Federal Grants, State Funding, and Local Bonds).
+ * LMS Quiz Question: Which stakeholder is most likely to be the Economic Buyer for a $100k district-wide software purchase?
+Module 2: Identifying "Pain" in a Post-Pandemic School
+ * The Content: Current EdTech pains: Teacher burnout, learning loss, and "Application Fatigue" (too many apps).
+ * Key Lesson: Moving from "Features" (Our AI grades papers) to "Pain Relief" (We give teachers back 5 hours a week).
+Module 3: Mapping the "Decision Process"
+ * The Content: The EdTech Calendar.
+ * Key Lesson: The "Blackout Months" (August/September and May/June) when you cannot reach a buyer.
+Part 3: Content Structure for the App
+To make this visually digestible for the user, use a structured flow.
+How to Build This Content Quickly
+You don't need to write every word yourself. You can "Vibe Code" the content generation as well.
+The "Content Generator" Prompt for your AI:
+> "Act as an EdTech Sales Expert. Generate a 5-lesson curriculum for a Sales LMS. Each lesson must cover one letter of the MEDDIC acronym. For each lesson, provide:
+>  * A 300-word 'Theory' section.
+>  * Three 'Discovery Questions' a rep should ask.
+>  * A 'Final Exam' question.
+>    Ensure all examples involve selling software to K-12 School Districts."
