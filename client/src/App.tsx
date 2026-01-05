@@ -9,12 +9,14 @@ import RoleplayPage from "@/pages/roleplay";
 import DiagnosticPage from "@/pages/diagnostic";
 import ManagerDashboard from "@/pages/manager-dashboard";
 import LandingPage from "@/pages/landing";
+import LessonsPage from "@/pages/lessons";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/landing" component={LandingPage} />
+      <Route path="/lessons" component={LessonsPage} />
       <Route path="/diagnostic" component={DiagnosticPage} />
       <Route path="/manager" component={ManagerDashboard} />
       <Route path="/roleplay/:id" component={RoleplayPage} />

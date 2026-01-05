@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, MessageSquare, Menu, Award } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         `}>
           <LayoutDashboard className="w-5 h-5" />
           <span>Dashboard</span>
+        </Link>
+        
+        <Link href="/lessons" className={`
+          flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
+          ${location === "/lessons" || location.startsWith("/lessons/")
+            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
+            : "text-slate-400 hover:text-white hover:bg-white/5"}
+        `} data-testid="link-lessons">
+          <BookOpen className="w-5 h-5" />
+          <span>Lessons</span>
+        </Link>
+        
+        <Link href="/diagnostic" className={`
+          flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
+          ${location === "/diagnostic"
+            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
+            : "text-slate-400 hover:text-white hover:bg-white/5"}
+        `} data-testid="link-diagnostic-nav">
+          <ClipboardCheck className="w-5 h-5" />
+          <span>Diagnostic</span>
+        </Link>
+        
+        <Link href="/manager" className={`
+          flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
+          ${location === "/manager"
+            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
+            : "text-slate-400 hover:text-white hover:bg-white/5"}
+        `} data-testid="link-manager-nav">
+          <BarChart3 className="w-5 h-5" />
+          <span>Manager Dashboard</span>
         </Link>
         
         <div className="pt-4 pb-2 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
