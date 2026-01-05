@@ -6,7 +6,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { GraduationCap, Building2 } from "lucide-react";
+import { GraduationCap, Building2, Target, AlertTriangle, Rocket, TrendingUp } from "lucide-react";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 
 type MarketType = "k12" | "enterprise" | null;
 
@@ -23,6 +24,32 @@ interface DiagnosticQuestion {
   category: string;
 }
 
+interface CategoryScore {
+  category: string;
+  label: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+}
+
+interface DiagnosticResults {
+  totalScore: number;
+  percentage: number;
+  level: string;
+  track: MarketType;
+  categoryScores: CategoryScore[];
+  primaryWeakness: CategoryScore | null;
+}
+
+const MEDDIC_LABELS: Record<string, string> = {
+  metrics: "Metrics",
+  economic_buyer: "Economic Buyer",
+  decision_criteria: "Decision Criteria",
+  decision_process: "Decision Process",
+  identify_pain: "Identify Pain",
+  champion: "Champion",
+};
+
 const questionsK12: DiagnosticQuestion[] = [
   {
     id: 1,
@@ -37,12 +64,12 @@ const questionsK12: DiagnosticQuestion[] = [
   },
   {
     id: 2,
-    question: "What does the 'M' in MEDDIC stand for?",
+    question: "How do you quantify the ROI of an EdTech tool for a district?",
     options: [
-      { value: "a", label: "Money", score: 1 },
-      { value: "b", label: "Metrics", score: 3 },
-      { value: "c", label: "Management", score: 0 },
-      { value: "d", label: "Marketing", score: 0 },
+      { value: "a", label: "Focus only on the purchase price", score: 0 },
+      { value: "b", label: "Show time savings, learning gains, and cost per student impact", score: 3 },
+      { value: "c", label: "Let them figure it out themselves", score: 0 },
+      { value: "d", label: "Compare to competitor pricing only", score: 1 },
     ],
     category: "metrics",
   },
@@ -128,12 +155,12 @@ const questionsB2B: DiagnosticQuestion[] = [
   },
   {
     id: 2,
-    question: "What does the 'M' in MEDDIC stand for?",
+    question: "How do you build a compelling ROI case for Enterprise L&D software?",
     options: [
-      { value: "a", label: "Money", score: 1 },
-      { value: "b", label: "Metrics", score: 3 },
-      { value: "c", label: "Management", score: 0 },
-      { value: "d", label: "Marketing", score: 0 },
+      { value: "a", label: "Focus only on license costs", score: 0 },
+      { value: "b", label: "Quantify productivity gains, reduced turnover, and time-to-competency", score: 3 },
+      { value: "c", label: "Let the customer calculate ROI themselves", score: 0 },
+      { value: "d", label: "Promise vague 'efficiency improvements'", score: 1 },
     ],
     category: "metrics",
   },
@@ -205,12 +232,152 @@ const questionsB2B: DiagnosticQuestion[] = [
   },
 ];
 
+function DiagnosticResultsView({ results, onStartTraining }: { results: DiagnosticResults; onStartTraining: () => void }) {
+  const radarData = results.categoryScores.map(cs => ({
+    category: cs.label,
+    score: cs.percentage,
+    fullMark: 100,
+  }));
+
+  const getLevelColor = (level: string) => {
+    switch (level) {
+      case "advanced": return "text-green-600 dark:text-green-400";
+      case "intermediate": return "text-yellow-600 dark:text-yellow-400";
+      default: return "text-red-600 dark:text-red-400";
+    }
+  };
+
+  const getLevelLabel = (level: string) => {
+    switch (level) {
+      case "advanced": return "Advanced";
+      case "intermediate": return "Intermediate";
+      default: return "Novice";
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-3xl">
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <div className="p-4 rounded-full bg-primary/10">
+              <Target className="w-10 h-10 text-primary" />
+            </div>
+          </div>
+          <CardTitle className="text-2xl" data-testid="text-results-title">
+            Your Sales Maturity Profile
+          </CardTitle>
+          <CardDescription>
+            {results.track === "k12" ? "K-12 EdTech" : "Enterprise B2B"} Track
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex items-center justify-center gap-6 flex-wrap">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Overall Score</p>
+              <p className="text-3xl font-bold" data-testid="text-overall-score">
+                {Math.round(results.percentage)}%
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Skill Level</p>
+              <p className={`text-3xl font-bold ${getLevelColor(results.level)}`} data-testid="text-skill-level">
+                {getLevelLabel(results.level)}
+              </p>
+            </div>
+          </div>
+
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={radarData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis 
+                  dataKey="category" 
+                  tick={{ fill: "hsl(var(--foreground))", fontSize: 11 }}
+                />
+                <PolarRadiusAxis 
+                  angle={30} 
+                  domain={[0, 100]} 
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                />
+                <Radar
+                  name="Score"
+                  dataKey="score"
+                  stroke="hsl(var(--primary))"
+                  fill="hsl(var(--primary))"
+                  fillOpacity={0.3}
+                  strokeWidth={2}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {results.primaryWeakness && (
+            <Card className="border-destructive/50 bg-destructive/5">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-semibold text-destructive" data-testid="text-primary-weakness">
+                      Primary Weakness: {results.primaryWeakness.label}
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      You scored {Math.round(results.primaryWeakness.percentage)}% in this area. 
+                      Focus your training on {results.primaryWeakness.label.toLowerCase()} skills to improve your overall sales effectiveness.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {results.categoryScores.map((cs) => (
+              <div 
+                key={cs.category} 
+                className="p-3 rounded-md border bg-card"
+                data-testid={`card-category-${cs.category}`}
+              >
+                <p className="text-xs text-muted-foreground truncate">{cs.label}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <Progress 
+                    value={cs.percentage} 
+                    className="h-2 flex-1" 
+                  />
+                  <span className="text-sm font-medium w-10 text-right">
+                    {Math.round(cs.percentage)}%
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+        <CardFooter className="flex flex-col gap-3">
+          <Button 
+            onClick={onStartTraining} 
+            className="w-full gap-2"
+            size="lg"
+            data-testid="button-start-training"
+          >
+            <Rocket className="w-5 h-5" />
+            Start Training on {results.primaryWeakness?.label || "MEDDIC"}
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">
+            Practice with AI-powered role-play scenarios tailored to your weakness areas
+          </p>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
+
 export default function DiagnosticPage() {
   const [, setLocation] = useLocation();
   const [selectedMarket, setSelectedMarket] = useState<MarketType>(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [results, setResults] = useState<DiagnosticResults | null>(null);
 
   const questions = selectedMarket === "k12" ? questionsK12 : questionsB2B;
   const totalQuestions = selectedMarket ? questions.length : 0;
@@ -229,24 +396,50 @@ export default function DiagnosticPage() {
     }
   };
 
-  const calculateResults = () => {
-    let totalScore = 0;
+  const calculateResults = (): DiagnosticResults => {
+    const categoryTotals: Record<string, { score: number; maxScore: number }> = {};
+    
+    Object.keys(MEDDIC_LABELS).forEach(cat => {
+      categoryTotals[cat] = { score: 0, maxScore: 0 };
+    });
     
     questions.forEach((q) => {
       const answer = answers[q.id];
       const option = q.options.find((o) => o.value === answer);
-      if (option) totalScore += option.score;
+      const category = q.category;
+      
+      if (categoryTotals[category]) {
+        categoryTotals[category].maxScore += 3;
+        if (option) {
+          categoryTotals[category].score += option.score;
+        }
+      }
     });
     
-    const maxScore = questions.length * 3;
-    const percentage = (totalScore / maxScore) * 100;
+    const categoryScores: CategoryScore[] = Object.entries(categoryTotals)
+      .filter(([_, data]) => data.maxScore > 0)
+      .map(([category, data]) => ({
+        category,
+        label: MEDDIC_LABELS[category] || category,
+        score: data.score,
+        maxScore: data.maxScore,
+        percentage: data.maxScore > 0 ? (data.score / data.maxScore) * 100 : 0,
+      }));
+    
+    const primaryWeakness = categoryScores.length > 0
+      ? categoryScores.reduce((min, cs) => cs.percentage < min.percentage ? cs : min)
+      : null;
+    
+    const totalScore = categoryScores.reduce((sum, cs) => sum + cs.score, 0);
+    const maxScore = categoryScores.reduce((sum, cs) => sum + cs.maxScore, 0);
+    const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
     
     let level: string;
     if (percentage >= 70) level = "advanced";
     else if (percentage >= 40) level = "intermediate";
     else level = "novice";
     
-    return { totalScore, percentage, level, track: selectedMarket };
+    return { totalScore, percentage, level, track: selectedMarket, categoryScores, primaryWeakness };
   };
 
   const handleNext = () => {
@@ -263,25 +456,35 @@ export default function DiagnosticPage() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-    const results = calculateResults();
+    const calculatedResults = calculateResults();
     
     try {
       await apiRequest("POST", "/api/users", {
         name: "Sales Rep",
-        baselineLevel: results.level,
-        preferredTrack: results.track,
-        diagnosticScore: results.totalScore,
+        baselineLevel: calculatedResults.level,
+        preferredTrack: calculatedResults.track,
+        diagnosticScore: calculatedResults.totalScore,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
-      setLocation("/");
+      setResults(calculatedResults);
     } catch (error) {
       console.error("Failed to save diagnostic results:", error);
-      setLocation("/");
+      setResults(calculatedResults);
+    } finally {
+      setIsSubmitting(false);
     }
+  };
+
+  const handleStartTraining = () => {
+    setLocation("/");
   };
 
   const isLastQuestion = currentQuestion === totalQuestions - 1;
   const hasAnswered = currentQ ? answers[currentQ.id] !== undefined : false;
+
+  if (results) {
+    return <DiagnosticResultsView results={results} onStartTraining={handleStartTraining} />;
+  }
 
   if (!selectedMarket) {
     return (
@@ -414,7 +617,7 @@ export default function DiagnosticPage() {
               disabled={!hasAnswered || isSubmitting}
               data-testid="button-submit-diagnostic"
             >
-              {isSubmitting ? "Submitting..." : "Complete Diagnostic"}
+              {isSubmitting ? "Analyzing..." : "See My Results"}
             </Button>
           ) : (
             <Button
