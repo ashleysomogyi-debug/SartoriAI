@@ -140,14 +140,11 @@ export default function DiagnosticPage() {
     const results = calculateResults();
     
     try {
-      await apiRequest("/api/users", {
-        method: "POST",
-        body: JSON.stringify({
-          name: "Sales Rep",
-          baselineLevel: results.level,
-          preferredTrack: results.track,
-          diagnosticScore: results.totalScore,
-        }),
+      await apiRequest("POST", "/api/users", {
+        name: "Sales Rep",
+        baselineLevel: results.level,
+        preferredTrack: results.track,
+        diagnosticScore: results.totalScore,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setLocation("/");

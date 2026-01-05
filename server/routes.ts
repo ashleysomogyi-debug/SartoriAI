@@ -150,10 +150,10 @@ export async function registerRoutes(
 
       const parsed = JSON.parse(aiContent);
       
-      const newMessages = [
+      const newMessages: { role: "user" | "assistant" | "system"; content: string }[] = [
         ...roleplay.messages,
-        { role: "user", content: userMessage },
-        { role: "assistant", content: parsed.reply }
+        { role: "user" as const, content: userMessage },
+        { role: "assistant" as const, content: parsed.reply }
       ];
 
       // Merge MEDDIC status (keep true if ever true)
@@ -179,6 +179,9 @@ export async function registerRoutes(
         identify_pain: currentMeddic.identify_pain || updates.identify_pain || detectedUpdates.identify_pain || false,
         champion: currentMeddic.champion || updates.champion || detectedUpdates.champion || false,
       };
+
+      // Calculate MEDDIC completeness
+      const completedCount = Object.values(newMeddic).filter(Boolean).length;
 
       // Dynamic Scoring: Bonus points for curriculum-specific keywords
       const trackKeywords = (curriculum as any)[track] || curriculum.k12;
