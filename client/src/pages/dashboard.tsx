@@ -292,7 +292,7 @@ export default function Dashboard() {
                 <p className="text-slate-500 dark:text-slate-400">Start your first roleplay to see your progress.</p>
               </div>
             ) : (
-              roleplays?.map((rp, i) => (
+              roleplays?.slice(0, 5).map((rp, i) => (
                 <motion.div
                   key={rp.id}
                   initial={{ opacity: 0, x: -20 }}
