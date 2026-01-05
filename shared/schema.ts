@@ -37,6 +37,8 @@ export const roleplays = pgTable("roleplays", {
   score: integer("score"),
   
   createdAt: timestamp("created_at").defaultNow(),
+  track: text("track").notNull().default("k12"),
+  userBaseline: text("user_baseline").notNull().default("intermediate"),
 });
 
 export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 
@@ -45,7 +47,9 @@ export const insertRoleplaySchema = createInsertSchema(roleplays).omit({
   meddicStatus: true,
   messages: true,
   feedback: true,
-  score: true
+  score: true,
+  track: true,
+  userBaseline: true
 });
 
 export type Roleplay = typeof roleplays.$inferSelect;

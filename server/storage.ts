@@ -10,7 +10,7 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async createRoleplay(insertRoleplay: InsertRoleplay): Promise<Roleplay> {
+  async createRoleplay(insertRoleplay: any): Promise<Roleplay> {
     const [roleplay] = await db.insert(roleplays).values(insertRoleplay).returning();
     return roleplay;
   }

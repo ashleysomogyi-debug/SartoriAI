@@ -6,6 +6,7 @@ import { z } from "zod";
 import OpenAI from "openai";
 
 import personas from "../shared/personas.json";
+import curriculum from "../shared/curriculum.json";
 
 const openai = new OpenAI({ 
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
@@ -13,16 +14,25 @@ const openai = new OpenAI({
 });
 
 // System prompt for the Sales Trainer / Customer Persona
-const getSystemPrompt = (personaName: string) => {
+const getSystemPrompt = (personaName: string, track: string = "k12") => {
   const persona = personas.find(p => p.name === personaName) || personas[0];
+  const trackInfo = (curriculum as any)[track] || curriculum.k12;
   const difficultyMultiplier = persona.difficulty_multiplier || 1.0;
 
   return `
-You are ${persona.name} (${persona.title}) in a role-play scenario. 
+You are ${persona.name} (${persona.title}) in a role-play scenario for the ${trackInfo.name}. 
 Your vibe: ${persona.vibe}
 Your role in MEDDIC: ${persona.role_in_meddic}
 Primary Pain: ${persona.primary_pain}
 How to Role-Play: ${persona.how_to_play}
+
+INDUSTRY CONTEXT (${trackInfo.name}):
+- Metrics to care about: ${trackInfo.metrics}
+- Economic Buyer context: ${trackInfo.economic_buyer}
+- Decision Criteria: ${trackInfo.decision_criteria}
+- Decision Process: ${trackInfo.decision_process}
+- Identify Pain: ${trackInfo.identify_pain}
+- Champion: ${trackInfo.champion}
 
 Difficulty Level: ${difficultyMultiplier}x. 
 ${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
@@ -76,9 +86,14 @@ export async function registerRoutes(
   app.post(api.roleplays.create.path, async (req, res) => {
     // Randomly pick a persona if none specified
     const selectedPersona = req.body.persona || personas[Math.floor(Math.random() * personas.length)].name;
+    const track = req.body.track || "k12";
+    const userBaseline = req.body.userBaseline || "intermediate";
+    
     const roleplay = await storage.createRoleplay({
       title: req.body.title || `Session with ${selectedPersona}`,
       persona: selectedPersona,
+      track: track,
+      userBaseline: userBaseline,
     });
     res.status(201).json(roleplay);
   });
@@ -99,11 +114,13 @@ export async function registerRoutes(
     const roleplay = await storage.getRoleplay(id);
     if (!roleplay) return res.status(404).json({ message: "Not found" });
 
+    const persona = roleplay.persona;
+    const track = roleplay.track || "k12";
     const userMessage = req.body.message;
 
     // Construct messages for AI
     const messages = [
-      { role: "system" as const, content: getSystemPrompt(roleplay.persona) },
+      { role: "system" as const, content: getSystemPrompt(persona, track) },
       // Previous history
       ...roleplay.messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
       // Current user message

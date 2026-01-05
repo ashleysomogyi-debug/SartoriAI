@@ -1,0 +1,20 @@
+{
+  "k12": {
+    "name": "K-12 EdTech Track",
+    "metrics": "Learning Loss Recovery, Average Daily Attendance (ADA), literacy score improvements.",
+    "economic_buyer": "Superintendent or CFO controlling General Fund versus Federal Grants like Title I.",
+    "decision_criteria": "RFPs, SOC2 compliance, student privacy (FERPA), and SIS integration.",
+    "decision_process": "Mapping Board Approvals and avoiding the June Budget Cliff.",
+    "identify_pain": "Teacher burnout, workload issues, and low student engagement.",
+    "champion": "Lead teachers or tech-savvy principals who act as district-wide advocates."
+  },
+  "enterprise": {
+    "name": "Enterprise B2B EdTech Track",
+    "metrics": "Hard ROI, employee retention, time to productivity, and training completion rates.",
+    "economic_buyer": "CHRO (Chief HR Officer), VP of Learning & Development, or CEO.",
+    "decision_criteria": "Scalability, LMS/LXP compatibility, and enterprise security standards.",
+    "decision_process": "Procurement Gauntlet (Legal and Security reviews).",
+    "identify_pain": "Skills Gap, low course completion, and high cost of traditional training.",
+    "champion": "Head of Digital Transformation or L&D Managers building an internal business case."
+  }
+}
