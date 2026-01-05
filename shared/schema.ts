@@ -1,18 +1,63 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const roleplays = pgTable("roleplays", {
+  id: serial("id").primaryKey(),
+  // For this MVP we might skip strict user auth if not fully set up, but let's assume a default user or simple ID
+  // We'll store a session identifier or just let anyone create one
+  title: text("title").notNull().default("New Roleplay"),
+  
+  // MEDDIC status tracking
+  meddicStatus: jsonb("meddic_status").$type<{
+    metrics: boolean;
+    economic_buyer: boolean;
+    decision_criteria: boolean;
+    decision_process: boolean;
+    identify_pain: boolean;
+    champion: boolean;
+  }>().notNull().default({
+    metrics: false,
+    economic_buyer: false,
+    decision_criteria: false,
+    decision_process: false,
+    identify_pain: false,
+    champion: false,
+  }),
+  
+  // Chat history
+  messages: jsonb("messages").$type<Array<{
+    role: "user" | "assistant" | "system";
+    content: string;
+  }>>().notNull().default([]),
+
+  // Final feedback
+  feedback: text("feedback"),
+  score: integer("score"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 
+  id: true, 
+  createdAt: true,
+  meddicStatus: true,
+  messages: true,
+  feedback: true,
+  score: true
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Roleplay = typeof roleplays.$inferSelect;
+export type InsertRoleplay = z.infer<typeof insertRoleplaySchema>;
+
+// API Types
+export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
+
+export type ChatRequest = {
+  message: string;
+};
+
+export type ChatResponse = {
+  roleplay: Roleplay;
+  message: ChatMessage;
+};

@@ -1,0 +1,95 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, buildUrl } from "@shared/routes";
+import { type Roleplay, type ChatRequest, type ChatResponse } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+
+export function useRoleplays() {
+  return useQuery({
+    queryKey: [api.roleplays.list.path],
+    queryFn: async () => {
+      const res = await fetch(api.roleplays.list.path);
+      if (!res.ok) throw new Error("Failed to fetch roleplays");
+      return api.roleplays.list.responses[200].parse(await res.json());
+    },
+  });
+}
+
+export function useRoleplay(id: number | null) {
+  return useQuery({
+    queryKey: [api.roleplays.get.path, id],
+    enabled: !!id,
+    queryFn: async () => {
+      if (!id) return null;
+      const url = buildUrl(api.roleplays.get.path, { id });
+      const res = await fetch(url);
+      if (res.status === 404) throw new Error("Roleplay not found");
+      if (!res.ok) throw new Error("Failed to fetch roleplay");
+      return api.roleplays.get.responses[200].parse(await res.json());
+    },
+  });
+}
+
+export function useCreateRoleplay() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (title?: string) => {
+      const res = await fetch(api.roleplays.create.path, {
+        method: api.roleplays.create.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!res.ok) throw new Error("Failed to create roleplay");
+      return api.roleplays.create.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.roleplays.list.path] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
+export function useChat() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, message }: { id: number; message: string }) => {
+      const url = buildUrl(api.roleplays.chat.path, { id });
+      const res = await fetch(url, {
+        method: api.roleplays.chat.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      
+      if (!res.ok) {
+        if (res.status === 404) throw new Error("Roleplay not found");
+        throw new Error("Failed to send message");
+      }
+      
+      return api.roleplays.chat.responses[200].parse(await res.json());
+    },
+    // We optimistically update or invalidate. Since the backend returns the updated roleplay state (including new messages and MEDDIC status),
+    // we can update the cache directly.
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(
+        [api.roleplays.get.path, variables.id], 
+        data.roleplay
+      );
+    },
+    onError: (error) => {
+      toast({
+        title: "Message failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+}

@@ -1,0 +1,100 @@
+import { useEffect, useRef } from "react";
+import { useRoute } from "wouter";
+import { useRoleplay, useChat } from "@/hooks/use-roleplays";
+import Layout from "@/components/layout";
+import { ChatInterface } from "@/components/chat-interface";
+import { MeddicTracker } from "@/components/meddic-tracker";
+import { Loader2, AlertCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { type ChatMessage } from "@shared/schema";
+
+export default function RoleplayPage() {
+  const [, params] = useRoute("/roleplay/:id");
+  const id = params?.id ? parseInt(params.id) : null;
+  
+  const { data: roleplay, isLoading, error } = useRoleplay(id);
+  const chatMutation = useChat();
+  const { toast } = useToast();
+
+  const handleSendMessage = (content: string) => {
+    if (!id) return;
+    chatMutation.mutate({ id, message: content });
+  };
+
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="h-screen flex items-center justify-center bg-slate-50">
+          <div className="text-center space-y-4">
+            <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto" />
+            <p className="text-slate-500 font-medium">Loading session...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error || !roleplay) {
+    return (
+      <Layout>
+        <div className="h-screen flex items-center justify-center p-6">
+          <div className="bg-destructive/5 border border-destructive/20 p-8 rounded-2xl max-w-md text-center">
+            <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+            <h2 className="text-xl font-bold text-destructive mb-2">Failed to load session</h2>
+            <p className="text-muted-foreground">The roleplay session could not be found or there was a server error.</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Cast messages to correct type safely
+  const messages = (roleplay.messages || []) as ChatMessage[];
+  
+  // Ensure MEDDIC status is in the correct shape
+  const meddicStatus = roleplay.meddicStatus || {
+    metrics: false,
+    economic_buyer: false,
+    decision_criteria: false,
+    decision_process: false,
+    identify_pain: false,
+    champion: false,
+  };
+
+  return (
+    <Layout>
+      <div className="h-[calc(100vh-1rem)] md:h-screen p-2 md:p-6 lg:p-8 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+          
+          {/* Main Chat Area */}
+          <div className="lg:col-span-8 h-full flex flex-col">
+            <ChatInterface 
+              messages={messages} 
+              onSendMessage={handleSendMessage}
+              isLoading={chatMutation.isPending}
+            />
+          </div>
+
+          {/* Right Sidebar - MEDDIC Tracker */}
+          <div className="hidden lg:flex lg:col-span-4 h-full flex-col">
+            <MeddicTracker status={meddicStatus} />
+            
+            {/* Context Card */}
+            <div className="mt-6 bg-slate-900 text-white p-6 rounded-2xl shadow-xl bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center relative overflow-hidden group">
+              {/* Unsplash abstract gradient background */}
+              <div className="absolute inset-0 bg-slate-900/90 group-hover:bg-slate-900/80 transition-all duration-500" />
+              
+              <div className="relative z-10">
+                <h3 className="font-display font-bold text-lg mb-2 text-white">Coach's Tip</h3>
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  "Don't forget to ask about the budget cycle early. Finding the <span className="text-primary-foreground font-semibold">Economic Buyer</span> is key to closing before Q4."
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </Layout>
+  );
+}

@@ -1,38 +1,36 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { roleplays, type Roleplay, type InsertRoleplay } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createRoleplay(roleplay: InsertRoleplay): Promise<Roleplay>;
+  getRoleplays(): Promise<Roleplay[]>;
+  getRoleplay(id: number): Promise<Roleplay | undefined>;
+  updateRoleplay(id: number, updates: Partial<Roleplay>): Promise<Roleplay>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async createRoleplay(insertRoleplay: InsertRoleplay): Promise<Roleplay> {
+    const [roleplay] = await db.insert(roleplays).values(insertRoleplay).returning();
+    return roleplay;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getRoleplays(): Promise<Roleplay[]> {
+    return await db.select().from(roleplays).orderBy(desc(roleplays.createdAt));
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getRoleplay(id: number): Promise<Roleplay | undefined> {
+    const [roleplay] = await db.select().from(roleplays).where(eq(roleplays.id, id));
+    return roleplay;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateRoleplay(id: number, updates: Partial<Roleplay>): Promise<Roleplay> {
+    const [updated] = await db.update(roleplays)
+      .set(updates)
+      .where(eq(roleplays.id, id))
+      .returning();
+    return updated;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

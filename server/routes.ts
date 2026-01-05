@@ -1,16 +1,166 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage } from "./storage";
+import { api } from "@shared/routes";
+import { z } from "zod";
+import OpenAI from "openai";
+
+const openai = new OpenAI({ 
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL
+});
+
+// System prompt for the Sales Trainer / Customer Persona
+const SYSTEM_PROMPT = `
+You are a skeptical District CTO at a large school district. A sales rep (the user) is trying to sell you an EdTech solution.
+Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
+You do not give up information easily.
+
+HIDDEN TASK:
+With every response, you must also analyze the conversation so far to check off MEDDIC criteria.
+MEDDIC stands for:
+- Metrics: Quantification of potential gain/ROI.
+- Economic Buyer: Person with discretionary budget authority.
+- Decision Criteria: Technical/vendor requirements.
+- Decision Process: How they decide (steps, timeline).
+- Identify Pain: The problem/challenge.
+- Champion: A person who will sell on your behalf internally.
+
+You must output your response in JSON format (though the user only sees the text reply).
+Structure:
+{
+  "reply": "Your spoken response to the user.",
+  "meddic_updates": {
+    "metrics": boolean,
+    "economic_buyer": boolean,
+    "decision_criteria": boolean,
+    "decision_process": boolean,
+    "identify_pain": boolean,
+    "champion": boolean
+  },
+  "is_finished": boolean (true if you think the meeting is over or user failed/succeeded definitively)
+}
+
+If the user successfully uncovers or confirms a criterion, mark it true. 
+If they haven't asked or you haven't revealed it, keep it false (or whatever the previous state was).
+Do not be easy. For "Economic Buyer", they must ask about budget authority or who signs the check. 
+For "Decision Process", they must ask about timelines or steps.
+`;
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post(api.roleplays.create.path, async (req, res) => {
+    const roleplay = await storage.createRoleplay({
+      title: req.body.title || "New Session",
+    });
+    res.status(201).json(roleplay);
+  });
+
+  app.get(api.roleplays.list.path, async (req, res) => {
+    const list = await storage.getRoleplays();
+    res.json(list);
+  });
+
+  app.get(api.roleplays.get.path, async (req, res) => {
+    const roleplay = await storage.getRoleplay(Number(req.params.id));
+    if (!roleplay) return res.status(404).json({ message: "Not found" });
+    res.json(roleplay);
+  });
+
+  app.post(api.roleplays.chat.path, async (req, res) => {
+    const id = Number(req.params.id);
+    const roleplay = await storage.getRoleplay(id);
+    if (!roleplay) return res.status(404).json({ message: "Not found" });
+
+    const userMessage = req.body.message;
+
+    // Construct messages for AI
+    const messages = [
+      { role: "system" as const, content: SYSTEM_PROMPT },
+      // Previous history
+      ...roleplay.messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
+      // Current user message
+      { role: "user" as const, content: userMessage }
+    ];
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: messages,
+        response_format: { type: "json_object" }
+      });
+
+      const aiContent = completion.choices[0].message.content;
+      if (!aiContent) throw new Error("No response from AI");
+
+      const parsed = JSON.parse(aiContent);
+      
+      const newMessages = [
+        ...roleplay.messages,
+        { role: "user", content: userMessage },
+        { role: "assistant", content: parsed.reply }
+      ];
+
+      // Merge MEDDIC status (keep true if ever true)
+      const currentMeddic = roleplay.meddicStatus;
+      const updates = parsed.meddic_updates || {};
+      const newMeddic = {
+        metrics: currentMeddic.metrics || updates.metrics || false,
+        economic_buyer: currentMeddic.economic_buyer || updates.economic_buyer || false,
+        decision_criteria: currentMeddic.decision_criteria || updates.decision_criteria || false,
+        decision_process: currentMeddic.decision_process || updates.decision_process || false,
+        identify_pain: currentMeddic.identify_pain || updates.identify_pain || false,
+        champion: currentMeddic.champion || updates.champion || false,
+      };
+
+      const updatedRoleplay = await storage.updateRoleplay(id, {
+        messages: newMessages,
+        meddicStatus: newMeddic,
+        // If finished, we could calculate a score or generate feedback here
+        // For MVP, just updating status is enough
+      });
+
+      res.json({
+        roleplay: updatedRoleplay,
+        message: { role: "assistant", content: parsed.reply }
+      });
+
+    } catch (err: any) {
+      console.error("AI Error:", err);
+      res.status(500).json({ message: "Failed to generate AI response" });
+    }
+  });
+
+  // Seed Data
+  const existing = await storage.getRoleplays();
+  if (existing.length === 0) {
+    const sample = await storage.createRoleplay({ 
+      title: "Sample Negotiation: District CTO" 
+    });
+    
+    // Update with rich data
+    await storage.updateRoleplay(sample.id, {
+      meddicStatus: { 
+        metrics: true, 
+        economic_buyer: false, 
+        decision_criteria: true, 
+        decision_process: false, 
+        identify_pain: true, 
+        champion: false 
+      },
+      messages: [
+        { role: "system", content: "You are a skeptical District CTO..." },
+        { role: "assistant", content: "Hello. I see you're offering another LMS. We have strict data privacy requirements. How do you handle student data?" },
+        { role: "user", content: "We are SOC2 compliant and encrypt all data at rest." },
+        { role: "assistant", content: "That's standard. But does it integrate with our SIS for roster syncing? That's a dealbreaker for us." }
+      ],
+      score: 45
+    });
+    console.log("Seeded database with sample roleplay");
+  }
 
   return httpServer;
 }
