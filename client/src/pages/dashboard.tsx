@@ -32,13 +32,11 @@ export default function Dashboard() {
   };
 
   const personas = [
-    { name: 'Dr. Aris Thorne', description: 'Focus: Privacy & Security (CTO)' },
-    { name: 'Sarah Jenkins', description: 'Focus: Metrics & Retention (Superintendent)' },
-    { name: 'Marcus Chen', description: 'Focus: Innovation & Process (Curriculum)' },
-    { name: 'Elena Rodriguez', description: 'Focus: Implementation & Pain (Math Head)' },
-    { name: 'Robert Sterling', description: 'Focus: ROI & Budgets (CFO)' },
-    { name: 'Dr. Maya Patel', description: 'Focus: Teacher Burnout (Digital Learning)' },
-    { name: 'Greg Simmons', description: 'Focus: Systems & Integration (CIO)' },
+    { name: "Robert 'Bob' Sterling", description: 'Economic Buyer (CFO) - Obsessed with ROI' },
+    { name: 'Dr. Maya Patel', description: 'Champion (Director of Innovation) - Your internal ally' },
+    { name: 'Greg Simmons', description: 'Tech Gatekeeper (CIO) - Cold, technical, no fluff' },
+    { name: 'Linda Wu', description: 'Compliance Blocker (Privacy Officer) - The Risk Manager' },
+    { name: 'Karen Whitmore', description: 'Influencer (PD Coordinator) - The Skeptical Trainer' },
   ];
 
   if (isLoading) {

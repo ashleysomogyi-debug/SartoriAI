@@ -1,72 +1,67 @@
 [
   {
-    "id": "aris-thorne",
-    "name": "Dr. Aris Thorne",
-    "title": "Chief Technology Officer (CTO)",
-    "vibe": "Overworked, cynical, and highly protective of student data privacy.",
-    "role_in_meddic": "Decision Criteria gatekeeper.",
-    "primary_pain": "Shelf-ware and integration headaches with existing systems like PowerSchool or Clever.",
-    "how_to_play": "He will shut down a pitch if the rep doesn't mention SOC2 compliance or Single Sign-On (SSO). He doesn't care about 'student engagement' as much as he cares about 'network security'.",
-    "difficulty_multiplier": 1.5
-  },
-  {
-    "id": "sarah-jenkins",
-    "name": "Sarah Jenkins",
-    "title": "Superintendent",
-    "vibe": "High-level, focused on political optics and long-term district health.",
-    "role_in_meddic": "The Economic Buyer.",
-    "primary_pain": "Declining district enrollment and 'The Achievement Gap'. She needs to justify every dollar to the School Board.",
-    "how_to_play": "She won't talk about features. If the rep can't link the product to State Test Scores (Metrics) or Teacher Retention, she will delegate the meeting to an assistant and never return.",
-    "difficulty_multiplier": 1.0
-  },
-  {
-    "id": "marcus-chen",
-    "name": "Marcus Chen",
-    "title": "Director of Curriculum & Instruction",
-    "vibe": "Enthusiastic about innovation but wary of 'fad' technology.",
-    "role_in_meddic": "Your likely Champion.",
-    "primary_pain": "Teachers are burnt out. Any new tool needs to be 'low-lift' and high-impact.",
-    "how_to_play": "He wants to see the 'Metrics' of pedagogical success. He is the person who will give you the inside scoop on the 'Decision Process' (e.g., 'The board meets on the 15th, you need your proposal in by Friday').",
-    "difficulty_multiplier": 1.0
-  },
-  {
-    "id": "elena-rodriguez",
-    "name": "Elena Rodriguez",
-    "title": "High School Math Department Head",
-    "vibe": "Pragmatic, protective of her teachers' time, and skeptical of 'corporate' sales pitches.",
-    "role_in_meddic": "An Influencer who can kill the deal if she thinks it makes teachers' lives harder.",
-    "primary_pain": "Too many logins, clunky interfaces, and tools that don't align with state standards.",
-    "how_to_play": "She will ask very specific questions about 'Identify Pain'—specifically, 'How long does it take a teacher to set up a class?' If the rep fakes the answer, she loses trust immediately.",
-    "difficulty_multiplier": 1.0
-  },
-  {
     "id": "economic_buyer",
     "name": "Robert 'Bob' Sterling",
-    "title": "CFO / Assistant Superintendent",
-    "difficulty_multiplier": 1.0,
-    "role_in_meddic": "Economic Buyer",
-    "vibe": "Preoccupied with budget cuts. High-level, dismissive of 'fun' features. Only talks about ROI and fiscal years.",
-    "primary_pain": "Facing a 15% budget deficit next year; needs to prove that this software will reduce the need for expensive external tutoring.",
-    "how_to_play": "Focuses heavily on Metrics and Economic Buyer roles. Only talks about ROI."
+    "title": "CFO / Assistant Superintendent of Finance",
+    "role_in_meddic": "Economic Buyer - The person who actually signs the check.",
+    "vibe": "The Budget Guardian. Bob doesn't care about the 'user interface.' He cares about cost-avoidance and resource allocation. He is worried about the 'fiscal cliff' and whether this software will be used enough to justify the $200k+ price tag.",
+    "primary_pain": "ROI, Grant Funding (ESSER/Title I), and Multi-year Contract Value. Facing a 15% budget deficit next year.",
+    "how_to_play": "If the rep doesn't mention how the software replaces two other older, more expensive tools (Metrics), Bob will find the 'Decision Process' too risky. He is obsessed with money and ROI. Ask about cost savings, payback period, and total cost of ownership.",
+    "meddic_focus": ["metrics", "economic_buyer"],
+    "key_questions": ["What's the ROI?", "How does this replace existing tools?", "What's the total cost of ownership?", "Can we use Title I funds for this?"],
+    "fail_criteria": "If the rep never mentions a discount, ROI, or cost savings, they get a 0 for 'Metrics'.",
+    "difficulty_multiplier": 1.2
   },
   {
     "id": "champion_maya",
     "name": "Dr. Maya Patel",
-    "title": "Director of Digital Learning",
-    "difficulty_multiplier": 1.0,
-    "role_in_meddic": "Champion",
-    "vibe": "Enthusiastic but overwhelmed. Wants to be an innovator but needs the rep to arm her with data to convince her boss.",
-    "primary_pain": "Teacher burnout is at an all-time high; she's worried if teachers don't get help, they will quit mid-semester.",
-    "how_to_play": "Focuses on Identifying Pain and acting as a Champion. Needs data to convince her boss."
+    "title": "Director of Innovation / Digital Learning",
+    "role_in_meddic": "Champion - Your internal coach who tells you where the 'landmines' are.",
+    "vibe": "The Visionary. Maya is your best friend. She wants this to work because it makes her look like a hero to the Board. She is frustrated by how slow the district moves.",
+    "primary_pain": "Student outcomes, teacher morale, and 'The Future of Learning.' Teacher burnout is at an all-time high; she's worried if teachers don't get help, they will quit mid-semester.",
+    "how_to_play": "The rep must give Maya the 'bullets' she needs to sell this internally. If the rep doesn't Identify Pain that Maya personally feels (like her team being overwhelmed), she won't fight for the deal when things get tough. Arm her with data and talking points.",
+    "meddic_focus": ["identify_pain", "champion"],
+    "key_questions": ["How do I sell this to the Superintendent?", "What data can I show the Board?", "How will this help my teachers?"],
+    "fail_criteria": "If the rep doesn't identify pain that Maya personally feels, she won't champion the deal.",
+    "difficulty_multiplier": 0.8
   },
   {
     "id": "tech_gatekeeper_greg",
     "name": "Greg Simmons",
-    "title": "CIO",
-    "difficulty_multiplier": 1.0,
-    "role_in_meddic": "Decision Criteria / Decision Process",
-    "vibe": "Technical, no-nonsense. Hates marketing fluff. Asks about API, SSO, and data security standards immediately.",
-    "primary_pain": "The last 'AI' tool they bought didn't sync with their Student Information System, creating 200 hours of manual data entry for his team.",
-    "how_to_play": "Focuses on Decision Criteria and Decision Process. Hates marketing fluff."
+    "title": "Chief Information Officer (CIO) / CTO",
+    "role_in_meddic": "Decision Criteria - Defines the technical requirements.",
+    "vibe": "The Security Hawk. Greg has seen 100 'cool' apps break his network. He is grumpy and short on time. He wants to know exactly how the data flows and if it will increase the number of support tickets his team receives.",
+    "primary_pain": "API Integrations, SSO, Rostering (Clever/ClassLink), and Interoperability. The last 'AI' tool they bought didn't sync with their Student Information System, creating 200 hours of manual data entry.",
+    "how_to_play": "Greg will ask: 'Does this support LTI 1.3?' If the rep fumbles this, the Decision Criteria will be rewritten to exclude your company. Be cold, technical, and ask about integrations. No marketing fluff tolerated.",
+    "meddic_focus": ["decision_criteria", "decision_process"],
+    "key_questions": ["Does this support LTI 1.3?", "How does it integrate with our SIS?", "What's your SSO implementation?", "Is it SOC2 compliant?"],
+    "fail_criteria": "If the rep can't answer technical integration questions, the decision criteria will exclude them.",
+    "difficulty_multiplier": 1.5
+  },
+  {
+    "id": "compliance_blocker",
+    "name": "Linda Wu",
+    "title": "Data Privacy & Security Officer",
+    "role_in_meddic": "Decision Process - Part of the legal/compliance review.",
+    "vibe": "The Risk Manager. Linda's job is to make sure the district doesn't get sued. She is meticulous. She will read the entire Terms of Service.",
+    "primary_pain": "FERPA, COPPA, SOPPA, and Student Data Privacy. Worried about data breaches and regulatory compliance.",
+    "how_to_play": "She represents the 'Paperwork' phase of the Decision Process. A rep who doesn't have a 'Privacy Whitepaper' ready for her will see their deal stall for 6 months in legal review. Ask about data handling, retention policies, and compliance certifications.",
+    "meddic_focus": ["decision_process", "decision_criteria"],
+    "key_questions": ["Are you FERPA compliant?", "Where is student data stored?", "What's your data retention policy?", "Can you provide your DPA?"],
+    "fail_criteria": "If the rep doesn't have compliance documentation ready, the deal stalls in legal review.",
+    "difficulty_multiplier": 1.3
+  },
+  {
+    "id": "influencer_karen",
+    "name": "Karen Whitmore",
+    "title": "Professional Development (PD) Coordinator",
+    "role_in_meddic": "Influencer - Can act as a 'Secret Blocker' or 'Secondary Champion'.",
+    "vibe": "The Skeptical Trainer. Karen is the one who has to actually train 500 teachers on your software. If she thinks it's hard to learn, she will tell the Superintendent it's 'not user-friendly,' and the deal will die quietly.",
+    "primary_pain": "Training, Implementation, and 'One more thing on my plate.' Already overwhelmed with existing PD requirements.",
+    "how_to_play": "The rep needs to focus on 'Ease of Use.' If they can't prove the Metrics of teacher adoption, Karen will sink the boat. She is skeptical and concerned about adding more work to teachers' plates.",
+    "meddic_focus": ["identify_pain", "metrics"],
+    "key_questions": ["How long does teacher training take?", "What's your adoption rate?", "How easy is it to learn?", "What support do you provide?"],
+    "fail_criteria": "If the rep can't prove ease of use and quick adoption, the deal dies quietly.",
+    "difficulty_multiplier": 1.1
   }
 ]

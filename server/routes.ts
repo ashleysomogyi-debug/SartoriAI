@@ -201,24 +201,67 @@ export async function registerRoutes(
                          userMessage.toLowerCase().includes("check my score");
       const shouldFinish = isManualEnd || (messageCount >= 20); // Increased limit to allow more dialogue
 
-      // Simple feedback generation logic
+      // Persona-specific MEDDIC Audit feedback
       let feedback = roleplay.feedback || "";
       if (shouldFinish) {
         const missing = Object.entries(newMeddic)
           .filter(([_, val]) => !val)
           .map(([key, _]) => key);
         
-        feedback = `Audit Complete. You covered ${completedCount} out of 6 MEDDIC areas. `;
+        feedback = `MEDDIC Audit Complete for ${persona}. You covered ${completedCount} out of 6 areas. `;
         
         const advice: string[] = [];
-        if (missing.includes("metrics")) {
-          advice.push("In EdTech, if you don't talk about student outcomes or teacher time-savings, the CFO sees you as a 'nice-to-have' luxury, not a necessity.");
-        }
-        if (missing.includes("decision_process")) {
-          advice.push("You didn't ask about the School Board meeting schedule. Most large EdTech deals die because they miss the June budget deadline.");
-        }
-        if (missing.includes("economic_buyer")) {
-          advice.push("You're talking to the Director of Tech, but the Superintendent holds the Title I funds. You need to ask how to get in front of them.");
+        
+        // Persona-specific audit based on their MEDDIC focus
+        const personaName = persona || "";
+        if (personaName.includes("Bob") || personaName.includes("Sterling")) {
+          // Economic Buyer - obsessed with ROI
+          if (!newMeddic.metrics) {
+            advice.push("CRITICAL: You were talking to the CFO but never mentioned ROI, cost savings, or how this replaces existing tools. Bob sees you as a 'nice-to-have' luxury. Score: 0 for Metrics.");
+          }
+          if (!newMeddic.economic_buyer) {
+            advice.push("You didn't establish budget authority or discuss funding sources like Title I or ESSER grants.");
+          }
+        } else if (personaName.includes("Greg") || personaName.includes("Simmons")) {
+          // CIO - cold, technical, integrations
+          if (!newMeddic.decision_criteria) {
+            advice.push("CRITICAL: Greg asked about technical requirements but you couldn't answer. The Decision Criteria will now exclude your company. You needed to discuss LTI 1.3, SSO, API integrations.");
+          }
+          if (!newMeddic.decision_process) {
+            advice.push("You didn't map out the technical evaluation process or security review timeline.");
+          }
+        } else if (personaName.includes("Maya") || personaName.includes("Patel")) {
+          // Champion - needs ammunition
+          if (!newMeddic.identify_pain) {
+            advice.push("CRITICAL: Maya wanted to champion your deal, but you didn't identify her personal pain (teacher burnout, being overwhelmed). She won't fight for you when things get tough.");
+          }
+          if (!newMeddic.champion) {
+            advice.push("You didn't arm Maya with the data and talking points she needs to sell internally.");
+          }
+        } else if (personaName.includes("Linda") || personaName.includes("Wu")) {
+          // Compliance Blocker
+          if (!newMeddic.decision_process) {
+            advice.push("CRITICAL: Linda is the compliance gatekeeper. Without a Privacy Whitepaper or DPA ready, your deal will stall 6 months in legal review.");
+          }
+          if (!newMeddic.decision_criteria) {
+            advice.push("You didn't address FERPA, COPPA, or data retention policies. Compliance is a dealbreaker.");
+          }
+        } else if (personaName.includes("Karen") || personaName.includes("Whitmore")) {
+          // Skeptical Trainer
+          if (!newMeddic.metrics) {
+            advice.push("CRITICAL: Karen trains 500 teachers. If you can't prove quick adoption metrics and ease of use, she'll quietly sink the deal by telling the Superintendent it's 'not user-friendly.'");
+          }
+          if (!newMeddic.identify_pain) {
+            advice.push("You didn't address Karen's pain of 'one more thing on my plate.' Implementation burden is her top concern.");
+          }
+        } else {
+          // Generic fallback
+          if (missing.includes("metrics")) {
+            advice.push("In EdTech, if you don't talk about student outcomes or teacher time-savings, the CFO sees you as a 'nice-to-have' luxury.");
+          }
+          if (missing.includes("decision_process")) {
+            advice.push("You didn't ask about the School Board meeting schedule. Most large EdTech deals die because they miss the June budget deadline.");
+          }
         }
         
         if (advice.length > 0) {
@@ -226,7 +269,7 @@ export async function registerRoutes(
         } else if (missing.length > 0) {
           feedback += `Focus on identifying these next time: ${missing.map(m => m.replace("_", " ")).join(", ")}.`;
         } else {
-          feedback += "Great job! You fully qualified the deal according to the MEDDIC framework.";
+          feedback += "Excellent work! You fully qualified the deal with this buyer committee member.";
         }
       }
 
