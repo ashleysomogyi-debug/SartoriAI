@@ -4,10 +4,9 @@ import { useRoleplay, useChat } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { ChatInterface } from "@/components/chat-interface";
 import { MeddicTracker } from "@/components/meddic-tracker";
-import { Loader2, AlertCircle, Trophy } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { type ChatMessage } from "@shared/schema";
-import { motion } from "framer-motion";
 
 export default function RoleplayPage() {
   const [, params] = useRoute("/roleplay/:id");

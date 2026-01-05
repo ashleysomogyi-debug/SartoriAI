@@ -10,22 +10,19 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL
 });
 
-import { readFileSync } from "fs";
-import { join } from "path";
-
-const personasData = JSON.parse(readFileSync(join(process.cwd(), "personas.json"), "utf8"));
-
 // System prompt for the Sales Trainer / Customer Persona
-const getSystemPrompt = (personaName: string) => {
-  const persona = personasData.find((p: any) => p.name === personaName) || personasData[0];
-  const difficultyMultiplier = persona.difficulty || 1.0;
-  const isHard = difficultyMultiplier > 1.0;
+const getSystemPrompt = (persona: string) => {
+  const pains: Record<string, string> = {
+    'K-12 Superintendent': 'Declining student literacy scores and a pending 15% budget cut for the next fiscal year.',
+    'University Provost': 'A 10% drop in freshman enrollment and pressure from the board to reduce administrative overhead.',
+    'Charter School Principal': 'High teacher turnover due to burnout and limited Title I funding for new classroom tech.',
+  };
+
+  const currentPain = pains[persona] || 'General budget constraints and student data privacy concerns.';
 
   return `
-You are ${persona.name}${persona.role ? ` (${persona.role})` : ''} in a role-play scenario. You are skeptical and guarded.
-Your specific pain point is: ${persona.pain}
-
-${isHard ? "CRITICAL: You are extremely difficult to convince. You have been burned before. You require triple the evidence of ROI and are highly suspicious of sales tactics. You are 50% harder to close than a typical prospect." : ""}
+You are a ${persona} in a role-play scenario. You are skeptical and guarded.
+Your specific pain point is: ${currentPain}
 
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
@@ -68,16 +65,9 @@ export async function registerRoutes(
 ): Promise<Server> {
 
   app.post(api.roleplays.create.path, async (req, res) => {
-    let personaName = req.body.persona;
-    
-    if (!personaName || personaName === "Random") {
-      const randomIndex = Math.floor(Math.random() * personasData.length);
-      personaName = personasData[randomIndex].name;
-    }
-
     const roleplay = await storage.createRoleplay({
-      title: req.body.title || `Session with ${personaName}`,
-      persona: personaName,
+      title: req.body.title || `Session with ${req.body.persona || "Customer"}`,
+      persona: req.body.persona || "K-12 Superintendent",
     });
     res.status(201).json(roleplay);
   });
