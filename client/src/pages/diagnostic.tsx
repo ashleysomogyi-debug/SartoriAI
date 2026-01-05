@@ -274,6 +274,72 @@ const questionsB2B: DiagnosticQuestion[] = [
     ],
     category: "metrics",
   },
+  {
+    id: 11,
+    question: "[PROSPECTING] An inbound lead mentions 'multiple divisions are interested.' Your first priority is to:",
+    options: [
+      { value: "a", label: "Schedule demos with all divisions immediately", score: 1 },
+      { value: "b", label: "Qualify which division has the most urgent pain and budget authority", score: 3 },
+      { value: "c", label: "Send pricing to all divisions at once", score: 0 },
+      { value: "d", label: "Ask them to consolidate into one meeting", score: 1 },
+    ],
+    category: "economic_buyer",
+  },
+  {
+    id: 12,
+    question: "[DISCOVERY] The VP of Operations mentions 'We're losing talent to competitors.' To uncover the full pain, you should:",
+    options: [
+      { value: "a", label: "Immediately pitch your retention features", score: 0 },
+      { value: "b", label: "Ask what the annual cost of turnover is and which roles are most affected", score: 3 },
+      { value: "c", label: "Share a case study about retention", score: 1 },
+      { value: "d", label: "Suggest they raise salaries", score: 0 },
+    ],
+    category: "identify_pain",
+  },
+  {
+    id: 13,
+    question: "[QUALIFICATION] You've had great calls with the L&D Director, but they say 'Budget decisions are above my pay grade.' Your next step is:",
+    options: [
+      { value: "a", label: "Ask them to forward your proposal to their boss", score: 1 },
+      { value: "b", label: "Request an introduction to the budget holder and offer to prep your contact with talking points", score: 3 },
+      { value: "c", label: "Wait for them to escalate when ready", score: 0 },
+      { value: "d", label: "Offer a discount to make the decision easier for them", score: 0 },
+    ],
+    category: "economic_buyer",
+  },
+  {
+    id: 14,
+    question: "[VALIDATION] During a proof-of-concept, the pilot users love the product but stakeholders aren't engaged. You should:",
+    options: [
+      { value: "a", label: "Extend the pilot timeline and hope they notice", score: 0 },
+      { value: "b", label: "Schedule an executive briefing with quantified pilot results tied to their strategic priorities", score: 3 },
+      { value: "c", label: "Ask pilot users to advocate internally on their own", score: 1 },
+      { value: "d", label: "Focus only on expanding the pilot user base", score: 1 },
+    ],
+    category: "metrics",
+  },
+  {
+    id: 15,
+    question: "[NEGOTIATION] The CFO says 'We like your solution but your competitor is 30% cheaper.' Your best response is:",
+    options: [
+      { value: "a", label: "Match the competitor's price immediately", score: 0 },
+      { value: "b", label: "Reframe the conversation around total cost of ownership and quantified business outcomes", score: 3 },
+      { value: "c", label: "Tell them the competitor's product is inferior", score: 0 },
+      { value: "d", label: "Offer a small discount and hope they accept", score: 1 },
+    ],
+    category: "decision_criteria",
+  },
+  {
+    id: 16,
+    question: "[POST-SALE] After closing the deal, how do you ensure long-term success and potential expansion?",
+    options: [
+      { value: "a", label: "Hand off to Customer Success and move on to new deals", score: 1 },
+      { value: "b", label: "Establish a joint success plan with your Champion and schedule quarterly business reviews", score: 3 },
+      { value: "c", label: "Wait for the customer to reach out if they have problems", score: 0 },
+      { value: "d", label: "Only re-engage when the renewal is approaching", score: 0 },
+    ],
+    category: "champion",
+  },
 ];
 
 function DiagnosticResultsView({ results, onStartTraining }: { results: DiagnosticResults; onStartTraining: () => void }) {
