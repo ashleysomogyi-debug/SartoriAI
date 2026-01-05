@@ -365,6 +365,43 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
     }
   };
 
+  const getLevelRecommendation = (level: string) => {
+    switch (level) {
+      case "advanced":
+        return {
+          icon: Rocket,
+          iconColor: "text-green-600",
+          bgColor: "bg-green-50 dark:bg-green-900/20",
+          borderColor: "border-green-500/50",
+          title: "Enterprise Negotiation Unlocked",
+          description: "Impressive! You've demonstrated mastery of MEDDIC fundamentals. You're ready for high-difficulty avatars and complex enterprise negotiation scenarios.",
+          ctaText: "Start Advanced Training",
+        };
+      case "intermediate":
+        return {
+          icon: TrendingUp,
+          iconColor: "text-yellow-600",
+          bgColor: "bg-yellow-50 dark:bg-yellow-900/20",
+          borderColor: "border-yellow-500/50",
+          title: "Identify Pain Labs Recommended",
+          description: "You have a solid foundation. We recommend starting with 'Identify Pain' Avatar Labs to strengthen your discovery skills before tackling harder personas.",
+          ctaText: "Start Pain Discovery Training",
+        };
+      default:
+        return {
+          icon: Target,
+          iconColor: "text-blue-600",
+          bgColor: "bg-blue-50 dark:bg-blue-900/20",
+          borderColor: "border-blue-500/50",
+          title: "MEDDIC Foundations Unlocked",
+          description: "Let's build your foundation. Start with the MEDDIC Foundations content to learn the core framework, then practice with guided role-plays.",
+          ctaText: "Start Foundations Training",
+        };
+    }
+  };
+
+  const recommendation = getLevelRecommendation(results.level);
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-3xl">
@@ -422,35 +459,34 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
             </ResponsiveContainer>
           </div>
 
-          {results.primaryWeakness ? (
+          <Card className={`${recommendation.borderColor} ${recommendation.bgColor}`}>
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <recommendation.icon className={`w-5 h-5 ${recommendation.iconColor} mt-0.5 flex-shrink-0`} />
+                <div>
+                  <p className={`font-semibold ${recommendation.iconColor}`} data-testid="text-level-recommendation">
+                    {recommendation.title}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {recommendation.description}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {results.primaryWeakness && results.level !== "advanced" && (
             <Card className="border-destructive/50 bg-destructive/5">
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="font-semibold text-destructive" data-testid="text-primary-weakness">
-                      Primary Weakness: {results.primaryWeakness.label}
+                      Focus Area: {results.primaryWeakness.label}
                     </p>
                     <p className="text-sm text-muted-foreground mt-1">
                       You scored {Math.round(results.primaryWeakness.percentage)}% in this area. 
-                      Focus your training on {results.primaryWeakness.label.toLowerCase()} skills to improve your overall sales effectiveness.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="border-green-500/50 bg-green-500/10">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Trophy className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-semibold text-green-600" data-testid="text-sales-expert">
-                      Sales Expert
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Outstanding! You demonstrated mastery across all MEDDIC categories. 
-                      Continue honing your skills with advanced role-play scenarios.
+                      Prioritize training on {results.primaryWeakness.label.toLowerCase()} skills.
                     </p>
                   </div>
                 </div>
@@ -486,15 +522,12 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
             size="lg"
             data-testid="button-start-training"
           >
-            <Rocket className="w-5 h-5" />
-            {results.primaryWeakness 
-              ? `Start Training on ${results.primaryWeakness.label}` 
-              : "Continue Advanced Training"}
+            <recommendation.icon className="w-5 h-5" />
+            {recommendation.ctaText}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
-            {results.primaryWeakness 
-              ? "Practice with AI-powered role-play scenarios tailored to your weakness areas"
-              : "Challenge yourself with advanced AI-powered role-play scenarios"}
+            Your initial diagnostic score ({Math.round(results.percentage)}%) has been saved. 
+            Complete training to compare your final certification score.
           </p>
         </CardFooter>
       </Card>
@@ -569,8 +602,7 @@ export default function DiagnosticPage() {
     const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
     
     let level: string;
-    if (percentage >= 100) level = "expert";
-    else if (percentage >= 70) level = "advanced";
+    if (percentage > 80) level = "advanced";
     else if (percentage >= 40) level = "intermediate";
     else level = "novice";
     
@@ -598,7 +630,7 @@ export default function DiagnosticPage() {
         name: "Sales Rep",
         baselineLevel: calculatedResults.level,
         preferredTrack: calculatedResults.track,
-        diagnosticScore: calculatedResults.totalScore,
+        diagnosticScore: Math.round(calculatedResults.percentage),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setResults(calculatedResults);
