@@ -1,7 +1,7 @@
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -32,9 +32,13 @@ export default function Dashboard() {
   };
 
   const personas = [
-    { name: 'K-12 Superintendent', description: 'Focus: Literacy & Budgets' },
-    { name: 'University Provost', description: 'Focus: Enrollment & Overhead' },
-    { name: 'Charter School Principal', description: 'Focus: Turnover & Title I' },
+    { name: 'Dr. Aris Thorne', description: 'Focus: Privacy & Security (CTO)' },
+    { name: 'Sarah Jenkins', description: 'Focus: Metrics & Retention (Superintendent)' },
+    { name: 'Marcus Chen', description: 'Focus: Innovation & Process (Curriculum)' },
+    { name: 'Elena Rodriguez', description: 'Focus: Implementation & Pain (Math Head)' },
+    { name: 'Robert Sterling', description: 'Focus: ROI & Budgets (CFO)' },
+    { name: 'Dr. Maya Patel', description: 'Focus: Teacher Burnout (Digital Learning)' },
+    { name: 'Greg Simmons', description: 'Focus: Systems & Integration (CIO)' },
   ];
 
   if (isLoading) {
@@ -69,23 +73,37 @@ export default function Dashboard() {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button 
-                disabled={createMutation.isPending}
-                size="lg"
-                className="
-                  text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 
-                  hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300
-                "
-              >
-                {createMutation.isPending ? (
-                  <Loader2 className="w-6 h-6 animate-spin mr-2" />
-                ) : (
-                  <Plus className="w-6 h-6 mr-2 stroke-[3]" />
-                )}
-                Start New Session
-              </Button>
+              <div className="flex gap-4">
+                <Button 
+                  disabled={createMutation.isPending}
+                  size="lg"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCreate("");
+                  }}
+                  className="
+                    text-lg px-8 py-6 rounded-2xl shadow-xl shadow-primary/25 
+                    hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300
+                  "
+                >
+                  {createMutation.isPending ? (
+                    <Loader2 className="w-6 h-6 animate-spin mr-2" />
+                  ) : (
+                    <Sparkles className="w-6 h-6 mr-2 stroke-[3]" />
+                  )}
+                  Start Random Simulation
+                </Button>
+                <Button 
+                  variant="outline"
+                  size="lg"
+                  className="text-lg px-8 py-6 rounded-2xl border-2 hover:bg-slate-50 transition-all duration-300"
+                >
+                  <Plus className="w-6 h-6 mr-2" />
+                  Pick Persona
+                </Button>
+              </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-64 p-2 rounded-xl">
+            <DropdownMenuContent className="w-72 p-2 rounded-xl" align="end">
               <DropdownMenuLabel>Choose a Persona</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {personas.map((p) => (

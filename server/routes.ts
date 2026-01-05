@@ -141,7 +141,7 @@ export async function registerRoutes(
 
       // Simple feedback generation logic
       let feedback = roleplay.feedback || "";
-      if (parsed.is_finished || userMessage.toLowerCase() === "/end") {
+      if (parsed.is_finished || userMessage.toLowerCase().includes("/end")) {
         const missing = Object.entries(newMeddic)
           .filter(([_, val]) => !val)
           .map(([key, _]) => key.replace("_", " "));
@@ -151,6 +151,9 @@ export async function registerRoutes(
           feedback += `Focus on identifying these next time: ${missing.join(", ")}. `;
           if (missing.includes("economic buyer")) {
             feedback += "Pro tip: In EdTech, the Superintendent or CFO usually signs the check. Don't forget to ask about Title I funding!";
+          }
+          if (missing.includes("metrics")) {
+            feedback += " Remember to ask about specific test scores or teacher retention rates.";
           }
         } else {
           feedback += "Great job! You fully qualified the deal according to the MEDDIC framework.";
