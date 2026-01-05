@@ -1,0 +1,76 @@
+# Sales Dojo - MEDDIC Training AI
+
+## Overview
+
+Sales Dojo is an AI-powered sales training application that helps users practice the MEDDIC sales qualification framework through realistic roleplay scenarios. Users engage in conversations with AI personas representing different education sector decision-makers (K-12 Superintendents, University Provosts, Charter School Principals), while the system tracks their progress in uncovering key qualification criteria.
+
+The application provides real-time feedback on MEDDIC criteria completion (Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion) and helps sales professionals improve their discovery and qualification skills.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack React Query for server state and caching
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom design tokens and CSS variables for theming
+- **Animations**: Framer Motion for smooth UI transitions
+- **Build Tool**: Vite with React plugin
+
+The frontend follows a pages-based structure with reusable components. Custom hooks (`use-roleplays.ts`, `use-toast.ts`) encapsulate data fetching and UI state logic.
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **API Design**: RESTful endpoints defined in `shared/routes.ts` with Zod schemas for validation
+- **AI Integration**: OpenAI API (via Replit AI Integrations) for generating persona responses
+- **Hot Reloading**: Vite middleware in development mode
+
+The server handles roleplay session management, chat interactions with AI personas, and MEDDIC progress tracking. The AI system prompt instructs the model to respond as a skeptical buyer persona while secretly tracking which MEDDIC criteria the user has successfully uncovered.
+
+### Data Storage
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` contains table definitions
+- **Main Table**: `roleplays` stores session data including:
+  - Persona selection
+  - MEDDIC status tracking (JSON field)
+  - Chat message history (JSON array)
+  - Final feedback and scoring
+
+### Shared Code Architecture
+The `shared/` directory contains code used by both frontend and backend:
+- `schema.ts`: Database table definitions and Zod insert schemas
+- `routes.ts`: API endpoint definitions with request/response schemas
+- `models/chat.ts`: Additional conversation/message models for the chat integration
+
+### Build System
+- Development: `tsx` for TypeScript execution with Vite dev server
+- Production: Custom build script using esbuild for server bundling and Vite for client
+- Database migrations: Drizzle Kit with `db:push` command
+
+## External Dependencies
+
+### AI Services
+- **OpenAI API**: Used through Replit AI Integrations for generating roleplay responses and image generation
+- Environment variables: `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`
+
+### Database
+- **PostgreSQL**: Primary database via `DATABASE_URL` environment variable
+- **Connection**: Uses `pg` Pool for connection management
+
+### Replit Integrations
+Pre-built integration modules in `server/replit_integrations/`:
+- `batch/`: Utilities for batch processing with rate limiting and retries
+- `chat/`: Ready-made chat conversation routes and storage
+- `image/`: Image generation endpoints using `gpt-image-1` model
+
+### Key NPM Packages
+- `drizzle-orm` / `drizzle-kit`: Database ORM and migrations
+- `@tanstack/react-query`: Data fetching and caching
+- `framer-motion`: Animation library
+- `wouter`: Lightweight routing
+- `zod`: Schema validation
+- `openai`: AI API client
