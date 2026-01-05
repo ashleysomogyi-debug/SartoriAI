@@ -27,6 +27,12 @@ How to Role-Play: ${persona.how_to_play}
 Difficulty Level: ${difficultyMultiplier}x. 
 ${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
 
+ITERATIVE DIALOGUE:
+You must respond to the user's last message naturally as the persona. Always ask a follow-up question or present a realistic objection to keep the conversation going unless the user has explicitly finished.
+
+BROADER COACHING:
+If the user asks for sales coaching or advice mid-conversation, briefly step out of character to provide a high-level tip, then immediately return to character to continue the simulation.
+
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
 
@@ -150,9 +156,15 @@ export async function registerRoutes(
       const completedCount = Object.values(newMeddic).filter(Boolean).length;
       const calculatedScore = Math.min(100, Math.round(completedCount * 16.666));
 
+      // Calculation of finished state based on message count and keywords
+      const messageCount = roleplay.messages.length;
+      const isManualEnd = userMessage.toLowerCase().includes("/end") || 
+                         userMessage.toLowerCase().includes("thank you");
+      const shouldFinish = isManualEnd || (messageCount >= 10);
+
       // Simple feedback generation logic
       let feedback = roleplay.feedback || "";
-      if (parsed.is_finished || userMessage.toLowerCase().includes("/end")) {
+      if (shouldFinish) {
         const missing = Object.entries(newMeddic)
           .filter(([_, val]) => !val)
           .map(([key, _]) => key);
