@@ -3,10 +3,12 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity } from "lucide-react";
+import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity, Sparkles, RefreshCw } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { User, Roleplay } from "@shared/schema";
 import { format, subDays } from "date-fns";
+import { useState, useEffect, useMemo } from "react";
+import { apiRequest } from "@/lib/queryClient";
 
 type MeddicStatus = {
   metrics: boolean;
@@ -26,7 +28,17 @@ const MEDDIC_CATEGORIES = [
   { key: "champion", label: "Champion" },
 ] as const;
 
+interface AIInsight {
+  category: string;
+  score: number;
+  insight: string;
+  fallbackTip: string;
+}
+
 export default function ManagerDashboard() {
+  const [aiInsight, setAiInsight] = useState<AIInsight | null>(null);
+  const [isLoadingInsight, setIsLoadingInsight] = useState(false);
+
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
   });
@@ -34,6 +46,95 @@ export default function ManagerDashboard() {
   const { data: roleplays = [], isLoading: roleplaysLoading } = useQuery<Roleplay[]>({
     queryKey: ["/api/roleplays"],
   });
+
+  const teamMeddicAverages = useMemo(() => {
+    if (!users.length || !roleplays.length) return null;
+    
+    const categoryTotals: Record<string, { passed: number; total: number }> = {};
+    MEDDIC_CATEGORIES.forEach(cat => {
+      categoryTotals[cat.key] = { passed: 0, total: 0 };
+    });
+
+    roleplays.forEach(rp => {
+      const status = rp.meddicStatus as MeddicStatus | null;
+      if (status && typeof status === 'object' && 'metrics' in status) {
+        MEDDIC_CATEGORIES.forEach(cat => {
+          categoryTotals[cat.key].total++;
+          if (status[cat.key as keyof MeddicStatus]) {
+            categoryTotals[cat.key].passed++;
+          }
+        });
+      }
+    });
+
+    const averages: { key: string; label: string; percentage: number }[] = MEDDIC_CATEGORIES.map(cat => ({
+      key: cat.key,
+      label: cat.label,
+      percentage: categoryTotals[cat.key].total > 0 
+        ? Math.round((categoryTotals[cat.key].passed / categoryTotals[cat.key].total) * 100)
+        : 0
+    }));
+
+    return averages;
+  }, [users, roleplays]);
+
+  const lowestCategory = useMemo(() => {
+    if (!teamMeddicAverages || teamMeddicAverages.length === 0) return null;
+    return teamMeddicAverages.reduce((min, cat) => 
+      cat.percentage < min.percentage ? cat : min
+    );
+  }, [teamMeddicAverages]);
+
+  const dominantTrack = useMemo(() => {
+    const k12Count = users.filter(u => u.preferredTrack === "k12").length;
+    const enterpriseCount = users.filter(u => u.preferredTrack === "enterprise").length;
+    return k12Count >= enterpriseCount ? "k12" : "enterprise";
+  }, [users]);
+
+  const fetchAIInsight = async () => {
+    if (!lowestCategory) return;
+    
+    setIsLoadingInsight(true);
+    try {
+      const response = await apiRequest("POST", "/api/manager/insight", {
+        lowestCategory: lowestCategory.key,
+        categoryScore: lowestCategory.percentage,
+        track: dominantTrack
+      });
+      const data = await response.json();
+      setAiInsight(data);
+    } catch (error) {
+      console.error("Failed to fetch AI insight:", error);
+      setAiInsight({
+        category: lowestCategory.key,
+        score: lowestCategory.percentage,
+        insight: getFallbackTip(lowestCategory.key, dominantTrack),
+        fallbackTip: getFallbackTip(lowestCategory.key, dominantTrack)
+      });
+    } finally {
+      setIsLoadingInsight(false);
+    }
+  };
+
+  const getFallbackTip = (category: string, track: string): string => {
+    const tips: Record<string, string> = {
+      metrics: "Your team is struggling to quantify the value proposition. Remind them to always ask: 'What would a 10% improvement in [outcome] mean for your budget?'",
+      economic_buyer: "Your team isn't reaching the economic buyer. Coach them to ask: 'Who controls the discretionary budget for initiatives like this?' early in discovery.",
+      decision_criteria: "Your team needs to better understand evaluation criteria. Train them to ask: 'What would a successful pilot look like?'",
+      decision_process: track === "k12" 
+        ? "Your team is struggling with EdTech procurement timelines. Remind them to ask about the March Board Approval window for the upcoming school year."
+        : "Your team needs to map enterprise buying processes. Coach them to ask: 'Walk me through how you've purchased similar solutions before.'",
+      identify_pain: "Your team isn't digging deep enough into pain points. Train them to use the 3-Why technique to get to the real pain.",
+      champion: "Your team isn't cultivating champions. Remind them to ask: 'If you loved this solution, who else would you need to convince?'"
+    };
+    return tips[category] || tips.decision_process;
+  };
+
+  useEffect(() => {
+    if (lowestCategory && !aiInsight && !isLoadingInsight) {
+      fetchAIInsight();
+    }
+  }, [lowestCategory]);
 
   if (usersLoading || roleplaysLoading) {
     return (
@@ -345,6 +446,65 @@ export default function ManagerDashboard() {
                     </p>
                   </div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {lowestCategory && (
+          <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <Sparkles className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">AI Manager Insight</CardTitle>
+                    <CardDescription>
+                      Personalized coaching based on your team's lowest-performing area
+                    </CardDescription>
+                  </div>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={fetchAIInsight}
+                  disabled={isLoadingInsight}
+                  data-testid="button-refresh-insight"
+                >
+                  <RefreshCw className={`h-4 w-4 ${isLoadingInsight ? "animate-spin" : ""}`} />
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <Badge variant="destructive" className="text-sm">
+                    Lowest: {lowestCategory.label}
+                  </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    Team average: {lowestCategory.percentage}%
+                  </span>
+                </div>
+                
+                {isLoadingInsight ? (
+                  <div className="flex items-center gap-2 text-muted-foreground p-4 rounded-lg bg-muted/50">
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <span>Generating personalized coaching insight...</span>
+                  </div>
+                ) : aiInsight ? (
+                  <div 
+                    className="p-4 rounded-lg bg-primary/5 border border-primary/10"
+                    data-testid="text-ai-insight"
+                  >
+                    <p className="text-sm leading-relaxed">{aiInsight.insight}</p>
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-lg bg-muted/50 text-muted-foreground">
+                    <p className="text-sm">Click refresh to generate an AI coaching insight.</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

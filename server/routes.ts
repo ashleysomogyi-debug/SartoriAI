@@ -369,6 +369,82 @@ export async function registerRoutes(
     res.json(user);
   });
 
+  // AI Manager Insight endpoint
+  app.post("/api/manager/insight", async (req, res) => {
+    try {
+      const { lowestCategory, categoryScore, track } = req.body;
+      
+      if (!lowestCategory) {
+        return res.status(400).json({ message: "Missing lowestCategory" });
+      }
+
+      const categoryInsights: Record<string, { context: string; tip: string }> = {
+        metrics: {
+          context: "quantifying ROI and business impact",
+          tip: "Your team is struggling to quantify the value proposition. Remind them to always ask: 'What would a 10% improvement in [outcome] mean for your budget?' and prepare specific case studies with dollar amounts."
+        },
+        economic_buyer: {
+          context: "identifying budget authority",
+          tip: "Your team isn't reaching the economic buyer. Coach them to ask: 'Who controls the discretionary budget for initiatives like this?' and 'Who signs the final contract?' early in discovery."
+        },
+        decision_criteria: {
+          context: "uncovering technical requirements",
+          tip: "Your team needs to better understand evaluation criteria. Train them to ask: 'What would a successful pilot look like?' and 'What are your must-have requirements vs. nice-to-haves?'"
+        },
+        decision_process: {
+          context: "EdTech procurement timelines",
+          tip: track === "k12" 
+            ? "Your team is struggling with EdTech procurement timelines. Remind them to ask about the March Board Approval window for the upcoming school year and Title I funding cycles."
+            : "Your team needs to map enterprise buying processes. Coach them to ask: 'Walk me through how you've purchased similar solutions before' and 'What stakeholders need to sign off?'"
+        },
+        identify_pain: {
+          context: "uncovering real business pain",
+          tip: "Your team isn't digging deep enough into pain points. Train them to use the 3-Why technique: after the prospect mentions a problem, ask 'Why is that a problem for you?' three times to get to the real pain."
+        },
+        champion: {
+          context: "building internal advocates",
+          tip: "Your team isn't cultivating champions. Remind them to ask: 'If you loved this solution, who else would you need to convince?' and 'Would you be comfortable presenting this to your leadership team?'"
+        }
+      };
+
+      const insight = categoryInsights[lowestCategory] || categoryInsights.decision_process;
+      
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert sales coach specializing in the MEDDIC methodology for EdTech sales. Generate a specific, actionable coaching insight based on the team's performance data. Be concise (2-3 sentences max) and provide a specific action the manager can take this week.`
+          },
+          {
+            role: "user",
+            content: `The team's lowest MEDDIC score is in "${lowestCategory}" at ${categoryScore}%. They primarily sell to the ${track === "k12" ? "K-12 education" : "Enterprise/Higher-Ed"} market. 
+
+Context: The team is struggling with ${insight.context}.
+
+Generate a coaching tip that:
+1. Acknowledges the specific weakness
+2. Provides a concrete action or question to practice
+3. Is specific to the ${track === "k12" ? "K-12" : "Enterprise"} market context`
+          }
+        ],
+        max_tokens: 200,
+      });
+
+      const aiTip = completion.choices[0]?.message?.content || insight.tip;
+
+      res.json({
+        category: lowestCategory,
+        score: categoryScore,
+        insight: aiTip,
+        fallbackTip: insight.tip
+      });
+    } catch (error) {
+      console.error("Error generating manager insight:", error);
+      res.status(500).json({ message: "Failed to generate insight" });
+    }
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {
