@@ -11,8 +11,19 @@ const openai = new OpenAI({
 });
 
 // System prompt for the Sales Trainer / Customer Persona
-const SYSTEM_PROMPT = `
-You are a skeptical District CTO at a large school district. A sales rep (the user) is trying to sell you an EdTech solution.
+const getSystemPrompt = (persona: string) => {
+  const pains: Record<string, string> = {
+    'K-12 Superintendent': 'Declining student literacy scores and a pending 15% budget cut for the next fiscal year.',
+    'University Provost': 'A 10% drop in freshman enrollment and pressure from the board to reduce administrative overhead.',
+    'Charter School Principal': 'High teacher turnover due to burnout and limited Title I funding for new classroom tech.',
+  };
+
+  const currentPain = pains[persona] || 'General budget constraints and student data privacy concerns.';
+
+  return `
+You are a ${persona} in a role-play scenario. You are skeptical and guarded.
+Your specific pain point is: ${currentPain}
+
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
 
@@ -46,6 +57,7 @@ If they haven't asked or you haven't revealed it, keep it false (or whatever the
 Do not be easy. For "Economic Buyer", they must ask about budget authority or who signs the check. 
 For "Decision Process", they must ask about timelines or steps.
 `;
+};
 
 export async function registerRoutes(
   httpServer: Server,
@@ -54,7 +66,8 @@ export async function registerRoutes(
 
   app.post(api.roleplays.create.path, async (req, res) => {
     const roleplay = await storage.createRoleplay({
-      title: req.body.title || "New Session",
+      title: req.body.title || `Session with ${req.body.persona || "Customer"}`,
+      persona: req.body.persona || "K-12 Superintendent",
     });
     res.status(201).json(roleplay);
   });
@@ -79,7 +92,7 @@ export async function registerRoutes(
 
     // Construct messages for AI
     const messages = [
-      { role: "system" as const, content: SYSTEM_PROMPT },
+      { role: "system" as const, content: getSystemPrompt(roleplay.persona) },
       // Previous history
       ...roleplay.messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
       // Current user message

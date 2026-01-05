@@ -7,6 +7,7 @@ export const roleplays = pgTable("roleplays", {
   // For this MVP we might skip strict user auth if not fully set up, but let's assume a default user or simple ID
   // We'll store a session identifier or just let anyone create one
   title: text("title").notNull().default("New Roleplay"),
+  persona: text("persona").notNull().default("K-12 Superintendent"),
   
   // MEDDIC status tracking
   meddicStatus: jsonb("meddic_status").$type<{

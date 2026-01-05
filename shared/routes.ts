@@ -20,6 +20,7 @@ export const api = {
       path: '/api/roleplays',
       input: z.object({
         title: z.string().optional(),
+        persona: z.enum(['K-12 Superintendent', 'University Provost', 'Charter School Principal']).optional(),
       }),
       responses: {
         201: z.custom<typeof roleplays.$inferSelect>(),
