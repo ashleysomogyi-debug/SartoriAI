@@ -1,11 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, Users, TrendingUp, Target, Award } from "lucide-react";
+import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { User, Roleplay } from "@shared/schema";
+import { format, subDays } from "date-fns";
+
+type MeddicStatus = {
+  metrics: boolean;
+  economic_buyer: boolean;
+  decision_criteria: boolean;
+  decision_process: boolean;
+  identify_pain: boolean;
+  champion: boolean;
+};
+
+const MEDDIC_CATEGORIES = [
+  { key: "metrics", label: "Metrics" },
+  { key: "economic_buyer", label: "Economic Buyer" },
+  { key: "decision_criteria", label: "Decision Criteria" },
+  { key: "decision_process", label: "Decision Process" },
+  { key: "identify_pain", label: "Identify Pain" },
+  { key: "champion", label: "Champion" },
+] as const;
 
 export default function ManagerDashboard() {
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
@@ -24,60 +43,226 @@ export default function ManagerDashboard() {
     );
   }
 
-  // Calculate team stats
   const totalUsers = users.length;
   const completedDiagnostics = users.filter((u) => u.diagnosticCompleted).length;
   const totalSessions = roleplays.length;
   
-  // Calculate average scores
   const sessionsWithScores = roleplays.filter((r) => r.score !== null && r.score > 0);
   const avgScore = sessionsWithScores.length > 0
     ? Math.round(sessionsWithScores.reduce((sum, r) => sum + (r.score || 0), 0) / sessionsWithScores.length)
     : 0;
 
-  // Calculate skill lift per user
   const userStats = users.map((user) => {
     const userRoleplays = roleplays.filter((r) => r.userId === user.id);
     const scores = userRoleplays.filter((r) => r.score !== null).map((r) => r.score || 0);
     
-    const firstScore = scores[0] || 0;
-    const lastScore = scores[scores.length - 1] || 0;
-    const skillLift = scores.length > 1 ? lastScore - firstScore : 0;
+    const meddicScores: Record<string, { total: number; passed: number }> = {};
+    MEDDIC_CATEGORIES.forEach(cat => {
+      meddicScores[cat.key] = { total: 0, passed: 0 };
+    });
+
+    userRoleplays.forEach((rp) => {
+      const status = rp.meddicStatus as MeddicStatus | null;
+      if (status && typeof status === 'object' && 'metrics' in status) {
+        MEDDIC_CATEGORIES.forEach(cat => {
+          meddicScores[cat.key].total++;
+          if (status[cat.key as keyof MeddicStatus]) {
+            meddicScores[cat.key].passed++;
+          }
+        });
+      }
+    });
+
+    const meddicPercentages: Record<string, number> = {};
+    MEDDIC_CATEGORIES.forEach(cat => {
+      const { total, passed } = meddicScores[cat.key];
+      meddicPercentages[cat.key] = total > 0 ? Math.round((passed / total) * 100) : 0;
+    });
     
     return {
       ...user,
       sessionsCompleted: userRoleplays.length,
       averageScore: scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
-      skillLift,
-      firstScore,
-      lastScore,
+      meddicPercentages,
     };
   });
 
-  const baselineLevelColor = (level: string) => {
-    switch (level) {
-      case "advanced": return "bg-green-500/20 text-green-700 dark:text-green-400";
-      case "intermediate": return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400";
-      default: return "bg-red-500/20 text-red-700 dark:text-red-400";
+  const teamMeddicWeaknesses: { category: string; percentage: number; scenario: string }[] = [];
+  MEDDIC_CATEGORIES.forEach(cat => {
+    const allUserPercentages = userStats.map(u => u.meddicPercentages[cat.key]);
+    const avgPercentage = allUserPercentages.length > 0 
+      ? Math.round(allUserPercentages.reduce((a, b) => a + b, 0) / allUserPercentages.length)
+      : 0;
+    
+    if (avgPercentage < 50) {
+      const failingUsers = userStats.filter(u => u.meddicPercentages[cat.key] < 50);
+      const failPercentage = Math.round((failingUsers.length / Math.max(userStats.length, 1)) * 100);
+      
+      const failingRoleplays = roleplays.filter(rp => {
+        const status = rp.meddicStatus as MeddicStatus | null;
+        return status && typeof status === 'object' && !status[cat.key as keyof MeddicStatus];
+      });
+      
+      const trackCounts: Record<string, number> = {};
+      failingRoleplays.forEach(rp => {
+        const track = rp.track || "k12";
+        trackCounts[track] = (trackCounts[track] || 0) + 1;
+      });
+      
+      let scenario = "K-12 scenario";
+      let maxCount = 0;
+      Object.entries(trackCounts).forEach(([track, count]) => {
+        if (count > maxCount) {
+          maxCount = count;
+          if (track === "enterprise") {
+            scenario = "Enterprise/Higher-Ed scenario";
+          } else {
+            scenario = "K-12 scenario";
+          }
+        }
+      });
+      
+      teamMeddicWeaknesses.push({
+        category: cat.label,
+        percentage: failPercentage,
+        scenario,
+      });
     }
+  });
+
+  const recentSessions = [...roleplays]
+    .sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    })
+    .slice(0, 10);
+
+  const chartData: { date: string; score: number }[] = [];
+  
+  for (let i = 29; i >= 0; i--) {
+    const date = subDays(new Date(), i);
+    const dateStr = format(date, "yyyy-MM-dd");
+    
+    const dayRoleplays = roleplays.filter(r => {
+      if (!r.createdAt || r.score === null) return false;
+      const rpDate = format(new Date(r.createdAt), "yyyy-MM-dd");
+      return rpDate === dateStr;
+    });
+    
+    if (dayRoleplays.length > 0) {
+      const dayAvg = Math.round(dayRoleplays.reduce((sum, r) => sum + (r.score || 0), 0) / dayRoleplays.length);
+      chartData.push({
+        date: format(date, "MMM dd"),
+        score: dayAvg,
+      });
+    }
+  }
+
+  const getHeatmapColor = (percentage: number) => {
+    if (percentage >= 70) return "bg-green-500 text-white";
+    if (percentage >= 40) return "bg-yellow-500 text-black";
+    return "bg-red-500 text-white";
+  };
+
+  const generateCoachingReport = () => {
+    let report = "SALES DOJO - COACHING REPORT\n";
+    report += "Generated: " + format(new Date(), "MMMM dd, yyyy") + "\n";
+    report += "=" .repeat(50) + "\n\n";
+
+    report += "EXECUTIVE SUMMARY\n";
+    report += "-".repeat(30) + "\n";
+    report += `Team Size: ${totalUsers} members\n`;
+    report += `Total Practice Sessions: ${totalSessions}\n`;
+    report += `Average MEDDIC Score: ${avgScore}%\n`;
+    report += `Diagnostics Completed: ${completedDiagnostics}/${totalUsers}\n\n`;
+
+    report += "TEAM SKILL HEATMAP\n";
+    report += "-".repeat(30) + "\n";
+    userStats.forEach(user => {
+      report += `\n${user.name} (${user.baselineLevel} - ${user.preferredTrack === "k12" ? "K-12" : "Enterprise"}):\n`;
+      MEDDIC_CATEGORIES.forEach(cat => {
+        const pct = user.meddicPercentages[cat.key];
+        const status = pct >= 70 ? "STRONG" : pct >= 40 ? "NEEDS WORK" : "CRITICAL";
+        report += `  ${cat.label}: ${pct}% [${status}]\n`;
+      });
+    });
+
+    report += "\n\nDEAL RISK ALERTS\n";
+    report += "-".repeat(30) + "\n";
+    if (teamMeddicWeaknesses.length === 0) {
+      report += "No critical weaknesses detected. Team is performing well across all MEDDIC categories.\n";
+    } else {
+      teamMeddicWeaknesses.forEach(weakness => {
+        report += `WARNING: ${weakness.percentage}% of team failing ${weakness.category} in ${weakness.scenario}\n`;
+      });
+    }
+
+    report += "\n\nCOACHING RECOMMENDATIONS\n";
+    report += "-".repeat(30) + "\n";
+    
+    const criticalAreas = teamMeddicWeaknesses.filter(w => w.percentage >= 60);
+    if (criticalAreas.length > 0) {
+      report += "\nIMEDIATE FOCUS AREAS:\n";
+      criticalAreas.forEach(area => {
+        report += `- Schedule team workshop on ${area.category}\n`;
+        report += `  Consider role-playing exercises focused on ${area.scenario}\n`;
+      });
+    }
+
+    const needsImprovement = userStats.filter(u => u.averageScore < 50);
+    if (needsImprovement.length > 0) {
+      report += "\nINDIVIDUAL COACHING NEEDED:\n";
+      needsImprovement.forEach(user => {
+        const weakestCategory = MEDDIC_CATEGORIES.reduce((min, cat) => 
+          user.meddicPercentages[cat.key] < user.meddicPercentages[min.key] ? cat : min
+        );
+        report += `- ${user.name}: Focus 1-on-1 on ${weakestCategory.label} (currently ${user.meddicPercentages[weakestCategory.key]}%)\n`;
+      });
+    }
+
+    report += "\n\nRECENT ACTIVITY\n";
+    report += "-".repeat(30) + "\n";
+    recentSessions.slice(0, 5).forEach(session => {
+      const user = users.find(u => u.id === session.userId);
+      const userName = user?.name || "Unknown";
+      const date = session.createdAt ? format(new Date(session.createdAt), "MMM dd") : "N/A";
+      report += `${date}: ${userName} practiced with ${session.persona || "Unknown"} - Score: ${session.score || 0}%\n`;
+    });
+
+    report += "\n\n" + "=".repeat(50) + "\n";
+    report += "End of Report\n";
+
+    const blob = new Blob([report], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `coaching-report-${format(new Date(), "yyyy-MM-dd")}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="min-h-screen bg-background p-6">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center gap-4">
-          <Link href="/">
-            <Button variant="ghost" size="icon" data-testid="button-back">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold" data-testid="text-manager-title">Manager Dashboard</h1>
-            <p className="text-muted-foreground">Team Performance Overview</p>
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-back">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-2xl font-bold" data-testid="text-manager-title">Manager Dashboard</h1>
+              <p className="text-muted-foreground">Team Performance Overview</p>
+            </div>
           </div>
+          <Button onClick={generateCoachingReport} data-testid="button-export-report">
+            <Download className="h-4 w-4 mr-2" />
+            Download Coaching Report
+          </Button>
         </div>
 
-        {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="pt-6">
@@ -136,12 +321,40 @@ export default function ManagerDashboard() {
           </Card>
         </div>
 
-        {/* Team Members Table */}
+        {teamMeddicWeaknesses.length > 0 && (
+          <Card className="border-yellow-500/50">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                <CardTitle className="text-lg">Deal Risk Alerts</CardTitle>
+              </div>
+              <CardDescription>Common weaknesses detected across your team</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {teamMeddicWeaknesses.map((weakness, idx) => (
+                  <div 
+                    key={idx} 
+                    className="flex items-start gap-3 p-3 rounded-md bg-yellow-500/10"
+                    data-testid={`alert-weakness-${idx}`}
+                  >
+                    <AlertTriangle className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">
+                      <span className="font-medium">Warning:</span> {weakness.percentage}% of your team is failing to address{" "}
+                      <span className="font-semibold">{weakness.category}</span> in the {weakness.scenario}.
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
-            <CardTitle>Team Skill Lift Report</CardTitle>
+            <CardTitle>Team Skill Heatmap</CardTitle>
             <CardDescription>
-              Track individual progress from baseline to current performance
+              MEDDIC performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -150,68 +363,151 @@ export default function ManagerDashboard() {
                 No team members yet. Have your team take the diagnostic test to get started.
               </p>
             ) : (
-              <div className="space-y-4">
-                {userStats.map((user) => (
-                  <div
-                    key={user.id}
-                    className="flex items-center justify-between p-4 rounded-md border"
-                    data-testid={`row-user-${user.id}`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div>
-                        <p className="font-medium" data-testid={`text-user-name-${user.id}`}>
-                          {user.name}
-                        </p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge 
-                            variant="secondary" 
-                            className={baselineLevelColor(user.baselineLevel)}
-                          >
-                            {user.baselineLevel}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            {user.preferredTrack === "k12" ? "K-12 Track" : "Enterprise Track"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-8">
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">Sessions</p>
-                        <p className="font-medium">{user.sessionsCompleted}</p>
-                      </div>
-                      
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">First Score</p>
-                        <p className="font-medium">{user.firstScore}%</p>
-                      </div>
-                      
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">Latest Score</p>
-                        <p className="font-medium">{user.lastScore}%</p>
-                      </div>
-                      
-                      <div className="text-center min-w-[80px]">
-                        <p className="text-sm text-muted-foreground">Skill Lift</p>
-                        <p className={`font-bold ${user.skillLift > 0 ? "text-green-600" : user.skillLift < 0 ? "text-red-600" : ""}`}>
-                          {user.skillLift > 0 ? "+" : ""}{user.skillLift}%
-                        </p>
-                      </div>
-                      
-                      <div className="w-32">
-                        <Progress value={user.averageScore} className="h-2" />
-                        <p className="text-xs text-muted-foreground mt-1 text-center">
-                          Avg: {user.averageScore}%
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full" data-testid="table-skill-heatmap">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left p-3 font-medium">Rep</th>
+                      {MEDDIC_CATEGORIES.map(cat => (
+                        <th key={cat.key} className="text-center p-3 font-medium text-sm">
+                          {cat.label}
+                        </th>
+                      ))}
+                      <th className="text-center p-3 font-medium">Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {userStats.map((user) => (
+                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-${user.id}`}>
+                        <td className="p-3">
+                          <div>
+                            <p className="font-medium">{user.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {user.preferredTrack === "k12" ? "K-12" : "Enterprise"}
+                            </p>
+                          </div>
+                        </td>
+                        {MEDDIC_CATEGORIES.map(cat => {
+                          const pct = user.meddicPercentages[cat.key];
+                          return (
+                            <td key={cat.key} className="p-2 text-center">
+                              <div 
+                                className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                data-testid={`cell-${user.id}-${cat.key}`}
+                              >
+                                {pct}%
+                              </div>
+                            </td>
+                          );
+                        })}
+                        <td className="p-2 text-center">
+                          <Badge variant="outline">{user.averageScore}%</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </CardContent>
         </Card>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-muted-foreground" />
+                <CardTitle>Team Score Trend</CardTitle>
+              </div>
+              <CardDescription>Average team score over the last 30 days</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64" data-testid="chart-score-trend">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                    <XAxis 
+                      dataKey="date" 
+                      tick={{ fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis 
+                      domain={[0, 100]}
+                      tick={{ fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: "8px",
+                      }}
+                      formatter={(value: number) => [`${value}%`, "Score"]}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="score" 
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-muted-foreground" />
+                <CardTitle>Activity Feed</CardTitle>
+              </div>
+              <CardDescription>Recent practice sessions across your team</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {recentSessions.length === 0 ? (
+                <p className="text-muted-foreground text-center py-8">
+                  No sessions yet. Encourage your team to start practicing!
+                </p>
+              ) : (
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {recentSessions.map((session, idx) => {
+                    const user = users.find(u => u.id === session.userId);
+                    return (
+                      <div 
+                        key={session.id} 
+                        className="flex items-center justify-between gap-4 p-3 rounded-md border"
+                        data-testid={`activity-item-${session.id}`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{user?.name || "Unknown Rep"}</p>
+                          <p className="text-sm text-muted-foreground truncate">
+                            {session.persona || "Unknown Persona"}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3 flex-shrink-0">
+                          <Badge 
+                            variant={(session.score || 0) >= 70 ? "default" : (session.score || 0) >= 40 ? "secondary" : "destructive"}
+                          >
+                            {session.score || 0}%
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {session.createdAt ? format(new Date(session.createdAt), "MMM dd") : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

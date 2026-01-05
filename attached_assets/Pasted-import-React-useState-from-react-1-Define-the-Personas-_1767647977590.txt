@@ -1,0 +1,68 @@
+import React, { useState } from 'react';
+
+// 1. Define the Personas grouped by Market
+const marketData = {
+  k12: {
+    label: "K-12 EdTech (District)",
+    description: "Focus on Board approvals, Grants, and Teacher Adoption.",
+    personas: [
+      { id: 'eb_k12', name: 'Robert Sterling', title: 'CFO', difficulty: 'Hard' },
+      { id: 'champ_k12', name: 'Dr. Maya Patel', title: 'Director of Digital Learning', difficulty: 'Easy' }
+    ]
+  },
+  enterprise: {
+    label: "Enterprise EdTech (B2B)",
+    description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
+    personas: [
+      { id: 'eb_b2b', name: 'Sarah Jenkins', title: 'Chief People Officer', difficulty: 'Hard' },
+      { id: 'gatekeeper_b2b', name: 'Greg Simmons', title: 'CIO', difficulty: 'Medium' }
+    ]
+  }
+};
+
+export default function PersonaSelector({ onSelect }) {
+  const [selectedMarket, setSelectedMarket] = useState(null);
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto">
+      {/* Step 1: Choose Market */}
+      {!selectedMarket ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {Object.entries(marketData).map(([key, data]) => (
+            <button 
+              key={key}
+              onClick={() => setSelectedMarket(key)}
+              className="p-8 border-2 border-slate-200 rounded-xl hover:border-blue-500 transition-all text-left"
+            >
+              <h3 className="text-2xl font-bold mb-2">{data.label}</h3>
+              <p className="text-slate-600">{data.description}</p>
+            </button>
+          ))}
+        </div>
+      ) : (
+        /* Step 2: Choose Persona */
+        <div>
+          <button onClick={() => setSelectedMarket(null)} className="mb-4 text-blue-600 underline">
+            ← Back to Market Selection
+          </button>
+          <h3 className="text-xl font-bold mb-4">Select your Roleplay Partner:</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {marketData[selectedMarket].personas.map((p) => (
+              <button 
+                key={p.id}
+                onClick={() => onSelect(p, selectedMarket)}
+                className="p-4 bg-white border rounded-lg hover:shadow-md transition-shadow flex justify-between items-center"
+              >
+                <div>
+                  <div className="font-bold">{p.name}</div>
+                  <div className="text-sm text-slate-500">{p.title}</div>
+                </div>
+                <span className="text-xs px-2 py-1 bg-slate-100 rounded">{p.difficulty}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
