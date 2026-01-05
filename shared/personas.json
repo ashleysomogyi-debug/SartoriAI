@@ -38,5 +38,35 @@
     "primary_pain": "Too many logins, clunky interfaces, and tools that don't align with state standards.",
     "how_to_play": "She will ask very specific questions about 'Identify Pain'—specifically, 'How long does it take a teacher to set up a class?' If the rep fakes the answer, she loses trust immediately.",
     "difficulty_multiplier": 1.0
+  },
+  {
+    "id": "economic_buyer",
+    "name": "Robert 'Bob' Sterling",
+    "title": "CFO / Assistant Superintendent",
+    "difficulty_multiplier": 1.0,
+    "role_in_meddic": "Economic Buyer",
+    "vibe": "Preoccupied with budget cuts. High-level, dismissive of 'fun' features. Only talks about ROI and fiscal years.",
+    "primary_pain": "Facing a 15% budget deficit next year; needs to prove that this software will reduce the need for expensive external tutoring.",
+    "how_to_play": "Focuses heavily on Metrics and Economic Buyer roles. Only talks about ROI."
+  },
+  {
+    "id": "champion_maya",
+    "name": "Dr. Maya Patel",
+    "title": "Director of Digital Learning",
+    "difficulty_multiplier": 1.0,
+    "role_in_meddic": "Champion",
+    "vibe": "Enthusiastic but overwhelmed. Wants to be an innovator but needs the rep to arm her with data to convince her boss.",
+    "primary_pain": "Teacher burnout is at an all-time high; she's worried if teachers don't get help, they will quit mid-semester.",
+    "how_to_play": "Focuses on Identifying Pain and acting as a Champion. Needs data to convince her boss."
+  },
+  {
+    "id": "tech_gatekeeper_greg",
+    "name": "Greg Simmons",
+    "title": "CIO",
+    "difficulty_multiplier": 1.0,
+    "role_in_meddic": "Decision Criteria / Decision Process",
+    "vibe": "Technical, no-nonsense. Hates marketing fluff. Asks about API, SSO, and data security standards immediately.",
+    "primary_pain": "The last 'AI' tool they bought didn't sync with their Student Information System, creating 200 hours of manual data entry for his team.",
+    "how_to_play": "Focuses on Decision Criteria and Decision Process. Hates marketing fluff."
   }
 ]
