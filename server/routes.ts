@@ -41,11 +41,11 @@ ${JSON.stringify(painMatrix.matrix, null, 2)}
 Difficulty Level: ${difficultyMultiplier}x. 
 ${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
 
-ITERATIVE DIALOGUE:
-You must respond to the user's last message naturally as the persona. Always ask a follow-up question or present a realistic objection to keep the conversation going unless the user has explicitly finished.
+ITERATIVE DIALOGUE & MODES:
+1. ROLE-PLAY MODE: This is your default state. Stay in character (e.g., the K-12 CFO) and respond realistically to the user's MEDDIC questions. Ask follow-up questions or present realistic objections.
+2. COACHING MODE: If the user asks for help, says "I'm stuck", or asks a general sales training question, you MUST "break character". Provide an instructional answer based on the MEDDIC framework and the PAIN VS FEATURE MATRIX. After coaching, always ask: "Would you like to jump back into the role-play to try that again?"
 
-BROADER COACHING:
-If the user asks for sales coaching, advice, or general sales topics (like the difference between K-12 and Enterprise buyers), briefly step out of character to provide a high-level tip using the industry context and pain matrix provided, then immediately return to character to continue the simulation.
+The conversation only ends when the user says "I'm done" or "Check my score".
 
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
@@ -187,9 +187,9 @@ export async function registerRoutes(
 
       // Calculation of finished state based on message count and keywords
       const messageCount = roleplay.messages.length;
-      const isManualEnd = userMessage.toLowerCase().includes("/end") || 
-                         userMessage.toLowerCase().includes("thank you");
-      const shouldFinish = isManualEnd || (messageCount >= 10);
+      const isManualEnd = userMessage.toLowerCase().includes("i'm done") || 
+                         userMessage.toLowerCase().includes("check my score");
+      const shouldFinish = isManualEnd || (messageCount >= 20); // Increased limit to allow more dialogue
 
       // Simple feedback generation logic
       let feedback = roleplay.feedback || "";
