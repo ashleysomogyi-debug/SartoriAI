@@ -155,17 +155,25 @@ export async function registerRoutes(
       if (parsed.is_finished || userMessage.toLowerCase().includes("/end")) {
         const missing = Object.entries(newMeddic)
           .filter(([_, val]) => !val)
-          .map(([key, _]) => key.replace("_", " "));
+          .map(([key, _]) => key);
         
-        feedback = `Audit Complete. You covered ${completedCount} out of ${totalCount} MEDDIC areas. `;
-        if (missing.length > 0) {
-          feedback += `Focus on identifying these next time: ${missing.join(", ")}. `;
-          if (missing.includes("economic buyer")) {
-            feedback += "Pro tip: In EdTech, the Superintendent or CFO usually signs the check. Don't forget to ask about Title I funding!";
-          }
-          if (missing.includes("metrics")) {
-            feedback += " Remember to ask about specific test scores or teacher retention rates.";
-          }
+        feedback = `Audit Complete. You covered ${completedCount} out of 6 MEDDIC areas. `;
+        
+        const advice: string[] = [];
+        if (missing.includes("metrics")) {
+          advice.push("In EdTech, if you don't talk about student outcomes or teacher time-savings, the CFO sees you as a 'nice-to-have' luxury, not a necessity.");
+        }
+        if (missing.includes("decision_process")) {
+          advice.push("You didn't ask about the School Board meeting schedule. Most large EdTech deals die because they miss the June budget deadline.");
+        }
+        if (missing.includes("economic_buyer")) {
+          advice.push("You're talking to the Director of Tech, but the Superintendent holds the Title I funds. You need to ask how to get in front of them.");
+        }
+        
+        if (advice.length > 0) {
+          feedback += advice.join(" ");
+        } else if (missing.length > 0) {
+          feedback += `Focus on identifying these next time: ${missing.map(m => m.replace("_", " ")).join(", ")}.`;
         } else {
           feedback += "Great job! You fully qualified the deal according to the MEDDIC framework.";
         }
