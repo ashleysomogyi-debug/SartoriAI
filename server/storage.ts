@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { roleplays, type Roleplay, type InsertRoleplay } from "@shared/schema";
+import { roleplays, users, type Roleplay, type InsertRoleplay, type User, type InsertUser } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -7,6 +7,12 @@ export interface IStorage {
   getRoleplays(): Promise<Roleplay[]>;
   getRoleplay(id: number): Promise<Roleplay | undefined>;
   updateRoleplay(id: number, updates: Partial<Roleplay>): Promise<Roleplay>;
+  
+  // User methods
+  createUser(user: any): Promise<User>;
+  getUsers(): Promise<User[]>;
+  getUser(id: number): Promise<User | undefined>;
+  updateUser(id: number, updates: Partial<User>): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -28,6 +34,33 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db.update(roleplays)
       .set(updates)
       .where(eq(roleplays.id, id))
+      .returning();
+    return updated;
+  }
+
+  // User methods
+  async createUser(insertUser: any): Promise<User> {
+    const [user] = await db.insert(users).values({
+      ...insertUser,
+      diagnosticCompleted: true,
+      diagnosticScore: insertUser.diagnosticScore || 0,
+    }).returning();
+    return user;
+  }
+
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    const [updated] = await db.update(users)
+      .set(updates)
+      .where(eq(users.id, id))
       .returning();
     return updated;
   }

@@ -245,6 +245,48 @@ export async function registerRoutes(
     }
   });
 
+  // User API routes
+  app.post("/api/users", async (req, res) => {
+    const { name, baselineLevel, preferredTrack, diagnosticScore } = req.body;
+    
+    // Basic validation
+    if (!name || typeof name !== "string") {
+      return res.status(400).json({ message: "Name is required" });
+    }
+    if (!["novice", "intermediate", "advanced"].includes(baselineLevel)) {
+      return res.status(400).json({ message: "Invalid baseline level" });
+    }
+    if (!["k12", "enterprise"].includes(preferredTrack)) {
+      return res.status(400).json({ message: "Invalid track" });
+    }
+    
+    const user = await storage.createUser({
+      name,
+      baselineLevel,
+      preferredTrack,
+      diagnosticScore: diagnosticScore || 0,
+    });
+    res.status(201).json(user);
+  });
+
+  app.get("/api/users", async (req, res) => {
+    const list = await storage.getUsers();
+    res.json(list);
+  });
+
+  app.get("/api/users/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    const user = await storage.getUser(id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  });
+
+  app.patch("/api/users/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    const user = await storage.updateUser(id, req.body);
+    res.json(user);
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {

@@ -1,8 +1,8 @@
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles } from "lucide-react";
-import { useLocation } from "wouter";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3 } from "lucide-react";
+import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import {
@@ -61,6 +61,22 @@ export default function Dashboard() {
       <div className="p-6 md:p-8 lg:p-12 space-y-12 max-w-6xl mx-auto">
         
         {/* Hero / Welcome */}
+        {/* Quick Links */}
+        <div className="flex gap-4 flex-wrap">
+          <Link href="/diagnostic">
+            <Button variant="outline" className="gap-2" data-testid="link-diagnostic">
+              <ClipboardCheck className="w-4 h-4" />
+              Take Sales IQ Diagnostic
+            </Button>
+          </Link>
+          <Link href="/manager">
+            <Button variant="outline" className="gap-2" data-testid="link-manager">
+              <BarChart3 className="w-4 h-4" />
+              Manager Dashboard
+            </Button>
+          </Link>
+        </div>
+
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div className="space-y-2">
             <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 tracking-tight">

@@ -6,11 +6,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import RoleplayPage from "@/pages/roleplay";
+import DiagnosticPage from "@/pages/diagnostic";
+import ManagerDashboard from "@/pages/manager-dashboard";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/diagnostic" component={DiagnosticPage} />
+      <Route path="/manager" component={ManagerDashboard} />
       <Route path="/roleplay/:id" component={RoleplayPage} />
       <Route component={NotFound} />
     </Switch>

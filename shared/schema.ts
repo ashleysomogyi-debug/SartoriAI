@@ -2,6 +2,28 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Users table for tracking baseline and progress
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().default("Sales Rep"),
+  email: text("email"),
+  baselineLevel: text("baseline_level").notNull().default("novice"), // novice, intermediate, advanced
+  preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
+  diagnosticScore: integer("diagnostic_score").default(0),
+  diagnosticCompleted: boolean("diagnostic_completed").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({ 
+  id: true, 
+  createdAt: true,
+  diagnosticCompleted: true,
+  diagnosticScore: true,
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
 export const roleplays = pgTable("roleplays", {
   id: serial("id").primaryKey(),
   // For this MVP we might skip strict user auth if not fully set up, but let's assume a default user or simple ID
@@ -39,6 +61,7 @@ export const roleplays = pgTable("roleplays", {
   createdAt: timestamp("created_at").defaultNow(),
   track: text("track").notNull().default("k12"),
   userBaseline: text("user_baseline").notNull().default("intermediate"),
+  userId: integer("user_id"),
 });
 
 export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 

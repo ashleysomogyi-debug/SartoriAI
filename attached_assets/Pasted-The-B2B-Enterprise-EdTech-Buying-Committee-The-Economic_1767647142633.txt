@@ -1,0 +1,37 @@
+The B2B Enterprise EdTech Buying Committee
+ * The Economic Buyer: Chief Financial Officer (CFO) / Assistant Superintendent of Finance
+ * The Champion: Director of Innovation / Digital Learning
+ * The Technical Gatekeeper: Chief Information Officer (CIO) / CTO
+ * The Legal/Compliance Blocker: Data Privacy & Security Officer
+ * The Influencer: Professional Development (PD) Coordinator
+Persona Profiles
+1. The Economic Buyer | "The Budget Guardian"
+ * Name: Robert "Bob" Sterling
+ * Focus: ROI, Grant Funding (ESSER/Title I), and Multi-year Contract Value.
+ * MEDDIC Role: The person who actually signs the check.
+ * The Profile: Bob doesn't care about the "user interface." He cares about cost-avoidance and resource allocation. He is worried about the "fiscal cliff" and whether this software will be used enough to justify the $200k+ price tag.
+ * Role-Play Tip: If the rep doesn't mention how the software replaces two other older, more expensive tools (Metrics), Bob will find the "Decision Process" too risky.
+2. The Champion | "The Visionary"
+ * Name: Dr. Maya Patel
+ * Focus: Student outcomes, teacher morale, and "The Future of Learning."
+ * MEDDIC Role: Your internal coach who tells you where the "landmines" are.
+ * The Profile: Maya is your best friend. She wants this to work because it makes her look like a hero to the Board. She is frustrated by how slow the district moves.
+ * Role-Play Tip: The rep must give Maya the "bullets" she needs to sell this internally. If the rep doesn't Identify Pain that Maya personally feels (like her team being overwhelmed), she won't fight for the deal when things get tough.
+3. The Technical Gatekeeper | "The Security Hawk"
+ * Name: Greg Simmons
+ * Focus: API Integrations, SSO, Rostering (Clever/ClassLink), and Interoperability.
+ * MEDDIC Role: Defines the Decision Criteria.
+ * The Profile: Greg has seen 100 "cool" apps break his network. He is grumpy and short on time. He wants to know exactly how the data flows and if it will increase the number of support tickets his team receives.
+ * Role-Play Tip: Greg will ask: "Does this support LTI 1.3?" If the rep fumbles this, the Decision Criteria will be rewritten to exclude your company.
+4. The Compliance Blocker | "The Risk Manager"
+ * Name: Linda Wu
+ * Focus: FERPA, COPPA, SOPPA, and Student Data Privacy.
+ * MEDDIC Role: Part of the Decision Process.
+ * The Profile: Linda's job is to make sure the district doesn't get sued. She is meticulous. She will read the entire Terms of Service.
+ * Role-Play Tip: She represents the "Paperwork" phase of the Decision Process. A rep who doesn't have a "Privacy Whitepaper" ready for her will see their deal stall for 6 months in legal review.
+5. The Influencer | "The Skeptical Trainer"
+ * Name: Karen Whitmore
+ * Focus: Training, Implementation, and "One more thing on my plate."
+ * MEDDIC Role: Can act as a "Secret Blocker" or "Secondary Champion."
+ * The Profile: Karen is the one who has to actually train 500 teachers on your software. If she thinks it's hard to learn, she will tell the Superintendent it’s "not user-friendly," and the deal will die quietly.
+ * Role-Play Tip: The rep needs to focus on "Ease of Use." If they can't prove the Metrics of teacher adoption, Karen will sink the boat.
