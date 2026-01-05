@@ -19,9 +19,15 @@ interface ChatInterfaceProps {
 
 export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
+  const [isFinished, setIsFinished] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  // Session is only finished when there's a real score (> 0) AND meaningful feedback (not empty string)
-  const isFinished = roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10;
+
+  // Update isFinished when roleplay state indicates session was manually ended
+  useEffect(() => {
+    if (roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10) {
+      setIsFinished(true);
+    }
+  }, [roleplay?.score, roleplay?.feedback]);
 
   // Auto-scroll to bottom
   useEffect(() => {
