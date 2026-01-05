@@ -169,7 +169,7 @@ export default function Dashboard() {
           <Link href="/diagnostic">
             <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground" data-testid="link-diagnostic">
               <ClipboardCheck className="w-4 h-4" />
-              Sales IQ Diagnostic
+              Diagnostic
             </Button>
           </Link>
           <Link href="/manager">

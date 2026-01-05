@@ -15,8 +15,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Award className="w-6 h-6 text-primary" />
         </div>
         <div>
-          <h1 className="text-xl font-bold font-display tracking-tight">Sales Dojo</h1>
-          <p className="text-xs text-slate-400">MEDDIC Training AI</p>
+          <h1 className="text-xl font-bold tracking-tight">Satori AI</h1>
+          <p className="text-xs text-slate-400">Sales Training Platform</p>
         </div>
       </div>
 
