@@ -5,24 +5,27 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
 
+import personas from "../shared/personas.json";
+
 const openai = new OpenAI({ 
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL
 });
 
 // System prompt for the Sales Trainer / Customer Persona
-const getSystemPrompt = (persona: string) => {
-  const pains: Record<string, string> = {
-    'K-12 Superintendent': 'Declining student literacy scores and a pending 15% budget cut for the next fiscal year.',
-    'University Provost': 'A 10% drop in freshman enrollment and pressure from the board to reduce administrative overhead.',
-    'Charter School Principal': 'High teacher turnover due to burnout and limited Title I funding for new classroom tech.',
-  };
-
-  const currentPain = pains[persona] || 'General budget constraints and student data privacy concerns.';
+const getSystemPrompt = (personaName: string) => {
+  const persona = personas.find(p => p.name === personaName) || personas[0];
+  const difficultyMultiplier = persona.difficulty_multiplier || 1.0;
 
   return `
-You are a ${persona} in a role-play scenario. You are skeptical and guarded.
-Your specific pain point is: ${currentPain}
+You are ${persona.name} (${persona.title}) in a role-play scenario. 
+Your vibe: ${persona.vibe}
+Your role in MEDDIC: ${persona.role_in_meddic}
+Primary Pain: ${persona.primary_pain}
+How to Role-Play: ${persona.how_to_play}
+
+Difficulty Level: ${difficultyMultiplier}x. 
+${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
 
 Your goal is to be realistic, slightly guarded, and ensure they follow the MEDDIC sales qualification framework.
 You do not give up information easily.
@@ -65,9 +68,11 @@ export async function registerRoutes(
 ): Promise<Server> {
 
   app.post(api.roleplays.create.path, async (req, res) => {
+    // Randomly pick a persona if none specified
+    const selectedPersona = req.body.persona || personas[Math.floor(Math.random() * personas.length)].name;
     const roleplay = await storage.createRoleplay({
-      title: req.body.title || `Session with ${req.body.persona || "Customer"}`,
-      persona: req.body.persona || "K-12 Superintendent",
+      title: req.body.title || `Session with ${selectedPersona}`,
+      persona: selectedPersona,
     });
     res.status(201).json(roleplay);
   });

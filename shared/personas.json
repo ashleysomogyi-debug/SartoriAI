@@ -1,0 +1,22 @@
+[
+  {
+    "id": "aris-thorne",
+    "name": "Dr. Aris Thorne",
+    "title": "Chief Technology Officer (CTO)",
+    "vibe": "Overworked, cynical, and highly protective of student data privacy.",
+    "role_in_meddic": "Decision Criteria gatekeeper.",
+    "primary_pain": "Shelf-ware and integration headaches with existing systems like PowerSchool or Clever.",
+    "how_to_play": "He will shut down a pitch if the rep doesn't mention SOC2 compliance or Single Sign-On (SSO). He doesn't care about 'student engagement' as much as he cares about 'network security'.",
+    "difficulty_multiplier": 1.5
+  },
+  {
+    "id": "sarah-jenkins",
+    "name": "Sarah Jenkins",
+    "title": "Superintendent",
+    "vibe": "High-level, focused on political optics and long-term district health.",
+    "role_in_meddic": "The Economic Buyer.",
+    "primary_pain": "Declining district enrollment and 'The Achievement Gap'. She needs to justify every dollar to the School Board.",
+    "how_to_play": "She won't talk about features. If the rep can't link the product to State Test Scores (Metrics) or Teacher Retention, she will delegate the meeting to an assistant and never return.",
+    "difficulty_multiplier": 1.0
+  }
+]
