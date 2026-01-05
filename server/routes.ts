@@ -169,9 +169,17 @@ export async function registerRoutes(
         champion: currentMeddic.champion || updates.champion || detectedUpdates.champion || false,
       };
 
-      // Calculate score based on MEDDIC completeness (16.6 pts each)
-      const completedCount = Object.values(newMeddic).filter(Boolean).length;
-      const calculatedScore = Math.min(100, Math.round(completedCount * 16.666));
+      // Dynamic Scoring: Bonus points for curriculum-specific keywords
+      const trackKeywords = (curriculum as any)[track] || curriculum.k12;
+      const allText = (roleplay.messages.map(m => m.content).join(" ") + " " + userMessage).toLowerCase();
+      
+      let bonusScore = 0;
+      const keywords = trackKeywords.metrics.split(", ").concat(trackKeywords.identify_pain.split(", "));
+      keywords.forEach((kw: string) => {
+        if (allText.includes(kw.toLowerCase())) bonusScore += 5;
+      });
+
+      const calculatedScore = Math.min(100, Math.round(completedCount * 15) + bonusScore);
 
       // Calculation of finished state based on message count and keywords
       const messageCount = roleplay.messages.length;
