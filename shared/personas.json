@@ -18,5 +18,25 @@
     "primary_pain": "Declining district enrollment and 'The Achievement Gap'. She needs to justify every dollar to the School Board.",
     "how_to_play": "She won't talk about features. If the rep can't link the product to State Test Scores (Metrics) or Teacher Retention, she will delegate the meeting to an assistant and never return.",
     "difficulty_multiplier": 1.0
+  },
+  {
+    "id": "marcus-chen",
+    "name": "Marcus Chen",
+    "title": "Director of Curriculum & Instruction",
+    "vibe": "Enthusiastic about innovation but wary of 'fad' technology.",
+    "role_in_meddic": "Your likely Champion.",
+    "primary_pain": "Teachers are burnt out. Any new tool needs to be 'low-lift' and high-impact.",
+    "how_to_play": "He wants to see the 'Metrics' of pedagogical success. He is the person who will give you the inside scoop on the 'Decision Process' (e.g., 'The board meets on the 15th, you need your proposal in by Friday').",
+    "difficulty_multiplier": 1.0
+  },
+  {
+    "id": "elena-rodriguez",
+    "name": "Elena Rodriguez",
+    "title": "High School Math Department Head",
+    "vibe": "Pragmatic, protective of her teachers' time, and skeptical of 'corporate' sales pitches.",
+    "role_in_meddic": "An Influencer who can kill the deal if she thinks it makes teachers' lives harder.",
+    "primary_pain": "Too many logins, clunky interfaces, and tools that don't align with state standards.",
+    "how_to_play": "She will ask very specific questions about 'Identify Pain'—specifically, 'How long does it take a teacher to set up a class?' If the rep fakes the answer, she loses trust immediately.",
+    "difficulty_multiplier": 1.0
   }
 ]
