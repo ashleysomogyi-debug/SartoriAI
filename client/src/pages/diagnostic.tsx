@@ -6,7 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { GraduationCap, Building2, Target, AlertTriangle, Rocket, TrendingUp } from "lucide-react";
+import { GraduationCap, Building2, Target, AlertTriangle, Rocket, TrendingUp, Trophy } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 
 type MarketType = "k12" | "enterprise" | null;
@@ -356,7 +356,7 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
             </ResponsiveContainer>
           </div>
 
-          {results.primaryWeakness && (
+          {results.primaryWeakness ? (
             <Card className="border-destructive/50 bg-destructive/5">
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
@@ -368,6 +368,23 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
                     <p className="text-sm text-muted-foreground mt-1">
                       You scored {Math.round(results.primaryWeakness.percentage)}% in this area. 
                       Focus your training on {results.primaryWeakness.label.toLowerCase()} skills to improve your overall sales effectiveness.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="border-green-500/50 bg-green-500/10">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <Trophy className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-semibold text-green-600" data-testid="text-sales-expert">
+                      Sales Expert
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Outstanding! You demonstrated mastery across all MEDDIC categories. 
+                      Continue honing your skills with advanced role-play scenarios.
                     </p>
                   </div>
                 </div>
@@ -404,10 +421,14 @@ function DiagnosticResultsView({ results, onStartTraining }: { results: Diagnost
             data-testid="button-start-training"
           >
             <Rocket className="w-5 h-5" />
-            Start Training on {results.primaryWeakness?.label || "MEDDIC"}
+            {results.primaryWeakness 
+              ? `Start Training on ${results.primaryWeakness.label}` 
+              : "Continue Advanced Training"}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
-            Practice with AI-powered role-play scenarios tailored to your weakness areas
+            {results.primaryWeakness 
+              ? "Practice with AI-powered role-play scenarios tailored to your weakness areas"
+              : "Challenge yourself with advanced AI-powered role-play scenarios"}
           </p>
         </CardFooter>
       </Card>
@@ -470,16 +491,20 @@ export default function DiagnosticPage() {
         percentage: data.maxScore > 0 ? (data.score / data.maxScore) * 100 : 0,
       }));
     
-    const primaryWeakness = categoryScores.length > 0
+    const lowestCategory = categoryScores.length > 0
       ? categoryScores.reduce((min, cs) => cs.percentage < min.percentage ? cs : min)
       : null;
+    
+    // Only set primaryWeakness if the lowest score is below 100%
+    const primaryWeakness = lowestCategory && lowestCategory.percentage < 100 ? lowestCategory : null;
     
     const totalScore = categoryScores.reduce((sum, cs) => sum + cs.score, 0);
     const maxScore = categoryScores.reduce((sum, cs) => sum + cs.maxScore, 0);
     const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
     
     let level: string;
-    if (percentage >= 70) level = "advanced";
+    if (percentage >= 100) level = "expert";
+    else if (percentage >= 70) level = "advanced";
     else if (percentage >= 40) level = "intermediate";
     else level = "novice";
     
