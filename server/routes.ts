@@ -35,8 +35,15 @@ INDUSTRY CONTEXT (${trackInfo.name}):
 - Identify Pain: ${trackInfo.identify_pain}
 - Champion: ${trackInfo.champion}
 
-PAIN VS FEATURE MATRIX (Use this for coaching):
-${JSON.stringify(painMatrix.matrix, null, 2)}
+PAIN VS FEATURE MATRIX & RULES OF ENGAGEMENT:
+${JSON.stringify(painMatrix, null, 2)}
+
+INDUSTRY-SPECIFIC RULES:
+${track === 'k12' ? painMatrix.rules_of_engagement.k12.join('\n') : painMatrix.rules_of_engagement.enterprise.join('\n')}
+
+COACHING PIVOTS:
+If the user asks one of these specific questions, use the associated response:
+${painMatrix.pivots.map((p: any) => `- "${p.query}": ${p.response}`).join('\n')}
 
 Difficulty Level: ${difficultyMultiplier}x. 
 ${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}

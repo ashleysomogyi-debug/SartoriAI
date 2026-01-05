@@ -15,5 +15,31 @@
       "k12_pain": "State compliance audits take months to prepare.",
       "enterprise_pain": "Managers spend hours manually creating CSV reports."
     }
-  ]
+  ],
+  "pivots": [
+    {
+      "query": "How do I find the budget?",
+      "response": "In K-12, the budget is often public. Ask the CFO about 'General Fund' allocations or 'Federal Grant' deadlines."
+    },
+    {
+      "query": "What is the 'Pain' here?",
+      "response": "The Principal is struggling with teacher retention. Link your feature—automated grading—directly to saving teachers time."
+    },
+    {
+      "query": "How do I close?",
+      "response": "Check the 'Decision Process.' Did you ask when the Board meets? If you miss that date, you miss the year."
+    }
+  ],
+  "rules_of_engagement": {
+    "k12": [
+      "The Funding Cycle: Coaching on Title I and ESSER grants.",
+      "The Board Room: How to handle public school board approvals.",
+      "Data Privacy: Navigating FERPA and SOC2 hurdles."
+    ],
+    "enterprise": [
+      "The C-Suite: Navigating the CHRO (Chief HR Officer) and CEO.",
+      "Integration ROI: Proving how the software connects to existing tech stacks like Workday.",
+      "Procurement: Navigating the legal and security gauntlet of large corporations."
+    ]
+  }
 }
