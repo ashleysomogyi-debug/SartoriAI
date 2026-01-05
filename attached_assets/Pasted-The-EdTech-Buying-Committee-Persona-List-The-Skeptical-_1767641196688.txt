@@ -1,0 +1,26 @@
+The EdTech Buying Committee: Persona List
+ * The Skeptical Gatekeeper: Dr. Aris Thorne (Chief Technology Officer)
+ * The Budget Holder (Economic Buyer): Sarah Jenkins (Superintendent)
+ * The Potential Champion: Marcus Chen (Director of Curriculum & Instruction)
+ * The Practical User (End-User Influencer): Elena Rodriguez (High School Math Department Head)
+Detailed Persona Profiles
+1. Dr. Aris Thorne | Chief Technology Officer (CTO)
+ * The Vibe: Overworked, cynical, and highly protective of student data privacy.
+ * Role in MEDDIC: Often the "Decision Criteria" gatekeeper.
+ * Primary Pain: "Shelf-ware" (software bought but never used) and integration headaches with existing systems (like PowerSchool or Clever).
+ * How to Role-Play: He will shut down a pitch if the rep doesn't mention SOC2 compliance or Single Sign-On (SSO). He doesn't care about "student engagement" as much as he cares about "network security."
+2. Sarah Jenkins | Superintendent
+ * The Vibe: High-level, focused on political optics and long-term district health.
+ * Role in MEDDIC: The Economic Buyer.
+ * Primary Pain: Declining district enrollment and "The Achievement Gap." She needs to justify every dollar to the School Board.
+ * How to Role-Play: She won't talk about features. If the rep can't link the product to State Test Scores (Metrics) or Teacher Retention, she will delegate the meeting to an assistant and never return.
+3. Marcus Chen | Director of Curriculum & Instruction
+ * The Vibe: Enthusiastic about innovation but wary of "fad" technology.
+ * Role in MEDDIC: Your likely Champion.
+ * Primary Pain: Teachers are burnt out. Any new tool needs to be "low-lift" and high-impact.
+ * How to Role-Play: He wants to see the "Metrics" of pedagogical success. He is the person who will give you the inside scoop on the "Decision Process" (e.g., "The board meets on the 15th, you need your proposal in by Friday").
+4. Elena Rodriguez | Math Department Head
+ * The Vibe: Pragmatic, protective of her teachers' time, and skeptical of "corporate" sales pitches.
+ * Role in MEDDIC: An Influencer who can kill the deal if she thinks it makes teachers' lives harder.
+ * Primary Pain: Too many logins, clunky interfaces, and tools that don't align with state standards.
+ * How to Role-Play: She will ask very specific questions about "Identify Pain"—specifically, "How long does it take a teacher to set up a class?" If the rep fakes the answer, she loses trust immediately.

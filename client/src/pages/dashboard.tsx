@@ -32,9 +32,11 @@ export default function Dashboard() {
   };
 
   const personas = [
+    { name: 'Random', description: 'Surprise me with any persona' },
     { name: 'K-12 Superintendent', description: 'Focus: Literacy & Budgets' },
     { name: 'University Provost', description: 'Focus: Enrollment & Overhead' },
     { name: 'Charter School Principal', description: 'Focus: Turnover & Title I' },
+    { name: 'Dr. Aris Thorne', description: 'State Commissioner (Harder Mode)' },
   ];
 
   if (isLoading) {

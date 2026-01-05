@@ -1,0 +1,23 @@
+[
+  {
+    "name": "K-12 Superintendent",
+    "pain": "Declining student literacy scores and a pending 15% budget cut for the next fiscal year.",
+    "difficulty": 1.0
+  },
+  {
+    "name": "University Provost",
+    "pain": "A 10% drop in freshman enrollment and pressure from the board to reduce administrative overhead.",
+    "difficulty": 1.0
+  },
+  {
+    "name": "Charter School Principal",
+    "pain": "High teacher turnover due to burnout and limited Title I funding for new classroom tech.",
+    "difficulty": 1.0
+  },
+  {
+    "name": "Dr. Aris Thorne",
+    "role": "State Education Commissioner",
+    "pain": "Extreme bureaucratic inertia and a highly publicized failure of a previous tech initiative that wasted $2M in taxpayer funds.",
+    "difficulty": 1.5
+  }
+]
