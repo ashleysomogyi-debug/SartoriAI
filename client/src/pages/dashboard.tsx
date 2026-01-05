@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap, Target } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -15,6 +15,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 
 type MarketKey = "k12" | "enterprise";
 
@@ -93,6 +94,58 @@ export default function Dashboard() {
       console.error(e);
     }
   };
+
+  // Calculate aggregated MEDDIC skills from all completed sessions (must be before conditional returns)
+  const skillsData = useMemo(() => {
+    if (!roleplays || roleplays.length === 0) {
+      return [
+        { skill: 'Metrics', value: 0, fullMark: 100 },
+        { skill: 'Economic Buyer', value: 0, fullMark: 100 },
+        { skill: 'Decision Criteria', value: 0, fullMark: 100 },
+        { skill: 'Decision Process', value: 0, fullMark: 100 },
+        { skill: 'Identify Pain', value: 0, fullMark: 100 },
+        { skill: 'Champion', value: 0, fullMark: 100 },
+      ];
+    }
+
+    const skillCounts = {
+      metrics: { completed: 0, total: 0 },
+      economic_buyer: { completed: 0, total: 0 },
+      decision_criteria: { completed: 0, total: 0 },
+      decision_process: { completed: 0, total: 0 },
+      identify_pain: { completed: 0, total: 0 },
+      champion: { completed: 0, total: 0 },
+    };
+
+    roleplays.forEach((rp) => {
+      const status = rp.meddicStatus as Record<string, boolean> | null;
+      if (status) {
+        Object.entries(status).forEach(([key, value]) => {
+          if (skillCounts[key as keyof typeof skillCounts]) {
+            skillCounts[key as keyof typeof skillCounts].total += 1;
+            if (value) {
+              skillCounts[key as keyof typeof skillCounts].completed += 1;
+            }
+          }
+        });
+      }
+    });
+
+    const skillLabels: Record<string, string> = {
+      metrics: 'Metrics',
+      economic_buyer: 'Economic Buyer',
+      decision_criteria: 'Decision Criteria',
+      decision_process: 'Decision Process',
+      identify_pain: 'Identify Pain',
+      champion: 'Champion',
+    };
+
+    return Object.entries(skillCounts).map(([key, data]) => ({
+      skill: skillLabels[key],
+      value: data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0,
+      fullMark: 100,
+    }));
+  }, [roleplays]);
 
   if (isLoading) {
     return (
@@ -278,6 +331,69 @@ export default function Dashboard() {
             </motion.div>
           ))}
         </div>
+
+        {/* Skills Spider Diagram */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30">
+              <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">Your MEDDIC Skills</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Based on your conversation outcomes</p>
+            </div>
+          </div>
+          
+          {totalSessions === 0 ? (
+            <div className="text-center py-12 text-slate-400 dark:text-slate-500">
+              <Target className="w-12 h-12 mx-auto mb-3 opacity-30" />
+              <p>Complete roleplay sessions to see your skills develop</p>
+            </div>
+          ) : (
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={skillsData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                  <PolarGrid stroke="hsl(var(--border))" />
+                  <PolarAngleAxis 
+                    dataKey="skill" 
+                    tick={{ fill: "hsl(var(--foreground))", fontSize: 11 }}
+                  />
+                  <PolarRadiusAxis 
+                    angle={30} 
+                    domain={[0, 100]} 
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                  />
+                  <Radar
+                    name="Skills"
+                    dataKey="value"
+                    stroke="hsl(var(--primary))"
+                    fill="hsl(var(--primary))"
+                    fillOpacity={0.3}
+                    strokeWidth={2}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          
+          {totalSessions > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              {skillsData.map((skill) => (
+                <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-slate-600 dark:text-slate-400 truncate">{skill.skill}</span>
+                  <span className={`font-semibold ${skill.value >= 70 ? 'text-green-600 dark:text-green-400' : skill.value >= 40 ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`}>
+                    {skill.value}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.div>
 
         <div className="space-y-6">
           <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-slate-100">Recent Sessions</h2>
