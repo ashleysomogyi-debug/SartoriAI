@@ -39,6 +39,7 @@ const marketData = {
     description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
     icon: Building2,
     personas: [
+      { id: 'enterprise_procurement', name: 'Heidi Brockmeyer', title: 'Head of Procurement', difficulty: 'Easy', description: 'Initial Contact - Uncertain seeker needing guidance' },
       { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed' },
       { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator' },
       { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect' },
