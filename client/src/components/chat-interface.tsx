@@ -167,7 +167,7 @@ function PersonaDossier({
           <div className="space-y-4 py-4 border-y border-border/30">
             <div>
               <h4 className="text-xs uppercase tracking-widest text-primary font-semibold mb-2 flex items-center gap-2">
-                <Target className="w-3 h-3" />
+                <AlertTriangle className="w-3 h-3" />
                 Primary Pain Point
               </h4>
               <p className="text-sm text-foreground leading-relaxed">
@@ -177,7 +177,7 @@ function PersonaDossier({
 
             <div>
               <h4 className="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-2 flex items-center gap-2">
-                <AlertTriangle className="w-3 h-3" />
+                <Check className="w-3 h-3" />
                 How to Succeed
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">
