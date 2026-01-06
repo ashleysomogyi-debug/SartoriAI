@@ -422,35 +422,6 @@ export default function ManagerDashboard() {
           </Card>
         </div>
 
-        {teamMeddicWeaknesses.length > 0 && (
-          <Card className="border-yellow-500/50">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-yellow-500" />
-                <CardTitle className="text-lg">Deal Risk Alerts</CardTitle>
-              </div>
-              <CardDescription>Common weaknesses detected across your team</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {teamMeddicWeaknesses.map((weakness, idx) => (
-                  <div 
-                    key={idx} 
-                    className="flex items-start gap-3 p-3 rounded-md bg-yellow-500/10"
-                    data-testid={`alert-weakness-${idx}`}
-                  >
-                    <AlertTriangle className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm">
-                      <span className="font-medium">Warning:</span> {weakness.percentage}% of your team is failing to address{" "}
-                      <span className="font-semibold">{weakness.category}</span> in the {weakness.scenario}.
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {lowestCategory && (
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
             <CardHeader className="pb-3">
@@ -571,6 +542,35 @@ export default function ManagerDashboard() {
             )}
           </CardContent>
         </Card>
+
+        {teamMeddicWeaknesses.length > 0 && (
+          <Card className="border-yellow-500/50">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                <CardTitle className="text-lg">Deal Risk Alerts</CardTitle>
+              </div>
+              <CardDescription>Common weaknesses detected across your team</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {teamMeddicWeaknesses.map((weakness, idx) => (
+                  <div 
+                    key={idx} 
+                    className="flex items-start gap-3 p-3 rounded-md bg-yellow-500/10"
+                    data-testid={`alert-weakness-${idx}`}
+                  >
+                    <AlertTriangle className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">
+                      <span className="font-medium">Warning:</span> {weakness.percentage}% of your team is failing to address{" "}
+                      <span className="font-semibold">{weakness.category}</span> in the {weakness.scenario}.
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
