@@ -362,7 +362,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="rounded-2xl p-10 text-center"
-                style={{ backgroundColor: '#4900E7' }}
+                style={{ backgroundColor: '#3D7B8D' }}
               >
                 <h2 className="text-2xl md:text-3xl heading-display mb-6 text-white">
                   Ready to Level Up Your Sales Game?
@@ -373,7 +373,7 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-2xl bg-white text-[#4900E7] hover:bg-white/90"
+                  className="px-10 py-7 text-lg rounded-2xl bg-white text-[#3D7B8D] hover:bg-white/90"
                   data-testid="button-start-diagnostic-2"
                 >
                   Take the Free Diagnostic
