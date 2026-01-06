@@ -154,40 +154,45 @@ export default function LandingPage() {
 
   if (step === "hero") {
     return (
-      <div className="min-h-screen bg-background">
-        <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-          <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10">
+      <div className="min-h-screen bg-background relative">
+        {/* Fluid Gradient Background */}
+        <div className="fluid-gradient-bg" />
+        
+        <header className="glass-panel sticky top-0 z-50 mx-4 mt-4 rounded-2xl">
+          <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-primary/15 glow-primary">
                 <Target className="w-5 h-5 text-primary" />
               </div>
-              <span className="font-semibold text-lg">SartoriAI</span>
+              <span className="heading-display text-xl">SartoriAI</span>
             </div>
-            <Button variant="outline" onClick={() => setLocation("/dashboard")} data-testid="button-login">
+            <Button variant="outline" onClick={() => setLocation("/dashboard")} className="rounded-xl" data-testid="button-login">
               Log In
             </Button>
           </div>
         </header>
 
-        <main>
+        <main className="relative z-10">
+          {/* Hero Section */}
           <section className="py-24 md:py-32 px-6">
             <div className="max-w-4xl mx-auto text-center">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.6 }}
               >
-                <h1 className="text-4xl md:text-6xl font-semibold tracking-tight mb-6">
+                <p className="heading-wide text-primary mb-6">AI-POWERED SALES TRAINING</p>
+                <h1 className="text-4xl md:text-6xl heading-display mb-6">
                   Is Your EdTech Sales Team{" "}
-                  <span className="text-primary">MEDDIC-Ready?</span>
+                  <span className="text-gradient">MEDDIC-Ready?</span>
                 </h1>
                 <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-                  Take the 2-minute Sales IQ test to identify gaps in your K-12 or Enterprise B2B strategy. Get a personalized coaching report instantly.
+                  Take the 2-minute Sales IQ test to identify gaps in your K-12 or Enterprise B2B strategy.
                 </p>
                 <Button
                   size="lg"
                   onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25 transition-all duration-200"
+                  className="px-10 py-7 text-lg rounded-2xl glow-primary transition-all duration-300"
                   data-testid="button-start-diagnostic"
                 >
                   Start Free Diagnostic
@@ -200,214 +205,192 @@ export default function LandingPage() {
             </div>
           </section>
 
-          {/* Product Showcase Section */}
-          <section className="py-20 px-6 overflow-hidden">
+          {/* Bento Grid Section */}
+          <section className="py-16 px-6">
             <div className="max-w-6xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-center mb-16"
-              >
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
-                  Train Anywhere, Anytime
-                </h2>
-                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Practice your MEDDIC skills on any device. Our AI coaching adapts to how you work.
-                </p>
-              </motion.div>
-
-              <div className="grid md:grid-cols-2 gap-12 items-center">
-                {/* Laptop Mockup */}
+              <div className="bento-grid">
+                {/* Product Showcase - Laptop */}
                 <motion.div
-                  initial={{ opacity: 0, x: -40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6, delay: 0.1 }}
-                  className="relative"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="bento-span-8 bento-item overflow-hidden"
                 >
-                  <div className="relative rounded-2xl overflow-hidden shadow-soft-lg">
-                    <img 
-                      src={laptopMockup} 
-                      alt="SartoriAI dashboard on laptop" 
-                      className="w-full h-auto"
-                      data-testid="img-laptop-mockup"
-                    />
-                  </div>
-                  <div className="mt-6 text-center">
-                    <h3 className="text-xl font-semibold mb-2">Full Dashboard Experience</h3>
-                    <p className="text-muted-foreground">
-                      Track progress, review lessons, and analyze your MEDDIC performance
+                  <div className="flex flex-col h-full">
+                    <div className="heading-wide text-primary mb-3">DASHBOARD</div>
+                    <h3 className="text-2xl heading-display mb-4">Full Performance Analytics</h3>
+                    <p className="text-muted-foreground mb-6">
+                      Track progress, review lessons, and analyze your MEDDIC performance in real-time.
                     </p>
+                    <div className="rounded-2xl overflow-hidden mt-auto">
+                      <img 
+                        src={laptopMockup} 
+                        alt="SartoriAI dashboard on laptop" 
+                        className="w-full h-auto"
+                        data-testid="img-laptop-mockup"
+                      />
+                    </div>
                   </div>
                 </motion.div>
 
-                {/* iPhone Mockup */}
+                {/* Mobile */}
                 <motion.div
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                  className="relative flex justify-center"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="bento-span-4 bento-item overflow-hidden"
                 >
-                  <div className="relative max-w-xs">
-                    <div className="rounded-3xl overflow-hidden shadow-soft-lg">
+                  <div className="flex flex-col h-full">
+                    <div className="heading-wide text-accent mb-3">MOBILE</div>
+                    <h3 className="text-xl heading-display mb-4">Practice On-the-Go</h3>
+                    <p className="text-muted-foreground text-sm mb-4">
+                      AI roleplay sessions that fit in your pocket.
+                    </p>
+                    <div className="rounded-2xl overflow-hidden mt-auto flex justify-center">
                       <img 
                         src={iphoneMockup} 
                         alt="SartoriAI roleplay on iPhone" 
-                        className="w-full h-auto"
+                        className="w-48 h-auto"
                         data-testid="img-iphone-mockup"
                       />
                     </div>
-                    <div className="mt-6 text-center">
-                      <h3 className="text-xl font-semibold mb-2">Practice On-the-Go</h3>
-                      <p className="text-muted-foreground">
-                        AI roleplay sessions that fit in your pocket
-                      </p>
-                    </div>
                   </div>
                 </motion.div>
-              </div>
-            </div>
-          </section>
 
-          <section className="py-20 px-6 bg-muted/30">
-            <div className="max-w-5xl mx-auto">
-              <h2 className="text-2xl md:text-3xl font-semibold text-center mb-12">
-                What You'll Discover
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6">
+                {/* Feature Cards */}
                 {[
-                  { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement" },
-                  { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style" },
-                  { icon: TrendingUp, title: "Personalized Plan", description: "Get actionable recommendations to close more deals" },
+                  { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement", span: "bento-span-4" },
+                  { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style", span: "bento-span-4" },
+                  { icon: TrendingUp, title: "Personalized Plan", description: "Get actionable recommendations to close more deals", span: "bento-span-4" },
                 ].map((feature, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
+                    transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
+                    className={`${feature.span} bento-item`}
                   >
-                    <Card className="h-full border-border/50 shadow-soft">
-                      <CardContent className="p-8 text-center">
-                        <div className="inline-flex p-4 rounded-2xl bg-primary/10 mb-4">
-                          <feature.icon className="w-7 h-7 text-primary" />
-                        </div>
-                        <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-                        <p className="text-muted-foreground">{feature.description}</p>
-                      </CardContent>
-                    </Card>
+                    <div className="p-3 rounded-xl bg-primary/10 w-fit mb-4">
+                      <feature.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-lg heading-display mb-2">{feature.title}</h3>
+                    <p className="text-muted-foreground text-sm">{feature.description}</p>
                   </motion.div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* Our Mission Section */}
-          <section className="py-24 px-6">
-            <div className="max-w-5xl mx-auto">
+          {/* Our Mission Section - Bento Style */}
+          <section className="py-16 px-6">
+            <div className="max-w-6xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="text-center mb-16"
+                className="text-center mb-12"
               >
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
+                <p className="heading-wide text-accent mb-4">WHY WE EXIST</p>
+                <h2 className="text-3xl md:text-4xl heading-display mb-4">
                   Our Mission
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  We believe every sales professional deserves world-class training. Here's what drives us.
+                  We believe every sales professional deserves world-class training.
                 </p>
               </motion.div>
 
-              <div className="grid md:grid-cols-3 gap-8">
+              <div className="bento-grid">
                 {/* What We Do */}
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
+                  className="bento-span-6 bento-item"
                 >
-                  <Card className="h-full border-border/50 shadow-soft">
-                    <CardContent className="p-8">
-                      <div className="p-3 rounded-xl bg-blue-100 dark:bg-blue-900/30 w-fit mb-6">
-                        <Rocket className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold mb-4">What We Do</h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        We build AI-powered sales training that transforms how EdTech teams master complex B2B selling. 
-                        Through realistic roleplay simulations with AI personas, we help reps practice discovery, 
-                        qualification, and objection handling in a safe environment where mistakes become lessons, not lost deals.
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="p-3 rounded-xl bg-primary/10 w-fit mb-5">
+                    <Rocket className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="text-xl heading-display mb-4">What We Do</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We build AI-powered sales training that transforms how EdTech teams master complex B2B selling. 
+                    Through realistic roleplay simulations with AI personas, we help reps practice discovery, 
+                    qualification, and objection handling in a safe environment where mistakes become lessons, not lost deals.
+                  </p>
                 </motion.div>
 
                 {/* The Company We're Building */}
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
+                  className="bento-span-6 bento-item"
                 >
-                  <Card className="h-full border-border/50 shadow-soft">
-                    <CardContent className="p-8">
-                      <div className="p-3 rounded-xl bg-purple-100 dark:bg-purple-900/30 w-fit mb-6">
-                        <Building2 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold mb-4">The Company We're Building</h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        We're creating the definitive sales training platform for education technology. 
-                        A place where ambitious sales professionals come to sharpen their craft, 
-                        where AI meets proven methodology, and where the best reps become even better. 
-                        We're building for the long term, with craft and intention.
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="p-3 rounded-xl bg-accent/10 w-fit mb-5">
+                    <Building2 className="w-6 h-6 text-accent" />
+                  </div>
+                  <h3 className="text-xl heading-display mb-4">The Company We're Building</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We're creating the definitive sales training platform for education technology. 
+                    A place where ambitious sales professionals come to sharpen their craft, 
+                    where AI meets proven methodology, and where the best reps become even better.
+                  </p>
                 </motion.div>
 
                 {/* What We're Obsessed With */}
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
+                  className="bento-span-12 bento-item"
                 >
-                  <Card className="h-full border-border/50 shadow-soft">
-                    <CardContent className="p-8">
-                      <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30 w-fit mb-6">
-                        <Heart className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold mb-4">What We're Obsessed With</h3>
-                      <p className="text-muted-foreground leading-relaxed">
+                  <div className="flex flex-col md:flex-row gap-6 items-start">
+                    <div className="p-3 rounded-xl bg-primary/10 w-fit">
+                      <Heart className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl heading-display mb-4">What We're Obsessed With</h3>
+                      <p className="text-muted-foreground leading-relaxed max-w-3xl">
                         Authentic practice that transfers to real conversations. The nuance of K-12 district politics 
                         and enterprise procurement cycles. Helping reps feel confident walking into any meeting. 
                         Measurable skill development, not just completion rates. Making MEDDIC mastery accessible to everyone.
                       </p>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               </div>
             </div>
           </section>
 
-          <section className="py-20 px-6 bg-muted/30">
-            <div className="max-w-3xl mx-auto text-center">
-              <h2 className="text-2xl md:text-3xl font-semibold mb-6">
-                Ready to Level Up Your Sales Game?
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC mastery.
-              </p>
-              <Button
-                size="lg"
-                onClick={handleStartQuiz}
-                className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25"
-                data-testid="button-start-diagnostic-2"
+          {/* CTA Section */}
+          <section className="py-20 px-6">
+            <div className="max-w-3xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="glass-card p-10 text-center glow-primary"
               >
-                Take the Free Diagnostic
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
+                <h2 className="text-2xl md:text-3xl heading-display mb-6">
+                  Ready to Level Up Your Sales Game?
+                </h2>
+                <p className="text-lg text-muted-foreground mb-8">
+                  Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC mastery.
+                </p>
+                <Button
+                  size="lg"
+                  onClick={handleStartQuiz}
+                  className="px-10 py-7 text-lg rounded-2xl glow-primary"
+                  data-testid="button-start-diagnostic-2"
+                >
+                  Take the Free Diagnostic
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </motion.div>
             </div>
           </section>
         </main>
 
-        <footer className="border-t border-border/50 py-8 px-6">
+        <footer className="glass-panel mx-4 mb-4 rounded-2xl py-6 px-6">
           <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
             SartoriAI - AI-Powered Sales Training Platform
           </div>
