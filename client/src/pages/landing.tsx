@@ -307,13 +307,13 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="glass-card p-6"
+                  className="rounded-2xl p-6 bg-black"
                 >
-                  <div className="p-3 rounded-xl bg-primary/10 w-fit mb-5">
-                    <Rocket className="w-6 h-6 text-primary" />
+                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
+                    <Rocket className="w-6 h-6 text-teal-400" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3">What We Do</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
+                  <h3 className="text-lg heading-display mb-3 text-white">What We Do</h3>
+                  <p className="text-white/70 text-sm leading-relaxed">
                     We build AI-powered sales training that transforms how EdTech teams master complex B2B selling through realistic roleplay simulations.
                   </p>
                 </motion.div>
@@ -323,13 +323,13 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="glass-card p-6"
+                  className="rounded-2xl p-6 bg-black"
                 >
-                  <div className="p-3 rounded-xl bg-accent/10 w-fit mb-5">
-                    <Building2 className="w-6 h-6 text-accent" />
+                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
+                    <Building2 className="w-6 h-6 text-violet-400" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3">The Company We're Building</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
+                  <h3 className="text-lg heading-display mb-3 text-white">The Company We're Building</h3>
+                  <p className="text-white/70 text-sm leading-relaxed">
                     The definitive sales training platform for education technology where AI meets proven methodology.
                   </p>
                 </motion.div>
@@ -339,13 +339,13 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="glass-card p-6"
+                  className="rounded-2xl p-6 bg-black"
                 >
-                  <div className="p-3 rounded-xl bg-primary/10 w-fit mb-5">
-                    <Heart className="w-6 h-6 text-primary" />
+                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
+                    <Heart className="w-6 h-6 text-rose-400" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3">What We're Obsessed With</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
+                  <h3 className="text-lg heading-display mb-3 text-white">What We're Obsessed With</h3>
+                  <p className="text-white/70 text-sm leading-relaxed">
                     Authentic practice that transfers to real conversations. Measurable skill development, not just completion rates.
                   </p>
                 </motion.div>
