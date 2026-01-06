@@ -91,14 +91,14 @@ const getLetterColor = (letter: string) => {
   return meddicColors[letter] || "bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400";
 };
 
-const getEnterpriseCoursesArray = (): Course[] => {
-  const enterpriseData = curriculum.enterprise as { courses?: Record<string, Course> };
-  if (!enterpriseData.courses) return [];
-  return courseOrder.map(key => enterpriseData.courses![key]).filter(Boolean);
+const getCoursesArray = (track: TrackKey): Course[] => {
+  const trackData = curriculum[track] as { courses?: Record<string, Course> };
+  if (!trackData.courses) return [];
+  return courseOrder.map(key => trackData.courses![key]).filter(Boolean);
 };
 
-const getEnterpriseLessons = (): Lesson[] => {
-  const courses = getEnterpriseCoursesArray();
+const getAllLessons = (track: TrackKey): Lesson[] => {
+  const courses = getCoursesArray(track);
   return courses.flatMap(course => course.lessons);
 };
 
@@ -109,20 +109,14 @@ export default function LessonsPage() {
   const [, setLocation] = useLocation();
   const createMutation = useCreateRoleplay();
   
-  const isK12 = selectedTrack === "k12";
-  const k12Lessons = curriculum.k12.lessons as Lesson[];
-  const enterpriseCourses = getEnterpriseCoursesArray();
-  const enterpriseLessons = getEnterpriseLessons();
+  const courses = getCoursesArray(selectedTrack);
+  const allLessons = getAllLessons(selectedTrack);
   
-  const currentLessons = isK12 ? k12Lessons : (
-    selectedCourseIndex !== null ? enterpriseCourses[selectedCourseIndex].lessons : []
-  );
-  const totalLessons = isK12 ? k12Lessons.length : (
-    selectedCourseIndex !== null ? enterpriseCourses[selectedCourseIndex].lessons.length : 0
-  );
+  const currentLessons = selectedCourseIndex !== null ? courses[selectedCourseIndex].lessons : [];
+  const totalLessons = selectedCourseIndex !== null ? courses[selectedCourseIndex].lessons.length : 0;
   
   const selectedLesson = selectedLessonIndex !== null ? currentLessons[selectedLessonIndex] : null;
-  const selectedCourse = selectedCourseIndex !== null ? enterpriseCourses[selectedCourseIndex] : null;
+  const selectedCourse = selectedCourseIndex !== null ? courses[selectedCourseIndex] : null;
 
   const handleNextLesson = () => {
     if (selectedLessonIndex !== null && selectedLessonIndex < currentLessons.length - 1) {
@@ -137,18 +131,16 @@ export default function LessonsPage() {
   };
 
   const handleBackToList = () => {
-    if (!isK12 && selectedLessonIndex !== null) {
+    if (selectedLessonIndex !== null) {
       setSelectedLessonIndex(null);
-    } else if (!isK12 && selectedCourseIndex !== null) {
+    } else if (selectedCourseIndex !== null) {
       setSelectedCourseIndex(null);
-      setSelectedLessonIndex(null);
-    } else {
       setSelectedLessonIndex(null);
     }
   };
 
   const getCurrentCourseKey = (): string | undefined => {
-    if (isK12 || selectedCourseIndex === null) return undefined;
+    if (selectedCourseIndex === null) return undefined;
     return courseOrder[selectedCourseIndex];
   };
 
@@ -169,45 +161,9 @@ export default function LessonsPage() {
     }
   };
 
-  const renderK12LessonList = () => (
+  const renderCourseList = () => (
     <motion.div
-      key="k12-lesson-list"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="grid gap-4"
-    >
-      {k12Lessons.map((lesson, index) => (
-        <Card 
-          key={lesson.id}
-          className="cursor-pointer hover-elevate transition-all"
-          onClick={() => setSelectedLessonIndex(index)}
-          data-testid={`card-lesson-${index}`}
-        >
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <Badge className={`${getLetterColor(lesson.letter)} text-lg font-bold px-3 py-1`}>
-                  {lesson.letter}
-                </Badge>
-                <div>
-                  <h3 className="text-lg font-semibold">{lesson.title}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Lesson {index + 1} of {k12Lessons.length}
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </motion.div>
-  );
-
-  const renderEnterpriseCourseList = () => (
-    <motion.div
-      key="enterprise-course-list"
+      key="course-list"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
@@ -215,12 +171,12 @@ export default function LessonsPage() {
     >
       <div className="bg-muted/50 rounded-lg p-4 mb-6">
         <p className="text-sm text-muted-foreground">
-          The Enterprise track contains 6 comprehensive courses with {enterpriseLessons.length} total lessons. 
+          The {selectedTrack === "k12" ? "K-12" : "Enterprise"} track contains 6 comprehensive courses with {allLessons.length} total lessons. 
           Select a course to begin.
         </p>
       </div>
       <div className="grid gap-4">
-        {enterpriseCourses.map((course, index) => {
+        {courses.map((course, index) => {
           const letter = course.lessons[0]?.letter || "M";
           return (
             <Card 
@@ -252,13 +208,13 @@ export default function LessonsPage() {
     </motion.div>
   );
 
-  const renderEnterpriseCourseLessons = () => {
+  const renderCourseLessons = () => {
     if (!selectedCourse) return null;
     const letter = selectedCourse.lessons[0]?.letter || "M";
     
     return (
       <motion.div
-        key="enterprise-course-lessons"
+        key="course-lessons"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -20 }}
@@ -336,7 +292,7 @@ export default function LessonsPage() {
           data-testid="button-back-to-lessons"
         >
           <ChevronLeft className="w-4 h-4" />
-          {isK12 ? "Back to Lessons" : "Back to Course"}
+          Back to Course
         </Button>
 
         <div className="flex items-center gap-4 flex-wrap">
@@ -347,7 +303,7 @@ export default function LessonsPage() {
             <h2 className="text-2xl md:text-3xl font-semibold">{selectedLesson.title}</h2>
             <p className="text-muted-foreground">
               Lesson {(selectedLessonIndex ?? 0) + 1} of {totalLessons}
-              {!isK12 && selectedCourse && ` - ${selectedCourse.name}`}
+              {selectedCourse && ` - ${selectedCourse.name}`}
             </p>
           </div>
         </div>
@@ -504,15 +460,11 @@ export default function LessonsPage() {
       return renderLessonDetail();
     }
     
-    if (isK12) {
-      return renderK12LessonList();
-    }
-    
     if (selectedCourseIndex !== null) {
-      return renderEnterpriseCourseLessons();
+      return renderCourseLessons();
     }
     
-    return renderEnterpriseCourseList();
+    return renderCourseList();
   };
 
   return (
@@ -523,10 +475,7 @@ export default function LessonsPage() {
             MEDDIC Curriculum
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            {isK12 
-              ? "Master the MEDDIC framework with our comprehensive 6-lesson curriculum designed for K-12 EdTech sales."
-              : "Master the MEDDIC framework with our comprehensive 36-lesson curriculum designed for Enterprise B2B sales."
-            }
+            Master the MEDDIC framework with our comprehensive {allLessons.length}-lesson curriculum designed for {selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.
           </p>
         </div>
 

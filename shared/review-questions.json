@@ -30,6 +30,192 @@
       "explanation": "Understanding which category each metric falls into helps you speak the language of different stakeholders - principals care about academics, superintendents about operations, and CFOs about finances."
     }
   ],
+  "k12-metrics-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the primary reason metrics matter in K-12 EdTech sales?",
+      "options": [
+        "They help with marketing materials",
+        "They are the currency of credibility with administrators under accountability pressure",
+        "They satisfy investor requirements",
+        "They are required by software vendors"
+      ],
+      "correctIndex": 1,
+      "explanation": "School administrators are under constant pressure to demonstrate measurable improvements in student outcomes. Your solution must speak their language of accountability and quantifiable results."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Unlike enterprise sales where ROI is calculated in dollars, K-12 metrics often translate directly to _____.",
+      "blank": "what they translate to",
+      "acceptableAnswers": ["funding", "state funding", "revenue", "money"],
+      "explanation": "Districts receive state funding based on metrics like Average Daily Attendance (ADA). Demonstrating learning loss recovery can access additional federal relief funds. Metrics directly impact district revenue."
+    },
+    {
+      "type": "matching",
+      "question": "Match each accountability framework to its role in K-12:",
+      "pairs": [
+        { "left": "State Assessments", "right": "Primary public accountability measure" },
+        { "left": "ESSA Requirements", "right": "Federal compliance standards" },
+        { "left": "Board Objectives", "right": "Local strategic priorities" }
+      ],
+      "explanation": "When selling to districts, anchor your value proposition to existing accountability frameworks. Never present abstract benefits; always quantify impact in terms administrators can present to their school boards."
+    }
+  ],
+  "k12-metrics-2": [
+    {
+      "type": "multiple_choice",
+      "question": "If a district receives $10,000 per student annually and has 10,000 students, what is the value of a 1% improvement in ADA?",
+      "options": [
+        "$100,000",
+        "$500,000",
+        "$1,000,000",
+        "$10,000"
+      ],
+      "correctIndex": 2,
+      "explanation": "1% of 10,000 students = 100 students equivalent. At $10,000 per student, that's $1,000,000 in additional state funding. This math makes ADA improvement extremely compelling."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Students missing ___% or more of school days are classified as chronically absent.",
+      "blank": "percentage",
+      "acceptableAnswers": ["10", "10%", "ten"],
+      "explanation": "Chronically absent students miss 10% or more of school days. Post-pandemic, chronic absenteeism has spiked to 30%+ in many districts, creating urgent financial pressure."
+    },
+    {
+      "type": "matching",
+      "question": "Match each attendance impact pathway to how solutions can help:",
+      "pairs": [
+        { "left": "Engaging content", "right": "Motivates students to attend" },
+        { "left": "Parent communication tools", "right": "Reduces unexplained absences" },
+        { "left": "Early warning systems", "right": "Identifies at-risk students" }
+      ],
+      "explanation": "Your solution's impact on attendance can come through multiple pathways. Whatever your approach, quantify the attendance impact to show financial return."
+    }
+  ],
+  "k12-metrics-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What federal funds must districts demonstrate 'evidence-based interventions' to access?",
+      "options": [
+        "Title I funds",
+        "General Fund allocations",
+        "ESSER funds",
+        "Athletic department budgets"
+      ],
+      "correctIndex": 2,
+      "explanation": "ESSER (Elementary and Secondary School Emergency Relief) funds require districts to demonstrate evidence-based interventions. These funds have spending deadlines by 2024-2026."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Post-pandemic studies show students are 4-5 months behind in reading and _____ months behind in math.",
+      "blank": "number",
+      "acceptableAnswers": ["5-6", "5 to 6", "5", "6", "five to six"],
+      "explanation": "Learning loss creates timeline pressure for districts. With ESSER deadlines approaching, solutions that can demonstrate measurable recovery are urgently needed."
+    },
+    {
+      "type": "matching",
+      "question": "Match each ESSA evidence tier to its research requirement:",
+      "pairs": [
+        { "left": "Tier 1", "right": "Strong evidence from randomized controlled trials" },
+        { "left": "Tier 2", "right": "Moderate evidence from quasi-experimental studies" },
+        { "left": "Tier 3", "right": "Promising evidence showing correlation" }
+      ],
+      "explanation": "ESSA evidence tiers are now part of purchasing conversations. Your solution's research base matters more than ever for accessing federal funds."
+    }
+  ],
+  "k12-metrics-4": [
+    {
+      "type": "multiple_choice",
+      "question": "Why are state assessment scores particularly high-stakes in K-12?",
+      "options": [
+        "They determine teacher bonuses exclusively",
+        "They are published publicly and directly impact property values and superintendent job security",
+        "They are only used for internal planning",
+        "They have no real consequences"
+      ],
+      "correctIndex": 1,
+      "explanation": "State assessment scores are the most visible metrics in K-12 education. They're published publicly, reported in local media, and directly impact property values, parent perceptions, and superintendent job security."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Districts that consistently underperform on state assessments face state _____ and additional oversight.",
+      "blank": "consequence",
+      "acceptableAnswers": ["intervention", "takeover", "sanctions", "oversight"],
+      "explanation": "State intervention for underperforming districts can include additional oversight, mandatory improvement plans, or even state takeover. This creates urgency around assessment improvement."
+    },
+    {
+      "type": "matching",
+      "question": "Match each assessment approach to its positioning strategy:",
+      "pairs": [
+        { "left": "Leading indicators", "right": "Show progress through diagnostics (MAP, iReady)" },
+        { "left": "Lagging indicators", "right": "Project state test gains from correlation data" },
+        { "left": "Skeptical educators", "right": "Lead with learning outcomes, assessment gains secondary" }
+      ],
+      "explanation": "Since state tests are summative and annual, connect leading indicators to lagging indicators. Position your solution as building genuine skills, not as test prep."
+    }
+  ],
+  "k12-metrics-5": [
+    {
+      "type": "multiple_choice",
+      "question": "Students who aren't reading proficiently by 3rd grade are how many times more likely to drop out of high school?",
+      "options": [
+        "Two times",
+        "Three times",
+        "Four times",
+        "Five times"
+      ],
+      "correctIndex": 2,
+      "explanation": "Students who aren't reading proficiently by 3rd grade are four times more likely to drop out of high school. This creates urgency around early literacy that few other subject areas command."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The Science of Reading movement emphasizes _____ Literacy approaches based on Orton-Gillingham methodology.",
+      "blank": "type of literacy",
+      "acceptableAnswers": ["Structured", "Structured Literacy", "systematic"],
+      "explanation": "The Science of Reading movement has transformed how districts evaluate literacy solutions. Structured Literacy approaches are now preferred over balanced literacy or whole language approaches."
+    },
+    {
+      "type": "matching",
+      "question": "Match each literacy assessment to what it measures:",
+      "pairs": [
+        { "left": "DIBELS/Acadience", "right": "Early literacy skills" },
+        { "left": "Lexile levels", "right": "Text complexity readability" },
+        { "left": "Running records", "right": "Fluency and accuracy" }
+      ],
+      "explanation": "Different assessment tools measure different literacy components. Understanding which assessments your target district uses is critical for speaking their language."
+    }
+  ],
+  "k12-metrics-6": [
+    {
+      "type": "multiple_choice",
+      "question": "What happens to unspent federal grant money in K-12 districts?",
+      "options": [
+        "It automatically rolls over",
+        "It creates audit risk and political embarrassment",
+        "It increases next year's allocation",
+        "It has no consequences"
+      ],
+      "correctIndex": 1,
+      "explanation": "Unspent grant money creates audit risk and political embarrassment for superintendents. This is why grant utilization is a critical metric at the executive level."
+    },
+    {
+      "type": "fill_blank",
+      "question": "School board presentations require metrics that tie student outcomes to _____ efficiency.",
+      "blank": "what type",
+      "acceptableAnswers": ["per-pupil", "operational", "budget", "financial"],
+      "explanation": "Board members think in terms of per-pupil spending efficiency. Your ability to provide board-ready reporting that ties student outcomes to operational efficiency differentiates you from competitors."
+    },
+    {
+      "type": "matching",
+      "question": "Match each board-level metric to its stakeholder concern:",
+      "pairs": [
+        { "left": "State test scores", "right": "Public accountability" },
+        { "left": "Per-pupil spending", "right": "Fiscal responsibility" },
+        { "left": "Grant utilization", "right": "Audit compliance" }
+      ],
+      "explanation": "Understanding what metrics matter at the board level helps you position your solution for executive approval. Superintendents need metrics they can present to their boards."
+    }
+  ],
   "k12-economic-buyer": [
     {
       "type": "multiple_choice",
@@ -63,6 +249,192 @@
       "explanation": "Asking about purchasing thresholds early allows you to potentially structure deals to stay under approval ceilings, which can mean the difference between a 30-day close and a 6-month process."
     }
   ],
+  "k12-economic_buyer-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What makes economic buyer identification in K-12 more complex than enterprise sales?",
+      "options": [
+        "K-12 has fewer decision makers",
+        "There are multiple funding sources with different approvers",
+        "All purchases go through one person",
+        "K-12 has unlimited budgets"
+      ],
+      "correctIndex": 1,
+      "explanation": "K-12 has multiple funding streams (General Fund, Title I, ESSER, IDEA) each with different approval authorities. Understanding which budget your solution draws from is critical."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The Superintendent is typically the economic buyer for purchases that require _____ approval.",
+      "blank": "whose approval",
+      "acceptableAnswers": ["board", "school board", "Board of Education"],
+      "explanation": "For large purchases requiring board approval, the Superintendent is the economic buyer who shepherds the purchase through the approval process and presents to the board."
+    },
+    {
+      "type": "matching",
+      "question": "Match each K-12 role to their typical budget authority:",
+      "pairs": [
+        { "left": "CFO/Business Manager", "right": "General Fund operations" },
+        { "left": "Federal Programs Coordinator", "right": "Title I, II, III, IDEA grants" },
+        { "left": "Technology Director", "right": "IT infrastructure budget" }
+      ],
+      "explanation": "Different administrators control different budget categories. Identifying which budget fits your solution determines who the true economic buyer is."
+    }
+  ],
+  "k12-economic_buyer-2": [
+    {
+      "type": "multiple_choice",
+      "question": "Which federal funding source is specifically designated for students with disabilities?",
+      "options": [
+        "Title I",
+        "Title II",
+        "IDEA",
+        "ESSER"
+      ],
+      "correctIndex": 2,
+      "explanation": "IDEA (Individuals with Disabilities Education Act) funding is specifically for special education services. If your solution serves students with disabilities, this is a potential funding source."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Title I funds are specifically designated for schools with high percentages of students from _____-income families.",
+      "blank": "income level",
+      "acceptableAnswers": ["low", "low-income", "lower"],
+      "explanation": "Title I is the largest federal program for K-12, providing funds to schools serving students from low-income families. Understanding Title I eligibility helps you identify funding opportunities."
+    },
+    {
+      "type": "matching",
+      "question": "Match each funding source to its primary purpose:",
+      "pairs": [
+        { "left": "Title I", "right": "Support for low-income student populations" },
+        { "left": "Title II", "right": "Teacher professional development" },
+        { "left": "ESSER", "right": "Pandemic recovery and learning loss" }
+      ],
+      "explanation": "Matching your solution to the right funding source's purpose makes approval easier. Misaligned funding requests face greater scrutiny and longer approval times."
+    }
+  ],
+  "k12-economic_buyer-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What purchase threshold typically allows principals to approve without district-level involvement?",
+      "options": [
+        "$500-$2,000",
+        "$10,000-$25,000",
+        "$50,000-$100,000",
+        "Over $100,000"
+      ],
+      "correctIndex": 0,
+      "explanation": "Principals typically have discretionary authority for small purchases ($500-$2,000). Building-level pilots can sometimes start at this level before scaling to district purchases."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Understanding purchasing thresholds helps you structure deals to stay under approval _____ for faster closes.",
+      "blank": "what to stay under",
+      "acceptableAnswers": ["ceilings", "limits", "thresholds", "caps"],
+      "explanation": "Staying under approval ceilings can mean the difference between a 30-day close and a 6-month process requiring board approval. Ask about thresholds early in discovery."
+    },
+    {
+      "type": "matching",
+      "question": "Match each deal size to its typical approval level:",
+      "pairs": [
+        { "left": "Under $2,000", "right": "Principal discretion" },
+        { "left": "$2,000-$25,000", "right": "District administrator approval" },
+        { "left": "Over $100,000", "right": "Board approval required" }
+      ],
+      "explanation": "Deal size determines approval complexity. Sometimes it's better to start with a smaller pilot that can expand, rather than seeking a large initial purchase."
+    }
+  ],
+  "k12-economic_buyer-4": [
+    {
+      "type": "multiple_choice",
+      "question": "Who typically controls curriculum adoption decisions in K-12 districts?",
+      "options": [
+        "The CFO",
+        "The Technology Director",
+        "The Curriculum Coordinator or Assistant Superintendent of Instruction",
+        "The Facilities Manager"
+      ],
+      "correctIndex": 2,
+      "explanation": "Curriculum decisions fall under the Curriculum Coordinator or Assistant Superintendent of Instruction. They control instructional materials budgets and have authority over what enters classrooms."
+    },
+    {
+      "type": "fill_blank",
+      "question": "In K-12, the person who controls the budget is not always the person who controls the _____.",
+      "blank": "what else matters",
+      "acceptableAnswers": ["decision", "purchase decision", "approval", "selection"],
+      "explanation": "Budget authority and decision authority are often split in K-12. The CFO may control funds, but the Curriculum Director may control what gets purchased with those funds."
+    },
+    {
+      "type": "matching",
+      "question": "Match each administrator role to their primary concern:",
+      "pairs": [
+        { "left": "CFO/Business Manager", "right": "Budget compliance and fiscal responsibility" },
+        { "left": "Curriculum Director", "right": "Instructional quality and standards alignment" },
+        { "left": "Superintendent", "right": "Board relations and strategic priorities" }
+      ],
+      "explanation": "Different administrators prioritize different concerns. Tailoring your message to each stakeholder's priorities builds broader support for your solution."
+    }
+  ],
+  "k12-economic_buyer-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What question should you ask early in K-12 discovery to understand budget authority?",
+      "options": [
+        "What is your total district budget?",
+        "Which budget category would this purchase come from, and who approves spending from that budget?",
+        "Do you have money to spend?",
+        "Can you sign a contract today?"
+      ],
+      "correctIndex": 1,
+      "explanation": "Asking about budget category and approval authority helps you identify the true economic buyer and understand the approval process you'll need to navigate."
+    },
+    {
+      "type": "fill_blank",
+      "question": "ESSER funds have spending _____ that create urgency for districts to make purchasing decisions.",
+      "blank": "what creates urgency",
+      "acceptableAnswers": ["deadlines", "timelines", "expiration dates", "cliffs"],
+      "explanation": "ESSER funds must be obligated by specific deadlines (2024-2026 depending on the tranche). This creates urgency that can accelerate purchasing decisions."
+    },
+    {
+      "type": "matching",
+      "question": "Match each economic buyer signal to what it indicates:",
+      "pairs": [
+        { "left": "'I'll need to run this by the board'", "right": "Superintendent is the true economic buyer" },
+        { "left": "'Let me check with our Federal Programs office'", "right": "Grant funding is being considered" },
+        { "left": "'I can approve this from my building budget'", "right": "Principal has discretionary authority" }
+      ],
+      "explanation": "Listen for signals that reveal who truly controls the budget. These statements help you map the actual approval path for your deal."
+    }
+  ],
+  "k12-economic_buyer-6": [
+    {
+      "type": "multiple_choice",
+      "question": "How do school board elections impact economic buyer relationships?",
+      "options": [
+        "They have no impact",
+        "New board members may change district priorities and existing relationships",
+        "Board members make all purchasing decisions directly",
+        "Elections only affect superintendent hiring"
+      ],
+      "correctIndex": 1,
+      "explanation": "School board elections can shift district priorities overnight. A new board may change superintendents or redirect funding. Understanding the political landscape helps you time deals appropriately."
+    },
+    {
+      "type": "fill_blank",
+      "question": "When presenting to economic buyers in K-12, lead with _____ and student outcomes, not product features.",
+      "blank": "lead with what",
+      "acceptableAnswers": ["ROI", "return on investment", "impact", "results"],
+      "explanation": "K-12 economic buyers care about accountability and outcomes. Lead with how your solution improves metrics they report to their boards, not with feature lists."
+    },
+    {
+      "type": "matching",
+      "question": "Match each presentation approach to its appropriate audience:",
+      "pairs": [
+        { "left": "Per-pupil cost efficiency", "right": "CFO/Business Manager" },
+        { "left": "Standards alignment and pedagogy", "right": "Curriculum Director" },
+        { "left": "Strategic initiative support", "right": "Superintendent" }
+      ],
+      "explanation": "Customize your economic buyer presentation based on their role and priorities. The same solution needs different positioning for different decision makers."
+    }
+  ],
   "k12-decision-criteria": [
     {
       "type": "multiple_choice",
@@ -92,6 +464,192 @@
       "blank": "third lens",
       "acceptableAnswers": ["pedagogical", "pedagogical alignment", "curriculum", "instructional"],
       "explanation": "Pedagogical alignment is the third lens - curriculum coordinators evaluate whether content aligns with state standards and evidence-based research requirements."
+    }
+  ],
+  "k12-decision_criteria-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What are the three lenses through which K-12 districts evaluate EdTech solutions?",
+      "options": [
+        "Price, features, and support",
+        "Compliance, technical integration, and pedagogical alignment",
+        "Marketing, sales, and implementation",
+        "Size, speed, and scalability"
+      ],
+      "correctIndex": 1,
+      "explanation": "K-12 districts have a unique evaluation framework: compliance requirements, technical integration standards, and pedagogical alignment. Missing any lens can disqualify your solution."
+    },
+    {
+      "type": "fill_blank",
+      "question": "FERPA stands for Family Educational Rights and _____ Act.",
+      "blank": "complete the name",
+      "acceptableAnswers": ["Privacy", "privacy"],
+      "explanation": "FERPA (Family Educational Rights and Privacy Act) is the foundational student data privacy law. Every K-12 vendor must demonstrate FERPA compliance before serious consideration."
+    },
+    {
+      "type": "matching",
+      "question": "Match each compliance requirement to what it protects:",
+      "pairs": [
+        { "left": "FERPA", "right": "Student data privacy" },
+        { "left": "COPPA", "right": "Children under 13 online" },
+        { "left": "State DPAs", "right": "State-specific data agreements" }
+      ],
+      "explanation": "K-12 compliance is multi-layered with federal laws like FERPA and COPPA plus state-specific data privacy agreements. Demonstrating compliance across all layers is essential."
+    }
+  ],
+  "k12-decision_criteria-2": [
+    {
+      "type": "multiple_choice",
+      "question": "Which rostering integration is most commonly required by K-12 districts?",
+      "options": [
+        "Manual CSV uploads only",
+        "Clever or ClassLink",
+        "Direct API integration",
+        "No rostering required"
+      ],
+      "correctIndex": 1,
+      "explanation": "Clever and ClassLink are the dominant rostering platforms in K-12. Districts expect automatic roster syncing through these platforms; lack of integration is often disqualifying."
+    },
+    {
+      "type": "fill_blank",
+      "question": "LTI stands for Learning Tools _____ and enables integration with LMS platforms.",
+      "blank": "complete the acronym",
+      "acceptableAnswers": ["Interoperability", "interoperability"],
+      "explanation": "LTI (Learning Tools Interoperability) is the standard for integrating with Learning Management Systems like Canvas, Schoology, and Google Classroom."
+    },
+    {
+      "type": "matching",
+      "question": "Match each integration type to its K-12 benefit:",
+      "pairs": [
+        { "left": "Clever/ClassLink rostering", "right": "Automatic student account creation" },
+        { "left": "SAML/OAuth SSO", "right": "Single sign-on for students and teachers" },
+        { "left": "LTI", "right": "Seamless LMS assignment integration" }
+      ],
+      "explanation": "Technical integration isn't just a nice-to-have in K-12. Districts with thousands of students and hundreds of teachers require seamless automation for any solution to be practical."
+    }
+  ],
+  "k12-decision_criteria-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What does pedagogical alignment mean in K-12 decision criteria?",
+      "options": [
+        "Matching the vendor's sales process",
+        "Content aligns with state standards and evidence-based research",
+        "Using the same technology as competitors",
+        "Having a large course catalog"
+      ],
+      "correctIndex": 1,
+      "explanation": "Pedagogical alignment means content aligns with state learning standards and is based on evidence-based research. Curriculum coordinators evaluate this carefully."
+    },
+    {
+      "type": "fill_blank",
+      "question": "ESSA evidence tiers require solutions to demonstrate _____ through research studies.",
+      "blank": "what to demonstrate",
+      "acceptableAnswers": ["effectiveness", "efficacy", "impact", "results"],
+      "explanation": "Every Student Succeeds Act (ESSA) established evidence tiers that define research requirements. Tier 1 requires randomized controlled trials; Tier 4 allows logic model demonstrations."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pedagogical criterion to who evaluates it:",
+      "pairs": [
+        { "left": "State standards alignment", "right": "Curriculum Coordinator" },
+        { "left": "Research base and efficacy", "right": "Federal Programs Director" },
+        { "left": "Classroom implementation fit", "right": "Teachers and principals" }
+      ],
+      "explanation": "Different stakeholders evaluate different aspects of pedagogical alignment. Building consensus requires addressing each stakeholder's criteria."
+    }
+  ],
+  "k12-decision_criteria-4": [
+    {
+      "type": "multiple_choice",
+      "question": "Why is accessibility compliance critical in K-12 decision criteria?",
+      "options": [
+        "It's optional but preferred",
+        "Federal law requires equal access for students with disabilities",
+        "It only matters for special education products",
+        "It's a marketing requirement"
+      ],
+      "correctIndex": 1,
+      "explanation": "Section 508 and ADA require equal access for students with disabilities. Districts face legal liability if they adopt solutions that aren't accessible. This is a non-negotiable criterion."
+    },
+    {
+      "type": "fill_blank",
+      "question": "WCAG _____ is the accessibility standard that K-12 solutions should meet.",
+      "blank": "version number",
+      "acceptableAnswers": ["2.1", "2.0", "2.1 AA", "2.0 AA"],
+      "explanation": "WCAG 2.1 (Web Content Accessibility Guidelines) at the AA level is the standard districts expect. Demonstrating WCAG compliance is essential for serious consideration."
+    },
+    {
+      "type": "matching",
+      "question": "Match each accessibility feature to its purpose:",
+      "pairs": [
+        { "left": "Screen reader compatibility", "right": "Students with visual impairments" },
+        { "left": "Closed captions", "right": "Students who are deaf or hard of hearing" },
+        { "left": "Keyboard navigation", "right": "Students with motor impairments" }
+      ],
+      "explanation": "K-12 solutions must accommodate diverse learning needs. Understanding specific accessibility features helps you demonstrate compliance to special education coordinators."
+    }
+  ],
+  "k12-decision_criteria-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What question reveals a district's hidden decision criteria?",
+      "options": [
+        "What's your budget?",
+        "What would cause you to reject a solution even if it met all stated requirements?",
+        "When do you want to start?",
+        "Who else are you evaluating?"
+      ],
+      "correctIndex": 1,
+      "explanation": "Asking about disqualifying factors reveals hidden criteria that may not appear in RFPs. Past bad experiences, political concerns, or specific technical requirements often lurk beneath the surface."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Districts often have _____ criteria based on bad experiences with previous vendors.",
+      "blank": "what type of criteria",
+      "acceptableAnswers": ["hidden", "unstated", "implicit", "unwritten"],
+      "explanation": "Previous vendor failures create hidden criteria. A district burned by poor customer support may prioritize support response times even if not in the RFP."
+    },
+    {
+      "type": "matching",
+      "question": "Match each discovery question to the criteria it uncovers:",
+      "pairs": [
+        { "left": "'What didn't work with your previous solution?'", "right": "Must-avoid features or approaches" },
+        { "left": "'What would make teachers resist adoption?'", "right": "Usability and implementation criteria" },
+        { "left": "'What would the board need to see?'", "right": "Executive approval criteria" }
+      ],
+      "explanation": "Uncovering decision criteria requires targeted discovery. Different questions reveal different layers of the evaluation framework."
+    }
+  ],
+  "k12-decision_criteria-6": [
+    {
+      "type": "multiple_choice",
+      "question": "How can you influence decision criteria in your favor?",
+      "options": [
+        "Wait for the RFP to be issued",
+        "Engage early in the evaluation process and help shape requirements around your strengths",
+        "Focus only on price",
+        "Avoid discussing criteria until procurement"
+      ],
+      "correctIndex": 1,
+      "explanation": "Early engagement allows you to shape requirements around your unique strengths. If you wait for the RFP, criteria are already set - potentially by competitors."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Providing comparison frameworks that highlight your _____ helps districts evaluate solutions in your favor.",
+      "blank": "what to highlight",
+      "acceptableAnswers": ["strengths", "differentiators", "unique value", "advantages"],
+      "explanation": "Help districts understand what criteria matter most by providing evaluation frameworks. This positions your strengths as essential requirements."
+    },
+    {
+      "type": "matching",
+      "question": "Match each criteria-shaping tactic to its approach:",
+      "pairs": [
+        { "left": "Thought leadership content", "right": "Educate on what 'good' looks like" },
+        { "left": "Pilot programs", "right": "Demonstrate unique capabilities" },
+        { "left": "Reference site visits", "right": "Show success at similar districts" }
+      ],
+      "explanation": "Shaping decision criteria is about education and demonstration, not manipulation. Help districts understand what success looks like based on your experience."
     }
   ],
   "k12-decision-process": [
@@ -125,6 +683,192 @@
       "explanation": "Understanding the annual buying cycle helps you time your outreach and forecast deals accurately. Missing these windows can mean waiting an entire year."
     }
   ],
+  "k12-decision_process-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What is unique about the K-12 fiscal year compared to corporate fiscal years?",
+      "options": [
+        "It runs January to December",
+        "It runs July 1 to June 30, aligned with the school year",
+        "It runs October to September",
+        "It varies by state"
+      ],
+      "correctIndex": 1,
+      "explanation": "The K-12 fiscal year runs July 1 to June 30, creating unique timing pressures aligned with the school year. This drives the entire annual buying cycle."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The 'June Budget Cliff' refers to the urgency to spend funds before the fiscal year _____ on June 30.",
+      "blank": "what happens",
+      "acceptableAnswers": ["ends", "closes", "expires", "ends on June 30"],
+      "explanation": "Unspent funds often cannot roll over to the next fiscal year, creating Q4 urgency. This 'use it or lose it' dynamic can accelerate decisions in May-June."
+    },
+    {
+      "type": "matching",
+      "question": "Match each K-12 calendar event to its sales impact:",
+      "pairs": [
+        { "left": "School year start (August)", "right": "New initiatives begin, pilots start" },
+        { "left": "Winter break", "right": "Decisions slow, budget planning begins" },
+        { "left": "State testing (Spring)", "right": "Administrators unavailable" }
+      ],
+      "explanation": "The school calendar creates natural rhythms in decision-making. Understanding these patterns helps you time outreach and set realistic timelines."
+    }
+  ],
+  "k12-decision_process-2": [
+    {
+      "type": "multiple_choice",
+      "question": "What typically happens during August-October in the K-12 buying cycle?",
+      "options": [
+        "RFPs are issued",
+        "Board approvals happen",
+        "Needs assessment and pilot programs begin",
+        "Contracts are finalized"
+      ],
+      "correctIndex": 2,
+      "explanation": "August-October is pilot season. Districts assess needs at the start of the school year and run pilots to evaluate solutions before committing to larger purchases."
+    },
+    {
+      "type": "fill_blank",
+      "question": "November-January is typically _____ season for larger K-12 purchases requiring competitive bidding.",
+      "blank": "what season",
+      "acceptableAnswers": ["RFP", "RFP season", "request for proposal"],
+      "explanation": "Larger purchases requiring competitive bidding typically go through RFP processes in November-January, with decisions made before budget deadlines."
+    },
+    {
+      "type": "matching",
+      "question": "Match each quarter to its primary K-12 sales activity:",
+      "pairs": [
+        { "left": "Q1 (Jul-Sep)", "right": "School starts, pilots begin" },
+        { "left": "Q2 (Oct-Dec)", "right": "RFPs issued, evaluations begin" },
+        { "left": "Q3 (Jan-Mar)", "right": "Decisions made, implementations planned" }
+      ],
+      "explanation": "The K-12 sales year follows a predictable pattern. Aligning your sales activities to this cycle increases your chances of success."
+    }
+  ],
+  "k12-decision_process-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What is a pilot program in K-12 sales?",
+      "options": [
+        "A full district implementation",
+        "A limited trial at select schools to prove value before expansion",
+        "A marketing demonstration",
+        "A contract negotiation phase"
+      ],
+      "correctIndex": 1,
+      "explanation": "Pilots are limited trials at select schools that prove value before district-wide expansion. They reduce risk for districts and provide evidence for larger purchases."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Successful pilots should include pre-defined _____ criteria that determine expansion decisions.",
+      "blank": "what type of criteria",
+      "acceptableAnswers": ["success", "evaluation", "expansion", "outcome"],
+      "explanation": "Define success criteria upfront so both you and the district know what 'success' looks like. Without clear criteria, pilots can stall without a decision."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pilot best practice to its purpose:",
+      "pairs": [
+        { "left": "Select champion schools", "right": "Ensure motivated participants" },
+        { "left": "Define success metrics", "right": "Create clear expansion criteria" },
+        { "left": "Schedule check-ins", "right": "Address issues before they derail" }
+      ],
+      "explanation": "Well-structured pilots create a clear path to expansion. Poorly structured pilots become indefinite 'trials' that never convert to purchases."
+    }
+  ],
+  "k12-decision_process-4": [
+    {
+      "type": "multiple_choice",
+      "question": "Who typically presents technology purchases to the school board?",
+      "options": [
+        "The vendor sales representative",
+        "The Superintendent or designee",
+        "The IT Director alone",
+        "Board members present to themselves"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Superintendent or their designee presents purchases to the board. Your job is to arm them with the information they need to make a compelling case."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Board meetings typically occur _____ and have strict agenda timelines.",
+      "blank": "how often",
+      "acceptableAnswers": ["monthly", "once a month", "bi-weekly", "every month"],
+      "explanation": "Most boards meet monthly with strict agendas. Missing a board meeting can delay your purchase by 30+ days. Understand the board calendar early."
+    },
+    {
+      "type": "matching",
+      "question": "Match each board presentation element to its importance:",
+      "pairs": [
+        { "left": "Student outcome data", "right": "Demonstrates educational impact" },
+        { "left": "Cost per student calculation", "right": "Shows fiscal responsibility" },
+        { "left": "Similar district references", "right": "Reduces perceived risk" }
+      ],
+      "explanation": "Board presentations need to address both educational mission and fiscal responsibility. Help your champion prepare materials that address both."
+    }
+  ],
+  "k12-decision_process-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What is a co-op purchasing contract in K-12?",
+      "options": [
+        "Two districts buying together",
+        "Pre-negotiated contracts that allow districts to purchase without their own RFP",
+        "A government mandate",
+        "A vendor partnership agreement"
+      ],
+      "correctIndex": 1,
+      "explanation": "Co-op contracts (like TIPS, NJPA, PEPPM) are pre-negotiated agreements that allow districts to purchase without issuing their own RFPs. They significantly accelerate the buying process."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Using a co-op purchasing contract can reduce the typical _____ month RFP timeline significantly.",
+      "blank": "number of months",
+      "acceptableAnswers": ["3-6", "3", "4", "5", "6", "three to six"],
+      "explanation": "RFP processes can take 3-6 months. Co-op contracts allow districts to skip this entirely, reducing purchase timelines to weeks instead of months."
+    },
+    {
+      "type": "matching",
+      "question": "Match each co-op contract to its coverage:",
+      "pairs": [
+        { "left": "TIPS/TAPS", "right": "National, based in Texas" },
+        { "left": "PEPPM", "right": "Technology-focused, Pennsylvania-based" },
+        { "left": "State-specific contracts", "right": "State government pre-approved vendors" }
+      ],
+      "explanation": "Different co-op contracts have different coverage and requirements. Knowing which contracts you're on (or could join) opens doors with districts."
+    }
+  ],
+  "k12-decision_process-6": [
+    {
+      "type": "multiple_choice",
+      "question": "What happens during summer months (June-August) in K-12 decision processes?",
+      "options": [
+        "All decisions stop completely",
+        "Implementation planning and back-to-school preparation occur",
+        "New RFPs are issued",
+        "State testing happens"
+      ],
+      "correctIndex": 1,
+      "explanation": "Summer is implementation season. While schools are out, administrators plan for fall. It's also when end-of-year spending happens and next-year budgets are finalized."
+    },
+    {
+      "type": "fill_blank",
+      "question": "February-April is budget _____ season when districts plan spending for the next fiscal year.",
+      "blank": "what activity",
+      "acceptableAnswers": ["planning", "preparation", "development", "setting"],
+      "explanation": "February-April is when districts plan next year's budget. If you want to be in next year's budget, you need to be in conversations now, not waiting for the new fiscal year."
+    },
+    {
+      "type": "matching",
+      "question": "Match each timeline consideration to its impact on deals:",
+      "pairs": [
+        { "left": "State testing windows", "right": "Administrators unavailable for meetings" },
+        { "left": "Holiday breaks", "right": "Decisions pause, resume slowly" },
+        { "left": "End of fiscal year", "right": "Urgency to spend remaining funds" }
+      ],
+      "explanation": "Understanding the K-12 calendar is essential for accurate forecasting. External events impact decision timelines in predictable ways."
+    }
+  ],
   "k12-identify-pain": [
     {
       "type": "multiple_choice",
@@ -154,6 +898,192 @@
         { "left": "Administrator-level", "right": "Accountability and budget pressure" }
       ],
       "explanation": "Effective discovery uncovers pain at each level because purchases require consensus. The most compelling sales connect these layers to show systemic impact."
+    }
+  ],
+  "k12-identify_pain-1": [
+    {
+      "type": "multiple_choice",
+      "question": "Why is pain identification particularly important in K-12 sales?",
+      "options": [
+        "K-12 buyers don't experience pain",
+        "Budgets are allocated to solve specific, documented problems",
+        "Pain is not relevant to education",
+        "Only features matter in K-12"
+      ],
+      "correctIndex": 1,
+      "explanation": "K-12 budgets are tied to solving specific problems. Federal grants require documented needs. Without connecting to pain, your solution lacks budget justification."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The K-12 Pain Matrix has three layers: student-level, teacher-level, and _____-level pain.",
+      "blank": "third level",
+      "acceptableAnswers": ["administrator", "admin", "administrative", "district"],
+      "explanation": "Effective K-12 discovery uncovers pain at all three levels. Solutions that only address one level face resistance from other stakeholders."
+    },
+    {
+      "type": "matching",
+      "question": "Match each K-12 pain category to its example:",
+      "pairs": [
+        { "left": "Student-level pain", "right": "Learning loss and achievement gaps" },
+        { "left": "Teacher-level pain", "right": "Burnout and administrative burden" },
+        { "left": "Administrator-level pain", "right": "Accountability pressure and funding concerns" }
+      ],
+      "explanation": "K-12 pain exists at multiple levels. The most compelling solutions address interconnected pain across the entire ecosystem."
+    }
+  ],
+  "k12-identify_pain-2": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the 'Three Whys' technique used for in K-12 discovery?",
+      "options": [
+        "Counting the number of decision makers",
+        "Digging deeper to find root causes behind surface-level problems",
+        "Identifying three potential buyers",
+        "Listing three product features"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Three Whys helps you move beyond surface symptoms. When a principal says 'reading scores are low,' asking 'why' three times reveals addressable root causes."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Surface pain like 'reading scores are low' should be probed to find _____ causes you can address.",
+      "blank": "what type of causes",
+      "acceptableAnswers": ["root", "underlying", "core", "fundamental"],
+      "explanation": "Surface symptoms have underlying causes. Finding root causes lets you position your solution as addressing the real problem, not just symptoms."
+    },
+    {
+      "type": "matching",
+      "question": "Match each surface pain to a possible root cause:",
+      "pairs": [
+        { "left": "Low reading scores", "right": "Lack of intervention for struggling readers" },
+        { "left": "Teacher turnover", "right": "Excessive non-instructional burden" },
+        { "left": "Chronic absenteeism", "right": "Disengaged students and families" }
+      ],
+      "explanation": "Every surface problem has deeper causes. The Three Whys technique helps you discover actionable root causes your solution can address."
+    }
+  ],
+  "k12-identify_pain-3": [
+    {
+      "type": "multiple_choice",
+      "question": "Which post-pandemic pain point is most urgent for K-12 districts?",
+      "options": [
+        "Building maintenance",
+        "Learning loss and academic recovery",
+        "Sports program funding",
+        "Cafeteria operations"
+      ],
+      "correctIndex": 1,
+      "explanation": "Learning loss is the defining K-12 challenge post-pandemic. Students are months behind, ESSER funds are earmarked for recovery, and superintendents are measured on closing gaps."
+    },
+    {
+      "type": "fill_blank",
+      "question": "ESSER funds specifically require districts to address learning _____ with evidence-based interventions.",
+      "blank": "what to address",
+      "acceptableAnswers": ["loss", "gaps", "recovery", "deficits"],
+      "explanation": "ESSER (Elementary and Secondary School Emergency Relief) funds are designated for pandemic recovery, specifically learning loss. This creates urgent demand for proven interventions."
+    },
+    {
+      "type": "matching",
+      "question": "Match each post-pandemic pain to its metric:",
+      "pairs": [
+        { "left": "Learning loss", "right": "Months behind grade level" },
+        { "left": "Chronic absenteeism spike", "right": "Percentage missing 10%+ days" },
+        { "left": "Teacher shortage", "right": "Unfilled positions and turnover rate" }
+      ],
+      "explanation": "Post-pandemic pain is quantifiable. Understanding these metrics helps you connect your solution to documented problems with measurable impact."
+    }
+  ],
+  "k12-identify_pain-4": [
+    {
+      "type": "multiple_choice",
+      "question": "What is teacher burnout, and why does it matter for EdTech sales?",
+      "options": [
+        "It's not relevant to technology purchases",
+        "Exhausted teachers leave the profession, creating hiring challenges and resistance to new tools",
+        "It only affects new teachers",
+        "It's solved by salary increases alone"
+      ],
+      "correctIndex": 1,
+      "explanation": "Teacher burnout drives turnover and creates resistance to new initiatives. Solutions that reduce teacher burden (not add to it) are more likely to gain classroom support."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Teachers spend significant time on non-_____ tasks like grading and administrative paperwork.",
+      "blank": "what type of tasks",
+      "acceptableAnswers": ["instructional", "teaching", "classroom"],
+      "explanation": "Teachers lose hours to non-instructional tasks. Solutions that automate grading, reduce paperwork, or streamline administration address real teacher pain."
+    },
+    {
+      "type": "matching",
+      "question": "Match each teacher pain point to a solution approach:",
+      "pairs": [
+        { "left": "Grading burden", "right": "Automated assessment and feedback" },
+        { "left": "Differentiation challenges", "right": "Adaptive learning paths" },
+        { "left": "Parent communication", "right": "Automated progress reports" }
+      ],
+      "explanation": "Understanding teacher pain helps you position your solution as an ally, not another burden. Teachers who see value become powerful champions."
+    }
+  ],
+  "k12-identify_pain-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What administrator-level pain is most connected to job security?",
+      "options": [
+        "Building maintenance costs",
+        "State accountability and assessment performance",
+        "Staff parking availability",
+        "Cafeteria menu variety"
+      ],
+      "correctIndex": 1,
+      "explanation": "Superintendent contracts often include accountability metrics. Poor state assessment performance can lead to termination. This creates urgent pain around improvement."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Districts labeled as 'underperforming' by the state face _____ and additional oversight.",
+      "blank": "what they face",
+      "acceptableAnswers": ["intervention", "sanctions", "takeover", "consequences"],
+      "explanation": "State intervention for underperforming districts is a real threat. Superintendents facing this pressure are highly motivated to find solutions that improve metrics."
+    },
+    {
+      "type": "matching",
+      "question": "Match each administrator pain to its source:",
+      "pairs": [
+        { "left": "Accountability pressure", "right": "State assessments and federal requirements" },
+        { "left": "Budget constraints", "right": "Declining enrollment and fixed costs" },
+        { "left": "Staffing challenges", "right": "Teacher shortage and competitive market" }
+      ],
+      "explanation": "Administrator pain comes from multiple directions. Understanding these pressures helps you position your solution as addressing their most urgent concerns."
+    }
+  ],
+  "k12-identify_pain-6": [
+    {
+      "type": "multiple_choice",
+      "question": "How do you quantify pain in K-12 sales conversations?",
+      "options": [
+        "Always use industry averages",
+        "Connect their specific metrics to financial and educational impact",
+        "Avoid discussing numbers",
+        "Only discuss pain if they bring it up"
+      ],
+      "correctIndex": 1,
+      "explanation": "Use their data whenever possible. 'Your 85% ADA means you're leaving $X in state funding on the table' is more powerful than industry statistics."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The cost of _____ helps justify investment by showing what happens if they don't act.",
+      "blank": "cost of what",
+      "acceptableAnswers": ["inaction", "doing nothing", "the status quo"],
+      "explanation": "Quantifying the cost of inaction creates urgency. When the cost of the problem exceeds the cost of your solution, the investment becomes obvious."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pain quantification approach to its calculation:",
+      "pairs": [
+        { "left": "ADA impact", "right": "Attendance % × per-pupil funding" },
+        { "left": "Teacher turnover cost", "right": "Replacement cost × annual departures" },
+        { "left": "Learning loss impact", "right": "Months behind × students affected" }
+      ],
+      "explanation": "Different pain types require different quantification approaches. Using concrete calculations with their numbers makes the business case undeniable."
     }
   ],
   "k12-champion": [
@@ -187,6 +1117,192 @@
       ],
       "correctIndex": 1,
       "explanation": "Champions with track records are gold. Ask 'Have you successfully advocated for a technology purchase in the past two years? What happened?' Those who've never pushed something through may be enthusiastic but ineffective."
+    }
+  ],
+  "k12-champion-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What distinguishes a champion from a fan in K-12 sales?",
+      "options": [
+        "Champions have larger budgets",
+        "Champions actively advocate and take action, not just express enthusiasm",
+        "Fans are more senior",
+        "There is no difference"
+      ],
+      "correctIndex": 1,
+      "explanation": "A fan says 'I love your product.' A champion says 'Let me set up a meeting with our Superintendent.' Champions take action to move deals forward."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Champions advocate because they have a _____ stake in your solution's success.",
+      "blank": "what type of stake",
+      "acceptableAnswers": ["personal", "vested", "direct"],
+      "explanation": "Champions don't advocate out of altruism. They need your solution to solve their problem, make them look good, or advance their career goals."
+    },
+    {
+      "type": "matching",
+      "question": "Match each champion characteristic to why it matters:",
+      "pairs": [
+        { "left": "Personal motivation", "right": "Drives sustained effort" },
+        { "left": "Organizational influence", "right": "Ability to affect decisions" },
+        { "left": "Credibility with leadership", "right": "Recommendations are trusted" }
+      ],
+      "explanation": "Effective K-12 champions combine personal motivation with influence and credibility. Missing any element weakens their ability to advocate effectively."
+    }
+  ],
+  "k12-champion-2": [
+    {
+      "type": "multiple_choice",
+      "question": "Where are the best K-12 champions typically found?",
+      "options": [
+        "In departments unrelated to your solution",
+        "In roles most impacted by the problem you solve",
+        "Only at the superintendent level",
+        "In IT departments exclusively"
+      ],
+      "correctIndex": 1,
+      "explanation": "Those most impacted by the problem have the greatest motivation to solve it. A curriculum coordinator suffering from poor reading scores is a natural champion for literacy solutions."
+    },
+    {
+      "type": "fill_blank",
+      "question": "A 'false champion' is someone who is enthusiastic but lacks _____ to decision makers.",
+      "blank": "what they lack",
+      "acceptableAnswers": ["access", "influence", "connection", "credibility"],
+      "explanation": "Enthusiasm without access creates false champions. They can't actually influence decisions and may create false confidence in your deal."
+    },
+    {
+      "type": "matching",
+      "question": "Match each K-12 champion profile to where they're found:",
+      "pairs": [
+        { "left": "Curriculum Coordinator seeking results", "right": "Looking to improve academic metrics" },
+        { "left": "Principal with pilot success", "right": "Wants to expand what worked" },
+        { "left": "Tech Director solving integration pain", "right": "Needs to streamline EdTech stack" }
+      ],
+      "explanation": "Different champion profiles exist across K-12. Understanding their motivations helps you identify and cultivate the right internal advocates."
+    }
+  ],
+  "k12-champion-3": [
+    {
+      "type": "multiple_choice",
+      "question": "How do you test if someone can truly champion your deal in K-12?",
+      "options": [
+        "Ask them directly if they're your champion",
+        "Give them a specific task to advance the deal and see if they complete it",
+        "Check their years of experience",
+        "Count their email responses"
+      ],
+      "correctIndex": 1,
+      "explanation": "Test champions with specific tasks: 'Can you schedule a meeting with the Superintendent?' or 'Can you share this with the curriculum committee?' Actions reveal true commitment."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Asking 'Have you successfully advocated for a technology purchase in the past _____ years?' helps validate champion effectiveness.",
+      "blank": "number of years",
+      "acceptableAnswers": ["two", "2", "few", "couple"],
+      "explanation": "Champions with track records are more valuable. Those who've successfully pushed through purchases before understand the process and have proven influence."
+    },
+    {
+      "type": "matching",
+      "question": "Match each champion test to what it validates:",
+      "pairs": [
+        { "left": "'Can you get me 15 min with the CFO?'", "right": "Access to economic buyer" },
+        { "left": "'Will you present this at the leadership meeting?'", "right": "Willingness to advocate publicly" },
+        { "left": "'What objections do you expect?'", "right": "Understanding of internal dynamics" }
+      ],
+      "explanation": "Different tests validate different champion capabilities. Use multiple tests to ensure you're investing in the right internal ally."
+    }
+  ],
+  "k12-champion-4": [
+    {
+      "type": "multiple_choice",
+      "question": "What materials should you provide to arm your K-12 champion?",
+      "options": [
+        "A 100-page technical manual",
+        "Concise talking points, data, and answers to likely objections",
+        "Your company's financial statements",
+        "Competitor pricing information"
+      ],
+      "correctIndex": 1,
+      "explanation": "Champions sell when you're not in the room. Give them concise talking points, relevant data (especially from similar districts), and prepared responses to common objections."
+    },
+    {
+      "type": "fill_blank",
+      "question": "A one-page _____ summary with key value points is the most useful champion enablement tool.",
+      "blank": "type of summary",
+      "acceptableAnswers": ["executive", "impact", "value", "ROI"],
+      "explanation": "Champions need concise, shareable content. A one-page executive summary captures attention and delivers key value points for busy administrators."
+    },
+    {
+      "type": "matching",
+      "question": "Match each enablement asset to its K-12 purpose:",
+      "pairs": [
+        { "left": "Similar district case study", "right": "Reduces perceived risk" },
+        { "left": "ROI calculator with their data", "right": "Builds business case" },
+        { "left": "Implementation timeline", "right": "Shows feasibility" }
+      ],
+      "explanation": "Different assets serve different purposes in the internal selling process. Provide champions with tools tailored to their specific conversations."
+    }
+  ],
+  "k12-champion-5": [
+    {
+      "type": "multiple_choice",
+      "question": "How often should you communicate with your K-12 champion during an active deal?",
+      "options": [
+        "Only when you need something",
+        "Weekly minimum, more during critical phases like board meetings",
+        "Once a month",
+        "Only after major meetings"
+      ],
+      "correctIndex": 1,
+      "explanation": "Regular touchpoints maintain momentum and surface issues early. Weekly communication at minimum keeps you aligned, especially around board meeting schedules."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Champions should alert you to internal _____ before they become deal blockers.",
+      "blank": "what to alert you about",
+      "acceptableAnswers": ["obstacles", "objections", "concerns", "resistance"],
+      "explanation": "Early warning about internal obstacles allows you and your champion to proactively address concerns before they derail the deal or delay board approval."
+    },
+    {
+      "type": "matching",
+      "question": "Match each communication trigger to its timing:",
+      "pairs": [
+        { "left": "Board meeting scheduled", "right": "Prepare presentation materials" },
+        { "left": "Budget discussions happening", "right": "Reinforce ROI messaging" },
+        { "left": "Competitor mentioned", "right": "Provide differentiation talking points" }
+      ],
+      "explanation": "Different situations require different champion support. Stay connected so you can provide the right resources at the right time."
+    }
+  ],
+  "k12-champion-6": [
+    {
+      "type": "multiple_choice",
+      "question": "What happens to champion relationships after winning a K-12 deal?",
+      "options": [
+        "The relationship ends",
+        "Champions become references, sources for expansion, and professional connections",
+        "You should avoid contact",
+        "Only customer success handles the relationship"
+      ],
+      "correctIndex": 1,
+      "explanation": "Champions who helped you win become your best references. They can speak authentically about the buying process and help with expansion and referrals to other districts."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Celebrating your champion's _____ publicly reinforces the value of advocating for your solution.",
+      "blank": "what to celebrate",
+      "acceptableAnswers": ["success", "wins", "achievements", "results"],
+      "explanation": "When your champion's initiative succeeds, celebrate it publicly. This reinforces that advocating for your solution was the right decision and builds long-term loyalty."
+    },
+    {
+      "type": "matching",
+      "question": "Match each post-sale activity to its benefit:",
+      "pairs": [
+        { "left": "Success story creation", "right": "Builds referenceable proof for new prospects" },
+        { "left": "Conference speaking opportunities", "right": "Elevates champion's professional profile" },
+        { "left": "Quarterly check-ins", "right": "Identifies expansion opportunities" }
+      ],
+      "explanation": "Post-sale champion nurturing creates lasting value. These relationships compound over your career as champions move to new districts and remember who helped them succeed."
     }
   ],
   "enterprise-metrics-1": [
@@ -480,34 +1596,34 @@
     },
     {
       "type": "multiple_choice",
-      "question": "What's the best time to engage an economic buyer for next year's budget?",
+      "question": "When is the best time to engage economic buyers about next year's budget?",
       "options": [
-        "January when the new year starts",
-        "During their Q3-Q4 planning cycle",
+        "January of the new fiscal year",
+        "During planning cycles (Q3-Q4) before budgets are set",
         "Right before fiscal year end",
         "Only after they have approved budget"
       ],
       "correctIndex": 1,
-      "explanation": "Engage during Q3-Q4 planning cycles when budgets are being set. This is when economic buyers are most receptive to considering new investments."
+      "explanation": "Engage during planning cycles when budgets are being set. By January, budgets are often already allocated - you're competing for scraps or waiting another year."
     },
     {
       "type": "matching",
-      "question": "Match each budget timing scenario to the best approach:",
+      "question": "Match each timing scenario to its implication:",
       "pairs": [
-        { "left": "No current budget", "right": "Position for next year's planning cycle" },
-        { "left": "Year-end surplus", "right": "Use it or lose it urgency" },
-        { "left": "Mid-year approval needed", "right": "Tie to urgent business initiative" }
+        { "left": "Early in budget cycle", "right": "Can influence budget allocation" },
+        { "left": "After budgets are set", "right": "Must find existing budget or wait" },
+        { "left": "End of fiscal year", "right": "May have use-it-or-lose-it funds" }
       ],
-      "explanation": "Different budget timing scenarios require different strategies. Flexibility in positioning helps you find paths to approval regardless of where they are in their cycle."
+      "explanation": "Timing affects your entire sales strategy. Know where prospects are in their budget cycle and adjust your approach accordingly."
     }
   ],
   "enterprise-economic_buyer-5": [
     {
       "type": "multiple_choice",
-      "question": "What's the first question to ask when accessing an economic buyer?",
+      "question": "What's the best opening question when meeting an economic buyer?",
       "options": [
-        "What's your budget?",
-        "Can you share your strategic priorities for the year?",
+        "Can I show you our product demo?",
+        "What are your top strategic priorities for this year?",
         "When can we demo?",
         "Who else should be in our meetings?"
       ],
@@ -585,394 +1701,394 @@
     },
     {
       "type": "matching",
-      "question": "Match each stakeholder to their primary decision criteria focus:",
+      "question": "Match each decision pillar to its key stakeholder:",
       "pairs": [
-        { "left": "IT/Security", "right": "Technical requirements and compliance" },
-        { "left": "Business owner", "right": "ROI and business outcomes" },
-        { "left": "End users", "right": "Usability and adoption ease" }
+        { "left": "Technical requirements", "right": "IT/Engineering" },
+        { "left": "Security/Compliance", "right": "InfoSec/Legal" },
+        { "left": "Business fit", "right": "Business leaders" }
       ],
-      "explanation": "Different stakeholders weight decision criteria differently. Understanding each perspective helps you build consensus across the buying committee."
+      "explanation": "Different stakeholders own different decision criteria. Mapping criteria to stakeholders helps you prepare the right conversations with the right people."
     }
   ],
   "enterprise-decision_criteria-2": [
     {
       "type": "fill_blank",
-      "question": "SCIM stands for System for Cross-domain Identity _____.",
-      "blank": "word",
-      "acceptableAnswers": ["Management", "management"],
-      "explanation": "SCIM (System for Cross-domain Identity Management) is a standard for automating user provisioning. Enterprise IT teams expect SCIM support for managing user access at scale."
+      "question": "Enterprise security reviews typically require SOC _____ Type II certification.",
+      "blank": "number",
+      "acceptableAnswers": ["2", "II", "two"],
+      "explanation": "SOC 2 Type II certification is the standard for enterprise SaaS security. It demonstrates your security controls have been tested over time, not just at a point in time."
     },
     {
       "type": "multiple_choice",
-      "question": "Which SSO protocol is most commonly required by enterprise IT?",
+      "question": "What's the risk of learning about security requirements late in the sales process?",
       "options": [
-        "Basic authentication",
-        "SAML 2.0",
-        "API keys",
-        "Custom tokens"
+        "No risk - security is always negotiable",
+        "You may lack required certifications, disqualifying your solution",
+        "Security reviews are always quick",
+        "Only startups worry about security"
       ],
       "correctIndex": 1,
-      "explanation": "SAML 2.0 is the most widely required SSO protocol in enterprises. Supporting SAML is often a non-negotiable requirement for IT approval."
+      "explanation": "Security requirements can be deal-breakers. If you lack required certifications or can't pass a security review, you'll be disqualified regardless of how well you fit other criteria."
     },
     {
       "type": "matching",
-      "question": "Match each integration standard to its purpose:",
+      "question": "Match each security certification to its focus:",
       "pairs": [
-        { "left": "SCIM", "right": "User provisioning automation" },
-        { "left": "SAML 2.0", "right": "Single sign-on authentication" },
-        { "left": "REST API", "right": "Custom integrations and data access" }
+        { "left": "SOC 2", "right": "Service organization controls" },
+        { "left": "ISO 27001", "right": "Information security management" },
+        { "left": "GDPR", "right": "European data privacy" }
       ],
-      "explanation": "Understanding these integration standards is essential for navigating IT evaluations. Missing any can result in rejection during technical review."
+      "explanation": "Different industries and regions require different certifications. Know which ones your target customers require and ensure you can demonstrate compliance."
     }
   ],
   "enterprise-decision_criteria-3": [
     {
       "type": "multiple_choice",
-      "question": "What certification is most commonly required as a security baseline?",
+      "question": "What are 'table stakes' criteria in enterprise sales?",
       "options": [
-        "ISO 9001",
-        "SOC 2 Type II",
-        "PMP certification",
-        "AWS certification"
+        "Criteria that can be negotiated",
+        "Minimum requirements that must be met to be considered",
+        "Nice-to-have features",
+        "Criteria only for large deals"
       ],
       "correctIndex": 1,
-      "explanation": "SOC 2 Type II certification is the most commonly required security baseline for enterprise SaaS vendors. It demonstrates audited security controls over a period of time."
+      "explanation": "Table stakes are non-negotiable requirements. If you don't meet them, you're not even in the conversation. Identify these early to avoid wasted effort."
     },
     {
       "type": "fill_blank",
-      "question": "GDPR applies to organizations processing data of _____ Union residents.",
-      "blank": "region",
-      "acceptableAnswers": ["European", "EU", "Europe", "the European"],
-      "explanation": "GDPR (General Data Protection Regulation) applies to processing data of EU residents, regardless of where your company is located. This is crucial for global enterprises."
+      "question": "Differentiating criteria are where you can _____ against competitors.",
+      "blank": "verb",
+      "acceptableAnswers": ["win", "compete", "differentiate", "stand out"],
+      "explanation": "Once you meet table stakes, differentiating criteria determine who wins. Focus your energy on criteria where you have genuine advantages."
     },
     {
       "type": "matching",
-      "question": "Match each compliance standard to its focus:",
+      "question": "Match each criteria type to its strategic implication:",
       "pairs": [
-        { "left": "SOC 2", "right": "Security controls and data handling" },
-        { "left": "GDPR", "right": "EU data privacy rights" },
-        { "left": "CCPA", "right": "California consumer privacy" }
+        { "left": "Table stakes", "right": "Must meet to compete at all" },
+        { "left": "Differentiators", "right": "Where you win against competitors" },
+        { "left": "Nice-to-haves", "right": "Can sweeten the deal" }
       ],
-      "explanation": "Different compliance standards address different regulatory requirements. Enterprise buyers often require multiple certifications depending on their industry and geography."
+      "explanation": "Categorizing criteria helps you allocate effort appropriately. Don't over-invest in nice-to-haves while ignoring table stakes or differentiators."
     }
   ],
   "enterprise-decision_criteria-4": [
     {
       "type": "fill_blank",
-      "question": "Business criteria typically focus on scalability, _____, and implementation timeline.",
-      "blank": "factor",
-      "acceptableAnswers": ["flexibility", "customization", "adaptability", "configurability"],
-      "explanation": "Beyond scalability and timeline, enterprises need flexibility to adapt solutions to their unique processes, organizational structure, and evolving requirements."
+      "question": "RFPs often contain _____ requirements written by competitors.",
+      "blank": "what type",
+      "acceptableAnswers": ["hidden", "biased", "slanted", "competitor"],
+      "explanation": "Competitors sometimes help write RFP requirements, slanting them toward their strengths. Recognizing these helps you challenge unfair criteria or decide not to pursue."
     },
     {
       "type": "multiple_choice",
-      "question": "What's the most important business criterion for global enterprises?",
+      "question": "What's the best response when you discover a competitor-influenced RFP requirement?",
       "options": [
-        "Lowest price point",
-        "Multi-language and multi-region support",
-        "Mobile app availability",
-        "Social features"
+        "Ignore it and hope for the best",
+        "Challenge the requirement by demonstrating alternative approaches that better serve the prospect's goals",
+        "Immediately withdraw from the opportunity",
+        "Match the requirement exactly"
       ],
       "correctIndex": 1,
-      "explanation": "Global enterprises require multi-language, multi-region, and multi-timezone support. If you can't support their global footprint, you'll be disqualified regardless of other strengths."
+      "explanation": "Challenge biased requirements by showing better alternatives. Explain why the stated requirement may not serve their actual goals and propose criteria that do."
     },
     {
       "type": "matching",
-      "question": "Match each business criterion to its typical evaluator:",
+      "question": "Match each criteria challenge approach to when it works:",
       "pairs": [
-        { "left": "Scalability", "right": "IT architecture team" },
-        { "left": "Implementation timeline", "right": "Project management office" },
-        { "left": "Total cost of ownership", "right": "Finance/procurement" }
+        { "left": "Reframe the requirement", "right": "When their stated need masks a deeper goal" },
+        { "left": "Provide counter-evidence", "right": "When the requirement is based on false assumptions" },
+        { "left": "Accept and differentiate elsewhere", "right": "When challenging would appear defensive" }
       ],
-      "explanation": "Different business criteria are owned by different stakeholders. Understanding who evaluates what helps you prepare the right materials for each conversation."
+      "explanation": "Different situations call for different approaches to challenging criteria. Sometimes accepting and winning elsewhere is smarter than fighting every battle."
     }
   ],
   "enterprise-decision_criteria-5": [
     {
       "type": "multiple_choice",
-      "question": "What user experience metric do enterprises increasingly track for learning platforms?",
+      "question": "When should you try to shape decision criteria?",
       "options": [
-        "Number of features used",
-        "Net Promoter Score (NPS) from learners",
-        "Login frequency",
-        "Page load time"
+        "After the RFP is issued",
+        "During final negotiations",
+        "Early in the buying process, before requirements are formalized",
+        "Only if you're losing"
       ],
-      "correctIndex": 1,
-      "explanation": "Enterprises increasingly track learner NPS as an indicator of adoption likelihood. High NPS correlates with sustained engagement and platform success."
+      "correctIndex": 2,
+      "explanation": "Shape criteria early, before they're set. Once an RFP is issued, criteria are largely fixed. Early engagement lets you influence what 'good' looks like."
     },
     {
       "type": "fill_blank",
-      "question": "Mobile-first design is increasingly critical as _____ workers become a larger portion of the workforce.",
-      "blank": "type of worker",
-      "acceptableAnswers": ["frontline", "deskless", "field", "mobile"],
-      "explanation": "Frontline and deskless workers often only have mobile access. A solution that doesn't work well on mobile devices will struggle with adoption across the entire workforce."
+      "question": "Thought leadership content can educate prospects on what _____ looks like before they define requirements.",
+      "blank": "what looks like",
+      "acceptableAnswers": ["good", "success", "best practice", "excellence"],
+      "explanation": "Thought leadership positions you as the expert on what 'good' looks like. When prospects adopt your framework, your solution naturally fits their criteria."
     },
     {
       "type": "matching",
-      "question": "Match each UX criterion to its business impact:",
+      "question": "Match each criteria-shaping tactic to its mechanism:",
       "pairs": [
-        { "left": "Intuitive navigation", "right": "Faster time to value" },
-        { "left": "Mobile optimization", "right": "Frontline worker access" },
-        { "left": "Accessibility compliance", "right": "Legal risk mitigation" }
+        { "left": "Industry benchmark reports", "right": "Establish what 'normal' performance looks like" },
+        { "left": "ROI frameworks", "right": "Define how value should be measured" },
+        { "left": "Maturity models", "right": "Create aspirational criteria aligned to your strengths" }
       ],
-      "explanation": "User experience criteria directly impact business outcomes. Poor UX leads to low adoption, which undermines the entire business case for the investment."
+      "explanation": "Different tactics shape different aspects of decision criteria. Use a combination to influence how prospects evaluate solutions."
     }
   ],
   "enterprise-decision_criteria-6": [
     {
       "type": "fill_blank",
-      "question": "The best way to shape decision criteria is to engage _____ in the buying process.",
-      "blank": "when",
-      "acceptableAnswers": ["early", "early on", "at the start", "from the beginning"],
-      "explanation": "Engaging early allows you to shape criteria before they're formalized. Once an RFP is written, criteria are usually locked and harder to influence."
+      "question": "Creating a mutual evaluation plan documents criteria _____ with the prospect.",
+      "blank": "how it's created",
+      "acceptableAnswers": ["jointly", "together", "collaboratively", "mutually"],
+      "explanation": "A mutual evaluation plan documents criteria jointly. This creates buy-in and prevents late-stage surprises when new criteria suddenly appear."
     },
     {
       "type": "multiple_choice",
-      "question": "How can you positively influence decision criteria?",
+      "question": "What should a mutual evaluation plan include?",
       "options": [
-        "Criticize competitor weaknesses",
-        "Educate buyers on industry best practices",
-        "Demand they change their requirements",
-        "Wait for them to create the RFP"
+        "Only your product features",
+        "Decision criteria, timeline, stakeholders, and success metrics",
+        "Competitor pricing",
+        "Legal terms only"
       ],
       "correctIndex": 1,
-      "explanation": "Educating buyers on industry best practices helps them create better criteria that naturally favor your strengths. This is a consultative approach to shaping the evaluation."
+      "explanation": "A complete mutual evaluation plan includes decision criteria, timeline, key stakeholders, and how success will be measured. It creates transparency and accountability."
     },
     {
       "type": "matching",
-      "question": "Match each criteria-shaping tactic to its benefit:",
+      "question": "Match each evaluation plan element to its benefit:",
       "pairs": [
-        { "left": "Share evaluation frameworks", "right": "Guide how they assess vendors" },
-        { "left": "Provide case studies", "right": "Set expectations for outcomes" },
-        { "left": "Offer technical workshops", "right": "Demonstrate unique capabilities" }
+        { "left": "Documented criteria", "right": "Prevents goal-post moving" },
+        { "left": "Agreed timeline", "right": "Creates mutual accountability" },
+        { "left": "Stakeholder map", "right": "Ensures all voices are heard" }
       ],
-      "explanation": "These tactics help shape decision criteria in your favor while providing genuine value to the buyer. It's a win-win approach to influence."
+      "explanation": "A mutual evaluation plan protects both parties. It ensures fair evaluation for you and structured decision-making for them."
     }
   ],
   "enterprise-decision_process-1": [
     {
       "type": "multiple_choice",
-      "question": "What is typically the first stage of enterprise buying processes?",
+      "question": "Why is mapping the decision process critical in enterprise sales?",
       "options": [
-        "Contract negotiation",
-        "Problem recognition and needs assessment",
-        "Vendor selection",
-        "Implementation planning"
+        "It's required by procurement",
+        "It reveals who, when, and how decisions are made so you can navigate effectively",
+        "It's only important for large deals",
+        "It replaces the need for discovery"
       ],
       "correctIndex": 1,
-      "explanation": "Enterprise buying starts with problem recognition and needs assessment. Understanding where they are in this journey helps you provide appropriate support."
+      "explanation": "Mapping the decision process reveals the path to 'yes.' Without understanding who decides, when, and how, you're navigating blind and likely to miss critical steps."
     },
     {
       "type": "fill_blank",
-      "question": "Enterprise buying processes often have _____ to 12 stakeholders involved in the decision.",
-      "blank": "number",
-      "acceptableAnswers": ["6", "six", "5", "5-6", "6-12"],
-      "explanation": "Enterprise decisions typically involve 6-12 stakeholders, each with different priorities and influence. Mapping and addressing each is crucial for success."
+      "question": "The decision process typically includes evaluation, approval, and _____ phases.",
+      "blank": "third phase",
+      "acceptableAnswers": ["procurement", "contracting", "negotiation", "legal"],
+      "explanation": "After evaluation and approval comes procurement/contracting. Each phase has different stakeholders and different requirements. Missing any phase derails deals."
     },
     {
       "type": "matching",
-      "question": "Match each buying stage to its typical activities:",
+      "question": "Match each decision phase to its primary activity:",
       "pairs": [
-        { "left": "Needs assessment", "right": "Stakeholder interviews and pain discovery" },
-        { "left": "Vendor evaluation", "right": "Demos, RFPs, and pilot programs" },
-        { "left": "Selection and negotiation", "right": "Reference calls and contract terms" }
+        { "left": "Evaluation", "right": "Comparing solutions against criteria" },
+        { "left": "Approval", "right": "Getting budget sign-off" },
+        { "left": "Procurement", "right": "Negotiating terms and contracts" }
       ],
-      "explanation": "Understanding the buying stages helps you provide the right content and support at each phase, moving deals forward efficiently."
+      "explanation": "Each phase requires different approaches. What works in evaluation (demos, pilots) differs from what works in procurement (legal, pricing)."
     }
   ],
   "enterprise-decision_process-2": [
     {
       "type": "fill_blank",
-      "question": "A buying committee typically includes the economic buyer, technical evaluators, end users, and _____.",
-      "blank": "role type",
-      "acceptableAnswers": ["procurement", "legal", "compliance", "procurement/legal"],
-      "explanation": "Procurement and legal are critical parts of the buying committee. They can accelerate or stall deals based on contract terms and compliance requirements."
+      "question": "The buying committee typically includes users, influencers, and _____ buyers.",
+      "blank": "type of buyer",
+      "acceptableAnswers": ["economic", "decision", "executive"],
+      "explanation": "Buying committees include multiple roles. Economic buyers control budget, users evaluate fit, and influencers shape opinions. Missing any group creates risk."
     },
     {
       "type": "multiple_choice",
-      "question": "Who often has informal veto power in enterprise decisions?",
+      "question": "What's the risk of focusing only on your champion during the decision process?",
       "options": [
-        "The most junior employee",
-        "IT security and compliance teams",
-        "Marketing department",
-        "External consultants"
+        "No risk - champions handle everything",
+        "Other stakeholders may have concerns that block the deal",
+        "Champions don't matter in enterprise sales",
+        "It speeds up the process"
       ],
       "correctIndex": 1,
-      "explanation": "IT security and compliance teams often have informal veto power. A security concern can kill a deal even if everyone else is enthusiastic."
+      "explanation": "Unseen stakeholders can block deals. IT, legal, procurement, and other users all have concerns. Addressing only your champion's needs leaves you vulnerable."
     },
     {
       "type": "matching",
-      "question": "Match each committee role to their primary concern:",
+      "question": "Match each buying committee role to their primary concern:",
       "pairs": [
-        { "left": "Economic buyer", "right": "Budget and ROI" },
-        { "left": "Technical evaluator", "right": "Integration and scalability" },
-        { "left": "Procurement", "right": "Contract terms and vendor risk" }
+        { "left": "End users", "right": "Usability and daily workflow impact" },
+        { "left": "IT", "right": "Integration, security, and support" },
+        { "left": "Procurement", "right": "Terms, pricing, and vendor risk" }
       ],
-      "explanation": "Each committee member evaluates your solution through their functional lens. Missing any stakeholder's concerns can derail the entire deal."
+      "explanation": "Each committee member evaluates through their lens. Tailoring your message to each role's concerns builds the broad support needed to close."
     }
   ],
   "enterprise-decision_process-3": [
     {
       "type": "multiple_choice",
-      "question": "What typically extends enterprise sales cycles the most?",
+      "question": "What's the purpose of a pilot or proof of concept in enterprise sales?",
       "options": [
-        "Product demonstrations",
-        "Legal and security reviews",
-        "Stakeholder meetings",
-        "Pricing discussions"
+        "To give away free product",
+        "To reduce perceived risk by demonstrating value in their environment",
+        "To delay the purchase decision",
+        "To avoid procurement"
       ],
       "correctIndex": 1,
-      "explanation": "Legal and security reviews often add 4-12 weeks to sales cycles. Having compliance documentation ready upfront can significantly reduce this delay."
+      "explanation": "Pilots reduce risk by proving your solution works in their specific environment. They also create internal advocates who've experienced the value firsthand."
     },
     {
       "type": "fill_blank",
-      "question": "Security reviews typically require documentation like SOC 2 reports, penetration test results, and _____.",
-      "blank": "document type",
-      "acceptableAnswers": ["DPA", "Data Processing Agreement", "security questionnaires", "security questionnaire"],
-      "explanation": "Data Processing Agreements (DPAs) and security questionnaires are standard requirements. Having these ready before they're requested accelerates the process."
+      "question": "Successful pilots should have defined _____ criteria agreed upfront.",
+      "blank": "what type of criteria",
+      "acceptableAnswers": ["success", "evaluation", "exit", "completion"],
+      "explanation": "Define success criteria before the pilot starts. Without clear criteria, pilots can extend indefinitely or end without a decision."
     },
     {
       "type": "matching",
-      "question": "Match each review type to its typical timeline:",
+      "question": "Match each pilot element to its purpose:",
       "pairs": [
-        { "left": "Legal review", "right": "2-4 weeks minimum" },
-        { "left": "Security assessment", "right": "4-8 weeks typical" },
-        { "left": "Procurement approval", "right": "1-3 weeks final stage" }
+        { "left": "Limited scope", "right": "Reduce resource commitment" },
+        { "left": "Executive sponsor", "right": "Ensure organizational priority" },
+        { "left": "Regular check-ins", "right": "Address issues before they escalate" }
       ],
-      "explanation": "Understanding typical review timelines helps you set realistic expectations and plan your deal strategy accordingly."
+      "explanation": "Well-structured pilots have limited scope with clear sponsorship and regular reviews. This creates the best conditions for success and expansion."
     }
   ],
   "enterprise-decision_process-4": [
     {
       "type": "fill_blank",
-      "question": "RFPs typically have _____ to 8 weeks response windows for complex enterprise solutions.",
-      "blank": "number",
-      "acceptableAnswers": ["4", "four", "4-8", "4 to 8"],
-      "explanation": "RFP response windows typically range from 4-8 weeks for complex solutions. Preparing template responses for common questions saves time during this critical period."
+      "question": "Procurement often requires vendor _____ assessments for new suppliers.",
+      "blank": "type of assessment",
+      "acceptableAnswers": ["risk", "security", "compliance", "due diligence"],
+      "explanation": "Vendor risk assessments evaluate financial stability, security posture, and business continuity. Be prepared to complete security questionnaires and provide documentation."
     },
     {
       "type": "multiple_choice",
-      "question": "What's the best way to influence an RFP before it's released?",
+      "question": "What's the best approach when procurement raises unexpected requirements?",
       "options": [
-        "Wait for it to be published",
-        "Engage during the RFI/discovery phase",
-        "Complain about the requirements after release",
-        "Ask to see the RFP in advance"
+        "Refuse to comply",
+        "Understand their concerns, prepare documentation in advance, and offer creative solutions",
+        "Go around procurement to the economic buyer",
+        "Accept all demands without negotiation"
       ],
       "correctIndex": 1,
-      "explanation": "Engaging during the RFI (Request for Information) or discovery phase allows you to shape requirements before the RFP is finalized."
+      "explanation": "Procurement protects the company. Understand their concerns, come prepared with documentation, and offer solutions that address their requirements while protecting your interests."
     },
     {
       "type": "matching",
-      "question": "Match each RFP strategy to its benefit:",
+      "question": "Match each procurement requirement to how to prepare:",
       "pairs": [
-        { "left": "Pre-RFP engagement", "right": "Influence requirements" },
-        { "left": "Executive summary in response", "right": "Capture evaluator attention" },
-        { "left": "Reference customer stories", "right": "Prove real-world success" }
+        { "left": "Security questionnaire", "right": "Have SOC 2 report and answers ready" },
+        { "left": "Reference checks", "right": "Prepare reference customers in advance" },
+        { "left": "Insurance requirements", "right": "Know your coverage and limits" }
       ],
-      "explanation": "Strategic RFP approaches increase win rates. Don't just respond to requirements - differentiate and demonstrate unique value."
+      "explanation": "Procurement requirements are predictable. Preparing in advance prevents delays and demonstrates professionalism that builds trust."
     }
   ],
   "enterprise-decision_process-5": [
     {
       "type": "multiple_choice",
-      "question": "What's the most effective way to accelerate enterprise deals?",
+      "question": "What causes deals to stall in the decision process?",
       "options": [
-        "Pressure the buyer with deadlines",
-        "Create mutual action plans with agreed milestones",
-        "Skip the pilot phase",
-        "Reduce the price significantly"
+        "Too much communication",
+        "Competing priorities, unclear next steps, or unaddressed stakeholder concerns",
+        "Moving too fast",
+        "Perfect execution"
       ],
       "correctIndex": 1,
-      "explanation": "Mutual action plans with agreed milestones create shared accountability and keep deals moving. Both parties know what needs to happen and when."
+      "explanation": "Deals stall when priorities shift, next steps are unclear, or concerns go unaddressed. Maintaining momentum requires constant attention to these factors."
     },
     {
       "type": "fill_blank",
-      "question": "Proactively providing security documentation and references reduces the typical _____ review timeline.",
-      "blank": "type of review",
-      "acceptableAnswers": ["security", "compliance", "legal", "vendor"],
-      "explanation": "Proactively providing security documentation shows you're prepared and professional. It can reduce review timelines by 50% or more."
+      "question": "Creating urgency through _____ events helps prevent deals from stalling.",
+      "blank": "what type of events",
+      "acceptableAnswers": ["compelling", "triggering", "deadline", "forcing"],
+      "explanation": "Compelling events create urgency. Regulatory deadlines, business initiatives, or contract expirations give prospects reasons to decide now rather than later."
     },
     {
       "type": "matching",
-      "question": "Match each acceleration tactic to its impact:",
+      "question": "Match each stall cause to its remedy:",
       "pairs": [
-        { "left": "Early stakeholder mapping", "right": "Avoid late-stage surprises" },
-        { "left": "Prepared security package", "right": "Faster compliance approval" },
-        { "left": "Executive sponsor engagement", "right": "Remove internal blockers" }
+        { "left": "Unclear next steps", "right": "Document and confirm actions and owners" },
+        { "left": "Hidden stakeholder concern", "right": "Broaden discovery and engagement" },
+        { "left": "Competing priority", "right": "Connect to their top initiatives" }
       ],
-      "explanation": "Multiple acceleration tactics used together can significantly reduce time-to-close. Each removes a common friction point in enterprise deals."
+      "explanation": "Different stall causes require different remedies. Diagnose the root cause before applying a fix, or you'll waste effort addressing symptoms."
     }
   ],
   "enterprise-decision_process-6": [
     {
       "type": "fill_blank",
-      "question": "Deals often stall when there's no clear _____ event driving urgency.",
-      "blank": "type of event",
-      "acceptableAnswers": ["compelling", "triggering", "deadline", "business"],
-      "explanation": "Compelling events create natural urgency - contract renewals, fiscal year deadlines, strategic initiatives. Without one, deals drift and stall."
+      "question": "Legal review of contracts often takes _____ weeks in enterprise deals.",
+      "blank": "number",
+      "acceptableAnswers": ["2-4", "2", "3", "4", "two to four", "several"],
+      "explanation": "Legal reviews add weeks to timelines. Start legal conversations early, have standard documents ready, and understand which terms are negotiable."
     },
     {
       "type": "multiple_choice",
-      "question": "What should you do when a deal stalls unexpectedly?",
+      "question": "What accelerates the legal/contracting phase?",
       "options": [
-        "Keep sending emails and hoping",
-        "Reach out through multiple channels to understand the real reason",
-        "Immediately offer a discount",
-        "Move on to the next opportunity"
+        "Avoiding legal until the last minute",
+        "Using pre-approved contract templates and starting legal review early",
+        "Demanding signature immediately",
+        "Skipping security review"
       ],
       "correctIndex": 1,
-      "explanation": "When deals stall, proactively diagnose the real reason through multiple channels. Often there's an internal issue you can help address if you understand it."
+      "explanation": "Start legal early, use pre-approved templates when possible, and identify red-line issues upfront. Waiting until the end adds weeks or months to your timeline."
     },
     {
       "type": "matching",
-      "question": "Match each stall reason to its recovery approach:",
+      "question": "Match each closing activity to its purpose:",
       "pairs": [
-        { "left": "Budget freeze", "right": "Explore alternative funding sources" },
-        { "left": "Stakeholder change", "right": "Re-engage and rebuild relationships" },
-        { "left": "Competing priority", "right": "Stay visible and position for next window" }
+        { "left": "Mutual action plan", "right": "Align on path to signature" },
+        { "left": "Executive alignment call", "right": "Confirm commitment before final paperwork" },
+        { "left": "Implementation kickoff planning", "right": "Build momentum toward go-live" }
       ],
-      "explanation": "Different stall reasons require different recovery approaches. Diagnosing the root cause accurately is the first step to getting deals back on track."
+      "explanation": "Closing isn't just getting a signature. These activities ensure smooth transition from sale to implementation and set up long-term success."
     }
   ],
   "enterprise-identify_pain-1": [
     {
       "type": "multiple_choice",
-      "question": "At what three levels should enterprise pain be understood?",
+      "question": "Why is pain the foundation of enterprise sales?",
       "options": [
-        "Past, present, and future",
-        "Organizational, departmental, and individual",
-        "Technical, financial, and legal",
-        "Short-term, medium-term, and long-term"
+        "Pain is easy to create",
+        "No pain means no urgency to change, and no budget to solve non-existent problems",
+        "Executives only talk about pain",
+        "Pain is required for RFPs"
       ],
       "correctIndex": 1,
-      "explanation": "Understanding pain at organizational, departmental, and individual levels helps you build comprehensive cases that resonate with all stakeholders."
+      "explanation": "Without pain, there's no urgency to change. Status quo bias is powerful - people only change when the pain of staying the same exceeds the pain of changing."
     },
     {
       "type": "fill_blank",
-      "question": "Technical pain at the _____ level might include system complexity, but you need to translate this to business impact.",
-      "blank": "level",
-      "acceptableAnswers": ["organizational", "enterprise", "company"],
-      "explanation": "Technical pain must be translated to business impact. System complexity might mean slower time-to-market, higher maintenance costs, or increased risk exposure."
+      "question": "Pain exists at three levels: business pain, _____ pain, and personal pain.",
+      "blank": "second level",
+      "acceptableAnswers": ["organizational", "department", "departmental", "team"],
+      "explanation": "Business pain affects company performance. Organizational/departmental pain affects team efficiency. Personal pain affects individual careers. All three matter."
     },
     {
       "type": "matching",
-      "question": "Match each pain level to an example:",
+      "question": "Match each pain level to its example:",
       "pairs": [
-        { "left": "Organizational", "right": "Missing revenue targets" },
-        { "left": "Departmental", "right": "Low team productivity" },
-        { "left": "Individual", "right": "Career advancement concerns" }
+        { "left": "Business pain", "right": "Revenue decline or market share loss" },
+        { "left": "Organizational pain", "right": "Department inefficiency or turnover" },
+        { "left": "Personal pain", "right": "Career stagnation or stress" }
       ],
-      "explanation": "Pain exists at all levels. The most powerful sales connect individual pain to departmental challenges to organizational impact."
+      "explanation": "Connecting your solution to pain at all three levels creates the strongest case for change. Personal pain often drives action even when business pain is present."
     }
   ],
   "enterprise-identify_pain-2": [
     {
       "type": "fill_blank",
-      "question": "Open-ended questions help prospects _____ their pain rather than just confirming your assumptions.",
-      "blank": "verb",
-      "acceptableAnswers": ["articulate", "express", "describe", "explain", "reveal"],
-      "explanation": "Open-ended questions let prospects describe their situation in their own words. This reveals nuances and helps them feel heard and understood."
+      "question": "Situation, Problem, Implication questions follow a logical _____ to uncover pain.",
+      "blank": "what they follow",
+      "acceptableAnswers": ["sequence", "progression", "flow", "path"],
+      "explanation": "SPI questioning moves from understanding their situation to uncovering problems to exploring implications. This sequence builds a complete picture of pain."
     },
     {
       "type": "multiple_choice",
