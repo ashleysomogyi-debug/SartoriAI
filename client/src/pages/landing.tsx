@@ -161,7 +161,7 @@ export default function LandingPage() {
               </div>
               <span className="font-semibold text-lg">Satori AI</span>
             </div>
-            <Button variant="outline" onClick={() => setLocation("/dashboard")} data-testid="button-login">
+            <Button variant="outline" onClick={() => setLocation("/")} data-testid="button-login">
               Log In
             </Button>
           </div>
