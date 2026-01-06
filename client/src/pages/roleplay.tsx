@@ -1,13 +1,29 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRoute } from "wouter";
 import { useRoleplay, useChat } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { ChatInterface } from "@/components/chat-interface";
-import { MeddicTracker } from "@/components/meddic-tracker";
-import { Loader2, AlertCircle, Trophy } from "lucide-react";
+import { Loader2, AlertCircle, Trophy, Lightbulb, Target } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { type ChatMessage } from "@shared/schema";
 import { motion } from "framer-motion";
+import { Card } from "@/components/ui/card";
+import personas from "@shared/personas.json";
+
+interface Persona {
+  id: string;
+  name: string;
+  title: string;
+  track: string;
+  role_in_meddic: string;
+  vibe: string;
+  primary_pain: string;
+  how_to_play: string;
+  meddic_focus: string[];
+  key_questions: string[];
+  fail_criteria: string;
+  difficulty_multiplier: number;
+}
 
 export default function RoleplayPage() {
   const [, params] = useRoute("/roleplay/:id");
@@ -16,6 +32,16 @@ export default function RoleplayPage() {
   const { data: roleplay, isLoading, error } = useRoleplay(id);
   const chatMutation = useChat();
   const { toast } = useToast();
+  const [currentPersona, setCurrentPersona] = useState<Persona | null>(null);
+
+  useEffect(() => {
+    if (roleplay?.persona) {
+      const found = (personas as Persona[]).find(p => p.name === roleplay.persona);
+      if (found) {
+        setCurrentPersona(found);
+      }
+    }
+  }, [roleplay?.persona]);
 
   const handleSendMessage = (content: string) => {
     if (!id) return;
@@ -25,11 +51,18 @@ export default function RoleplayPage() {
   if (isLoading) {
     return (
       <Layout>
-        <div className="h-screen flex items-center justify-center bg-slate-50">
-          <div className="text-center space-y-4">
-            <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto" />
-            <p className="text-slate-500 font-medium">Loading session...</p>
-          </div>
+        <div className="h-screen flex items-center justify-center">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center space-y-4"
+          >
+            <div className="relative">
+              <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto" />
+              <div className="absolute inset-0 w-12 h-12 mx-auto rounded-full bg-primary/20 blur-xl" />
+            </div>
+            <p className="text-muted-foreground font-medium">Loading session...</p>
+          </motion.div>
         </div>
       </Layout>
     );
@@ -39,20 +72,22 @@ export default function RoleplayPage() {
     return (
       <Layout>
         <div className="h-screen flex items-center justify-center p-6">
-          <div className="bg-destructive/5 border border-destructive/20 p-8 rounded-2xl max-w-md text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-destructive/10 border border-destructive/30 p-8 rounded-lg max-w-md text-center"
+          >
             <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
             <h2 className="text-xl font-bold text-destructive mb-2">Failed to load session</h2>
             <p className="text-muted-foreground">The roleplay session could not be found or there was a server error.</p>
-          </div>
+          </motion.div>
         </div>
       </Layout>
     );
   }
 
-  // Cast messages to correct type safely
   const messages = (roleplay.messages || []) as ChatMessage[];
   
-  // Ensure MEDDIC status is in the correct shape
   const meddicStatus = roleplay.meddicStatus || {
     metrics: false,
     economic_buyer: false,
@@ -62,7 +97,6 @@ export default function RoleplayPage() {
     champion: false,
   };
 
-  // Track-specific tips
   const isEnterprise = roleplay.track === "enterprise";
   const trackTips = {
     metricsTip: isEnterprise
@@ -76,68 +110,101 @@ export default function RoleplayPage() {
   return (
     <Layout>
       <div className="h-[calc(100vh-1rem)] md:h-screen p-2 md:p-6 lg:p-8 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 h-full">
           
-          {/* Main Chat Area */}
-          <div className="lg:col-span-8 h-full flex flex-col">
+          <div className="lg:col-span-8 xl:col-span-9 h-full flex flex-col">
             <ChatInterface 
               messages={messages} 
               onSendMessage={handleSendMessage}
               isLoading={chatMutation.isPending}
               meddicStatus={meddicStatus}
               roleplay={roleplay}
+              persona={currentPersona}
             />
           </div>
 
-          {/* Right Sidebar - MEDDIC Tracker */}
-          <div className="hidden lg:flex lg:col-span-4 h-full flex-col">
-            <MeddicTracker status={meddicStatus} />
+          <div className="hidden lg:flex lg:col-span-4 xl:col-span-3 h-full flex-col gap-4">
+            {currentPersona && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <Card className="p-4 bg-card border-border/50">
+                  <h4 className="text-xs uppercase tracking-widest text-muted-foreground font-medium mb-3">
+                    Persona Intel
+                  </h4>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-xs text-primary font-medium flex items-center gap-1.5 mb-1">
+                        <Target className="w-3 h-3" />
+                        Key Questions to Ask
+                      </p>
+                      <ul className="text-xs text-muted-foreground space-y-1">
+                        {currentPersona.key_questions.slice(0, 3).map((q, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="text-primary/50">•</span>
+                            <span>{q}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </Card>
+              </motion.div>
+            )}
             
-            {/* Context Card */}
-            <div className="mt-6 space-y-4">
-              {meddicStatus.champion && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-center gap-3"
-                >
-                  <div className="bg-amber-100 p-2 rounded-xl">
-                    <Trophy className="w-5 h-5 text-amber-600" />
+            {meddicStatus.champion && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+              >
+                <Card className="p-4 bg-amber-500/10 border-amber-500/30">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-amber-500/20 p-2 rounded-lg">
+                      <Trophy className="w-5 h-5 text-amber-400" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-amber-400 text-sm">Champion Identified!</h4>
+                      <p className="text-amber-300/70 text-xs">Trust Builder badge earned</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-amber-900 text-sm">Champion Identified!</h4>
-                    <p className="text-amber-700 text-xs">You've earned the "Trust Builder" badge.</p>
-                  </div>
-                </motion.div>
-              )}
+                </Card>
+              </motion.div>
+            )}
 
-              {!meddicStatus.metrics && messages.length > 5 && (
-                <motion.div 
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 p-4 rounded-2xl"
-                >
-                  <h4 className="font-bold text-blue-900 dark:text-blue-100 text-sm flex items-center gap-2 mb-1">
-                    <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            {!meddicStatus.metrics && messages.length > 5 && (
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
+                <Card className="p-4 bg-primary/5 border-primary/20">
+                  <h4 className="font-bold text-primary text-sm flex items-center gap-2 mb-2">
+                    <AlertCircle className="w-4 h-4" />
                     {isEnterprise ? "Enterprise ROI Tip" : "K-12 ROI Tip"}
                   </h4>
-                  <p className="text-blue-700 dark:text-blue-300 text-xs leading-relaxed">
+                  <p className="text-muted-foreground text-xs leading-relaxed">
                     {trackTips.metricsTip}
                   </p>
-                </motion.div>
-              )}
+                </Card>
+              </motion.div>
+            )}
 
-              <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-xl bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center relative overflow-hidden group">
-                <div className="absolute inset-0 bg-slate-900/90 group-hover:bg-slate-900/80 transition-all duration-500" />
-                
-                <div className="relative z-10">
-                  <h3 className="font-display font-bold text-lg mb-2 text-white">Coach's Tip</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    {trackTips.coachTip}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="p-5 bg-gradient-to-br from-card to-secondary/50 border-border/50">
+                <h3 className="font-bold text-sm mb-2 text-foreground flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-amber-400" />
+                  Coach's Tip
+                </h3>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {trackTips.coachTip}
+                </p>
+              </Card>
+            </motion.div>
           </div>
 
         </div>

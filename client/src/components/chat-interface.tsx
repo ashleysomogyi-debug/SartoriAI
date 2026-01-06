@@ -1,14 +1,29 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, RefreshCw, Mic, MicOff } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion, AnimatePresence } from "framer-motion";
 import { type ChatMessage } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useToast } from "@/hooks/use-toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+interface Persona {
+  id: string;
+  name: string;
+  title: string;
+  track: string;
+  role_in_meddic: string;
+  vibe: string;
+  primary_pain: string;
+  how_to_play: string;
+  meddic_focus: string[];
+  key_questions: string[];
+  fail_criteria: string;
+  difficulty_multiplier: number;
+}
 
 interface ChatInterfaceProps {
   messages: ChatMessage[];
@@ -16,21 +31,185 @@ interface ChatInterfaceProps {
   isLoading: boolean;
   meddicStatus?: any;
   roleplay?: any;
+  persona?: Persona | null;
 }
 
-export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay }: ChatInterfaceProps) {
+const MINIMUM_MESSAGES_FOR_SCORING = 8;
+
+const MEDDIC_LETTERS = [
+  { letter: 'M', key: 'metrics', label: 'Metrics' },
+  { letter: 'E', key: 'economic_buyer', label: 'Economic Buyer' },
+  { letter: 'D', key: 'decision_criteria', label: 'Decision Criteria' },
+  { letter: 'D', key: 'decision_process', label: 'Decision Process' },
+  { letter: 'I', key: 'identify_pain', label: 'Identify Pain' },
+  { letter: 'C', key: 'champion', label: 'Champion' },
+];
+
+function DifficultyRating({ multiplier }: { multiplier: number }) {
+  const rating = Math.round(multiplier * 3);
+  return (
+    <div className="flex items-center gap-1">
+      {[1, 2, 3, 4, 5].map((pip) => (
+        <div
+          key={pip}
+          className={`difficulty-pip ${pip <= rating ? 'difficulty-pip-active' : 'difficulty-pip-inactive'}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MeddicStatusBar({ status }: { status: Record<string, boolean> }) {
+  return (
+    <div className="flex items-center justify-center gap-1 md:gap-3 px-4 py-3 bg-card/50 border-b border-border/30">
+      {MEDDIC_LETTERS.map((item, idx) => (
+        <Tooltip key={`${item.key}-${idx}`}>
+          <TooltipTrigger asChild>
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              className={`
+                text-2xl md:text-3xl font-bold cursor-default select-none transition-all duration-300
+                ${status[item.key] ? 'meddic-letter-active' : 'meddic-letter-inactive'}
+              `}
+              data-testid={`meddic-letter-${item.key}`}
+            >
+              {item.letter}
+            </motion.div>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="bg-card border-border">
+            <p className="text-sm font-medium">{item.label}</p>
+            <p className="text-xs text-muted-foreground">
+              {status[item.key] ? 'Addressed' : 'Not yet covered'}
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
+  );
+}
+
+function PersonaDossier({ 
+  persona, 
+  onStartChat 
+}: { 
+  persona: Persona; 
+  onStartChat: () => void;
+}) {
+  const painSummary = persona.primary_pain.split('.')[0];
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="h-full flex items-center justify-center p-4 md:p-8"
+    >
+      <Card className="dossier-card max-w-lg w-full p-6 md:p-8 border-border/50 shadow-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="space-y-6"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
+                {persona.track === 'enterprise' ? 'Enterprise' : 'K-12'} Persona
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+                {persona.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">{persona.title}</p>
+            </div>
+            <div className="flex flex-col items-end gap-2">
+              <Badge variant="outline" className="text-xs border-border/50">
+                {persona.role_in_meddic.split(' - ')[0]}
+              </Badge>
+              <div className="flex flex-col items-end gap-1">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Difficulty</span>
+                <DifficultyRating multiplier={persona.difficulty_multiplier} />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 py-4 border-y border-border/30">
+            <div>
+              <h4 className="text-xs uppercase tracking-widest text-primary font-semibold mb-2 flex items-center gap-2">
+                <Target className="w-3 h-3" />
+                Primary Pain Point
+              </h4>
+              <p className="text-sm text-foreground leading-relaxed">
+                {painSummary}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-2 flex items-center gap-2">
+                <AlertTriangle className="w-3 h-3" />
+                How to Succeed
+              </h4>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {persona.how_to_play.split('.').slice(0, 2).join('.')}...
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {persona.meddic_focus.map((focus) => (
+                <Badge 
+                  key={focus} 
+                  variant="secondary" 
+                  className="text-xs capitalize bg-primary/10 text-primary border-primary/20"
+                >
+                  {focus.replace('_', ' ')}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <Button
+              onClick={onStartChat}
+              size="lg"
+              className="w-full py-6 text-base font-semibold gap-2"
+              data-testid="button-start-roleplay"
+            >
+              <Play className="w-5 h-5" />
+              Begin Roleplay Session
+            </Button>
+            <p className="text-center text-xs text-muted-foreground mt-3">
+              You'll start the conversation. Complete 8+ exchanges to unlock scoring.
+            </p>
+          </motion.div>
+        </motion.div>
+      </Card>
+    </motion.div>
+  );
+}
+
+export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay, persona }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [isFinished, setIsFinished] = useState(false);
+  const [showDossier, setShowDossier] = useState(true);
   const [isListening, setIsListening] = useState(false);
+  const [showCoachingTip, setShowCoachingTip] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  // Check for browser speech recognition support
+  const userMessageCount = messages.filter(m => m.role === 'user').length;
+  const canFinish = userMessageCount >= MINIMUM_MESSAGES_FOR_SCORING;
+
   const speechSupported = typeof window !== 'undefined' && 
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
-  // Initialize speech recognition
   useEffect(() => {
     if (!speechSupported) return;
     
@@ -54,11 +233,9 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         }
       }
       
-      // Update input with final or interim transcript
       if (finalTranscript) {
         setInput(prev => prev + finalTranscript);
       } else if (interimTranscript) {
-        // Show interim results in a temporary way
         setInput(prev => {
           const baseText = prev.replace(/\s*\[.*\]$/, '');
           return baseText + (baseText ? ' ' : '') + interimTranscript;
@@ -114,29 +291,56 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     }
   }, [isListening]);
 
-  // Update isFinished when roleplay state indicates session was manually ended
   useEffect(() => {
     if (roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10) {
       setIsFinished(true);
     }
   }, [roleplay?.score, roleplay?.feedback]);
 
-  // Auto-scroll to bottom
+  useEffect(() => {
+    if (messages.length > 0) {
+      setShowDossier(false);
+    }
+  }, [messages.length]);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isLoading]);
 
+  useEffect(() => {
+    if (messages.length > 0 && !isFinished && !isLoading) {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+      
+      inactivityTimerRef.current = setTimeout(() => {
+        setShowCoachingTip(true);
+        setTimeout(() => setShowCoachingTip(false), 5000);
+      }, 30000);
+    }
+    
+    return () => {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+    };
+  }, [messages, isFinished, isLoading]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim() && !isLoading) {
+      setShowCoachingTip(false);
       onSendMessage(input);
       setInput("");
     }
   };
 
-  // Get the current MEDDIC status from roleplay prop to ensure fresh data
+  const handleStartChat = () => {
+    setShowDossier(false);
+  };
+
   const currentMeddic = roleplay?.meddicStatus || meddicStatus || {
     metrics: false,
     economic_buyer: false,
@@ -155,46 +359,68 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     { subject: 'Champion', A: currentMeddic.champion ? 100 : 0, fullMark: 100 },
   ];
 
-  // Create a unique key for the chart based on MEDDIC status to force re-render
   const chartKey = Object.values(currentMeddic).map(v => v ? '1' : '0').join('');
 
+  const coachingTips = [
+    "Try asking about their budget timeline to uncover the Economic Buyer.",
+    "Quantify the impact - ask about specific metrics they track.",
+    "Explore who else needs to approve this decision.",
+    "Dig deeper into what's causing them the most pain right now.",
+  ];
+
+  const currentTip = coachingTips[messages.length % coachingTips.length];
+
+  if (showDossier && persona) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-background rounded-lg shadow-2xl border border-border/30 overflow-hidden">
+        <PersonaDossier persona={persona} onStartChat={handleStartChat} />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-white rounded-2xl shadow-xl border border-border/50 overflow-hidden relative">
-      {/* Header */}
-      <div className="p-4 md:p-6 border-b border-border/50 bg-white/80 backdrop-blur-sm z-10 flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 border border-indigo-200">
-            <User className="w-6 h-6" />
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-background rounded-lg shadow-2xl border border-border/30 overflow-hidden"
+    >
+      <MeddicStatusBar status={currentMeddic} />
+
+      <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary border border-primary/30">
+            <User className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-display font-bold text-slate-800 flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full animate-pulse ${isFinished ? "bg-slate-300" : "bg-green-500"}`}></span>
-              {roleplay?.persona || "Roleplay Session"}
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />
+              {persona?.name || roleplay?.persona || "Roleplay Session"}
             </h2>
-            <p className="text-sm text-slate-500 font-medium">B2B EdTech Decision Maker</p>
+            <p className="text-xs text-muted-foreground">
+              {persona?.title || "Decision Maker"}
+            </p>
           </div>
         </div>
-        <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-400 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-          <span>{isFinished ? "Audit Complete" : "AI Simulation Active"}</span>
+        <div className="flex items-center gap-3">
+          <div className="text-right hidden sm:block">
+            <p className="text-xs text-muted-foreground">Messages</p>
+            <p className="text-sm font-semibold text-foreground">{userMessageCount} / {MINIMUM_MESSAGES_FOR_SCORING}</p>
+          </div>
+          <Badge 
+            variant={isFinished ? "secondary" : "outline"} 
+            className="text-xs border-border/50"
+          >
+            <Sparkles className="w-3 h-3 mr-1" />
+            {isFinished ? "Complete" : "Active"}
+          </Badge>
         </div>
       </div>
 
-      {/* Messages Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 bg-slate-50/50 scroll-smooth custom-scrollbar"
+        className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 bg-background/50 scroll-smooth custom-scrollbar"
       >
-        {messages.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center text-center p-8 opacity-50">
-            <Bot className="w-16 h-16 text-slate-300 mb-4" />
-            <p className="text-lg font-medium text-slate-600">Start the conversation</p>
-            <p className="text-sm text-slate-400 max-w-xs">
-              "Hello, thanks for taking the time to meet. I understand you're looking into new curriculum solutions?"
-            </p>
-          </div>
-        )}
-
         <AnimatePresence initial={false}>
           {messages.filter(m => m.role !== 'system').map((msg, idx) => {
             let content = msg.content;
@@ -208,28 +434,27 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             return (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
                 className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div className={`
-                  max-w-[85%] md:max-w-[75%] rounded-2xl p-4 md:p-5 shadow-sm relative group
+                  max-w-[85%] md:max-w-[75%] rounded-lg p-4 shadow-sm relative
                   ${msg.role === "user" 
-                    ? "bg-primary text-primary-foreground rounded-br-none" 
-                    : "bg-white text-slate-800 border border-slate-100 rounded-bl-none"}
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-card text-foreground border border-border/50"}
                 `}>
-                  {/* Avatar Icon */}
                   <div className={`
-                    absolute -bottom-6 w-8 h-8 rounded-full flex items-center justify-center border-2 border-white shadow-sm text-xs
+                    absolute -bottom-5 w-7 h-7 rounded-full flex items-center justify-center text-xs border-2 border-background
                     ${msg.role === "user" 
-                      ? "right-0 bg-slate-800 text-white" 
-                      : "left-0 bg-indigo-100 text-indigo-600"}
+                      ? "right-0 bg-primary text-primary-foreground" 
+                      : "left-0 bg-card text-foreground border-border"}
                   `}>
-                    {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                    {msg.role === "user" ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
                   </div>
 
-                  <div className="text-sm md:text-base leading-relaxed whitespace-pre-wrap font-sans">
+                  <div className="text-sm leading-relaxed whitespace-pre-wrap">
                     {content}
                   </div>
                 </div>
@@ -244,76 +469,75 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-4"
           >
-            <Card className="p-8 bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-none shadow-2xl rounded-3xl overflow-hidden relative">
-              <Sparkles className="absolute top-[-20px] right-[-20px] w-32 h-32 text-white/5 rotate-12" />
+            <Card className="p-6 md:p-8 bg-card border-border/50 shadow-2xl overflow-hidden relative">
+              <Sparkles className="absolute top-[-20px] right-[-20px] w-24 h-24 text-primary/5 rotate-12" />
               <div className="relative z-10 space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-display font-bold flex items-center gap-3">
-                    <Trophy className="text-amber-400 w-8 h-8" />
-                    MEDDIC Audit
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <h3 className="text-xl font-bold flex items-center gap-3 text-foreground">
+                    <Trophy className="text-amber-400 w-6 h-6" />
+                    MEDDIC Audit Complete
                   </h3>
                   <div className="text-right">
-                    <p className="text-sm font-medium text-slate-400 uppercase tracking-widest">Total Score</p>
-                    <p className="text-4xl font-black text-primary-foreground">{roleplay?.score}%</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-widest">Score</p>
+                    <p className="text-3xl font-black text-primary">{roleplay?.score}%</p>
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                  <div className="h-[300px] w-full bg-white/5 rounded-3xl p-4 border border-white/10">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="h-[250px] w-full bg-background/50 rounded-lg p-4 border border-border/30">
                     <ResponsiveContainer key={chartKey} width="100%" height="100%">
-                      <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
-                        <PolarGrid stroke="#ffffff20" />
-                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                      <RadarChart cx="50%" cy="50%" outerRadius="75%" data={chartData}>
+                        <PolarGrid stroke="hsl(215 28% 25%)" />
+                        <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(215 20% 65%)', fontSize: 9 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
                         <Radar
                           name="MEDDIC"
                           dataKey="A"
-                          stroke="#6366f1"
-                          fill="#6366f1"
-                          fillOpacity={0.6}
+                          stroke="hsl(158 64% 52%)"
+                          fill="hsl(158 64% 52%)"
+                          fillOpacity={0.5}
                         />
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
 
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       {Object.entries(currentMeddic).map(([key, done]: [string, any]) => (
-                        <div key={key} className={`p-4 rounded-2xl border ${done ? 'bg-green-500/20 border-green-500/50' : 'bg-white/5 border-white/10'}`}>
-                          <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">{key.replace('_', ' ')}</p>
+                        <div key={key} className={`p-3 rounded-lg border ${done ? 'bg-primary/10 border-primary/30' : 'bg-card border-border/30'}`}>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{key.replace('_', ' ')}</p>
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-sm">{done ? 'Qualified' : 'Missing'}</span>
-                            {done ? <Check className="w-4 h-4 text-green-400" /> : <Lock className="w-4 h-4 text-slate-500" />}
+                            <span className="font-semibold text-xs text-foreground">{done ? 'Qualified' : 'Missing'}</span>
+                            {done ? <Check className="w-3.5 h-3.5 text-primary" /> : <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
                           </div>
                         </div>
                       ))}
                     </div>
 
-                    <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
-                      <p className="font-bold text-sm text-indigo-300 mb-2 flex items-center gap-2">
-                        <Lightbulb className="w-4 h-4" />
+                    <div className="bg-background/50 p-4 rounded-lg border border-border/30">
+                      <p className="font-semibold text-xs text-primary mb-2 flex items-center gap-2">
+                        <Lightbulb className="w-3.5 h-3.5" />
                         Strategic Advice
                       </p>
-                      <p className="text-sm text-slate-200 leading-relaxed italic">
+                      <p className="text-sm text-muted-foreground leading-relaxed italic">
                         "{roleplay?.feedback}"
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <Button 
                     onClick={() => setIsFinished(false)}
-                    className="w-full py-6 rounded-xl bg-primary text-primary-foreground font-bold"
+                    className="flex-1 py-5"
                     data-testid="button-resume-conversation"
                   >
-                    <RefreshCw className="w-5 h-5 mr-2" />
                     Resume Conversation
                   </Button>
                   <Button 
                     onClick={() => window.location.href = '/'}
                     variant="outline"
-                    className="w-full py-6 rounded-xl font-bold"
+                    className="flex-1 py-5"
                   >
                     Return to Dashboard
                   </Button>
@@ -329,20 +553,34 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             animate={{ opacity: 1 }}
             className="flex justify-start"
           >
-            <div className="bg-white border border-slate-100 rounded-2xl rounded-bl-none p-4 shadow-sm flex items-center gap-2 ml-2">
-              <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-              <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-              <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></span>
+            <div className="bg-card border border-border/50 rounded-lg p-4 shadow-sm flex items-center gap-2">
+              <span className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <span className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <span className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" />
             </div>
           </motion.div>
         )}
         
-        {/* Spacer for bottom input */}
         <div className="h-4" />
       </div>
 
-      {/* Input Area */}
-      <div className="p-4 md:p-6 bg-white border-t border-border/50 z-10">
+      <div className="p-4 bg-card/50 border-t border-border/30 relative">
+        <AnimatePresence>
+          {showCoachingTip && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="absolute bottom-full left-4 right-4 mb-2 bg-amber-500/90 text-amber-950 px-4 py-3 rounded-lg text-sm font-medium shadow-lg"
+            >
+              <div className="flex items-start gap-2">
+                <Lightbulb className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <p>{currentTip}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <form 
           onSubmit={handleSubmit}
           className="relative flex items-center gap-3 max-w-4xl mx-auto"
@@ -350,12 +588,12 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={isFinished ? "Session finished" : isListening ? "Listening..." : "Type or use voice..."}
+            placeholder={isFinished ? "Session complete" : isListening ? "Listening..." : "Type your response..."}
             className={`
-              pr-28 py-6 rounded-xl border-slate-200 bg-slate-50 
-              focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all shadow-inner
-              text-base
-              ${isListening ? 'ring-2 ring-red-400 bg-red-50/50' : ''}
+              pr-28 py-6 rounded-lg bg-background border-border/50
+              focus:ring-2 focus:ring-primary/30 transition-all
+              text-sm text-foreground placeholder:text-muted-foreground
+              ${isListening ? 'ring-2 ring-destructive/50 bg-destructive/5' : ''}
             `}
             disabled={isLoading || isFinished}
             data-testid="input-chat-message"
@@ -368,61 +606,62 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 variant={isListening ? "destructive" : "ghost"}
                 onClick={toggleListening}
                 disabled={isLoading || isFinished}
-                className={`
-                  h-10 w-10 rounded-lg transition-all duration-200
-                  ${isListening ? 'animate-pulse' : ''}
-                `}
+                className={`h-9 w-9 ${isListening ? 'animate-pulse' : ''}`}
                 data-testid="button-voice-input"
               >
-                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
             )}
             <Button 
               type="submit" 
               size="icon"
               disabled={!input.trim() || isLoading || isFinished}
-              className="
-                h-10 w-10 rounded-lg shadow-lg shadow-primary/20
-                hover:scale-105 active:scale-95 transition-all duration-200
-              "
+              className="h-9 w-9"
               data-testid="button-send-message"
             >
-              {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
         </form>
+
         {!isFinished && messages.length > 0 && (
           <div className="flex items-center justify-center gap-3 mt-3 flex-wrap">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onSendMessage("Continue the conversation. Ask me another MEDDIC question.")}
-              disabled={isLoading}
-              className="gap-1.5 text-xs"
-              data-testid="button-continue-dialogue"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Continue Dialogue
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => onSendMessage("/end")}
-              disabled={isLoading}
-              className="gap-1.5 text-xs"
-              data-testid="button-complete-simulation"
-            >
-              <Flag className="w-3.5 h-3.5" />
-              Complete Simulation
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => onSendMessage("/end")}
+                    disabled={isLoading || !canFinish}
+                    className="gap-1.5 text-xs"
+                    data-testid="button-complete-simulation"
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    Finish & Get Score
+                    {!canFinish && (
+                      <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">
+                        {MINIMUM_MESSAGES_FOR_SCORING - userMessageCount} more
+                      </Badge>
+                    )}
+                  </Button>
+                </div>
+              </TooltipTrigger>
+              {!canFinish && (
+                <TooltipContent side="top">
+                  <p className="text-xs">Send {MINIMUM_MESSAGES_FOR_SCORING - userMessageCount} more messages to unlock scoring</p>
+                </TooltipContent>
+              )}
+            </Tooltip>
           </div>
         )}
-        {!isFinished && messages.length === 0 && (
-          <p className="text-center text-xs text-muted-foreground mt-3 font-medium">
-            Practice identifying the <span className="text-primary">Economic Buyer</span> and uncover <span className="text-primary">Pain Points</span>.
+
+        {!isFinished && messages.length === 0 && !showDossier && (
+          <p className="text-center text-xs text-muted-foreground mt-3">
+            Start with a greeting to begin your MEDDIC practice session
           </p>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
