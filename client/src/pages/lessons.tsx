@@ -277,7 +277,7 @@ export default function LessonsPage() {
               data-testid={`card-course-${index}`}
             >
               <div className="p-6">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center justify-between gap-8">
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl ${colors.icon} flex items-center justify-center`}>
                       <span className="text-xl font-bold">{letter}</span>
