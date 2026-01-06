@@ -123,7 +123,7 @@
     "meddic_focus": ["decision_process", "decision_criteria"],
     "key_questions": ["Can you provide your SOC2 Type II report?", "Where are your subprocessors located?", "What's your breach notification timeline?", "Do you support data deletion requests under GDPR?"],
     "fail_criteria": "If the rep doesn't have security documentation ready and can't answer compliance questions, the deal stalls indefinitely in legal review.",
-    "difficulty_multiplier": 1.4
+    "difficulty_multiplier": 1.0
   },
   {
     "id": "enterprise_influencer",
