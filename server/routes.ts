@@ -329,7 +329,7 @@ export async function registerRoutes(
 
   // User API routes
   app.post("/api/users", async (req, res) => {
-    const { name, baselineLevel, preferredTrack, diagnosticScore } = req.body;
+    const { name, baselineLevel, preferredTrack, diagnosticScore, diagnosticCategoryScores } = req.body;
     
     // Basic validation
     if (!name || typeof name !== "string") {
@@ -347,6 +347,7 @@ export async function registerRoutes(
       baselineLevel,
       preferredTrack,
       diagnosticScore: diagnosticScore || 0,
+      diagnosticCategoryScores: diagnosticCategoryScores || null,
     });
     res.status(201).json(user);
   });

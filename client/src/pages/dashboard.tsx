@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
+import { useQuery } from "@tanstack/react-query";
+import type { User as UserType } from "@shared/schema";
 
 type MarketKey = "k12" | "enterprise";
 
@@ -57,6 +59,7 @@ const difficultyColor = (difficulty: string) => {
 
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
+  const { data: users } = useQuery<UserType[]>({ queryKey: ["/api/users"] });
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -95,19 +98,22 @@ export default function Dashboard() {
     }
   };
 
-  // Calculate aggregated MEDDIC skills from all completed sessions (must be before conditional returns)
+  // Calculate aggregated MEDDIC skills from diagnostic results and completed roleplay sessions
   const skillsData = useMemo(() => {
-    if (!roleplays || roleplays.length === 0) {
-      return [
-        { skill: 'Metrics', value: 0, fullMark: 100 },
-        { skill: 'Economic Buyer', value: 0, fullMark: 100 },
-        { skill: 'Decision Criteria', value: 0, fullMark: 100 },
-        { skill: 'Decision Process', value: 0, fullMark: 100 },
-        { skill: 'Identify Pain', value: 0, fullMark: 100 },
-        { skill: 'Champion', value: 0, fullMark: 100 },
-      ];
-    }
-
+    const skillLabels: Record<string, string> = {
+      metrics: 'Metrics',
+      economic_buyer: 'Economic Buyer',
+      decision_criteria: 'Decision Criteria',
+      decision_process: 'Decision Process',
+      identify_pain: 'Identify Pain',
+      champion: 'Champion',
+    };
+    
+    // Get diagnostic scores from the most recent user (if exists)
+    const latestUser = users && users.length > 0 ? users[0] : null;
+    const diagnosticScores = latestUser?.diagnosticCategoryScores as Record<string, number> | null;
+    
+    // Calculate roleplay-based scores
     const skillCounts = {
       metrics: { completed: 0, total: 0 },
       economic_buyer: { completed: 0, total: 0 },
@@ -117,35 +123,50 @@ export default function Dashboard() {
       champion: { completed: 0, total: 0 },
     };
 
-    roleplays.forEach((rp) => {
-      const status = rp.meddicStatus as Record<string, boolean> | null;
-      if (status) {
-        Object.entries(status).forEach(([key, value]) => {
-          if (skillCounts[key as keyof typeof skillCounts]) {
-            skillCounts[key as keyof typeof skillCounts].total += 1;
-            if (value) {
-              skillCounts[key as keyof typeof skillCounts].completed += 1;
+    if (roleplays && roleplays.length > 0) {
+      roleplays.forEach((rp) => {
+        const status = rp.meddicStatus as Record<string, boolean> | null;
+        if (status) {
+          Object.entries(status).forEach(([key, value]) => {
+            if (skillCounts[key as keyof typeof skillCounts]) {
+              skillCounts[key as keyof typeof skillCounts].total += 1;
+              if (value) {
+                skillCounts[key as keyof typeof skillCounts].completed += 1;
+              }
             }
-          }
-        });
+          });
+        }
+      });
+    }
+
+    // Combine diagnostic and roleplay scores
+    // Priority: If roleplay data exists, use weighted average; otherwise use diagnostic only
+    return Object.entries(skillLabels).map(([key, label]) => {
+      const diagnosticScore = diagnosticScores ? (diagnosticScores[key] || 0) : 0;
+      const roleplayData = skillCounts[key as keyof typeof skillCounts];
+      const roleplayScore = roleplayData.total > 0 
+        ? Math.round((roleplayData.completed / roleplayData.total) * 100) 
+        : 0;
+      
+      // If we have both sources, take weighted average (60% roleplay, 40% diagnostic)
+      // If only diagnostic, use diagnostic score
+      // If only roleplay, use roleplay score
+      let finalScore = 0;
+      if (roleplayData.total > 0 && diagnosticScores) {
+        finalScore = Math.round(roleplayScore * 0.6 + diagnosticScore * 0.4);
+      } else if (roleplayData.total > 0) {
+        finalScore = roleplayScore;
+      } else if (diagnosticScores) {
+        finalScore = diagnosticScore;
       }
+      
+      return {
+        skill: label,
+        value: finalScore,
+        fullMark: 100,
+      };
     });
-
-    const skillLabels: Record<string, string> = {
-      metrics: 'Metrics',
-      economic_buyer: 'Economic Buyer',
-      decision_criteria: 'Decision Criteria',
-      decision_process: 'Decision Process',
-      identify_pain: 'Identify Pain',
-      champion: 'Champion',
-    };
-
-    return Object.entries(skillCounts).map(([key, data]) => ({
-      skill: skillLabels[key],
-      value: data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0,
-      fullMark: 100,
-    }));
-  }, [roleplays]);
+  }, [roleplays, users]);
 
   if (isLoading) {
     return (
@@ -333,67 +354,82 @@ export default function Dashboard() {
         </div>
 
         {/* Skills Spider Diagram */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-card p-8 rounded-2xl border border-border/50 shadow-soft"
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2.5 rounded-xl bg-primary/10">
-              <Target className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="text-xl font-semibold">Your MEDDIC Skills</h2>
-              <p className="text-sm text-muted-foreground">Based on your conversation outcomes</p>
-            </div>
-          </div>
+        {(() => {
+          const latestUser = users && users.length > 0 ? users[0] : null;
+          const hasDiagnosticData = !!(latestUser?.diagnosticCategoryScores);
+          const hasRoleplayData = totalSessions > 0;
+          const hasData = hasDiagnosticData || hasRoleplayData;
           
-          {totalSessions === 0 ? (
-            <div className="text-center py-16 text-muted-foreground">
-              <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
-              <p>Complete roleplay sessions to see your skills develop</p>
-            </div>
-          ) : (
-            <div className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={skillsData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-                  <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
-                  <PolarAngleAxis 
-                    dataKey="skill" 
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
-                  />
-                  <PolarRadiusAxis 
-                    angle={30} 
-                    domain={[0, 100]} 
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
-                  />
-                  <Radar
-                    name="Skills"
-                    dataKey="value"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.2}
-                    strokeWidth={2}
-                  />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-          
-          {totalSessions > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/50">
-              {skillsData.map((skill) => (
-                <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground truncate">{skill.skill}</span>
-                  <span className="font-medium">
-                    {skill.value}%
-                  </span>
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="bg-card p-8 rounded-2xl border border-border/50 shadow-soft"
+            >
+              <div className="flex items-center gap-3 mb-8">
+                <div className="p-2.5 rounded-xl bg-primary/10">
+                  <Target className="w-5 h-5 text-primary" />
                 </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
+                <div>
+                  <h2 className="text-xl font-semibold">Your MEDDIC Skills</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {hasDiagnosticData && hasRoleplayData 
+                      ? "Based on diagnostic and conversation outcomes"
+                      : hasDiagnosticData 
+                        ? "Based on your diagnostic results"
+                        : "Based on your conversation outcomes"}
+                  </p>
+                </div>
+              </div>
+              
+              {!hasData ? (
+                <div className="text-center py-16 text-muted-foreground">
+                  <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                  <p>Complete the diagnostic quiz or roleplay sessions to see your skills</p>
+                </div>
+              ) : (
+                <div className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart data={skillsData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                      <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+                      <PolarAngleAxis 
+                        dataKey="skill" 
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                      />
+                      <PolarRadiusAxis 
+                        angle={30} 
+                        domain={[0, 100]} 
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                      />
+                      <Radar
+                        name="Skills"
+                        dataKey="value"
+                        stroke="hsl(var(--primary))"
+                        fill="hsl(var(--primary))"
+                        fillOpacity={0.2}
+                        strokeWidth={2}
+                      />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              
+              {hasData && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/50">
+                  {skillsData.map((skill) => (
+                    <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="text-muted-foreground truncate">{skill.skill}</span>
+                      <span className="font-medium">
+                        {skill.value}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          );
+        })()}
 
         <div className="space-y-6">
           <h2 className="text-2xl font-semibold">Recent Sessions</h2>

@@ -625,12 +625,28 @@ export default function DiagnosticPage() {
     setIsSubmitting(true);
     const calculatedResults = calculateResults();
     
+    // Convert category scores to the format needed for storage
+    const categoryScoresMap: Record<string, number> = {};
+    calculatedResults.categoryScores.forEach(cs => {
+      categoryScoresMap[cs.category] = cs.percentage;
+    });
+    
+    const diagnosticCategoryScores = {
+      metrics: categoryScoresMap.metrics || 0,
+      economic_buyer: categoryScoresMap.economic_buyer || 0,
+      decision_criteria: categoryScoresMap.decision_criteria || 0,
+      decision_process: categoryScoresMap.decision_process || 0,
+      identify_pain: categoryScoresMap.identify_pain || 0,
+      champion: categoryScoresMap.champion || 0,
+    };
+    
     try {
       await apiRequest("POST", "/api/users", {
         name: "Sales Rep",
         baselineLevel: calculatedResults.level,
         preferredTrack: calculatedResults.track,
         diagnosticScore: Math.round(calculatedResults.percentage),
+        diagnosticCategoryScores,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setResults(calculatedResults);

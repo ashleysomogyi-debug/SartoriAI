@@ -11,6 +11,14 @@ export const users = pgTable("users", {
   preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
   diagnosticScore: integer("diagnostic_score").default(0),
   diagnosticCompleted: boolean("diagnostic_completed").notNull().default(false),
+  diagnosticCategoryScores: jsonb("diagnostic_category_scores").$type<{
+    metrics: number;
+    economic_buyer: number;
+    decision_criteria: number;
+    decision_process: number;
+    identify_pain: number;
+    champion: number;
+  }>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

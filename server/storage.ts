@@ -44,6 +44,7 @@ export class DatabaseStorage implements IStorage {
       ...insertUser,
       diagnosticCompleted: true,
       diagnosticScore: insertUser.diagnosticScore || 0,
+      diagnosticCategoryScores: insertUser.diagnosticCategoryScores || null,
     }).returning();
     return user;
   }
