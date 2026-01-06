@@ -270,13 +270,14 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
-                    className="glass-card p-6"
+                    className="rounded-2xl p-6"
+                    style={{ backgroundColor: '#002CC9' }}
                   >
-                    <div className="p-3 rounded-xl bg-primary/10 w-fit mb-4">
-                      <feature.icon className="w-6 h-6 text-primary" />
+                    <div className="p-3 rounded-xl bg-white/10 w-fit mb-4">
+                      <feature.icon className="w-6 h-6 text-white" />
                     </div>
-                    <h3 className="text-lg heading-display mb-2">{feature.title}</h3>
-                    <p className="text-muted-foreground text-sm">{feature.description}</p>
+                    <h3 className="text-lg heading-display mb-2 text-white">{feature.title}</h3>
+                    <p className="text-white/70 text-sm">{feature.description}</p>
                   </motion.div>
                 ))}
               </div>
