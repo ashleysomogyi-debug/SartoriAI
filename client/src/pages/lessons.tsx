@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,10 +12,14 @@ import {
   ChevronRight, 
   ChevronLeft,
   HelpCircle,
-  ClipboardList
+  ClipboardList,
+  MessageSquare,
+  User
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import curriculum from "@shared/curriculum.json";
+import personas from "@shared/personas.json";
+import { useCreateRoleplay } from "@/hooks/use-roleplays";
 
 type TrackKey = "k12" | "enterprise";
 
@@ -32,6 +37,43 @@ interface Course {
   description: string;
   lessons: Lesson[];
 }
+
+interface Persona {
+  id: string;
+  name: string;
+  title: string;
+  track: string;
+  meddic_focus: string[];
+  difficulty_multiplier: number;
+}
+
+const findBestPersona = (letter: string, track: TrackKey, lessonId?: string, courseKey?: string): Persona | null => {
+  const trackPersonas = (personas as Persona[]).filter(p => p.track === track);
+  
+  let meddicKey: string;
+  
+  if (letter === "D") {
+    if (courseKey === "decision_process" || lessonId?.includes("decision-process") || lessonId?.includes("process")) {
+      meddicKey = "decision_process";
+    } else {
+      meddicKey = "decision_criteria";
+    }
+  } else {
+    const letterMap: Record<string, string> = {
+      "M": "metrics",
+      "E": "economic_buyer",
+      "I": "identify_pain",
+      "C": "champion",
+    };
+    meddicKey = letterMap[letter] || "metrics";
+  }
+  
+  const primaryMatch = trackPersonas.find(p => p.meddic_focus[0] === meddicKey);
+  if (primaryMatch) return primaryMatch;
+  
+  const secondaryMatch = trackPersonas.find(p => p.meddic_focus.includes(meddicKey));
+  return secondaryMatch || trackPersonas[0] || null;
+};
 
 const meddicColors: Record<string, string> = {
   "M": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
@@ -62,6 +104,8 @@ export default function LessonsPage() {
   const [selectedTrack, setSelectedTrack] = useState<TrackKey>("k12");
   const [selectedCourseIndex, setSelectedCourseIndex] = useState<number | null>(null);
   const [selectedLessonIndex, setSelectedLessonIndex] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
+  const createMutation = useCreateRoleplay();
   
   const isK12 = selectedTrack === "k12";
   const k12Lessons = curriculum.k12.lessons as Lesson[];
@@ -98,6 +142,28 @@ export default function LessonsPage() {
       setSelectedLessonIndex(null);
     } else {
       setSelectedLessonIndex(null);
+    }
+  };
+
+  const getCurrentCourseKey = (): string | undefined => {
+    if (isK12 || selectedCourseIndex === null) return undefined;
+    return courseOrder[selectedCourseIndex];
+  };
+
+  const handleStartPractice = async (lesson: Lesson) => {
+    const courseKey = getCurrentCourseKey();
+    const persona = findBestPersona(lesson.letter, selectedTrack, lesson.id, courseKey);
+    if (!persona) return;
+    
+    try {
+      const newRoleplay = await createMutation.mutateAsync({
+        title: `Practice: ${lesson.title}`,
+        persona: persona.name,
+        track: selectedTrack
+      });
+      setLocation(`/roleplay/${newRoleplay.id}`);
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -342,6 +408,48 @@ export default function LessonsPage() {
             </div>
           </CardContent>
         </Card>
+
+        {(() => {
+          const courseKey = getCurrentCourseKey();
+          const persona = findBestPersona(selectedLesson.letter, selectedTrack, selectedLesson.id, courseKey);
+          if (!persona) return null;
+          return (
+            <Card className="border-primary/20 bg-primary/5">
+              <CardHeader className="flex flex-row items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/20">
+                  <MessageSquare className="w-5 h-5 text-primary" />
+                </div>
+                <CardTitle>Practice with AI</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground">
+                  Ready to apply what you've learned? Practice this {selectedLesson.letter} concept with an AI roleplay partner.
+                </p>
+                <div className="flex items-center gap-4 p-4 bg-background rounded-lg">
+                  <div className="p-2 rounded-full bg-muted">
+                    <User className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium">{persona.name}</p>
+                    <p className="text-sm text-muted-foreground">{persona.title}</p>
+                  </div>
+                  <Badge variant="secondary" className="text-xs">
+                    {persona.meddic_focus.map(f => f.charAt(0).toUpperCase()).join(", ")}
+                  </Badge>
+                </div>
+                <Button 
+                  onClick={() => handleStartPractice(selectedLesson)}
+                  disabled={createMutation.isPending}
+                  className="w-full gap-2"
+                  data-testid="button-start-practice"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  {createMutation.isPending ? "Starting..." : "Start Practice Session"}
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })()}
 
         <div className="flex items-center justify-between gap-4 pt-4 border-t">
           <Button
