@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
-import iphoneMockup from "@assets/generated_images/iphone_with_sales_training_app.png";
-import laptopMockup from "@assets/generated_images/laptop_with_training_dashboard.png";
+import iphoneMockup from "@assets/generated_images/iphone_lifestyle_flat_lay.png";
+import laptopMockup from "@assets/generated_images/laptop_on_chair_lifestyle.png";
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
 
