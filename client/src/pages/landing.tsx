@@ -185,7 +185,7 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] shadow-lg shadow-primary/25 transition-all duration-200"
+                  className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25 transition-all duration-200"
                   data-testid="button-start-diagnostic"
                 >
                   Start Free Diagnostic
@@ -326,7 +326,7 @@ export default function LandingPage() {
               <Button
                 size="lg"
                 onClick={handleStartQuiz}
-                className="px-10 py-7 text-lg rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] shadow-lg shadow-primary/25"
+                className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25"
                 data-testid="button-start-diagnostic-2"
               >
                 Take the Free Diagnostic
@@ -415,7 +415,7 @@ export default function LandingPage() {
             <Button
               onClick={handleNext}
               disabled={!hasAnswered}
-              className="bg-[#2563eb] hover:bg-[#1d4ed8]"
+              className=""
               data-testid="button-next"
             >
               {currentQuestion === quizQuestions.length - 1 ? "See Results" : "Next"}
@@ -474,7 +474,7 @@ export default function LandingPage() {
             <CardFooter>
               <Button
                 type="submit"
-                className="w-full h-12 text-base bg-[#2563eb] hover:bg-[#1d4ed8]"
+                className="w-full h-12 text-base"
                 disabled={!email || !companySize}
                 data-testid="button-unlock-results"
               >
@@ -608,7 +608,7 @@ export default function LandingPage() {
             <Button
               size="lg"
               onClick={() => setLocation("/dashboard")}
-              className="px-10 py-7 text-lg rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] shadow-lg shadow-primary/25"
+              className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25"
               data-testid="button-start-trial"
             >
               Start Your 7-Day Free Trial of the AI Role-Play Coach

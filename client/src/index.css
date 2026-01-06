@@ -5,57 +5,57 @@
 @tailwind utilities;
 
 :root {
-  /* Japanese Minimalist: Deep Navy, Slate Gray, Clean White */
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
+  /* Clean Minimalist: White background with sophisticated accents */
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
 
-  --card: 222 47% 14%;
-  --card-foreground: 210 40% 98%;
+  --card: 0 0% 99%;
+  --card-foreground: 222 47% 11%;
 
-  --popover: 222 47% 14%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
 
-  /* Accent - Subtle Sage Green for MEDDIC completion */
-  --primary: 158 64% 52%;
-  --primary-foreground: 222 47% 11%;
+  /* Primary - Deep Indigo Blue */
+  --primary: 224 76% 48%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 215 28% 20%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 222 47% 11%;
 
-  --muted: 215 28% 17%;
-  --muted-foreground: 215 20% 65%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
 
-  /* Warm accent for highlights */
+  /* Accent - Warm Amber */
   --accent: 38 92% 50%;
   --accent-foreground: 222 47% 11%;
 
   --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 215 28% 22%;
-  --input: 215 28% 20%;
-  --ring: 158 64% 52%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 224 76% 48%;
 
   --radius: 0.5rem;
 
   --font-sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
   --font-display: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
 
-  /* Sidebar colors - deep navy */
-  --sidebar-background: 222 47% 9%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 158 64% 52%;
-  --sidebar-primary-foreground: 222 47% 11%;
-  --sidebar-accent: 215 28% 17%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 215 28% 17%;
-  --sidebar-ring: 158 64% 52%;
+  /* Sidebar colors - subtle warm gray */
+  --sidebar-background: 220 14% 96%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-primary: 224 76% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 14% 92%;
+  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 224 76% 48%;
 
-  /* Kenshu-specific colors */
-  --kenshu-navy: 222 47% 11%;
-  --kenshu-slate: 215 28% 25%;
-  --kenshu-sage: 158 64% 52%;
-  --kenshu-gold: 38 92% 50%;
+  /* Brand colors */
+  --brand-indigo: 224 76% 48%;
+  --brand-slate: 220 9% 46%;
+  --brand-emerald: 158 64% 42%;
+  --brand-amber: 38 92% 50%;
 }
 
 .dark {
@@ -131,13 +131,13 @@
   @apply bg-card/90 backdrop-blur-xl border border-border/50 shadow-xl shadow-black/20;
 }
 
-/* Soft shadow utilities */
+/* Soft shadow utilities - light mode optimized */
 .shadow-soft {
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2), 0 2px 8px -2px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
 }
 
 .shadow-soft-lg {
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.25), 0 4px 12px -2px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
 }
 
 /* Hover elevation - subtle lift */
@@ -146,7 +146,7 @@
 }
 .hover-elevate:hover {
   @apply -translate-y-0.5;
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.2), 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
 }
 
 /* Active state - pressed effect */
@@ -163,9 +163,9 @@
   @apply bg-primary/20;
 }
 
-/* Gradient text utility - sage to gold */
+/* Gradient text utility - indigo to amber */
 .text-gradient {
-  @apply bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent;
+  @apply bg-gradient-to-r from-indigo-500 to-amber-500 bg-clip-text text-transparent;
 }
 
 /* Soft card styling */
@@ -187,11 +187,11 @@
 
 .meddic-letter-active {
   animation: letter-glow 2s ease-in-out infinite;
-  color: hsl(158 64% 52%);
+  color: hsl(224 76% 48%);
 }
 
 .meddic-letter-inactive {
-  color: hsl(215 28% 35%);
+  color: hsl(220 13% 75%);
   transition: color 0.3s ease;
 }
 
@@ -225,7 +225,7 @@
 
 /* Progress bar gradient */
 .progress-gradient {
-  @apply bg-gradient-to-r from-emerald-500 to-emerald-400;
+  @apply bg-gradient-to-r from-indigo-500 to-indigo-400;
 }
 
 /* Disable default button hover states for override */
@@ -241,7 +241,7 @@
 /* Dossier Card Styling */
 .dossier-card {
   @apply relative overflow-hidden;
-  background: linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 18%) 100%);
+  background: linear-gradient(135deg, hsl(0 0% 99%) 0%, hsl(220 14% 97%) 100%);
 }
 
 .dossier-card::before {
@@ -251,7 +251,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, hsl(158 64% 52%), hsl(38 92% 50%));
+  background: linear-gradient(90deg, hsl(224 76% 48%), hsl(38 92% 50%));
 }
 
 /* Difficulty stars */
@@ -264,7 +264,7 @@
 }
 
 .difficulty-pip-inactive {
-  @apply bg-slate-600;
+  @apply bg-slate-300;
 }
 
 /* Coaching Tip Tooltip */

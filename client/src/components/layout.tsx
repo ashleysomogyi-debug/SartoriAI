@@ -9,14 +9,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const NavContent = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <div className="flex flex-col h-full bg-slate-900 text-white p-6 space-y-8 border-r border-slate-800">
+    <div className="flex flex-col h-full bg-muted/50 text-foreground p-6 space-y-8 border-r border-border">
       <div className="flex items-center space-x-3 px-2">
-        <div className="bg-primary/20 p-2 rounded-lg">
+        <div className="bg-primary/10 p-2 rounded-lg">
           <Award className="w-6 h-6 text-primary" />
         </div>
         <div>
           <h1 className="text-xl font-bold tracking-tight">SartoriAI</h1>
-          <p className="text-xs text-slate-400">Sales Training Platform</p>
+          <p className="text-xs text-muted-foreground">Sales Training Platform</p>
         </div>
       </div>
 
@@ -24,8 +24,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/dashboard" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/dashboard" 
-            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
-            : "text-slate-400 hover:text-white hover:bg-white/5"}
+            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `}>
           <LayoutDashboard className="w-5 h-5" />
           <span>Dashboard</span>
@@ -34,8 +34,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/lessons" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/lessons" || location.startsWith("/lessons/")
-            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
-            : "text-slate-400 hover:text-white hover:bg-white/5"}
+            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-lessons">
           <BookOpen className="w-5 h-5" />
           <span>Lessons</span>
@@ -44,8 +44,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/diagnostic" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/diagnostic"
-            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
-            : "text-slate-400 hover:text-white hover:bg-white/5"}
+            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-diagnostic-nav">
           <ClipboardCheck className="w-5 h-5" />
           <span>Diagnostic</span>
@@ -54,14 +54,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/manager" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/manager"
-            ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
-            : "text-slate-400 hover:text-white hover:bg-white/5"}
+            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-manager-nav">
           <BarChart3 className="w-5 h-5" />
           <span>Manager Dashboard</span>
         </Link>
         
-        <div className="pt-4 pb-2 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="pt-4 pb-2 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Recent Sessions
         </div>
         
@@ -69,22 +69,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/roleplay/new" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
           ${location.startsWith("/roleplay") 
-            ? "bg-slate-800 text-primary border border-primary/20" 
-            : "text-slate-400 hover:text-white hover:bg-white/5"}
+            ? "bg-primary/10 text-primary border border-primary/20" 
+            : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `}>
           <MessageSquare className="w-5 h-5" />
           <span>Active Session</span>
         </Link>
       </nav>
 
-      <div className="mt-auto px-4 py-6 border-t border-slate-800">
+      <div className="mt-auto px-4 py-6 border-t border-border">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm font-bold shadow-lg">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white shadow-lg">
             JD
           </div>
           <div className="overflow-hidden">
             <p className="text-sm font-medium truncate">John Doe</p>
-            <p className="text-xs text-slate-500 truncate">Enterprise Rep</p>
+            <p className="text-xs text-muted-foreground truncate">Enterprise Rep</p>
           </div>
         </div>
       </div>
