@@ -59,9 +59,13 @@ function DifficultyRating({ multiplier }: { multiplier: number }) {
   );
 }
 
-function MeddicStatusBar({ status }: { status: Record<string, boolean> }) {
+function MeddicStatusBar({ status, showInfoBubble, onDismissInfoBubble }: { 
+  status: Record<string, boolean>; 
+  showInfoBubble?: boolean;
+  onDismissInfoBubble?: () => void;
+}) {
   return (
-    <div className="flex items-center justify-center gap-1 md:gap-3 px-4 py-3 bg-card/50 border-b border-border/30">
+    <div className="relative flex items-center justify-center gap-1 md:gap-3 px-4 py-3 bg-card/50 border-b border-border/30">
       {MEDDIC_LETTERS.map((item, idx) => (
         <Tooltip key={`${item.key}-${idx}`}>
           <TooltipTrigger asChild>
@@ -86,6 +90,31 @@ function MeddicStatusBar({ status }: { status: Record<string, boolean> }) {
           </TooltipContent>
         </Tooltip>
       ))}
+      
+      <AnimatePresence>
+        {showInfoBubble && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50"
+          >
+            <div className="relative bg-primary text-primary-foreground px-4 py-3 rounded-lg shadow-lg max-w-xs">
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-transparent border-b-primary" />
+              <button
+                onClick={onDismissInfoBubble}
+                className="absolute top-1 right-1 p-1 hover:bg-primary-foreground/20 rounded transition-colors"
+                data-testid="button-dismiss-meddic-info"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+              <p className="text-sm font-medium pr-4">
+                As you successfully uncover each MEDDIC element during the conversation, the letters above will glow to show your progress!
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -200,11 +229,24 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [isListening, setIsListening] = useState(false);
   const [showCoachingTip, setShowCoachingTip] = useState(false);
   const [showStarterSuggestion, setShowStarterSuggestion] = useState(false);
+  const [showMeddicInfo, setShowMeddicInfo] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const hasSeenMeddicInfo = localStorage.getItem('sartori_meddic_info_seen');
+    if (!hasSeenMeddicInfo && !showDossier) {
+      setShowMeddicInfo(true);
+    }
+  }, [showDossier]);
+
+  const handleDismissMeddicInfo = () => {
+    setShowMeddicInfo(false);
+    localStorage.setItem('sartori_meddic_info_seen', 'true');
+  };
 
   const getStarterSuggestion = (p: Persona | null | undefined): string => {
     if (!p) return "Hi, I'd like to learn more about your current challenges and see if there's a way we can help.";
@@ -452,7 +494,11 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       transition={{ duration: 0.3 }}
       className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-background rounded-lg shadow-2xl border border-border/30 overflow-hidden"
     >
-      <MeddicStatusBar status={currentMeddic} />
+      <MeddicStatusBar 
+        status={currentMeddic} 
+        showInfoBubble={showMeddicInfo}
+        onDismissInfoBubble={handleDismissMeddicInfo}
+      />
 
       <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
         <div className="flex items-center gap-3">
