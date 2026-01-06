@@ -447,7 +447,7 @@ export default function LessonsPage() {
             <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
               <ClipboardList className="w-5 h-5 text-orange-600 dark:text-orange-400" />
             </div>
-            <CardTitle>Final Exam</CardTitle>
+            <CardTitle>Real-world Scenario</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground mb-4">
