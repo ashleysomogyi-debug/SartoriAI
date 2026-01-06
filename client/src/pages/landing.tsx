@@ -208,25 +208,25 @@ export default function LandingPage() {
           {/* Bento Grid Section */}
           <section className="py-16 px-6">
             <div className="max-w-6xl mx-auto">
-              <div className="bento-grid">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Product Showcase - Laptop */}
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.1 }}
-                  className="bento-span-8 bento-item overflow-hidden"
+                  className="glass-card p-6 overflow-hidden"
                 >
                   <div className="flex flex-col h-full">
                     <div className="heading-wide text-primary mb-3">DASHBOARD</div>
-                    <h3 className="text-2xl heading-display mb-4">Full Performance Analytics</h3>
-                    <p className="text-muted-foreground mb-6">
+                    <h3 className="text-xl heading-display mb-3">Full Performance Analytics</h3>
+                    <p className="text-muted-foreground text-sm mb-4">
                       Track progress, review lessons, and analyze your MEDDIC performance in real-time.
                     </p>
-                    <div className="rounded-2xl overflow-hidden mt-auto">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-video bg-muted/50">
                       <img 
                         src={laptopMockup} 
                         alt="SartoriAI dashboard on laptop" 
-                        className="w-full h-auto"
+                        className="w-full h-full object-cover object-top"
                         data-testid="img-laptop-mockup"
                       />
                     </div>
@@ -238,37 +238,39 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.2 }}
-                  className="bento-span-4 bento-item overflow-hidden"
+                  className="glass-card p-6 overflow-hidden"
                 >
                   <div className="flex flex-col h-full">
                     <div className="heading-wide text-accent mb-3">MOBILE</div>
-                    <h3 className="text-xl heading-display mb-4">Practice On-the-Go</h3>
+                    <h3 className="text-xl heading-display mb-3">Practice On-the-Go</h3>
                     <p className="text-muted-foreground text-sm mb-4">
                       AI roleplay sessions that fit in your pocket.
                     </p>
-                    <div className="rounded-2xl overflow-hidden mt-auto flex justify-center">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-video bg-muted/50 flex items-center justify-center">
                       <img 
                         src={iphoneMockup} 
                         alt="SartoriAI roleplay on iPhone" 
-                        className="w-48 h-auto"
+                        className="h-full w-auto object-contain"
                         data-testid="img-iphone-mockup"
                       />
                     </div>
                   </div>
                 </motion.div>
+              </div>
 
-                {/* Feature Cards */}
+              {/* Feature Cards - Equal size grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                 {[
-                  { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement", span: "bento-span-4" },
-                  { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style", span: "bento-span-4" },
-                  { icon: TrendingUp, title: "Personalized Plan", description: "Get actionable recommendations to close more deals", span: "bento-span-4" },
+                  { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement" },
+                  { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style" },
+                  { icon: TrendingUp, title: "Personalized Plan", description: "Get actionable recommendations to close more deals" },
                 ].map((feature, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
-                    className={`${feature.span} bento-item`}
+                    className="glass-card p-6"
                   >
                     <div className="p-3 rounded-xl bg-primary/10 w-fit mb-4">
                       <feature.icon className="w-6 h-6 text-primary" />
@@ -299,22 +301,20 @@ export default function LandingPage() {
                 </p>
               </motion.div>
 
-              <div className="bento-grid">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* What We Do */}
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bento-span-6 bento-item"
+                  className="glass-card p-6"
                 >
                   <div className="p-3 rounded-xl bg-primary/10 w-fit mb-5">
                     <Rocket className="w-6 h-6 text-primary" />
                   </div>
-                  <h3 className="text-xl heading-display mb-4">What We Do</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    We build AI-powered sales training that transforms how EdTech teams master complex B2B selling. 
-                    Through realistic roleplay simulations with AI personas, we help reps practice discovery, 
-                    qualification, and objection handling in a safe environment where mistakes become lessons, not lost deals.
+                  <h3 className="text-lg heading-display mb-3">What We Do</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    We build AI-powered sales training that transforms how EdTech teams master complex B2B selling through realistic roleplay simulations.
                   </p>
                 </motion.div>
 
@@ -323,16 +323,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="bento-span-6 bento-item"
+                  className="glass-card p-6"
                 >
                   <div className="p-3 rounded-xl bg-accent/10 w-fit mb-5">
                     <Building2 className="w-6 h-6 text-accent" />
                   </div>
-                  <h3 className="text-xl heading-display mb-4">The Company We're Building</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    We're creating the definitive sales training platform for education technology. 
-                    A place where ambitious sales professionals come to sharpen their craft, 
-                    where AI meets proven methodology, and where the best reps become even better.
+                  <h3 className="text-lg heading-display mb-3">The Company We're Building</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    The definitive sales training platform for education technology where AI meets proven methodology.
                   </p>
                 </motion.div>
 
@@ -341,21 +339,15 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="bento-span-12 bento-item"
+                  className="glass-card p-6"
                 >
-                  <div className="flex flex-col md:flex-row gap-6 items-start">
-                    <div className="p-3 rounded-xl bg-primary/10 w-fit">
-                      <Heart className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl heading-display mb-4">What We're Obsessed With</h3>
-                      <p className="text-muted-foreground leading-relaxed max-w-3xl">
-                        Authentic practice that transfers to real conversations. The nuance of K-12 district politics 
-                        and enterprise procurement cycles. Helping reps feel confident walking into any meeting. 
-                        Measurable skill development, not just completion rates. Making MEDDIC mastery accessible to everyone.
-                      </p>
-                    </div>
+                  <div className="p-3 rounded-xl bg-primary/10 w-fit mb-5">
+                    <Heart className="w-6 h-6 text-primary" />
                   </div>
+                  <h3 className="text-lg heading-display mb-3">What We're Obsessed With</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Authentic practice that transfers to real conversations. Measurable skill development, not just completion rates.
+                  </p>
                 </motion.div>
               </div>
             </div>
