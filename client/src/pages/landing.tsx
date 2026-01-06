@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
@@ -230,7 +230,92 @@ export default function LandingPage() {
             </div>
           </section>
 
-          <section className="py-20 px-6">
+          {/* Our Mission Section */}
+          <section className="py-24 px-6">
+            <div className="max-w-5xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="text-center mb-16"
+              >
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
+                  Our Mission
+                </h2>
+                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                  We believe every sales professional deserves world-class training. Here's what drives us.
+                </p>
+              </motion.div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                {/* What We Do */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
+                  <Card className="h-full border-border/50 shadow-soft">
+                    <CardContent className="p-8">
+                      <div className="p-3 rounded-xl bg-blue-100 dark:bg-blue-900/30 w-fit mb-6">
+                        <Rocket className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <h3 className="text-xl font-semibold mb-4">What We Do</h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        We build AI-powered sales training that transforms how EdTech teams master complex B2B selling. 
+                        Through realistic roleplay simulations with AI personas, we help reps practice discovery, 
+                        qualification, and objection handling in a safe environment where mistakes become lessons, not lost deals.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
+                {/* The Company We're Building */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <Card className="h-full border-border/50 shadow-soft">
+                    <CardContent className="p-8">
+                      <div className="p-3 rounded-xl bg-purple-100 dark:bg-purple-900/30 w-fit mb-6">
+                        <Building2 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                      </div>
+                      <h3 className="text-xl font-semibold mb-4">The Company We're Building</h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        We're creating the definitive sales training platform for education technology. 
+                        A place where ambitious sales professionals come to sharpen their craft, 
+                        where AI meets proven methodology, and where the best reps become even better. 
+                        We're building for the long term, with craft and intention.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
+                {/* What We're Obsessed With */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Card className="h-full border-border/50 shadow-soft">
+                    <CardContent className="p-8">
+                      <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30 w-fit mb-6">
+                        <Heart className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                      </div>
+                      <h3 className="text-xl font-semibold mb-4">What We're Obsessed With</h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Authentic practice that transfers to real conversations. The nuance of K-12 district politics 
+                        and enterprise procurement cycles. Helping reps feel confident walking into any meeting. 
+                        Measurable skill development, not just completion rates. Making MEDDIC mastery accessible to everyone.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          <section className="py-20 px-6 bg-muted/30">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl font-semibold mb-6">
                 Ready to Level Up Your Sales Game?
