@@ -43,7 +43,7 @@ const marketData = {
       { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed' },
       { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator' },
       { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect' },
-      { id: 'enterprise_compliance', name: 'Amanda Foster', title: 'Chief Privacy Officer', difficulty: 'Hard', description: 'Compliance - Risk eliminator' },
+      { id: 'enterprise_compliance', name: 'Amanda Foster', title: 'Chief Privacy Officer', difficulty: 'Medium', description: 'Compliance - Risk eliminator' },
       { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner' },
     ]
   }
