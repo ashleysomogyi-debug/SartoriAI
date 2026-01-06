@@ -86,6 +86,35 @@ export const insertRoleplaySchema = createInsertSchema(roleplays).omit({
 export type Roleplay = typeof roleplays.$inferSelect;
 export type InsertRoleplay = z.infer<typeof insertRoleplaySchema>;
 
+// Review question attempts tracking
+export const reviewQuestionAttempts = pgTable("review_question_attempts", {
+  id: serial("id").primaryKey(),
+  lessonId: text("lesson_id").notNull(),
+  questionIndex: integer("question_index").notNull(),
+  meddicLetter: text("meddic_letter").notNull(), // M, E, D, D, I, C
+  wasCorrect: boolean("was_correct").notNull(),
+  attemptNumber: integer("attempt_number").notNull().default(1),
+  respondedAt: timestamp("responded_at").defaultNow(),
+});
+
+export const insertReviewQuestionAttemptSchema = createInsertSchema(reviewQuestionAttempts).omit({
+  id: true,
+  respondedAt: true,
+});
+
+export type ReviewQuestionAttempt = typeof reviewQuestionAttempts.$inferSelect;
+export type InsertReviewQuestionAttempt = z.infer<typeof insertReviewQuestionAttemptSchema>;
+
+// Aggregated review progress by MEDDIC letter
+export type ReviewProgress = {
+  metrics: { correct: number; total: number };
+  economic_buyer: { correct: number; total: number };
+  decision_criteria: { correct: number; total: number };
+  decision_process: { correct: number; total: number };
+  identify_pain: { correct: number; total: number };
+  champion: { correct: number; total: number };
+};
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 

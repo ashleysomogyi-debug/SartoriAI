@@ -329,7 +329,16 @@ export default function LessonsPage() {
         {(() => {
           const questions = (reviewQuestionsData as Record<string, ReviewQuestion[]>)[selectedLesson.id];
           if (!questions || questions.length === 0) return null;
-          return <ReviewQuestions questions={questions} />;
+          const letterToMeddic: Record<string, string> = {
+            'M': 'M',
+            'E': 'E',
+            'D (Criteria)': 'D1',
+            'D (Process)': 'D2',
+            'I': 'I',
+            'C': 'C'
+          };
+          const meddicLetter = letterToMeddic[selectedLesson.letter] || 'M';
+          return <ReviewQuestions questions={questions} lessonId={selectedLesson.id} meddicLetter={meddicLetter} />;
         })()}
 
         <Card>

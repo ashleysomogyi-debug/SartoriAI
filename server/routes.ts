@@ -491,6 +491,38 @@ Generate a coaching tip that:
     }
   });
 
+  // Review Question Attempts API
+  app.post("/api/review-attempts", async (req, res) => {
+    const { lessonId, questionIndex, meddicLetter, wasCorrect, attemptNumber } = req.body;
+    
+    if (!lessonId || typeof questionIndex !== "number" || !meddicLetter || typeof wasCorrect !== "boolean") {
+      return res.status(400).json({ message: "Invalid attempt data" });
+    }
+    
+    const attempt = await storage.logReviewAttempt({
+      lessonId,
+      questionIndex,
+      meddicLetter,
+      wasCorrect,
+      attemptNumber: attemptNumber || 1,
+    });
+    res.status(201).json(attempt);
+  });
+
+  app.get("/api/review-progress", async (req, res) => {
+    const progress = await storage.getReviewProgress();
+    res.json(progress);
+  });
+
+  app.get("/api/review-attempts/count", async (req, res) => {
+    const { lessonId, questionIndex } = req.query;
+    if (!lessonId || questionIndex === undefined) {
+      return res.status(400).json({ message: "Missing lessonId or questionIndex" });
+    }
+    const count = await storage.getAttemptCount(lessonId as string, Number(questionIndex));
+    res.json({ count });
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, HelpCircle, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export interface MultipleChoiceQuestion {
   type: "multiple_choice";
@@ -33,23 +34,43 @@ export type ReviewQuestion = MultipleChoiceQuestion | FillBlankQuestion | Matchi
 
 interface ReviewQuestionsProps {
   questions: ReviewQuestion[];
+  lessonId: string;
+  meddicLetter: string;
+}
+
+async function logAttempt(lessonId: string, questionIndex: number, meddicLetter: string, wasCorrect: boolean, attemptNumber: number) {
+  try {
+    await apiRequest("/api/review-attempts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lessonId, questionIndex, meddicLetter, wasCorrect, attemptNumber }),
+    });
+    queryClient.invalidateQueries({ queryKey: ["/api/review-progress"] });
+  } catch (error) {
+    console.error("Failed to log attempt:", error);
+  }
 }
 
 function MultipleChoiceQuestionCard({ 
   question, 
-  onComplete 
+  onComplete,
+  onAnswer,
 }: { 
   question: MultipleChoiceQuestion;
   onComplete: () => void;
+  onAnswer: (wasCorrect: boolean, attemptNumber: number) => void;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const attemptNumberRef = useRef(1);
   const isCorrect = selectedIndex === question.correctIndex;
 
   const handleSubmit = () => {
     if (selectedIndex !== null) {
       setSubmitted(true);
-      if (selectedIndex === question.correctIndex) {
+      const correct = selectedIndex === question.correctIndex;
+      onAnswer(correct, attemptNumberRef.current);
+      if (correct) {
         setTimeout(onComplete, 1500);
       }
     }
@@ -58,6 +79,7 @@ function MultipleChoiceQuestionCard({
   const handleRetry = () => {
     setSelectedIndex(null);
     setSubmitted(false);
+    attemptNumberRef.current += 1;
   };
 
   return (
@@ -149,13 +171,16 @@ function MultipleChoiceQuestionCard({
 
 function FillBlankQuestionCard({ 
   question, 
-  onComplete 
+  onComplete,
+  onAnswer,
 }: { 
   question: FillBlankQuestion;
   onComplete: () => void;
+  onAnswer: (wasCorrect: boolean, attemptNumber: number) => void;
 }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const attemptNumberRef = useRef(1);
   const isCorrect = question.acceptableAnswers.some(
     a => a.toLowerCase().trim() === answer.toLowerCase().trim()
   );
@@ -163,7 +188,11 @@ function FillBlankQuestionCard({
   const handleSubmit = () => {
     if (answer.trim()) {
       setSubmitted(true);
-      if (isCorrect) {
+      const correct = question.acceptableAnswers.some(
+        a => a.toLowerCase().trim() === answer.toLowerCase().trim()
+      );
+      onAnswer(correct, attemptNumberRef.current);
+      if (correct) {
         setTimeout(onComplete, 1500);
       }
     }
@@ -172,6 +201,7 @@ function FillBlankQuestionCard({
   const handleRetry = () => {
     setAnswer("");
     setSubmitted(false);
+    attemptNumberRef.current += 1;
   };
 
   const parts = question.question.split("_____");
@@ -245,14 +275,17 @@ function FillBlankQuestionCard({
 
 function MatchingQuestionCard({ 
   question, 
-  onComplete 
+  onComplete,
+  onAnswer,
 }: { 
   question: MatchingQuestion;
   onComplete: () => void;
+  onAnswer: (wasCorrect: boolean, attemptNumber: number) => void;
 }) {
   const [matches, setMatches] = useState<Record<number, number | null>>({});
   const [submitted, setSubmitted] = useState(false);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
+  const attemptNumberRef = useRef(1);
   
   const shuffledRight = useState(() => 
     [...question.pairs].map((_, i) => i).sort(() => Math.random() - 0.5)
@@ -274,7 +307,9 @@ function MatchingQuestionCard({
 
   const handleSubmit = () => {
     setSubmitted(true);
-    if (allCorrect) {
+    const correct = question.pairs.every((_, i) => matches[i] === i);
+    onAnswer(correct, attemptNumberRef.current);
+    if (correct) {
       setTimeout(onComplete, 1500);
     }
   };
@@ -283,6 +318,7 @@ function MatchingQuestionCard({
     setMatches({});
     setSubmitted(false);
     setSelectedLeft(null);
+    attemptNumberRef.current += 1;
   };
 
   return (
@@ -403,7 +439,7 @@ function MatchingQuestionCard({
   );
 }
 
-export default function ReviewQuestions({ questions }: ReviewQuestionsProps) {
+export default function ReviewQuestions({ questions, lessonId, meddicLetter }: ReviewQuestionsProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
 
@@ -412,6 +448,10 @@ export default function ReviewQuestions({ questions }: ReviewQuestionsProps) {
     if (currentIndex < questions.length - 1) {
       setTimeout(() => setCurrentIndex(prev => prev + 1), 500);
     }
+  };
+
+  const handleAnswer = (wasCorrect: boolean, attemptNumber: number) => {
+    logAttempt(lessonId, currentIndex, meddicLetter, wasCorrect, attemptNumber);
   };
 
   const currentQuestion = questions[currentIndex];
@@ -468,19 +508,22 @@ export default function ReviewQuestions({ questions }: ReviewQuestionsProps) {
                 {currentQuestion.type === "multiple_choice" && (
                   <MultipleChoiceQuestionCard 
                     question={currentQuestion} 
-                    onComplete={handleComplete} 
+                    onComplete={handleComplete}
+                    onAnswer={handleAnswer}
                   />
                 )}
                 {currentQuestion.type === "fill_blank" && (
                   <FillBlankQuestionCard 
                     question={currentQuestion} 
-                    onComplete={handleComplete} 
+                    onComplete={handleComplete}
+                    onAnswer={handleAnswer}
                   />
                 )}
                 {currentQuestion.type === "matching" && (
                   <MatchingQuestionCard 
                     question={currentQuestion} 
-                    onComplete={handleComplete} 
+                    onComplete={handleComplete}
+                    onAnswer={handleAnswer}
                   />
                 )}
               </motion.div>

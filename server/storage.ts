@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { roleplays, users, type Roleplay, type InsertRoleplay, type User, type InsertUser } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { roleplays, users, reviewQuestionAttempts, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress } from "@shared/schema";
+import { eq, desc, sql, and } from "drizzle-orm";
 
 export interface IStorage {
   createRoleplay(roleplay: InsertRoleplay): Promise<Roleplay>;
@@ -13,6 +13,11 @@ export interface IStorage {
   getUsers(): Promise<User[]>;
   getUser(id: number): Promise<User | undefined>;
   updateUser(id: number, updates: Partial<User>): Promise<User>;
+  
+  // Review question attempt methods
+  logReviewAttempt(attempt: InsertReviewQuestionAttempt): Promise<ReviewQuestionAttempt>;
+  getReviewProgress(): Promise<ReviewProgress>;
+  getAttemptCount(lessonId: string, questionIndex: number): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -64,6 +69,56 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updated;
+  }
+
+  // Review question attempt methods
+  async logReviewAttempt(attempt: InsertReviewQuestionAttempt): Promise<ReviewQuestionAttempt> {
+    const [logged] = await db.insert(reviewQuestionAttempts).values(attempt).returning();
+    return logged;
+  }
+
+  async getAttemptCount(lessonId: string, questionIndex: number): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(reviewQuestionAttempts)
+      .where(and(
+        eq(reviewQuestionAttempts.lessonId, lessonId),
+        eq(reviewQuestionAttempts.questionIndex, questionIndex)
+      ));
+    return Number(result[0]?.count || 0);
+  }
+
+  async getReviewProgress(): Promise<ReviewProgress> {
+    const letterMapping: Record<string, keyof ReviewProgress> = {
+      'M': 'metrics',
+      'E': 'economic_buyer',
+      'D1': 'decision_criteria',
+      'D2': 'decision_process',
+      'I': 'identify_pain',
+      'C': 'champion'
+    };
+
+    const defaultProgress: ReviewProgress = {
+      metrics: { correct: 0, total: 0 },
+      economic_buyer: { correct: 0, total: 0 },
+      decision_criteria: { correct: 0, total: 0 },
+      decision_process: { correct: 0, total: 0 },
+      identify_pain: { correct: 0, total: 0 },
+      champion: { correct: 0, total: 0 },
+    };
+
+    const allAttempts = await db.select().from(reviewQuestionAttempts);
+    
+    for (const attempt of allAttempts) {
+      const key = letterMapping[attempt.meddicLetter];
+      if (key) {
+        defaultProgress[key].total += 1;
+        if (attempt.wasCorrect) {
+          defaultProgress[key].correct += 1;
+        }
+      }
+    }
+
+    return defaultProgress;
   }
 }
 
