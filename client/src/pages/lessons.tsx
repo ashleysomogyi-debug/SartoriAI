@@ -80,18 +80,50 @@ const findBestPersona = (letter: string, track: TrackKey, lessonId?: string, cou
   return secondaryMatch || trackPersonas[0] || null;
 };
 
-const meddicColors: Record<string, string> = {
-  "M": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  "E": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  "D": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-  "I": "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  "C": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400",
+const meddicColors: Record<string, { badge: string; accent: string; bg: string; icon: string }> = {
+  "M": { 
+    badge: "bg-teal-500 text-white", 
+    accent: "border-l-teal-500",
+    bg: "bg-gradient-to-r from-teal-50 to-transparent dark:from-teal-950/20",
+    icon: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400"
+  },
+  "E": { 
+    badge: "bg-emerald-500 text-white", 
+    accent: "border-l-emerald-500",
+    bg: "bg-gradient-to-r from-emerald-50 to-transparent dark:from-emerald-950/20",
+    icon: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400"
+  },
+  "D": { 
+    badge: "bg-violet-500 text-white", 
+    accent: "border-l-violet-500",
+    bg: "bg-gradient-to-r from-violet-50 to-transparent dark:from-violet-950/20",
+    icon: "bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-400"
+  },
+  "I": { 
+    badge: "bg-amber-500 text-white", 
+    accent: "border-l-amber-500",
+    bg: "bg-gradient-to-r from-amber-50 to-transparent dark:from-amber-950/20",
+    icon: "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400"
+  },
+  "C": { 
+    badge: "bg-rose-500 text-white", 
+    accent: "border-l-rose-500",
+    bg: "bg-gradient-to-r from-rose-50 to-transparent dark:from-rose-950/20",
+    icon: "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400"
+  },
+};
+
+const defaultColors = { 
+  badge: "bg-slate-500 text-white", 
+  accent: "border-l-slate-500",
+  bg: "bg-gradient-to-r from-slate-50 to-transparent dark:from-slate-950/20",
+  icon: "bg-slate-100 text-slate-600 dark:bg-slate-900/40 dark:text-slate-400"
 };
 
 const courseOrder = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "identify_pain", "champion"];
 
-const getLetterColor = (letter: string) => {
-  return meddicColors[letter] || "bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400";
+const getLetterColors = (letter: string) => {
+  return meddicColors[letter] || defaultColors;
 };
 
 const getCoursesArray = (track: TrackKey): Course[] => {
@@ -237,30 +269,31 @@ export default function LessonsPage() {
       <div className="grid gap-4">
         {courses.map((course, index) => {
           const letter = course.lessons[0]?.letter || "M";
+          const colors = getLetterColors(letter);
           return (
-            <Card 
+            <div
               key={courseOrder[index]}
-              className="cursor-pointer hover-elevate transition-all"
+              className={`cursor-pointer hover-elevate transition-all rounded-xl border-l-4 ${colors.accent} ${colors.bg} bg-card border border-border/50 overflow-hidden`}
               onClick={() => setSelectedCourseIndex(index)}
               data-testid={`card-course-${index}`}
             >
-              <CardContent className="p-6">
+              <div className="p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <Badge className={`${getLetterColor(letter)} text-lg font-bold px-3 py-1`}>
-                      {letter}
-                    </Badge>
+                    <div className={`w-12 h-12 rounded-xl ${colors.icon} flex items-center justify-center`}>
+                      <span className="text-xl font-bold">{letter}</span>
+                    </div>
                     <div>
-                      <h3 className="text-lg font-semibold">{course.name}</h3>
+                      <h3 className="text-lg font-semibold heading-display">{course.name}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {course.lessons.length} lessons - {course.description}
+                        {course.lessons.length} lessons
                       </p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>
@@ -293,41 +326,44 @@ export default function LessonsPage() {
         </Button>
 
         <div className="flex items-center gap-4 flex-wrap">
-          <Badge className={`${getLetterColor(letter)} text-xl font-bold px-4 py-2`}>
-            {letter}
-          </Badge>
+          <div className={`w-14 h-14 rounded-xl ${getLetterColors(letter).icon} flex items-center justify-center`}>
+            <span className="text-2xl font-bold">{letter}</span>
+          </div>
           <div>
-            <h2 className="text-2xl md:text-3xl font-semibold">{selectedCourse.name}</h2>
+            <h2 className="text-2xl md:text-3xl heading-display">{selectedCourse.name}</h2>
             <p className="text-muted-foreground">{selectedCourse.description}</p>
           </div>
         </div>
 
         <div className="grid gap-4">
-          {selectedCourse.lessons.map((lesson, index) => (
-            <Card 
-              key={lesson.id}
-              className="cursor-pointer hover-elevate transition-all"
-              onClick={() => setSelectedLessonIndex(index)}
-              data-testid={`card-lesson-${index}`}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-lg font-semibold text-primary">
-                      {index + 1}
+          {selectedCourse.lessons.map((lesson, index) => {
+            const lessonColors = getLetterColors(letter);
+            return (
+              <div
+                key={lesson.id}
+                className={`cursor-pointer hover-elevate transition-all rounded-xl border-l-4 ${lessonColors.accent} bg-card border border-border/50 overflow-hidden`}
+                onClick={() => setSelectedLessonIndex(index)}
+                data-testid={`card-lesson-${index}`}
+              >
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-xl ${lessonColors.icon} flex items-center justify-center text-lg font-semibold`}>
+                        {index + 1}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold heading-display">{lesson.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Lesson {index + 1} of {selectedCourse.lessons.length}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-semibold">{lesson.title}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Lesson {index + 1} of {selectedCourse.lessons.length}
-                      </p>
-                    </div>
+                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
                   </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </motion.div>
     );
@@ -355,11 +391,11 @@ export default function LessonsPage() {
         </Button>
 
         <div className="flex items-center gap-4 flex-wrap">
-          <Badge className={`${getLetterColor(selectedLesson.letter)} text-xl font-bold px-4 py-2`}>
-            {selectedLesson.letter}
-          </Badge>
+          <div className={`w-14 h-14 rounded-xl ${getLetterColors(selectedLesson.letter).icon} flex items-center justify-center`}>
+            <span className="text-2xl font-bold">{selectedLesson.letter}</span>
+          </div>
           <div>
-            <h2 className="text-2xl md:text-3xl font-semibold">{selectedLesson.title}</h2>
+            <h2 className="text-2xl md:text-3xl heading-display">{selectedLesson.title}</h2>
             <p className="text-muted-foreground">
               Lesson {(selectedLessonIndex ?? 0) + 1} of {totalLessons}
               {selectedCourse && ` - ${selectedCourse.name}`}
