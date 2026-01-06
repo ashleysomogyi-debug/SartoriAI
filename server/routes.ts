@@ -16,7 +16,9 @@ const openai = new OpenAI({
 
 // System prompt for the Sales Trainer / Customer Persona
 const getSystemPrompt = (personaName: string, track: string = "k12") => {
-  const persona = personas.find(p => p.name === personaName) || personas[0];
+  const persona = (personas as any[]).find(p => p.name === personaName) || 
+    (personas as any[]).filter(p => p.track === track)[0] || 
+    personas[0];
   const trackInfo = (curriculum as any)[track] || curriculum.k12;
   const difficultyMultiplier = persona.difficulty_multiplier || 1.0;
 
@@ -123,9 +125,11 @@ export async function registerRoutes(
 ): Promise<Server> {
 
   app.post(api.roleplays.create.path, async (req, res) => {
-    // Randomly pick a persona if none specified
-    const selectedPersona = req.body.persona || personas[Math.floor(Math.random() * personas.length)].name;
     const track = req.body.track || "k12";
+    // Filter personas by track, then pick randomly if none specified
+    const trackPersonas = personas.filter((p: any) => p.track === track);
+    const fallbackPersonas = trackPersonas.length > 0 ? trackPersonas : personas;
+    const selectedPersona = req.body.persona || fallbackPersonas[Math.floor(Math.random() * fallbackPersonas.length)].name;
     const userBaseline = req.body.userBaseline || "intermediate";
     
     const roleplay = await storage.createRoleplay({

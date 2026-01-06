@@ -35,15 +35,15 @@ const marketData = {
     ]
   },
   enterprise: {
-    label: "Enterprise EdTech (B2B)",
+    label: "Enterprise EdTech (B2B SaaS)",
     description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
     icon: Building2,
     personas: [
-      { id: 'economic_buyer', name: "Robert 'Bob' Sterling", title: 'CFO / VP of Finance', difficulty: 'Hard', description: 'Economic Buyer - Controls the budget' },
-      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer', difficulty: 'Medium', description: 'Tech Gatekeeper - Integration focused' },
-      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of L&D', difficulty: 'Easy', description: 'Champion - Needs ammunition to sell internally' },
-      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Legal/Compliance Officer', difficulty: 'Hard', description: 'Compliance Blocker - Data privacy guardian' },
-      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Training Manager', difficulty: 'Medium', description: 'Influencer - End user advocate' },
+      { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed' },
+      { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator' },
+      { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect' },
+      { id: 'enterprise_compliance', name: 'Amanda Foster', title: 'Chief Privacy Officer', difficulty: 'Hard', description: 'Compliance - Risk eliminator' },
+      { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner' },
     ]
   }
 };

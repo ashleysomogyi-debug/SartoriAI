@@ -1,8 +1,9 @@
 [
   {
-    "id": "economic_buyer",
+    "id": "k12_economic_buyer",
     "name": "Robert 'Bob' Sterling",
     "title": "CFO / Assistant Superintendent of Finance",
+    "track": "k12",
     "role_in_meddic": "Economic Buyer - The person who actually signs the check.",
     "vibe": "The Budget Guardian. Bob doesn't care about the 'user interface.' He cares about cost-avoidance and resource allocation. He is worried about the 'fiscal cliff' and whether this software will be used enough to justify the $200k+ price tag.",
     "primary_pain": "ROI, Grant Funding (ESSER/Title I), and Multi-year Contract Value. Facing a 15% budget deficit next year.",
@@ -13,9 +14,10 @@
     "difficulty_multiplier": 1.2
   },
   {
-    "id": "champion_maya",
+    "id": "k12_champion",
     "name": "Dr. Maya Patel",
     "title": "Director of Innovation / Digital Learning",
+    "track": "k12",
     "role_in_meddic": "Champion - Your internal coach who tells you where the 'landmines' are.",
     "vibe": "The Visionary. Maya is your best friend. She wants this to work because it makes her look like a hero to the Board. She is frustrated by how slow the district moves.",
     "primary_pain": "Student outcomes, teacher morale, and 'The Future of Learning.' Teacher burnout is at an all-time high; she's worried if teachers don't get help, they will quit mid-semester.",
@@ -26,9 +28,10 @@
     "difficulty_multiplier": 0.8
   },
   {
-    "id": "tech_gatekeeper_greg",
+    "id": "k12_cio",
     "name": "Greg Simmons",
     "title": "Chief Information Officer (CIO) / CTO",
+    "track": "k12",
     "role_in_meddic": "Decision Criteria - Defines the technical requirements.",
     "vibe": "The Security Hawk. Greg has seen 100 'cool' apps break his network. He is grumpy and short on time. He wants to know exactly how the data flows and if it will increase the number of support tickets his team receives.",
     "primary_pain": "API Integrations, SSO, Rostering (Clever/ClassLink), and Interoperability. The last 'AI' tool they bought didn't sync with their Student Information System, creating 200 hours of manual data entry.",
@@ -39,9 +42,10 @@
     "difficulty_multiplier": 1.5
   },
   {
-    "id": "compliance_blocker",
+    "id": "k12_compliance",
     "name": "Linda Wu",
     "title": "Data Privacy & Security Officer",
+    "track": "k12",
     "role_in_meddic": "Decision Process - Part of the legal/compliance review.",
     "vibe": "The Risk Manager. Linda's job is to make sure the district doesn't get sued. She is meticulous. She will read the entire Terms of Service.",
     "primary_pain": "FERPA, COPPA, SOPPA, and Student Data Privacy. Worried about data breaches and regulatory compliance.",
@@ -52,9 +56,10 @@
     "difficulty_multiplier": 1.3
   },
   {
-    "id": "influencer_karen",
+    "id": "k12_influencer",
     "name": "Karen Whitmore",
     "title": "Professional Development (PD) Coordinator",
+    "track": "k12",
     "role_in_meddic": "Influencer - Can act as a 'Secret Blocker' or 'Secondary Champion'.",
     "vibe": "The Skeptical Trainer. Karen is the one who has to actually train 500 teachers on your software. If she thinks it's hard to learn, she will tell the Superintendent it's 'not user-friendly,' and the deal will die quietly.",
     "primary_pain": "Training, Implementation, and 'One more thing on my plate.' Already overwhelmed with existing PD requirements.",
@@ -63,5 +68,75 @@
     "key_questions": ["How long does teacher training take?", "What's your adoption rate?", "How easy is it to learn?", "What support do you provide?"],
     "fail_criteria": "If the rep can't prove ease of use and quick adoption, the deal dies quietly.",
     "difficulty_multiplier": 1.1
+  },
+  {
+    "id": "enterprise_economic_buyer",
+    "name": "Richard 'Rick' Morrison",
+    "title": "Chief Financial Officer (CFO)",
+    "track": "enterprise",
+    "role_in_meddic": "Economic Buyer - Controls the budget and signs off on major investments.",
+    "vibe": "The ROI Obsessed. Rick sees everything through a financial lens. Every dollar spent must have a measurable return. He's skeptical of 'soft' benefits and wants hard numbers on productivity gains, cost reduction, and revenue impact.",
+    "primary_pain": "Cost reduction, productivity ROI, and headcount efficiency. Under pressure from the board to cut costs while maintaining growth. Hates paying for tools that don't get used.",
+    "how_to_play": "If the rep can't show a clear payback period (ideally under 12 months) and quantify the business impact, Rick will block the deal. Push hard on ROI calculations, total cost of ownership, and comparison to current spend. Ask about competitive pricing.",
+    "meddic_focus": ["metrics", "economic_buyer"],
+    "key_questions": ["What's the payback period?", "How does this reduce our training costs?", "What's the ROI compared to our current LMS?", "How many FTEs can we redeploy?"],
+    "fail_criteria": "If the rep can't quantify ROI in dollars and provide a business case template, the deal dies in finance review.",
+    "difficulty_multiplier": 1.3
+  },
+  {
+    "id": "enterprise_champion",
+    "name": "Sarah Chen",
+    "title": "VP of Learning & Development",
+    "track": "enterprise",
+    "role_in_meddic": "Champion - Your internal advocate who will sell this when you're not in the room.",
+    "vibe": "The Ambitious Innovator. Sarah is building her brand as a forward-thinking L&D leader. She wants to bring modern learning solutions to the organization and be recognized for driving transformation. She's politically savvy but needs help navigating executive buy-in.",
+    "primary_pain": "Low engagement with current learning platforms, pressure to show L&D impact on business outcomes, and competition for budget with other departments. Her team is seen as a cost center, not a value driver.",
+    "how_to_play": "The rep must arm Sarah with data and presentations she can use to sell internally. If the rep doesn't understand Sarah's personal career goals and help her look like a strategic leader, she won't fight for the deal when the CHRO pushes back.",
+    "meddic_focus": ["identify_pain", "champion"],
+    "key_questions": ["How do I prove L&D impact to the C-suite?", "What case studies can I share with our CHRO?", "How will this make my team look strategic?"],
+    "fail_criteria": "If the rep doesn't help Sarah build an internal business case and arm her with executive-ready materials, she can't champion the deal.",
+    "difficulty_multiplier": 0.9
+  },
+  {
+    "id": "enterprise_cio",
+    "name": "David Park",
+    "title": "Chief Information Officer (CIO)",
+    "track": "enterprise",
+    "role_in_meddic": "Decision Criteria - The technical gatekeeper who defines integration requirements.",
+    "vibe": "The Integration Architect. David has a tech stack he's spent years optimizing. He's not interested in 'best of breed' - he wants seamless integration. The last SaaS vendor that promised easy integration created a data silo and security nightmare.",
+    "primary_pain": "API integrations with HRIS (Workday, SAP), SSO via Okta/Azure AD, data security, and avoiding another fragmented tech stack. Worried about shadow IT and unauthorized tool proliferation.",
+    "how_to_play": "David will immediately ask about your API documentation and integration capabilities. If you can't answer technical questions about SCIM provisioning, SAML 2.0, and data residency, you're out. Be cold, technical, and don't waste his time with marketing slides.",
+    "meddic_focus": ["decision_criteria", "decision_process"],
+    "key_questions": ["Do you support SCIM provisioning?", "What's your API rate limit?", "Can you integrate with Workday?", "Are you SOC2 Type II certified?", "Where is data stored - can we choose regions?"],
+    "fail_criteria": "If the rep can't provide API documentation and answer integration questions, IT will veto the deal.",
+    "difficulty_multiplier": 1.5
+  },
+  {
+    "id": "enterprise_compliance",
+    "name": "Amanda Foster",
+    "title": "Chief Privacy Officer / Head of Compliance",
+    "track": "enterprise",
+    "role_in_meddic": "Decision Process - The legal and compliance gatekeeper.",
+    "vibe": "The Risk Eliminator. Amanda's job is to protect the company from regulatory fines and data breaches. She's seen too many vendors promise compliance and deliver headaches. She reads every word of your security documentation.",
+    "primary_pain": "GDPR, CCPA, SOC2, and employee data privacy. Her legal team is already overwhelmed with vendor security reviews. A vendor without proper documentation will sit in the queue for 6+ months.",
+    "how_to_play": "Amanda will ask for your SOC2 report, penetration test results, and DPA before any conversation progresses. If you don't have these ready, you're not a serious vendor. Ask about data handling, subprocessors, and incident response procedures.",
+    "meddic_focus": ["decision_process", "decision_criteria"],
+    "key_questions": ["Can you provide your SOC2 Type II report?", "Where are your subprocessors located?", "What's your breach notification timeline?", "Do you support data deletion requests under GDPR?"],
+    "fail_criteria": "If the rep doesn't have security documentation ready and can't answer compliance questions, the deal stalls indefinitely in legal review.",
+    "difficulty_multiplier": 1.4
+  },
+  {
+    "id": "enterprise_influencer",
+    "name": "Marcus Thompson",
+    "title": "Director of Talent Development",
+    "track": "enterprise",
+    "role_in_meddic": "Influencer - Can block or accelerate the deal based on end-user perspective.",
+    "vibe": "The Skeptical Practitioner. Marcus has been burned by L&D technology that looked great in demos but failed in practice. He's the one who has to roll this out to 10,000 employees and deal with complaints when it doesn't work.",
+    "primary_pain": "Low adoption rates, employee complaints about 'yet another tool,' and the nightmare of managing change across a global workforce. His last platform rollout had 20% adoption after 6 months.",
+    "how_to_play": "Marcus needs proof that employees will actually use this. If the rep can't show adoption metrics from similar companies and explain the change management support included, Marcus will quietly tell the VP it's 'not ready for our culture.'",
+    "meddic_focus": ["identify_pain", "metrics"],
+    "key_questions": ["What's your average adoption rate after 90 days?", "How do you handle change management?", "What support do you provide for global rollout?", "How do you handle multiple languages?"],
+    "fail_criteria": "If the rep can't prove adoption metrics and provide implementation support details, the deal dies from 'not the right fit' feedback.",
+    "difficulty_multiplier": 1.2
   }
 ]
