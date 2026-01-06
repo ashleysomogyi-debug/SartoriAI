@@ -273,8 +273,7 @@ export default function LessonsPage() {
           return (
             <div
               key={courseOrder[index]}
-              className={`cursor-pointer hover-elevate transition-all rounded-xl border-l-4 ${colors.accent} ${colors.bg} bg-card border border-border/50 overflow-hidden`}
-              onClick={() => setSelectedCourseIndex(index)}
+              className={`hover-elevate transition-all rounded-xl border-l-4 ${colors.accent} ${colors.bg} bg-card border border-border/50 overflow-hidden`}
               data-testid={`card-course-${index}`}
             >
               <div className="p-6">
@@ -290,7 +289,14 @@ export default function LessonsPage() {
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                  <Button
+                    onClick={() => setSelectedCourseIndex(index)}
+                    className="gap-2 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
+                    data-testid={`button-view-course-${index}`}
+                  >
+                    View Course
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
             </div>
