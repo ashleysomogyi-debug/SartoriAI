@@ -196,12 +196,23 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                   </div>
                 </div>
 
-                <Button 
-                  onClick={() => window.location.href = '/'}
-                  className="w-full py-6 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold"
-                >
-                  Return to Dashboard
-                </Button>
+                <div className="flex flex-col gap-3">
+                  <Button 
+                    onClick={() => setIsFinished(false)}
+                    className="w-full py-6 rounded-xl bg-primary text-primary-foreground font-bold"
+                    data-testid="button-resume-conversation"
+                  >
+                    <RefreshCw className="w-5 h-5 mr-2" />
+                    Resume Conversation
+                  </Button>
+                  <Button 
+                    onClick={() => window.location.href = '/'}
+                    variant="outline"
+                    className="w-full py-6 rounded-xl font-bold"
+                  >
+                    Return to Dashboard
+                  </Button>
+                </div>
               </div>
             </Card>
           </motion.div>
