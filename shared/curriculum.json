@@ -2,86 +2,476 @@
   "k12": {
     "name": "K-12 EdTech Track",
     "description": "Master MEDDIC for selling software to K-12 School Districts",
-    "metrics": "Learning Loss Recovery, Average Daily Attendance (ADA), literacy score improvements.",
-    "economic_buyer": "Superintendent or CFO controlling General Fund versus Federal Grants like Title I.",
-    "decision_criteria": "RFPs, SOC2 compliance, student privacy (FERPA), and SIS integration.",
-    "decision_process": "Mapping Board Approvals and avoiding the June Budget Cliff.",
-    "identify_pain": "Teacher burnout, workload issues, and low student engagement.",
-    "champion": "Lead teachers or tech-savvy principals who act as district-wide advocates.",
-    "lessons": [
-      {
-        "id": "k12-metrics",
-        "letter": "M",
-        "title": "Metrics: Quantifying Educational Impact",
-        "theory": "In K-12 sales, metrics are the currency of credibility. School administrators are under constant pressure to demonstrate measurable improvements in student outcomes, and your solution must speak their language. The most powerful metrics in K-12 fall into three categories: academic performance indicators (reading levels, math proficiency, standardized test scores), operational efficiency metrics (Average Daily Attendance, graduation rates, teacher retention), and financial impact measures (cost per student, grant utilization rates, Title I fund optimization).\n\nUnlike enterprise sales where ROI is calculated in dollars, K-12 metrics often translate to funding. Districts receive state funding based on Average Daily Attendance (ADA), meaning every percentage point improvement in attendance directly increases revenue. Similarly, demonstrating learning loss recovery is critical post-pandemic, as districts with documented improvement data can access additional federal relief funds.\n\nWhen selling to districts, always anchor your value proposition to metrics they already track. If your software improves reading comprehension by 15%, translate that to: 'Districts using our platform have seen a 15% improvement in 3rd-grade ELA scores, which directly impacts your state report card rating and eligibility for performance-based grants.' The key is connecting your solution to existing accountability frameworks like state assessments, ESSA requirements, and local board objectives. Never present abstract benefits; always quantify impact in terms administrators can present to their school boards.",
-        "discovery_questions": [
-          "What specific student outcome metrics does your board review each quarter, and which ones are currently falling short of state benchmarks?",
-          "How does your district currently measure learning loss recovery, and what percentage improvement would be meaningful to report to parents and the community?",
-          "What is your current Average Daily Attendance rate, and have you calculated how much additional state funding a 2% improvement would generate?"
-        ],
-        "final_exam": "A superintendent tells you they're interested in your literacy software but says 'We don't really track detailed metrics - we just know our reading scores need to improve.' How do you reframe this conversation to establish quantifiable success criteria before proceeding with the sale?"
+    "courses": {
+      "metrics": {
+        "name": "Metrics Mastery for K-12",
+        "description": "Learn to quantify educational impact using metrics that matter to district leaders",
+        "lessons": [
+          {
+            "id": "k12-metrics-1",
+            "letter": "M",
+            "title": "Metrics Foundations: The Language of K-12 Accountability",
+            "theory": "In K-12 sales, metrics are the currency of credibility. School administrators are under constant pressure to demonstrate measurable improvements in student outcomes, and your solution must speak their language. The most powerful metrics in K-12 fall into three categories: academic performance indicators (reading levels, math proficiency, standardized test scores), operational efficiency metrics (Average Daily Attendance, graduation rates, teacher retention), and financial impact measures (cost per student, grant utilization rates).\n\nUnlike enterprise sales where ROI is calculated in dollars, K-12 metrics often translate to funding. Districts receive state funding based on Average Daily Attendance (ADA), meaning every percentage point improvement in attendance directly increases revenue. Similarly, demonstrating learning loss recovery is critical post-pandemic, as districts with documented improvement data can access additional federal relief funds.\n\nWhen selling to districts, always anchor your value proposition to metrics they already track. The key is connecting your solution to existing accountability frameworks like state assessments, ESSA requirements, and local board objectives. Never present abstract benefits; always quantify impact in terms administrators can present to their school boards. Start by understanding what metrics the district currently reports to their state education agency.",
+            "discovery_questions": [
+              "What specific student outcome metrics does your board review each quarter, and which ones are currently falling short of state benchmarks?",
+              "How does your district currently measure and report progress to your state education agency?",
+              "What metrics would you need to show improvement in to justify this investment to your superintendent or school board?"
+            ],
+            "final_exam": "A superintendent tells you they're interested in your literacy software but says 'We don't really track detailed metrics - we just know our reading scores need to improve.' How do you reframe this conversation to establish quantifiable success criteria before proceeding with the sale?"
+          },
+          {
+            "id": "k12-metrics-2",
+            "letter": "M",
+            "title": "Average Daily Attendance: The Funding Multiplier",
+            "theory": "Average Daily Attendance (ADA) is perhaps the most financially significant metric in K-12 education. Most states fund districts based on student attendance rather than enrollment, meaning every absent student directly reduces district revenue. Understanding ADA economics is essential for building compelling business cases.\n\nThe math is straightforward but powerful. If a district receives $10,000 per student annually and has 10,000 students, each 1% improvement in attendance generates $1 million in additional state funding. For chronically absent students (missing 10%+ of school days), the funding loss compounds. Post-pandemic, chronic absenteeism has spiked to 30%+ in many districts, creating urgent financial pressure.\n\nYour solution's impact on attendance can come through multiple pathways: engaging content that motivates students, parent communication tools that reduce unexplained absences, early warning systems that identify at-risk students, or intervention programs that address root causes. Whatever your approach, quantify the attendance impact.\n\nWhen building your business case, ask for their current ADA rate and calculate the revenue opportunity. A district with 85% ADA leaving 15% on the table is losing significant funding. Show how similar districts improved attendance with your solution, and project the financial return. This transforms your product from a 'nice to have' into a revenue-generating investment.",
+            "discovery_questions": [
+              "What is your current Average Daily Attendance rate, and have you calculated how much additional state funding a 2% improvement would generate?",
+              "What percentage of your students are classified as chronically absent, and what interventions are you currently using to address this?",
+              "How does your district currently communicate with parents about attendance, and what data do you have on the effectiveness of those outreach efforts?"
+            ],
+            "final_exam": "A CFO tells you: 'We've tried attendance initiatives before and they didn't move the needle. Our chronic absenteeism is a community problem, not a technology problem.' How do you respond to this objection while still positioning your solution's attendance impact?"
+          },
+          {
+            "id": "k12-metrics-3",
+            "letter": "M",
+            "title": "Learning Loss Recovery: Post-Pandemic Priorities",
+            "theory": "Learning loss has become the defining challenge of post-pandemic K-12 education. Studies show students are 4-5 months behind in reading and 5-6 months behind in math compared to pre-pandemic cohorts. This creates both urgency and opportunity for EdTech solutions that can demonstrate measurable recovery.\n\nLearning loss metrics typically focus on grade-level proficiency gaps. A 4th grader reading at a 2nd-grade level has a 2-year gap to close. Districts measure this through diagnostic assessments (MAP, iReady, STAR), state assessments, and curriculum-embedded formative assessments. Understanding which assessments your target district uses is critical for speaking their language.\n\nThe key insight is that learning loss creates a timeline pressure that didn't exist before. Districts have ESSER funds that must be spent by 2024-2026 deadlines, and they must demonstrate 'evidence-based interventions' to access these funds. Your solution's research base matters more than ever. ESSA evidence tiers (Tier 1-4) are now part of purchasing conversations.\n\nWhen positioning your solution, quantify the learning gains. 'Students using our platform gained 1.5 grade levels in reading over one school year' is compelling. Connect this to their specific gaps: if their 3rd graders are 1.5 years behind, show how your solution closes that gap. Reference case studies from similar districts and offer to run a pilot with pre/post assessment data.",
+            "discovery_questions": [
+              "How does your district currently measure learning loss, and what diagnostic assessments do you use to identify students who are below grade level?",
+              "What percentage of your students are currently reading or performing math below grade level, and what grade levels or subjects have the largest gaps?",
+              "What learning gains would you need to demonstrate to your board to justify continued investment in intervention programs?"
+            ],
+            "final_exam": "A Curriculum Director says: 'We've purchased three different intervention programs in the past two years and haven't seen the results we expected. Why would your solution be different?' How do you address this skepticism while establishing credible metrics expectations?"
+          },
+          {
+            "id": "k12-metrics-4",
+            "letter": "M",
+            "title": "State Assessment Scores: The Public Accountability Metric",
+            "theory": "State assessment scores are the most visible metrics in K-12 education. They're published publicly, reported in local media, and directly impact property values, parent perceptions, and superintendent job security. Understanding how your solution impacts state test performance is essential for high-stakes sales conversations.\n\nState assessments typically measure English Language Arts (ELA), Mathematics, and Science at key grade levels (3rd, 5th, 8th, 11th). Results are reported as proficiency levels (e.g., Below Basic, Basic, Proficient, Advanced) and often compared to state averages. Districts that consistently underperform face state intervention, additional oversight, and community pressure.\n\nThe challenge is that state tests are summative, administered once annually, making it hard to show quick wins. Smart sellers connect leading indicators (diagnostic assessments, benchmark tests, formative assessments) to lagging indicators (state test scores). If your platform shows students improving on MAP or iReady assessments, project how that translates to state test gains based on documented correlations.\n\nPolitical sensitivity around testing requires careful navigation. Some educators distrust test-focused solutions, viewing them as 'teaching to the test.' Position your solution as building genuine skills that will show up on any measure, not as test prep. Reference the research base and pedagogical approach, not just score improvements. For skeptical educators, lead with learning outcomes and let assessment gains be a secondary benefit.",
+            "discovery_questions": [
+              "How did your district perform on last year's state assessments compared to state averages, and which grade levels or subjects showed the largest gaps?",
+              "What correlation have you observed between your interim assessment data (MAP, iReady, etc.) and state test performance?",
+              "What improvement in state assessment scores would represent success for your district, and what timeline are you working toward?"
+            ],
+            "final_exam": "A Principal tells you: 'We don't want to focus on test scores. We believe in holistic education and developing the whole child.' How do you navigate this values-based objection while still establishing measurable success criteria?"
+          },
+          {
+            "id": "k12-metrics-5",
+            "letter": "M",
+            "title": "Literacy Metrics: The Foundation of Academic Success",
+            "theory": "Literacy is the gateway skill that impacts all other academic outcomes. Students who aren't reading proficiently by 3rd grade are four times more likely to drop out of high school. This creates urgency around literacy metrics that few other subject areas command. Understanding the literacy landscape is essential for selling reading-related solutions.\n\nLiteracy metrics span multiple dimensions: phonemic awareness, phonics, fluency, vocabulary, and comprehension. Different assessment tools measure different components. DIBELS and Acadience focus on early literacy skills. Lexile levels measure text complexity a student can handle. Running records and benchmark assessments track fluency and accuracy. State assessments measure overall comprehension.\n\nThe Science of Reading movement has transformed how districts evaluate literacy solutions. Structured Literacy approaches based on Orton-Gillingham methodology are now preferred over balanced literacy or whole language approaches. Your solution's alignment with Science of Reading principles is increasingly a decision criterion. If your platform incorporates systematic phonics instruction, explicit teaching, and structured practice, highlight this alignment.\n\nWhen discussing literacy metrics, segment by student population. ELL students, students with dyslexia, and students from low-income backgrounds have different baseline performance and different growth trajectories. Ask about their student demographics and tailor your success metrics accordingly. A 1.0 grade level gain means something different for a student starting 3 years behind versus one starting at grade level.",
+            "discovery_questions": [
+              "What literacy assessments does your district use to measure reading progress, and how frequently do you assess students?",
+              "What percentage of your 3rd graders are currently reading at grade level, and how does that compare to your targets and state averages?",
+              "How does your district currently approach structured literacy and Science of Reading, and what professional development have teachers received in these methodologies?"
+            ],
+            "final_exam": "A district's literacy coach says: 'We just adopted a new core curriculum last year. We're not looking at supplemental programs right now.' How do you position your solution as complementary rather than competitive, using literacy metrics to make your case?"
+          },
+          {
+            "id": "k12-metrics-6",
+            "letter": "M",
+            "title": "Board Metrics and Grant Utilization: Executive-Level Reporting",
+            "theory": "School board members and superintendents live in a world of public accountability. They present to elected officials, answer to parent groups, and manage community expectations. Understanding what metrics matter at this executive level, and how your solution supports board-level reporting, differentiates you from competitors who only speak to operational users.\n\nBoard metrics typically include student achievement (state test scores, graduation rates), operational efficiency (per-pupil spending, staff-to-student ratios), and strategic initiatives (technology adoption, equity gaps). Boards also track grant utilization, a critical measure for superintendents managing federal funds like Title I and ESSER. Unspent grant money creates audit risk and political embarrassment.\n\nGrant utilization connects directly to your sales motion. ESSER funds have spending deadlines, and districts must document evidence-based use. If your solution qualifies as an allowable expense and demonstrates measurable outcomes, you're helping the superintendent solve two problems: improving student outcomes AND meeting grant requirements. Ask about their ESSER spending status and remaining balances.\n\nPosition your reporting capabilities as board-ready. Can your platform generate executive dashboards that superintendents can present directly? Do your reports align with their strategic plan goals? Offer to customize reporting to match their board's metric framework. When you make the superintendent look good in front of their board, you've created a champion and removed a barrier to purchase.",
+            "discovery_questions": [
+              "What metrics does your superintendent present to the school board, and how frequently are these updates provided?",
+              "What percentage of your ESSER or Title I funds have been allocated versus spent, and what is your timeline for full utilization?",
+              "If you invested in our solution, what reporting would you need to provide to your board to demonstrate return on investment?"
+            ],
+            "final_exam": "A superintendent tells you: 'We have $500,000 in ESSER funds that must be spent by September, but our board just rejected our last technology proposal citing lack of evidence. How do you help me make the case?' Walk through how you would structure this conversation and what materials you would provide."
+          }
+        ]
       },
-      {
-        "id": "k12-economic-buyer",
-        "letter": "E",
-        "title": "Economic Buyer: Navigating District Budget Authority",
-        "theory": "In K-12 sales, identifying the economic buyer is complicated by the unique structure of public education funding. Unlike enterprise deals where a single executive controls discretionary budget, district purchasing involves multiple funding sources, each with different decision-makers and restrictions. The three primary funding pools are: General Fund (controlled by the CFO/Business Manager), Federal Grants like Title I, II, III, and IDEA (controlled by Federal Programs Coordinator or Assistant Superintendent), and COVID Relief Funds like ESSER (often managed by a dedicated relief fund administrator).\n\nThe Superintendent is the ultimate authority but rarely makes purchasing decisions without input from their cabinet. Your first task is determining which budget your solution fits. Curriculum and instruction tools typically come from General Fund or Title II. Intervention and tutoring platforms often qualify for Title I or ESSER. Special education tools map to IDEA funding. Each funding source has different spending rules, timeline restrictions, and reporting requirements.\n\nThe true economic buyer is whoever controls the budget category your solution fits AND has authority to approve the purchase amount. For purchases under $25,000, this might be a Director or Principal. For $25,000-$100,000, expect Assistant Superintendent approval. Above $100,000 typically requires board approval, making the Superintendent the economic buyer who shepherds it through. Always ask about purchasing thresholds early - you may be able to structure deals to stay under approval ceilings. Understanding that a CFO approves General Fund while the Federal Programs Director approves Title I can mean the difference between a 30-day close and a 6-month process.",
-        "discovery_questions": [
-          "Which budget category would a solution like ours typically fall under in your district - General Fund, Title I, ESSER, or another source - and who has final approval authority for that fund?",
-          "What is your district's purchasing threshold that triggers board approval versus cabinet-level authority?",
-          "Beyond yourself, who else would need to sign off on an investment of this size, and what are their primary concerns when evaluating new technology?"
-        ],
-        "final_exam": "A Principal is enthusiastic about your $45,000 math intervention platform and says 'I have the authority to buy this.' However, you know most districts require board approval above $25,000. What questions do you ask to verify budget authority, and how do you navigate this without offending the Principal?"
+      "economic_buyer": {
+        "name": "Economic Buyer Navigation",
+        "description": "Master the complex funding structures and decision authorities in K-12 districts",
+        "lessons": [
+          {
+            "id": "k12-economic_buyer-1",
+            "letter": "E",
+            "title": "Economic Buyer Foundations: Understanding District Budget Authority",
+            "theory": "In K-12 sales, identifying the economic buyer is complicated by the unique structure of public education funding. Unlike enterprise deals where a single executive controls discretionary budget, district purchasing involves multiple funding sources, each with different decision-makers and restrictions. Understanding this landscape is essential for qualifying opportunities and navigating deals.\n\nDistrict budgets typically include General Fund (local property taxes and state aid), Federal Programs (Title I, II, III, IV, IDEA), COVID Relief (ESSER I, II, III), and Special Revenue funds (grants, donations). Each funding source has a different owner. The CFO or Business Manager controls General Fund. The Federal Programs Coordinator controls Title funds. ESSER often has a dedicated administrator.\n\nThe superintendent is the ultimate authority but rarely makes purchasing decisions unilaterally. They rely on cabinet members (Assistant Superintendents, CFO, CTO) for recommendations. Your first task is determining which budget your solution fits. Curriculum tools typically come from General Fund or Title II. Intervention programs often qualify for Title I or ESSER. Technology infrastructure maps to General Fund or E-Rate.\n\nThe true economic buyer is whoever controls the budget category your solution fits AND has authority to approve the purchase amount. This may not be the same person across different deal sizes. Always ask about approval thresholds and budget ownership early in discovery.",
+            "discovery_questions": [
+              "Which budget category would a solution like ours typically fall under in your district - General Fund, Title I, ESSER, or another source?",
+              "Who has final approval authority for that particular funding source, and what is the approval process?",
+              "Beyond yourself, who else would need to sign off on an investment of this size, and what are their primary concerns?"
+            ],
+            "final_exam": "An enthusiastic Principal tells you: 'I love this and I have discretionary budget to buy it.' When you ask about the $35,000 price, they hesitate. What questions do you ask to understand the true budget authority, and how do you navigate this without offending the Principal?"
+          },
+          {
+            "id": "k12-economic_buyer-2",
+            "letter": "E",
+            "title": "General Fund vs. Federal Grants: Strategic Budget Positioning",
+            "theory": "Understanding the difference between General Fund and federal grant funding fundamentally changes your sales strategy. General Fund is flexible but scarce. Federal grants are restricted but often underutilized. Knowing which bucket your solution fits, and positioning accordingly, can mean the difference between a closed deal and a budget objection.\n\nGeneral Fund comes primarily from local property taxes and state per-pupil allocations. It covers core operations: salaries, facilities, curriculum, technology. Competition for General Fund is fierce because it's the most flexible money. Every department wants it. Selling into General Fund means competing with salary increases, building repairs, and bus purchases. The CFO guards this money carefully.\n\nFederal grants (Title I, II, III, IV, IDEA) come with strings attached but are often easier to access. Title I supports low-income students and can fund intervention programs, tutoring, extended learning, and supplemental materials. Title II covers teacher professional development. Title III supports English Language Learners. IDEA funds special education. The key is demonstrating your solution addresses the grant's purpose.\n\nESSER (Elementary and Secondary School Emergency Relief) created a temporary windfall with spending deadlines. Districts must spend ESSER I/II/III by specific dates or return the money. This creates urgency. If your solution addresses learning loss, mental health, technology gaps, or ventilation (yes, HVAC qualifies), you may fit ESSER requirements. Always ask about remaining ESSER balances and spending deadlines.",
+            "discovery_questions": [
+              "What is your district's current balance of Title I, Title II, and ESSER funds, and what are the spending deadlines for each?",
+              "Has your district typically used federal grants for technology and curriculum purchases, or has that historically come from General Fund?",
+              "Who manages your federal programs budget, and what is their process for approving expenditures against those funds?"
+            ],
+            "final_exam": "A CFO tells you: 'We don't have any General Fund budget for new software this year, everything is going to teacher salaries.' How do you pivot the conversation to explore federal funding options without seeming pushy or uninformed about their budget constraints?"
+          },
+          {
+            "id": "k12-economic_buyer-3",
+            "letter": "E",
+            "title": "Superintendent Authority: The Ultimate Decision Maker",
+            "theory": "The superintendent is the CEO of the school district. They report to an elected school board and manage all district operations. Understanding how superintendents make decisions, and how to gain access to them, is critical for large deals. Yet most EdTech sellers never get in front of the superintendent. Learning to navigate this gatekeeper dynamic separates good sellers from great ones.\n\nSuperintendents are pulled in many directions: board politics, union negotiations, parent complaints, state accountability, media relations, and actually running schools. They rely heavily on their cabinet to vet vendors and bring recommendations. Trying to go directly to the superintendent without cabinet support often backfires, creating political problems for your internal advocates.\n\nThe path to superintendent access typically runs through cabinet members: Assistant Superintendent of Curriculum and Instruction, Chief Technology Officer, Chief Academic Officer, or Chief Financial Officer. These leaders bring recommendations to the superintendent and cabinet meetings. Your job is equipping your internal advocate to make your case in those meetings.\n\nFor deals above $100,000, superintendent involvement is typically required. For strategic initiatives (1:1 device programs, curriculum adoptions, districtwide platforms), superintendents want to understand the vision, not just the features. Prepare for superintendent meetings differently: lead with strategic alignment, student impact, and community benefits, not product demonstrations. Have your ROI story ready, but let them ask for the details.",
+            "discovery_questions": [
+              "What is the typical process for bringing a recommendation to your superintendent, and what information do they require before making a decision?",
+              "How involved does Superintendent [Name] typically get in technology or curriculum purchasing decisions?",
+              "What strategic priorities has your superintendent communicated this year, and how does our solution align with those goals?"
+            ],
+            "final_exam": "Your champion, a Director of Technology, says: 'The superintendent doesn't get involved in EdTech purchases. She trusts me to make these decisions.' However, the deal is $150,000. How do you verify this claim and ensure the superintendent won't block the deal later?"
+          },
+          {
+            "id": "k12-economic_buyer-4",
+            "letter": "E",
+            "title": "The CFO Perspective: Financial Gatekeepers in K-12",
+            "theory": "The Chief Financial Officer (sometimes called Business Manager or Director of Finance) controls the money. Even when academic leaders champion your solution, the CFO can slow or stop deals over financial concerns. Understanding the CFO's perspective and speaking their language accelerates deals.\n\nCFOs worry about cash flow, not just budget. Districts operate on predictable funding cycles (property tax collection in fall, state aid disbursements quarterly). Large purchases must align with cash availability. Multi-year contracts require confidence in future funding, which CFOs view skeptically given budget uncertainty. They prefer subscription models over large upfront costs because it's easier to manage cash flow.\n\nTotal cost of ownership matters more than purchase price. CFOs will ask about implementation costs, training requirements, ongoing support fees, and infrastructure needs. A $50,000 software purchase that requires $30,000 in professional services, $20,000 in hardware upgrades, and $25,000 in annual support is really a $125,000 first-year investment. Be prepared to present full cost transparency.\n\nCFOs also think about sustainability. What happens after grant funding ends? If you're positioning for ESSER, the CFO is already worried about the fiscal cliff when those funds expire. Can the district afford to continue your solution with General Fund? Presenting a sustainability plan, perhaps with reduced pricing tiers or phased implementation, addresses this objection proactively.",
+            "discovery_questions": [
+              "What is your district's process for evaluating the total cost of ownership for new technology investments, including implementation and ongoing support?",
+              "How does your CFO or business office typically view multi-year contracts versus annual renewals?",
+              "If we fund this initially with ESSER, what is your district's plan for sustaining effective programs after federal relief funds expire?"
+            ],
+            "final_exam": "A CFO raises concerns: 'I've seen too many technology purchases where the total cost ended up being three times the quoted price. How can I trust your numbers?' How do you address this objection and build credibility with a skeptical financial leader?"
+          },
+          {
+            "id": "k12-economic_buyer-5",
+            "letter": "E",
+            "title": "Board Approval Thresholds: Navigating the Final Gate",
+            "theory": "School boards are elected bodies that must approve major purchases. Understanding board dynamics and approval thresholds can mean the difference between closing in weeks versus months. Every district has different thresholds, and navigating board approval requires careful timing and preparation.\n\nMost districts have defined approval thresholds: purchases under $25,000 might be superintendent authority, $25,000-$100,000 might require cabinet approval, and above $100,000 typically requires board approval. Some districts require board approval for any technology contract regardless of amount. Always ask about these thresholds early and structure deals accordingly.\n\nBoard meetings typically occur monthly, with agenda items due 2-3 weeks before the meeting. Missing a board meeting can delay your deal by 4-6 weeks. Work backward from desired close dates to ensure you hit board calendar deadlines. Understand the difference between consent agenda items (routine approvals passed without discussion) and action items (presented and discussed publicly).\n\nPreparing for board approval means equipping your champion with board-ready materials: executive summary, ROI analysis, implementation timeline, comparable district references, and answers to likely questions. Board members may be community members without education expertise, so avoid jargon. Focus on student impact, community benefit, and fiscal responsibility. If your champion presents well, the deal sails through. If they're unprepared, board members ask tough questions and may table the item.",
+            "discovery_questions": [
+              "What is your district's dollar threshold that triggers board approval, and how does that process work?",
+              "When is your next board meeting, and what is the deadline for getting items on the agenda?",
+              "Has your board approved similar technology purchases recently, and how did those presentations go?"
+            ],
+            "final_exam": "Your $85,000 deal requires board approval, and the next board meeting is in 3 weeks. Your champion seems nervous about presenting to the board. How do you support them in preparing a compelling presentation while maintaining appropriate boundaries?"
+          },
+          {
+            "id": "k12-economic_buyer-6",
+            "letter": "E",
+            "title": "Federal Programs Coordinators: The Hidden Budget Holders",
+            "theory": "Federal Programs Coordinators (sometimes called Title I Directors or Grant Managers) control millions in federal funding that many EdTech companies overlook. These mid-level administrators don't appear on org charts as decision-makers, but they hold budget authority for specific funding streams. Building relationships with federal programs staff can unlock faster deals with less competition.\n\nFederal Programs Coordinators manage compliance for Title I (serving low-income students), Title II (teacher professional development), Title III (English Language Learners), Title IV (student support and academic enrichment), and IDEA (special education). They ensure money is spent according to federal guidelines and manage audits and reporting. Their pain point is finding high-quality, allowable uses for restricted funds.\n\nThe spending rules for each title are specific. Title I funds must supplement, not supplant, general education. This means you can't use Title I to buy a core curriculum, but you can buy intervention programs for struggling students. Title II can fund teacher training but typically not student-facing software. Understanding these restrictions helps you position correctly and avoid wasting everyone's time.\n\nFederal Programs Coordinators often have unspent allocations near the end of the fiscal year. Unlike General Fund, federal funds must be obligated by specific dates or returned. This creates end-of-year urgency. Building relationships with these administrators early in the year positions you for accelerated deals when spending deadlines approach.",
+            "discovery_questions": [
+              "Who manages federal programs (Title I, II, III, IDEA) in your district, and how involved are they in technology purchasing decisions?",
+              "What percentage of your Title I allocation has been committed for this year, and are there unobligated funds that need to be spent before year-end?",
+              "How does your district determine whether a purchase is allowable under Title I or other federal programs, and who makes that determination?"
+            ],
+            "final_exam": "A Federal Programs Coordinator tells you: 'I have $200,000 in Title I funds that must be obligated by June 30, but my superintendent wants to save that money for next year's initiatives.' How do you navigate the tension between these two stakeholders while maintaining positive relationships with both?"
+          }
+        ]
       },
-      {
-        "id": "k12-decision-criteria",
-        "letter": "D",
-        "title": "Decision Criteria: Meeting District Requirements",
-        "theory": "K-12 decision criteria extend far beyond feature comparisons. Districts evaluate EdTech through three lenses: compliance requirements, technical integration standards, and pedagogical alignment. Failure in any category is disqualifying, regardless of how strong your product is in other areas.\n\nCompliance is non-negotiable. Every K-12 vendor must demonstrate FERPA compliance for student data privacy. If you serve students under 13, COPPA applies. Many states have additional requirements - California's SOPIPA, New York's Education Law 2-d, Colorado's Student Data Privacy Act. You'll need to sign Student Data Privacy Agreements (DPAs) and may need to register on the Student Data Privacy Consortium. Accessibility under Section 508 and WCAG 2.1 AA is increasingly required. SOC 2 Type II certification is becoming a baseline expectation for larger districts.\n\nTechnical integration determines adoption success. Districts need seamless rostering through Clever or ClassLink. They expect Single Sign-On (SSO) via SAML or OAuth. Your platform must integrate with their Student Information System (SIS) - typically PowerSchool, Infinite Campus, or Skyward. LTI compliance enables integration with their Learning Management System (Google Classroom, Canvas, Schoology). Data exchange standards like Ed-Fi are increasingly required for state reporting.\n\nPedagogical alignment is often the final filter. Curriculum coordinators evaluate whether your content aligns with state standards (Common Core, NGSS, or state-specific). They want evidence-based research (preferably ESSA Tier 1-3 evidence). Teacher usability matters - if it takes more than 15 minutes to learn, adoption will struggle. Ask about their instructional framework early and map your solution to their language.",
-        "discovery_questions": [
-          "What compliance certifications does your district require from EdTech vendors, and do you use the Student Data Privacy Consortium for managing data privacy agreements?",
-          "Which Student Information System and Learning Management System does your district use, and is Clever or ClassLink your preferred rostering solution?",
-          "What evidence standards does your curriculum team apply when evaluating new instructional tools - do they require ESSA-tier research, pilot data, or peer district references?"
-        ],
-        "final_exam": "A Technology Director tells you: 'We love your product, but our DPA review process takes 90 days and we need to go live in 60.' How do you address this timeline conflict while maintaining the district's compliance requirements?"
+      "decision_criteria": {
+        "name": "Decision Criteria Mastery",
+        "description": "Navigate compliance, integration, and technical requirements unique to K-12 education",
+        "lessons": [
+          {
+            "id": "k12-decision_criteria-1",
+            "letter": "D",
+            "title": "Decision Criteria Foundations: Understanding K-12 Requirements",
+            "theory": "K-12 decision criteria extend far beyond feature comparisons. Districts evaluate EdTech through three lenses: compliance requirements, technical integration standards, and pedagogical alignment. Failure in any category is disqualifying, regardless of how strong your product is in other areas. Understanding this framework helps you qualify opportunities and prepare winning proposals.\n\nCompliance is non-negotiable. Every K-12 vendor must demonstrate FERPA compliance for student data privacy. If you serve students under 13, COPPA applies. Many states have additional requirements: California's SOPIPA, New York's Education Law 2-d, Colorado's Student Data Privacy Act. SOC 2 Type II certification is becoming baseline for larger districts. Accessibility under Section 508 and WCAG 2.1 AA is increasingly required.\n\nTechnical integration determines adoption success. Districts need seamless rostering through Clever or ClassLink. They expect Single Sign-On (SSO) via SAML or OAuth. Your platform must integrate with their Student Information System (SIS), typically PowerSchool, Infinite Campus, or Skyward. LTI compliance enables integration with Learning Management Systems.\n\nPedagogical alignment is often the final filter. Curriculum coordinators evaluate whether content aligns with state standards. They want evidence-based research, preferably ESSA Tier 1-3 evidence. Teacher usability matters, if it takes more than 15 minutes to learn, adoption will struggle. Ask about instructional frameworks early and map your solution to their language.",
+            "discovery_questions": [
+              "What are the top three requirements your district evaluates when considering new EdTech vendors?",
+              "Who is involved in evaluating compliance, technical, and pedagogical requirements in your purchasing process?",
+              "Have you ever rejected a vendor that seemed like a good fit? What was the disqualifying factor?"
+            ],
+            "final_exam": "A Technology Director says: 'We love your product and the teachers are excited, but your solution hasn't come up in our evaluation matrix yet.' How do you respond to understand their decision criteria and ensure you're positioned to meet all requirements?"
+          },
+          {
+            "id": "k12-decision_criteria-2",
+            "letter": "D",
+            "title": "FERPA and COPPA: The Privacy Compliance Foundation",
+            "theory": "FERPA (Family Educational Rights and Privacy Act) and COPPA (Children's Online Privacy Protection Act) form the bedrock of K-12 data privacy compliance. Understanding these regulations and being able to speak credibly about your compliance posture is essential for any EdTech sale. Districts that have experienced data breaches or privacy incidents are especially vigilant.\n\nFERPA protects student education records and applies to all K-12 schools receiving federal funding, which is essentially all public schools. Under FERPA, vendors become 'school officials' through a contract that specifies permitted uses of student data. You'll need to sign a Data Privacy Agreement (DPA) that outlines what data you collect, how it's used, how it's protected, and how long it's retained. The Student Data Privacy Consortium offers a standardized National DPA that many districts accept.\n\nCOPPA applies to services directed at children under 13 and requires verifiable parental consent before collecting personal information. In K-12, schools can provide consent on behalf of parents for educational purposes, but you must have a contract with the school and use data only for authorized purposes. COPPA also regulates targeted advertising and requires reasonable data security.\n\nMany states have additional requirements that go beyond FERPA and COPPA. California's SOPIPA prohibits using student data for advertising. New York's Ed Law 2-d requires specific contract language and parental notification. Colorado, Connecticut, and other states have their own laws. Know the regulations in your target states and be prepared to comply with state-specific requirements.",
+            "discovery_questions": [
+              "Does your district use the Student Data Privacy Consortium's National DPA, or do you have your own data privacy agreement template?",
+              "What is your timeline for DPA review, and who in your district reviews and approves data privacy agreements?",
+              "Have you had any data privacy incidents or concerns that have shaped how you evaluate vendor compliance?"
+            ],
+            "final_exam": "A district's Privacy Officer tells you: 'We've had a data breach before and our community is very sensitive. We need to be 100% confident in vendor security.' What steps do you take to demonstrate your compliance posture and build confidence?"
+          },
+          {
+            "id": "k12-decision_criteria-3",
+            "letter": "D",
+            "title": "Clever and ClassLink: The Rostering Gateway",
+            "theory": "Clever and ClassLink have become the de facto standards for K-12 rostering and single sign-on. If your platform doesn't integrate with at least one of these services, you'll face significant friction in district sales. Understanding how these platforms work and what they mean for your implementation is essential.\n\nRostering solves the problem of getting student and teacher data from the district's Student Information System (SIS) into your platform. Without automated rostering, teachers must manually create accounts and class rosters, a process that causes frustration and delays implementation. Clever and ClassLink sync with the SIS nightly, automatically creating accounts, updating rosters, and removing withdrawn students.\n\nSingle Sign-On (SSO) eliminates password fatigue. Students (especially younger ones) can't remember multiple passwords. Teachers don't want to manage login issues. With Clever Portal or ClassLink LaunchPad, users click one tile to access your application without re-entering credentials. This dramatically improves adoption and reduces support burden.\n\nDistricts typically use one platform or the other, not both. Before a sales conversation progresses, ask which they use. If they use Clever, being in the Clever Library provides discovery benefits. If they use ClassLink, having a certified integration matters. Some districts use neither, relying on Google or Microsoft SSO, so understand their authentication strategy. Being non-compliant with their chosen rostering platform can be a deal-breaker.",
+            "discovery_questions": [
+              "Does your district use Clever or ClassLink for rostering and single sign-on, and which Student Information System do you use?",
+              "How important is automated rostering in your evaluation of new EdTech tools?",
+              "What challenges have you experienced with vendor integrations in the past, and what would make implementation smoother?"
+            ],
+            "final_exam": "A Technology Director tells you: 'We use ClassLink, but your product page only shows Clever integration. Is that going to be a problem?' How do you address this integration gap while keeping the deal alive?"
+          },
+          {
+            "id": "k12-decision_criteria-4",
+            "letter": "D",
+            "title": "SIS and LMS Compatibility: The Integration Ecosystem",
+            "theory": "Beyond rostering, districts expect EdTech vendors to integrate with their broader technology ecosystem. Student Information Systems (SIS) and Learning Management Systems (LMS) are the core platforms around which everything else orbits. Your integration strategy with these systems signals your commitment to the K-12 market.\n\nStudent Information Systems (PowerSchool, Infinite Campus, Skyward, Tyler SIS) are the system of record for student demographics, enrollment, attendance, and grades. Integrating with the SIS enables automatic roster updates and potentially grade passback. For assessment and grading platforms, SIS integration is often mandatory. Even for non-gradebook applications, SIS integration enables personalization based on student demographics and eliminates manual data entry.\n\nLearning Management Systems (Google Classroom, Canvas, Schoology, Microsoft Teams for Education) are where teachers assign and collect work. LTI (Learning Tools Interoperability) is the standard for LMS integration, allowing students to launch your application from within the LMS and pass grades back automatically. LTI 1.3 is the current standard, offering improved security over LTI 1.1. If teachers live in their LMS, you need to meet them there.\n\nData standards like Ed-Fi and SIF enable interoperability between systems. Ed-Fi is increasingly required for state reporting, and vendors who can export data in Ed-Fi format support district compliance needs. OneRoster is another standard for rostering and grade exchange. Ask about data standards early, especially for larger districts with sophisticated integration requirements.",
+            "discovery_questions": [
+              "What is your primary Student Information System, and how do you typically handle data exchange with curriculum vendors?",
+              "Do your teachers primarily use Google Classroom, Canvas, Schoology, or another LMS for daily instruction?",
+              "Does your district require Ed-Fi compatibility for state reporting, and how important is LTI integration in your evaluation?"
+            ],
+            "final_exam": "A Curriculum Director says: 'Our teachers won't adopt anything that doesn't integrate with Google Classroom. They refuse to log into separate platforms.' How do you address this requirement if your LMS integration is limited?"
+          },
+          {
+            "id": "k12-decision_criteria-5",
+            "letter": "D",
+            "title": "ESSA Evidence Requirements: The Research Standard",
+            "theory": "The Every Student Succeeds Act (ESSA) established evidence tiers that increasingly influence K-12 purchasing decisions. Understanding these tiers and positioning your solution's research base appropriately can differentiate you from competitors and unlock federal funding. Evidence requirements are especially important for Title I and school improvement purchases.\n\nESSA defines four evidence tiers. Tier 1 (Strong) requires at least one well-designed experimental study (RCT) showing statistically significant effects. Tier 2 (Moderate) requires a well-designed quasi-experimental study. Tier 3 (Promising) requires correlational study with statistical controls. Tier 4 (Demonstrates a Rationale) requires a logic model based on research with a plan to study effectiveness. Each tier represents progressively weaker evidence.\n\nFor Title I school improvement funds and other federal programs, districts must use evidence-based interventions. Tier 1-3 evidence is typically required, though some programs accept Tier 4. The What Works Clearinghouse (WWC) reviews and rates programs, and appearing in WWC with positive findings is valuable. ESSA evidence reviews are also conducted by Evidence for ESSA and other organizations.\n\nIf your solution lacks formal research, you have options. Tier 4 requires only a logic model and commitment to future study. You can propose a pilot with rigorous evaluation. Partner with a research institution to conduct formal studies. Reference research on underlying approaches your solution uses (e.g., spaced retrieval, explicit instruction). Be honest about your evidence base while demonstrating commitment to proving effectiveness.",
+            "discovery_questions": [
+              "How important is ESSA evidence tier in your evaluation of curriculum and intervention programs?",
+              "Do you require What Works Clearinghouse ratings or other third-party evidence reviews for major purchases?",
+              "If we proposed a pilot with rigorous outcome measurement, would that satisfy your evidence requirements?"
+            ],
+            "final_exam": "A Federal Programs Director says: 'We can only purchase Tier 1 or Tier 2 evidence-based interventions with our Title I school improvement funds. Your product isn't listed in What Works Clearinghouse.' How do you respond to keep the opportunity alive?"
+          },
+          {
+            "id": "k12-decision_criteria-6",
+            "letter": "D",
+            "title": "Accessibility Standards: Section 508 and WCAG Compliance",
+            "theory": "Accessibility compliance is increasingly non-negotiable in K-12 education. Section 508 of the Rehabilitation Act requires federal agencies and their contractors to make technology accessible, and districts interpret this to include EdTech purchased with federal funds. WCAG (Web Content Accessibility Guidelines) provides specific technical standards. Understanding accessibility requirements protects your deal and expands your market.\n\nWCAG 2.1 Level AA is the current benchmark for K-12 EdTech. The guidelines cover perceivable (text alternatives, captions, color contrast), operable (keyboard navigation, seizure safety, enough time), understandable (readable, predictable, input assistance), and robust (compatible with assistive technologies). Testing against these criteria requires specialized tools and often third-party audits.\n\nDistricts are increasingly sophisticated in evaluating accessibility. Large districts may have dedicated accessibility coordinators who review vendor VPATs (Voluntary Product Accessibility Templates). A VPAT documents your compliance with accessibility standards. If you don't have a VPAT, create one. If your VPAT shows significant non-compliance, prioritize remediation. Being caught with an inaccessible product creates legal risk for the district and damages your reputation.\n\nBeyond compliance, accessibility is good product design. Features that help students with disabilities, like text-to-speech, adjustable fonts, and closed captions, benefit many other learners. ELL students benefit from captions. Students in noisy environments benefit from visual presentations. Position accessibility as a quality indicator, not just a checkbox. Districts want to know you've thoughtfully designed for all learners.",
+            "discovery_questions": [
+              "Does your district require a VPAT or accessibility audit for EdTech purchases, and who reviews accessibility compliance?",
+              "What accessibility accommodations are most important for your student population?",
+              "Have you encountered accessibility issues with vendors in the past, and what was the impact on implementation?"
+            ],
+            "final_exam": "Your platform has some accessibility gaps that you're working to address, but a district requires a VPAT showing full WCAG 2.1 AA compliance before purchase. How do you handle this situation honestly while maintaining the opportunity?"
+          }
+        ]
       },
-      {
-        "id": "k12-decision-process",
-        "letter": "D",
-        "title": "Decision Process: Mastering the K-12 Buying Cycle",
-        "theory": "The K-12 buying cycle is uniquely constrained by the academic calendar and public governance requirements. Understanding these rhythms is essential for accurate forecasting and deal acceleration. The fiscal year for most districts runs July 1 to June 30, creating the infamous 'June Budget Cliff' - unspent funds often cannot roll over, driving Q4 urgency for purchases.\n\nThe annual buying cycle follows a predictable pattern. August-October is needs assessment and pilot season - districts identify gaps and run small trials. November-January is RFP season for larger purchases that require competitive bidding. February-April is budget planning - this is when administrators submit requests for next fiscal year. May-June is the 'use it or lose it' window for current year funds. Summer is implementation - districts avoid deploying new tools during the school year.\n\nPublic procurement adds complexity. Purchases above threshold amounts (typically $50,000-$100,000) often require formal RFP processes, adding 60-120 days. Board meetings typically occur monthly, and getting on the agenda requires 2-3 weeks advance notice. Many districts require three competitive quotes even for smaller purchases. Sole-source justification is possible but requires documented proof that no alternatives exist.\n\nNavigating this process requires mapping the complete approval chain. Ask about board meeting schedules, RFP requirements, pilot expectations, and implementation windows. Build your timeline backward from desired go-live date. If a district wants to launch in September, you likely need board approval by May, meaning RFP response by February and initial conversations in November. Missing these windows means waiting an entire year.",
-        "discovery_questions": [
-          "What is your district's typical timeline from initial vendor evaluation to board approval, and when is your next budget planning cycle for fiscal year commitments?",
-          "Does a purchase at this investment level require a formal RFP process, and if so, what is the typical timeline from RFP release to vendor selection?",
-          "When does your board meet, and what is the deadline for getting items on the agenda? Are there any upcoming meetings where a technology purchase could be presented?"
-        ],
-        "final_exam": "It's February, and a Superintendent says they want your $80,000 curriculum platform 'for next school year starting in August.' Map out the decision process timeline they likely need to follow, identify potential blockers, and explain what milestones must be hit by what dates."
+      "decision_process": {
+        "name": "Decision Process Navigation",
+        "description": "Master the academic calendar, budget cycles, and procurement processes unique to K-12",
+        "lessons": [
+          {
+            "id": "k12-decision_process-1",
+            "letter": "D",
+            "title": "Decision Process Foundations: The K-12 Buying Cycle",
+            "theory": "The K-12 buying cycle is uniquely constrained by the academic calendar and public governance requirements. Understanding these rhythms is essential for accurate forecasting and deal acceleration. Unlike enterprise sales where deals can close any month, K-12 purchasing follows predictable seasonal patterns that you must align with.\n\nThe fiscal year for most districts runs July 1 to June 30. This creates the 'June Budget Cliff' where unspent funds often cannot roll over, driving Q4 urgency. The annual cycle follows a pattern: August-October is needs assessment and pilot season. November-January is RFP season for larger purchases. February-April is budget planning for next fiscal year. May-June is 'use it or lose it' window for current year funds. Summer is implementation, as districts avoid deploying new tools during the school year.\n\nPublic procurement adds complexity. Purchases above threshold amounts (typically $25,000-$100,000) require formal processes: competitive quotes, RFPs, or board approval. These processes add 30-120 days depending on deal size and district requirements. Missing procurement deadlines can push your deal to the next fiscal year.\n\nNavigating this process requires mapping the complete approval chain. Ask about board meeting schedules, RFP requirements, pilot expectations, and implementation windows. Build your timeline backward from desired go-live date. If a district wants September launch, you need board approval by May, meaning RFP by February and initial conversations by November. Missing these windows means waiting a full year.",
+            "discovery_questions": [
+              "What is your district's fiscal year, and what is the typical timeline from initial vendor evaluation to board approval?",
+              "Are there specific times of year when your district is most receptive to evaluating new EdTech solutions?",
+              "What is your ideal implementation timeline, and when would you need a decision finalized to meet that goal?"
+            ],
+            "final_exam": "It's late April, and a district says they want your solution 'for back-to-school in August.' Walk through the timeline realities and help them understand what's achievable versus what would require waiting until next year."
+          },
+          {
+            "id": "k12-decision_process-2",
+            "letter": "D",
+            "title": "The June Budget Cliff: Urgency and Opportunity",
+            "theory": "The June Budget Cliff is both a challenge and an opportunity in K-12 sales. As fiscal years end on June 30, districts face pressure to spend allocated funds or lose them. This creates end-of-year urgency that savvy sellers leverage, while also demanding careful navigation to avoid bad-faith deals.\n\nThe dynamics are straightforward: school boards and state regulators expect districts to spend allocated budgets. Unspent funds raise questions about whether allocations were necessary. For federal grants like ESSER, unspent money must be returned. Department heads who don't spend their budgets may receive smaller allocations next year. These pressures intensify in May and June.\n\nFor sellers, this creates opportunities. Deals that stalled earlier in the year may accelerate as budget deadlines approach. Departments discover remaining funds that need spending. The competitive dynamic shifts because speed becomes a decision criterion. If you can deliver quickly while competitors require lengthy implementations, you win.\n\nHowever, June urgency also creates risks. Rushed purchases may lack proper stakeholder buy-in, leading to implementation failures. Districts may buy without adequate planning, creating support burden. Deals done purely for budget reasons may not renew. Protect your reputation by ensuring deals make sense, not just that they close. If a district wants to buy quickly without proper evaluation, guide them toward a pilot or partial purchase rather than a districtwide commitment they'll regret.",
+            "discovery_questions": [
+              "Does your district have remaining budget that must be obligated before fiscal year end, and what is that deadline?",
+              "What would need to happen for you to make a purchasing decision in the next 30-60 days?",
+              "If timeline is a factor, would a phased approach or pilot make sense to get started now with broader rollout next year?"
+            ],
+            "final_exam": "It's June 10, and a director calls saying: 'I have $80,000 I need to spend by June 30 or I lose it. Can you invoice me this month?' What questions do you ask, and how do you structure a deal that works for both parties?"
+          },
+          {
+            "id": "k12-decision_process-3",
+            "letter": "D",
+            "title": "RFP Processes: Competing and Winning",
+            "theory": "Request for Proposal (RFP) processes are required for larger K-12 purchases, typically those above $50,000-$100,000 depending on the district. Understanding how to navigate, and ideally shape, RFP processes dramatically improves your win rate. The best position is helping write the RFP requirements before it's published.\n\nRFPs are designed to ensure fair competition and prevent favoritism. They specify requirements (mandatory and preferred), evaluation criteria, timeline, and submission format. Responses are scored by evaluation committees, often including teachers, administrators, and sometimes parents. Price is typically weighted alongside functionality, implementation, and references.\n\nThe key insight is that RFPs are often shaped by vendors who engage early. If you've been building relationships and demonstrating value before the RFP drops, your features become requirements. If a competitor has been doing that work, their features become requirements. When you see an RFP that seems written for another vendor, it probably was. This is why continuous relationship-building matters even when there's no active opportunity.\n\nWinning RFP strategies include: respond to every requirement specifically (don't make evaluators hunt for answers), reference similar district implementations, propose a pilot or proof of concept, include teacher testimonials, price competitively but not cheaply (low price can signal low quality), and differentiate on implementation and support. After submission, follow up appropriately to answer questions and provide demos if allowed.",
+            "discovery_questions": [
+              "Does a purchase of this size require a formal RFP process in your district, and what is the typical timeline?",
+              "Who participates in the evaluation committee for technology RFPs, and what criteria are typically weighted most heavily?",
+              "When do you anticipate releasing the RFP, and is there an opportunity to discuss requirements before it's finalized?"
+            ],
+            "final_exam": "You learn that a district is releasing an RFP next month for a solution in your category, but you've had no prior relationship. The incumbent has been working with them for a year. What's your strategy, and how do you assess whether to invest in the response?"
+          },
+          {
+            "id": "k12-decision_process-4",
+            "letter": "D",
+            "title": "Board Meeting Schedules: The Approval Calendar",
+            "theory": "School board meetings are the final approval gate for major purchases. Understanding board calendars, agenda deadlines, and presentation dynamics is essential for forecasting and closing deals. Missing a board meeting can delay your close by 4-6 weeks or more.\n\nMost boards meet monthly, typically on a consistent weeknight (first Tuesday, second Thursday, etc.). Summer meeting schedules often change, with some boards skipping July or August. Board calendars are public information, usually posted on the district website. Map these dates early in your sales process and work backward to determine necessary milestones.\n\nAgenda items require advance submission, typically 2-3 weeks before the meeting. This means your champion needs board-ready materials well in advance. Items may go on the consent agenda (routine approvals passed without discussion) or action agenda (presented and discussed). Technology purchases above certain thresholds typically require presentation, meaning someone, usually your champion, must speak to the item and answer questions.\n\nBoard dynamics vary by district. Some boards rubber-stamp administration recommendations. Others actively debate every purchase. Some have board members with technology backgrounds who ask detailed questions. Others focus primarily on budget impact. Before the meeting, help your champion understand the board's tendencies and prepare accordingly. Role-play likely questions. Provide talking points. Create backup slides for detailed inquiries.",
+            "discovery_questions": [
+              "When does your board typically meet, and what is the deadline for getting items on the agenda?",
+              "Would this purchase go on the consent agenda or require a presentation? Who would present?",
+              "Are there board members with strong opinions about technology purchases that we should be aware of?"
+            ],
+            "final_exam": "Your champion tells you the board meeting is in two weeks, but they haven't prepared their presentation yet and seem overwhelmed. How do you support them appropriately while ensuring they're prepared to succeed?"
+          },
+          {
+            "id": "k12-decision_process-5",
+            "letter": "D",
+            "title": "Pilot Programs: Proving Value Before Scale",
+            "theory": "Pilots are the proving ground for K-12 EdTech purchases. Districts use pilots to test effectiveness, assess implementation requirements, and build stakeholder buy-in before committing to districtwide purchases. Understanding how to structure and execute successful pilots is essential for converting trials into revenue.\n\nPilot scope varies widely. Some districts pilot with a single school or a few classrooms. Others want multi-school pilots representing different demographics. Pilot duration typically ranges from 6 weeks to a full semester or academic year. Longer pilots provide more data but delay purchase decisions. Work with the district to define pilot parameters that balance evidence gathering with timeline needs.\n\nSuccess metrics must be defined upfront. What data will be collected? How will it be analyzed? Who decides if the pilot succeeded? Vague success criteria lead to unclear outcomes and stalled deals. Propose specific, measurable metrics aligned with the district's stated goals. If they want to improve reading scores, define the assessment, the target improvement, and the comparison group.\n\nPilot execution requires active management. Don't hand off the product and disappear. Provide implementation support, conduct check-ins, address issues quickly, and collect feedback throughout. Document wins and share them with decision-makers. When the pilot ends, present results with clear recommendations. A well-executed pilot with positive results sets up a smooth expansion conversation.",
+            "discovery_questions": [
+              "What would a successful pilot look like for your district, and how would you measure success?",
+              "Who would be involved in evaluating pilot results, and what outcome would justify moving to a broader implementation?",
+              "What is your timeline for the pilot, and what decision-making process follows if results are positive?"
+            ],
+            "final_exam": "A district proposes a yearlong pilot with vague success criteria and no commitment to purchase if successful. How do you negotiate pilot terms that are fair to both parties and position you for expansion?"
+          },
+          {
+            "id": "k12-decision_process-6",
+            "letter": "D",
+            "title": "Implementation Windows: Aligning with the Academic Calendar",
+            "theory": "Implementation timing can make or break EdTech adoption. Districts strongly prefer deploying new tools during natural transition points, avoiding mid-year disruptions. Understanding implementation windows and planning accordingly demonstrates K-12 market sophistication and improves customer success.\n\nThe primary implementation window is summer (June-August). Teachers are available for training without competing with instruction. Technology teams can focus on integration and testing. Students return in August/September to a fully deployed solution. For this window, purchasing decisions must be finalized by May at the latest, with contracts signed by early June.\n\nSecondary windows include winter break (late December-early January) and spring break (March-April). These allow minor updates or additions but are typically too short for major implementations. Semester breaks are sometimes used for phased rollouts, deploying to a subset of schools or grades before expanding.\n\nMid-year implementations are challenging but sometimes necessary. If deploying during the school year, plan for minimal disruption. Provide extensive teacher training and support. Consider piloting with volunteer teachers first. Set expectations appropriately, full adoption may take longer when teachers are juggling implementation with ongoing instruction. Document the additional support provided during mid-year launches to inform future planning.",
+            "discovery_questions": [
+              "When would you ideally want to implement a new solution like ours: summer, semester break, or another time?",
+              "What does your typical summer professional development schedule look like, and how could training fit in?",
+              "If we needed to implement mid-year, what additional support would your teachers need to be successful?"
+            ],
+            "final_exam": "A district wants to purchase in October with 'immediate implementation.' What questions do you ask to understand their motivations, and how do you help them plan for realistic success?"
+          }
+        ]
       },
-      {
-        "id": "k12-identify-pain",
-        "letter": "I",
-        "title": "Identify Pain: Uncovering District Challenges",
-        "theory": "K-12 pain points operate on multiple levels: student-level challenges, teacher-level burdens, administrator-level pressures, and community-level expectations. Effective discovery uncovers pain at each level because purchases require consensus across stakeholders. The most compelling sales happen when you connect these layers - showing how student struggles create teacher burnout, which drives turnover, which strains budgets, which frustrates boards.\n\nStudent-level pain centers on achievement gaps, learning loss, engagement struggles, and preparation for future success. Post-pandemic, learning loss is acute - studies show students are 4-5 months behind in reading and 5-6 months behind in math. Chronic absenteeism has spiked to 30%+ in many districts. Mental health challenges are at crisis levels. These aren't abstract statistics - they're superintendent performance metrics.\n\nTeacher-level pain is reaching breaking point. Teachers report spending 50%+ of their time on non-instructional tasks. Differentiation demands feel impossible with 30+ students at wildly different levels. Grading and data entry consume evenings and weekends. The result is a nationwide teacher shortage with 36% considering leaving the profession.\n\nAdministrator-level pain focuses on accountability, efficiency, and stakeholder management. They face state assessments with public score reporting. They manage parent expectations in an era of declining trust in public education. They fight for budget while costs rise 4-7% annually. They navigate board politics and community pressure.\n\nThe 'Three Whys' technique is powerful here. When a principal says 'reading scores are low,' ask why. 'Because teachers don't have time for small group instruction.' Why? 'Because they spend too much time on assessment and data analysis.' Why? 'Because our current tools don't automate reporting.' Now you've found actionable pain.",
-        "discovery_questions": [
-          "When you look at your state assessment results, which specific subject areas or grade levels are falling furthest below proficiency targets, and what do you believe is the root cause?",
-          "What are your teachers spending the most time on that takes them away from actual instruction, and how is that impacting retention and job satisfaction?",
-          "What is the most difficult conversation you've had with your school board or parent community in the past year, and what would help you change that narrative?"
-        ],
-        "final_exam": "A Curriculum Director says: 'Our ELA scores are fine, we just need something more engaging for students.' Using the Three Whys technique, write out three follow-up questions that would uncover whether there's deeper, more urgent pain beneath this surface-level request."
+      "identify_pain": {
+        "name": "Pain Identification Mastery",
+        "description": "Uncover the challenges facing teachers, administrators, students, and communities in K-12 education",
+        "lessons": [
+          {
+            "id": "k12-identify_pain-1",
+            "letter": "I",
+            "title": "Pain Identification Foundations: The K-12 Pain Landscape",
+            "theory": "K-12 pain points operate on multiple levels: student-level challenges, teacher-level burdens, administrator-level pressures, and community-level expectations. Effective discovery uncovers pain at each level because purchases require consensus across stakeholders. The most compelling sales connect these layers, showing how student struggles create teacher burnout, which drives turnover, which strains budgets, which frustrates boards.\n\nStudent-level pain centers on achievement gaps, learning loss, engagement struggles, and preparation for future success. Post-pandemic, learning loss is acute with students months behind in reading and math. Chronic absenteeism has spiked to 30%+ in many districts. Mental health challenges are at crisis levels. These aren't abstract statistics; they're superintendent performance metrics and daily teacher realities.\n\nTeacher-level pain is reaching breaking point. Teachers report spending significant time on non-instructional tasks. Differentiation demands feel impossible with large class sizes and diverse needs. Grading, data entry, and documentation consume personal time. The result is a nationwide teacher shortage with many considering leaving the profession.\n\nAdministrator-level pain focuses on accountability, efficiency, and stakeholder management. They face state assessments with public score reporting. They manage parent expectations in an era of declining trust. They fight for budget while costs rise. The 'Three Whys' technique is powerful here. When a principal says 'reading scores are low,' ask why repeatedly until you find actionable pain.",
+            "discovery_questions": [
+              "When you think about the biggest challenges facing your students right now, what keeps you up at night?",
+              "What are your teachers struggling with most that's impacting their effectiveness and satisfaction?",
+              "What is the most difficult conversation you've had with your school board or parent community in the past year?"
+            ],
+            "final_exam": "A Curriculum Director says: 'Our ELA scores are fine, we just need something more engaging for students.' Using the Three Whys technique, write out three follow-up questions that would uncover whether there's deeper, more urgent pain beneath this surface-level request."
+          },
+          {
+            "id": "k12-identify_pain-2",
+            "letter": "I",
+            "title": "Teacher Burnout: The Workforce Crisis",
+            "theory": "Teacher burnout has reached crisis levels, with significant percentages of educators considering leaving the profession. Understanding the drivers of burnout, and how your solution addresses them, connects your product to one of the most urgent priorities in K-12 education. Districts are desperate for solutions that help retain teachers.\n\nThe primary burnout drivers are workload, emotional exhaustion, and lack of support. Teachers report working 50+ hour weeks, with evenings and weekends consumed by grading, planning, and parent communication. The emotional labor of supporting struggling students compounds the workload. Large class sizes make differentiation nearly impossible. Many teachers feel unsupported by administration and overwhelmed by mandates.\n\nThe costs of burnout are substantial. Teacher turnover costs districts thousands per departing teacher when counting recruiting, hiring, onboarding, and lost productivity. Inexperienced replacement teachers often struggle, impacting student outcomes. Morale issues spread, as burned-out teachers affect colleagues. Parent confidence erodes when they see constant staff turnover.\n\nPositioning your solution around burnout relief requires specificity. Don't claim to 'reduce teacher workload' generically. Quantify time savings: 'Teachers save 5 hours per week on grading' or 'Automated differentiation eliminates 3 hours of weekly planning.' Reference case studies where teachers reported reduced stress and improved satisfaction. Connect teacher experience to student outcomes, because happy teachers are more effective teachers.",
+            "discovery_questions": [
+              "What is your current teacher turnover rate, and what are the primary reasons teachers give for leaving?",
+              "What tasks are consuming the most teacher time outside of direct instruction, and how is that impacting morale?",
+              "If you could give teachers back 5 hours per week, what would they use that time for, and what impact would it have?"
+            ],
+            "final_exam": "A Principal says: 'Teacher morale is low, but honestly, that's true everywhere right now. I'm not sure technology can fix a people problem.' How do you respond to this objection while demonstrating your solution's genuine impact on teacher experience?"
+          },
+          {
+            "id": "k12-identify_pain-3",
+            "letter": "I",
+            "title": "Learning Loss: The Post-Pandemic Priority",
+            "theory": "Learning loss emerged as the defining K-12 challenge following pandemic-era school closures. Students lost months of learning, with impacts falling disproportionately on disadvantaged populations. This created urgent need for intervention solutions and unlocked federal funding through ESSER. Understanding learning loss dynamics helps you position your solution for this high-priority pain point.\n\nThe data is stark. Studies show students are 4-5 months behind in reading and 5-6 months behind in math compared to pre-pandemic peers. High-poverty schools experienced greater losses. Students with disabilities and English learners fell further behind. Some districts saw two-thirds of students below grade level in core subjects. These gaps compound over time if not addressed.\n\nDistricts are under pressure to accelerate learning, not just catch up. Simply providing more of the same instruction doesn't close gaps. They need high-dosage tutoring, extended learning time, adaptive technology, and intensive intervention. Federal relief funds (ESSER) were designed to address learning loss, creating budget specifically for this purpose.\n\nWhen discussing learning loss, be specific about your solution's approach. Does it diagnose gaps precisely? Does it provide targeted instruction at each student's level? Does it accelerate learning rather than just remediate? Reference efficacy data showing learning gains. Connect to their specific data, if their 4th graders are 1.5 years behind in math, show how your solution has helped similar students close that gap.",
+            "discovery_questions": [
+              "How is learning loss showing up in your district's assessment data, and which student groups have the largest gaps?",
+              "What interventions has your district tried to address learning loss, and what results have you seen?",
+              "What percentage of your students would you estimate are more than one grade level behind in reading or math?"
+            ],
+            "final_exam": "A superintendent says: 'We've been hearing about learning loss for three years. Our teachers are tired of the narrative and just want to teach normally again.' How do you acknowledge this fatigue while still positioning your solution as necessary?"
+          },
+          {
+            "id": "k12-identify_pain-4",
+            "letter": "I",
+            "title": "Chronic Absenteeism: The Hidden Achievement Barrier",
+            "theory": "Chronic absenteeism, defined as missing 10% or more of school days, has emerged as a critical challenge in K-12 education. Post-pandemic, chronic absenteeism rates have doubled in many districts, affecting one in four students nationally. Because attendance drives both learning outcomes and funding, addressing absenteeism has become an urgent priority.\n\nThe impact of chronic absenteeism cascades through multiple outcomes. Students who miss 10% of school are significantly less likely to read proficiently by third grade. By high school, chronic absence is a leading dropout predictor. Each day missed reduces learning time and creates gaps that compound. For districts funded by Average Daily Attendance, every absence directly reduces revenue.\n\nThe causes of chronic absenteeism are complex and interconnected. Health issues, including mental health, keep students home. Transportation challenges affect access. Family obligations, including childcare and work, compete with school attendance. Disengagement and lack of belonging reduce motivation to attend. Bullying and safety concerns create avoidance. Effective interventions must address root causes, not just track absences.\n\nYour solution may address absenteeism directly or indirectly. Parent communication tools improve attendance awareness. Engaging content increases student motivation to attend. Mental health supports address underlying barriers. Early warning systems identify at-risk students for intervention. When positioning around attendance, connect your specific mechanism to their specific challenges.",
+            "discovery_questions": [
+              "What is your district's current chronic absenteeism rate, and how has it changed over the past few years?",
+              "What do you believe are the primary drivers of absenteeism in your community?",
+              "What interventions or strategies has your district implemented to improve attendance, and what results have you seen?"
+            ],
+            "final_exam": "A district leader says: 'Absenteeism is a community problem caused by poverty, housing instability, and family issues. Technology can't solve that.' How do you acknowledge these systemic factors while positioning your solution's role in a comprehensive approach?"
+          },
+          {
+            "id": "k12-identify_pain-5",
+            "letter": "I",
+            "title": "Differentiation Challenges: Meeting Diverse Needs",
+            "theory": "Differentiation, the practice of tailoring instruction to individual student needs, is a persistent challenge in K-12 education. With classroom sizes of 25-35 students at vastly different levels, teachers struggle to provide personalized learning experiences. This challenge has intensified as learning gaps widened and student populations became more diverse. Technology solutions that genuinely enable differentiation address a fundamental pain point.\n\nThe scope of differentiation needs is daunting. A typical 4th-grade classroom might include students reading at 2nd through 6th-grade levels. Add English learners at varying proficiency levels, students with IEPs requiring accommodations, gifted students needing extension, and students with attention or behavioral challenges. Teachers are expected to meet all these needs simultaneously with limited time and resources.\n\nTraditional differentiation approaches are unsustainable. Creating multiple lesson versions, managing different groups, and tracking progress for each student consumes enormous planning time. Many teachers resort to ability grouping, which research shows can reinforce inequities. Others default to whole-class instruction that inevitably leaves some students behind while boring others.\n\nEffective EdTech differentiation solutions provide adaptive content that automatically adjusts to student level, real-time data that helps teachers see who needs what, and flexible implementation that teachers can actually manage. When positioning around differentiation, demonstrate how your solution works in a real classroom context, not just in theory. Show how teachers actually use it daily.",
+            "discovery_questions": [
+              "How do your teachers currently approach differentiation, and what resources or support do they have?",
+              "What is the range of student levels within a typical classroom, and how does that impact instruction?",
+              "If teachers could spend less time on differentiation planning, what would they use that time for instead?"
+            ],
+            "final_exam": "A teacher says: 'I've tried adaptive software before. It just creates chaos in my classroom with every student doing something different and me unable to help anyone.' How do you address this legitimate concern about implementation and classroom management?"
+          },
+          {
+            "id": "k12-identify_pain-6",
+            "letter": "I",
+            "title": "Parent Engagement and Community Trust: The External Stakeholders",
+            "theory": "Parent engagement and community trust have become critical challenges for K-12 leaders. Following pandemic-era disruptions and contentious school board debates, many districts face eroded public confidence. Meanwhile, research consistently shows that parent involvement improves student outcomes. Addressing parent engagement connects your solution to both relationship repair and academic improvement.\n\nParent engagement challenges take multiple forms. Basic communication often fails, with parents unaware of assignments, grades, or school events. Language barriers prevent engagement for immigrant families. Working parents struggle to attend school functions or volunteer. As students get older, parent involvement typically declines. Digital divides mean some families lack access to online communication tools.\n\nTrust has eroded for multiple reasons. Pandemic learning struggles frustrated parents who saw their children falling behind. Contentious debates over curriculum, masking, and other issues became politicized. Some parents feel their voices aren't heard while others demand more control over education. Rebuilding trust requires transparency, communication, and genuine partnership.\n\nYour solution may address parent engagement through communication tools, real-time progress visibility, home learning extensions, or family engagement features. When positioning around parent engagement, connect to their specific challenges. If they're struggling to reach non-English-speaking families, highlight translation features. If trust is low, emphasize transparency and data access. Reference case studies where improved communication led to better outcomes.",
+            "discovery_questions": [
+              "How would you describe parent engagement in your district, and what are the biggest barriers to family involvement?",
+              "What communication tools do you currently use to reach families, and how effective are they at reaching all populations?",
+              "How has community trust in schools changed in recent years, and what initiatives are you undertaking to strengthen those relationships?"
+            ],
+            "final_exam": "A superintendent shares: 'Our last board meeting had 50 angry parents complaining about our curriculum. Trust is at an all-time low.' How do you navigate this politically charged environment while positioning your solution?"
+          }
+        ]
       },
-      {
-        "id": "k12-champion",
-        "letter": "C",
-        "title": "Champion: Building Your Internal Advocate",
-        "theory": "In K-12 sales, champions are essential because you cannot be in every committee meeting, every hallway conversation, or every board work session where your solution is discussed. Your champion sells when you're not in the room. The ideal K-12 champion has four qualities: personal win from your solution, organizational influence, credibility with the economic buyer, and willingness to actively advocate.\n\nPersonal win is the foundation. Champions don't advocate out of altruism - they need your solution to solve THEIR problem or advance THEIR goals. A Technology Director championing your platform because it consolidates their vendor stack and simplifies their job. A Principal championing your intervention tool because it will improve their school's state rating. An Instructional Coach championing your professional development solution because it expands their role and visibility.\n\nOrganizational influence determines effectiveness. Titles matter less than relationships. A well-connected Lead Teacher with the Superintendent's ear may be more powerful than an Assistant Principal. Ask: 'Who does the Superintendent trust for technology recommendations?' That person is your target champion, regardless of title.\n\nCredibility verification is critical. Test your champion's influence by asking: 'Have you successfully advocated for a technology purchase in the past two years? What happened?' Champions with track records are gold. Those who've never pushed something through may be enthusiastic but ineffective.\n\nActive advocacy separates champions from fans. A fan says 'I love your product.' A champion says 'Let me schedule a meeting with our CFO' and 'I'll present this at our leadership team meeting.' Coach your champion with talking points, ROI data, and answers to likely objections. Give them ammunition to fight for you. The best champions feel like partners in the sale, not just internal supporters.",
-        "discovery_questions": [
-          "If we moved forward, who on your team would personally benefit most from this solution succeeding, and would they be willing to advocate for it in leadership discussions?",
-          "Has anyone in your district successfully championed a technology purchase in the past year? What made that effort successful, and is that person involved in this initiative?",
-          "If I weren't in the room, who would speak most passionately about why this solution matters, and what would they say to convince a skeptical board member?"
-        ],
-        "final_exam": "An enthusiastic Instructional Coach tells you: 'I absolutely love this product and I'll tell everyone about it!' However, when you ask if they can get you a meeting with the Superintendent, they hesitate and say 'Well, I don't usually interact with Dr. Johnson directly.' How do you respond, and what's your next step to find a more effective champion?"
+      "champion": {
+        "name": "Champion Development",
+        "description": "Identify and cultivate internal advocates who will sell for you when you're not in the room",
+        "lessons": [
+          {
+            "id": "k12-champion-1",
+            "letter": "C",
+            "title": "Champion Foundations: Identifying Your Internal Advocate",
+            "theory": "In K-12 sales, champions are essential because you cannot be in every committee meeting, every hallway conversation, or every board work session where your solution is discussed. Your champion sells when you're not in the room. The ideal K-12 champion has four qualities: personal win from your solution, organizational influence, credibility with the economic buyer, and willingness to actively advocate.\n\nPersonal win is the foundation. Champions don't advocate out of altruism; they need your solution to solve THEIR problem or advance THEIR goals. A Technology Director championing your platform because it consolidates their vendor stack. A Principal championing your intervention tool because it will improve their school's state rating. An Instructional Coach championing your PD solution because it expands their role and visibility.\n\nOrganizational influence determines effectiveness. Titles matter less than relationships. A well-connected Lead Teacher with the Superintendent's ear may be more powerful than an Assistant Principal. Ask: 'Who does the Superintendent trust for technology recommendations?' That person is your target champion, regardless of title.\n\nCredibility verification is critical. Test your champion's influence by asking: 'Have you successfully advocated for a technology purchase in the past two years? What happened?' Champions with track records are gold. Those who've never pushed something through may be enthusiastic but ineffective.",
+            "discovery_questions": [
+              "If we moved forward, who on your team would personally benefit most from this solution succeeding, and would they be willing to advocate for it?",
+              "Has anyone in your district successfully championed a technology purchase in the past year? What made that effort successful?",
+              "If I weren't in the room, who would speak most passionately about why this solution matters, and what would they say?"
+            ],
+            "final_exam": "An enthusiastic Instructional Coach tells you: 'I absolutely love this product and I'll tell everyone about it!' When you ask if they can get you a meeting with the Superintendent, they hesitate. How do you respond, and what's your next step to find a more effective champion?"
+          },
+          {
+            "id": "k12-champion-2",
+            "letter": "C",
+            "title": "Lead Teachers: The Classroom-Level Champions",
+            "theory": "Lead teachers, department heads, and grade-level chairs are often the most authentic champions for EdTech purchases. They have direct classroom experience, peer credibility, and genuine understanding of what works in practice. While they may lack budget authority, their endorsement influences administrators who do. Cultivating lead teacher champions creates grassroots momentum for your solution.\n\nLead teachers bring unique value to the champion role. They can speak to practical implementation, how the solution works in a real classroom with real students. Their testimony carries weight because they've used similar products and know what differentiates good from great. Other teachers trust their judgment because they share the same daily challenges.\n\nThe limitation of lead teacher champions is positional. They typically don't control budget and may not have direct access to superintendents or boards. A lead teacher who loves your product still needs an administrator champion to move the purchase forward. Your job is equipping the lead teacher to influence upward while also cultivating administrator relationships.\n\nThe ideal motion is dual-track: build enthusiasm at the teacher level while securing administrative sponsorship. When a lead teacher presents pilot results to their Principal, and the Principal presents to the Curriculum Director, your solution has momentum at multiple levels. Ask lead teachers: 'Who should I talk to about making this happen districtwide?' They'll often facilitate introductions.",
+            "discovery_questions": [
+              "Which teachers in your school or district are known as technology leaders or early adopters that others look to for recommendations?",
+              "If a lead teacher strongly advocated for a new tool, how much influence would that have on administrative purchasing decisions?",
+              "Would you be willing to share your experience with colleagues and administrators if our pilot is successful?"
+            ],
+            "final_exam": "A lead teacher has become your strongest advocate after a successful pilot, but they tell you: 'I've been recommending tools for years and administration never listens to teachers. They'll buy whatever the consultant recommends.' How do you leverage this champion while addressing the organizational dynamics?"
+          },
+          {
+            "id": "k12-champion-3",
+            "letter": "C",
+            "title": "Tech-Savvy Principals: Building Leaders as Champions",
+            "theory": "Principals who embrace technology as a tool for improvement make exceptional champions. They have building-level budget authority, direct relationships with district leadership, and visibility into both classroom practice and administrative priorities. A tech-savvy principal who believes in your solution can drive adoption in their building and advocate for districtwide expansion.\n\nPrincipal champions offer several advantages. They can approve pilots without district permission (for building-level purchases). They can mandate teacher participation and usage. They have regular access to superintendents and cabinet meetings. Their school becomes a showcase for districtwide expansion. They understand both the educational and operational benefits your solution provides.\n\nIdentifying tech-savvy principals requires research and conversation. Look for schools that have won technology awards or been featured as innovative. Ask district contacts: 'Which principals are known for embracing new approaches?' During conversations, assess their technology philosophy. Do they see tech as transformational or just a tool? Are they early adopters or skeptics?\n\nNurturing principal champions requires understanding their goals. Principals are evaluated on school performance metrics, teacher retention, and parent satisfaction. Show how your solution advances these goals. Provide them with data they can present to their superintendent. Make them look successful. When their school shows improvement, they become advocates for scaling your solution.",
+            "discovery_questions": [
+              "Which principals in your district are known for being innovative or early adopters of new educational technology?",
+              "What goals are most important to you as a school leader, and how do you measure success?",
+              "If your school piloted our solution successfully, would you be willing to present results to district leadership and advocate for broader adoption?"
+            ],
+            "final_exam": "A Principal agrees to pilot your solution and says: 'If this works, I'll recommend it to my superintendent.' After a successful pilot, they say: 'I'm too busy to present this, can't you just talk to central office directly?' How do you re-engage this champion?"
+          },
+          {
+            "id": "k12-champion-4",
+            "letter": "C",
+            "title": "Instructional Coaches: The PD and Adoption Specialists",
+            "theory": "Instructional coaches are uniquely positioned to champion EdTech solutions because their entire role focuses on improving teacher practice. They work across classrooms and schools, have deep relationships with both teachers and administrators, and are evaluated on adoption of new methodologies. When an instructional coach champions your solution, they're essentially integrating it into their professional development work.\n\nInstructional coaches offer distinct champion advantages. They understand adult learning and implementation science, knowing what it takes to change teacher behavior. They have time specifically allocated for supporting new initiatives. They can model usage, observe implementation, and provide follow-up coaching. Their endorsement carries professional credibility.\n\nThe personal win for instructional coaches is professional relevance and impact. If your solution helps them be more effective in their coaching role, they'll champion it. If your platform provides data they can use in coaching conversations, they benefit. If your solution becomes central to district professional development, their position is strengthened.\n\nCultivating instructional coach champions requires demonstrating how your solution enhances their work. Provide coaching guides and implementation resources. Offer train-the-trainer programs that position them as experts. Include them in product feedback loops so they feel ownership. When instructional coaches see your solution as an extension of their professional practice, they become powerful, persistent advocates.",
+            "discovery_questions": [
+              "How does your district's instructional coaching model work, and what are coaches' current priorities?",
+              "If an instructional coach championed a new educational tool, how would that influence district adoption?",
+              "What resources or support would help your coaches effectively implement and sustain a new solution like ours?"
+            ],
+            "final_exam": "An instructional coach is excited about your platform but says: 'I'm already stretched thin supporting three other initiatives. I don't have bandwidth to champion something new.' How do you position your solution as complementary rather than additional, and make the champion role manageable?"
+          },
+          {
+            "id": "k12-champion-5",
+            "letter": "C",
+            "title": "Department Heads and Curriculum Leaders: The Content Champions",
+            "theory": "Department heads, curriculum coordinators, and content specialists are essential champions for curriculum and instructional solutions. They have deep expertise in their subject area, authority over content decisions, and responsibility for teacher effectiveness within their domain. A department head who champions your solution is endorsing both its educational value and its fit with district curriculum.\n\nThese leaders bring content credibility to champion roles. When a math curriculum coordinator recommends a math platform, teachers trust that recommendation because of subject expertise. When an ELA director advocates for a literacy solution, administrators know it aligns with instructional philosophy. This credibility is harder for generalist champions to provide.\n\nThe personal win for content leaders is improved outcomes in their domain. If your solution helps their department's scores improve, they look successful. If it reduces teacher complaints about resources, their job gets easier. If it modernizes outdated curriculum, they're seen as innovative. Connect your value proposition to their specific content area goals.\n\nDepartment heads often control or influence content-specific budgets. Math department funds, intervention allocations, or content-area grants may be accessible without districtwide approval. Understanding their budget authority can unlock faster deals. Even when districtwide purchase is needed, department head endorsement provides essential credibility for curriculum decisions.",
+            "discovery_questions": [
+              "Who leads curriculum decisions for [subject area] in your district, and what is their process for evaluating new instructional materials?",
+              "What are the top priorities for your department this year, and what resources would help you achieve those goals?",
+              "If you championed a new curriculum tool, what would it take to get district-level support for adoption?"
+            ],
+            "final_exam": "A Science Department Head loves your STEM platform but tells you: 'The Curriculum Director and I don't see eye-to-eye on a lot of things. She probably won't support anything I recommend.' How do you navigate this internal dynamic?"
+          },
+          {
+            "id": "k12-champion-6",
+            "letter": "C",
+            "title": "Champion Coaching: Equipping Advocates for Success",
+            "theory": "Finding a champion is only half the battle. Equipping them to effectively advocate for your solution is what closes deals. Champion coaching involves providing tools, talking points, and support that enable your internal advocate to sell when you're not present. The best sellers treat their champions as extensions of their sales team.\n\nEffective champion coaching includes providing ready-to-use materials: executive summaries, ROI calculators, case studies, FAQ documents, and presentation decks. These should be customizable with district-specific data. Don't make your champion create materials from scratch. Every hour they spend preparing is an hour less advocating.\n\nAnticipate objections and arm your champion with responses. What will the CFO ask about cost? What will the CTO ask about integration? What will skeptical board members challenge? Role-play these scenarios with your champion. Give them confidence that they can handle tough questions. Provide backup support by offering to join calls if objections arise they can't address.\n\nMaintain regular communication with your champion throughout the sales process. Weekly check-ins keep you informed about internal dynamics. Ask: 'What happened this week? What's coming up? What do you need from me?' Share relevant updates, competitive intelligence, or new materials. Celebrate wins together. When your champion feels supported and successful, they advocate harder.\n\nThe measure of effective champion coaching is whether your champion can sell your solution as effectively as you can. If they can explain the value proposition, handle common objections, and drive next steps, you've done your job. If they still need you in every meeting, coach more.",
+            "discovery_questions": [
+              "What materials or information would be most helpful for you to share our solution's value with other stakeholders?",
+              "What objections or questions do you anticipate from [CFO/Superintendent/Board], and how can I help you prepare responses?",
+              "How can I best support you as you advocate internally? Would regular check-ins, additional resources, or something else be most valuable?"
+            ],
+            "final_exam": "Your champion is presenting to the board next week and seems nervous. They've asked you to 'just send over whatever materials you think are best.' How do you coach them to be prepared and confident while respecting that you can't present on their behalf?"
+          }
+        ]
       }
-    ]
+    }
   },
   "enterprise": {
     "name": "Enterprise B2B EdTech Track",
