@@ -184,7 +184,7 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="p-8 md:p-12 lg:p-16 space-y-16 max-w-5xl mx-auto">
+      <div className="pt-20 px-6 pb-8 md:p-12 lg:p-16 space-y-16 max-w-5xl mx-auto">
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
           <div className="space-y-4">

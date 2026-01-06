@@ -54,7 +54,7 @@ export default function LessonsPage() {
 
   return (
     <Layout>
-      <div className="p-8 md:p-12 lg:p-16 space-y-8 max-w-5xl mx-auto">
+      <div className="pt-20 px-6 pb-8 md:p-12 lg:p-16 space-y-8 max-w-5xl mx-auto">
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
             MEDDIC Curriculum
