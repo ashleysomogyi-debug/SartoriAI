@@ -44,14 +44,27 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     }
   };
 
+  // Get the current MEDDIC status from roleplay prop to ensure fresh data
+  const currentMeddic = roleplay?.meddicStatus || meddicStatus || {
+    metrics: false,
+    economic_buyer: false,
+    decision_criteria: false,
+    decision_process: false,
+    identify_pain: false,
+    champion: false,
+  };
+
   const chartData = [
-    { subject: 'Metrics', A: meddicStatus.metrics ? 100 : 0, fullMark: 100 },
-    { subject: 'Economic Buyer', A: meddicStatus.economic_buyer ? 100 : 0, fullMark: 100 },
-    { subject: 'Decision Criteria', A: meddicStatus.decision_criteria ? 100 : 0, fullMark: 100 },
-    { subject: 'Decision Process', A: meddicStatus.decision_process ? 100 : 0, fullMark: 100 },
-    { subject: 'Identify Pain', A: meddicStatus.identify_pain ? 100 : 0, fullMark: 100 },
-    { subject: 'Champion', A: meddicStatus.champion ? 100 : 0, fullMark: 100 },
+    { subject: 'Metrics', A: currentMeddic.metrics ? 100 : 0, fullMark: 100 },
+    { subject: 'Economic Buyer', A: currentMeddic.economic_buyer ? 100 : 0, fullMark: 100 },
+    { subject: 'Decision Criteria', A: currentMeddic.decision_criteria ? 100 : 0, fullMark: 100 },
+    { subject: 'Decision Process', A: currentMeddic.decision_process ? 100 : 0, fullMark: 100 },
+    { subject: 'Identify Pain', A: currentMeddic.identify_pain ? 100 : 0, fullMark: 100 },
+    { subject: 'Champion', A: currentMeddic.champion ? 100 : 0, fullMark: 100 },
   ];
+
+  // Create a unique key for the chart based on MEDDIC status to force re-render
+  const chartKey = Object.values(currentMeddic).map(v => v ? '1' : '0').join('');
 
   return (
     <div className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-white rounded-2xl shadow-xl border border-border/50 overflow-hidden relative">
@@ -155,7 +168,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                   <div className="h-[300px] w-full bg-white/5 rounded-3xl p-4 border border-white/10">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer key={chartKey} width="100%" height="100%">
                       <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
                         <PolarGrid stroke="#ffffff20" />
                         <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
@@ -173,7 +186,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
 
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
-                      {Object.entries(meddicStatus).map(([key, done]: [string, any]) => (
+                      {Object.entries(currentMeddic).map(([key, done]: [string, any]) => (
                         <div key={key} className={`p-4 rounded-2xl border ${done ? 'bg-green-500/20 border-green-500/50' : 'bg-white/5 border-white/10'}`}>
                           <p className="text-[10px] uppercase tracking-wider text-slate-400 mb-1">{key.replace('_', ' ')}</p>
                           <div className="flex items-center justify-between">
