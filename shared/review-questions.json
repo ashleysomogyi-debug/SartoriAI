@@ -1493,7 +1493,7 @@
       "explanation": "Understanding which metrics resonate with each stakeholder helps you tailor your presentation and build consensus across the buying committee."
     }
   ],
-  "enterprise-economic_buyer-1": [
+  "enterprise-eb-1": [
     {
       "type": "multiple_choice",
       "question": "Who is typically the ultimate economic buyer for enterprise-wide learning investments?",
@@ -1524,7 +1524,7 @@
       "explanation": "Deal size determines approval level. Understanding these thresholds helps you identify the true economic buyer and structure deals appropriately."
     }
   ],
-  "enterprise-economic_buyer-2": [
+  "enterprise-eb-2": [
     {
       "type": "fill_blank",
       "question": "L&D budget typically falls under HR (70%) or _____ (30%) depending on organizational structure.",
@@ -1555,7 +1555,7 @@
       "explanation": "Understanding different budget sources and their timing helps you position your solution for the fastest path to approval."
     }
   ],
-  "enterprise-economic_buyer-3": [
+  "enterprise-eb-3": [
     {
       "type": "multiple_choice",
       "question": "What motivates CFOs when evaluating L&D investments?",
@@ -1586,7 +1586,7 @@
       "explanation": "Each C-suite executive evaluates L&D investments through their functional lens. Tailoring your message to each stakeholder's priorities is essential."
     }
   ],
-  "enterprise-economic_buyer-4": [
+  "enterprise-eb-4": [
     {
       "type": "fill_blank",
       "question": "Most large enterprises have fiscal year planning cycles that start _____ months before the new year.",
@@ -1617,7 +1617,7 @@
       "explanation": "Timing affects your entire sales strategy. Know where prospects are in their budget cycle and adjust your approach accordingly."
     }
   ],
-  "enterprise-economic_buyer-5": [
+  "enterprise-eb-5": [
     {
       "type": "multiple_choice",
       "question": "What's the best opening question when meeting an economic buyer?",
@@ -1648,7 +1648,7 @@
       "explanation": "Multiple paths can lead to economic buyer access. The right strategy depends on your current position in the deal and your relationship network."
     }
   ],
-  "enterprise-economic_buyer-6": [
+  "enterprise-eb-6": [
     {
       "type": "fill_blank",
       "question": "When presenting to economic buyers, lead with _____ impact before diving into features.",
@@ -1679,7 +1679,7 @@
       "explanation": "Economic buyer presentations should be strategic, not tactical. Focus on what moves them toward a decision, not exhaustive product details."
     }
   ],
-  "enterprise-decision_criteria-1": [
+  "enterprise-dc-1": [
     {
       "type": "multiple_choice",
       "question": "What are the four pillars of enterprise decision criteria?",
@@ -1710,7 +1710,7 @@
       "explanation": "Different stakeholders own different decision criteria. Mapping criteria to stakeholders helps you prepare the right conversations with the right people."
     }
   ],
-  "enterprise-decision_criteria-2": [
+  "enterprise-dc-2": [
     {
       "type": "fill_blank",
       "question": "Enterprise security reviews typically require SOC _____ Type II certification.",
@@ -1741,7 +1741,7 @@
       "explanation": "Different industries and regions require different certifications. Know which ones your target customers require and ensure you can demonstrate compliance."
     }
   ],
-  "enterprise-decision_criteria-3": [
+  "enterprise-dc-3": [
     {
       "type": "multiple_choice",
       "question": "What are 'table stakes' criteria in enterprise sales?",
@@ -1772,7 +1772,7 @@
       "explanation": "Categorizing criteria helps you allocate effort appropriately. Don't over-invest in nice-to-haves while ignoring table stakes or differentiators."
     }
   ],
-  "enterprise-decision_criteria-4": [
+  "enterprise-dc-4": [
     {
       "type": "fill_blank",
       "question": "RFPs often contain _____ requirements written by competitors.",
@@ -1803,7 +1803,7 @@
       "explanation": "Different situations call for different approaches to challenging criteria. Sometimes accepting and winning elsewhere is smarter than fighting every battle."
     }
   ],
-  "enterprise-decision_criteria-5": [
+  "enterprise-dc-5": [
     {
       "type": "multiple_choice",
       "question": "When should you try to shape decision criteria?",
@@ -1834,7 +1834,7 @@
       "explanation": "Different tactics shape different aspects of decision criteria. Use a combination to influence how prospects evaluate solutions."
     }
   ],
-  "enterprise-decision_criteria-6": [
+  "enterprise-dc-6": [
     {
       "type": "fill_blank",
       "question": "Creating a mutual evaluation plan documents criteria _____ with the prospect.",
@@ -1865,7 +1865,7 @@
       "explanation": "A mutual evaluation plan protects both parties. It ensures fair evaluation for you and structured decision-making for them."
     }
   ],
-  "enterprise-decision_process-1": [
+  "enterprise-dp-1": [
     {
       "type": "multiple_choice",
       "question": "Why is mapping the decision process critical in enterprise sales?",
@@ -1896,7 +1896,7 @@
       "explanation": "Each phase requires different approaches. What works in evaluation (demos, pilots) differs from what works in procurement (legal, pricing)."
     }
   ],
-  "enterprise-decision_process-2": [
+  "enterprise-dp-2": [
     {
       "type": "fill_blank",
       "question": "The buying committee typically includes users, influencers, and _____ buyers.",
@@ -1927,7 +1927,7 @@
       "explanation": "Each committee member evaluates through their lens. Tailoring your message to each role's concerns builds the broad support needed to close."
     }
   ],
-  "enterprise-decision_process-3": [
+  "enterprise-dp-3": [
     {
       "type": "multiple_choice",
       "question": "What's the purpose of a pilot or proof of concept in enterprise sales?",
@@ -1958,7 +1958,7 @@
       "explanation": "Well-structured pilots have limited scope with clear sponsorship and regular reviews. This creates the best conditions for success and expansion."
     }
   ],
-  "enterprise-decision_process-4": [
+  "enterprise-dp-4": [
     {
       "type": "fill_blank",
       "question": "Procurement often requires vendor _____ assessments for new suppliers.",
@@ -1989,7 +1989,7 @@
       "explanation": "Procurement requirements are predictable. Preparing in advance prevents delays and demonstrates professionalism that builds trust."
     }
   ],
-  "enterprise-decision_process-5": [
+  "enterprise-dp-5": [
     {
       "type": "multiple_choice",
       "question": "What causes deals to stall in the decision process?",
@@ -2020,7 +2020,7 @@
       "explanation": "Different stall causes require different remedies. Diagnose the root cause before applying a fix, or you'll waste effort addressing symptoms."
     }
   ],
-  "enterprise-decision_process-6": [
+  "enterprise-dp-6": [
     {
       "type": "fill_blank",
       "question": "Legal review of contracts often takes _____ weeks in enterprise deals.",
@@ -2051,7 +2051,7 @@
       "explanation": "Closing isn't just getting a signature. These activities ensure smooth transition from sale to implementation and set up long-term success."
     }
   ],
-  "enterprise-identify_pain-1": [
+  "enterprise-ip-1": [
     {
       "type": "multiple_choice",
       "question": "Why is pain the foundation of enterprise sales?",
@@ -2082,7 +2082,7 @@
       "explanation": "Connecting your solution to pain at all three levels creates the strongest case for change. Personal pain often drives action even when business pain is present."
     }
   ],
-  "enterprise-identify_pain-2": [
+  "enterprise-ip-2": [
     {
       "type": "fill_blank",
       "question": "Situation, Problem, Implication questions follow a logical _____ to uncover pain.",
@@ -2113,7 +2113,7 @@
       "explanation": "Using a mix of question types builds a complete picture of the pain and its implications. This creates urgency and justifies investment."
     }
   ],
-  "enterprise-identify_pain-3": [
+  "enterprise-ip-3": [
     {
       "type": "multiple_choice",
       "question": "What's the most important outcome of quantifying pain?",
@@ -2144,7 +2144,7 @@
       "explanation": "Different types of pain require different quantification approaches. Using the right formula for each pain type makes the business case compelling."
     }
   ],
-  "enterprise-identify_pain-4": [
+  "enterprise-ip-4": [
     {
       "type": "fill_blank",
       "question": "Different stakeholders experience and describe _____ differently based on their role.",
@@ -2175,7 +2175,7 @@
       "explanation": "Each stakeholder sees problems through their functional lens. A comprehensive discovery covers all perspectives to build broad support."
     }
   ],
-  "enterprise-identify_pain-5": [
+  "enterprise-ip-5": [
     {
       "type": "multiple_choice",
       "question": "What often prevents prospects from discussing pain openly?",
@@ -2206,7 +2206,7 @@
       "explanation": "Different barriers require different approaches. Skilled discovery navigates these barriers to uncover real pain beneath the surface."
     }
   ],
-  "enterprise-identify_pain-6": [
+  "enterprise-ip-6": [
     {
       "type": "fill_blank",
       "question": "Pain discovered late in the sales cycle should be _____ to earlier deal stages for future opportunities.",
@@ -2237,7 +2237,7 @@
       "explanation": "Well-documented pain becomes a selling tool. It can be shared with stakeholders to build consensus and with executives to create urgency."
     }
   ],
-  "enterprise-champion-1": [
+  "enterprise-ch-1": [
     {
       "type": "multiple_choice",
       "question": "What's the key difference between a champion and a coach?",
@@ -2268,7 +2268,7 @@
       "explanation": "Effective champions combine personal motivation with organizational influence and credibility. Missing any element weakens their ability to help you win."
     }
   ],
-  "enterprise-champion-2": [
+  "enterprise-ch-2": [
     {
       "type": "fill_blank",
       "question": "The best place to find champions is in departments most _____ by the problem you solve.",
@@ -2299,7 +2299,7 @@
       "explanation": "Different champion profiles exist in different parts of organizations. Understanding these profiles helps you identify and recruit effectively."
     }
   ],
-  "enterprise-champion-3": [
+  "enterprise-ch-3": [
     {
       "type": "multiple_choice",
       "question": "What's the best way to test if someone can truly champion your deal?",
@@ -2330,7 +2330,7 @@
       "explanation": "These validation questions test different aspects of champion effectiveness. Use them to ensure you're investing in the right internal allies."
     }
   ],
-  "enterprise-champion-4": [
+  "enterprise-ch-4": [
     {
       "type": "fill_blank",
       "question": "Champions need to be armed with _____, data, and answers to likely objections.",
@@ -2361,7 +2361,7 @@
       "explanation": "Different enablement assets serve different purposes in the internal selling process. Provide champions with the right tools for each conversation."
     }
   ],
-  "enterprise-champion-5": [
+  "enterprise-ch-5": [
     {
       "type": "multiple_choice",
       "question": "How often should you communicate with your champion during an active deal?",
@@ -2392,7 +2392,7 @@
       "explanation": "Different topics matter at different deal stages. Champions should proactively share this intelligence to keep you informed and responsive."
     }
   ],
-  "enterprise-champion-6": [
+  "enterprise-ch-6": [
     {
       "type": "fill_blank",
       "question": "After winning a deal, champions become powerful _____ for future prospects.",
