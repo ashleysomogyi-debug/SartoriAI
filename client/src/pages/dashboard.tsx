@@ -245,28 +245,13 @@ export default function Dashboard() {
           
           <div className="flex gap-3 flex-wrap">
             <Button 
-              disabled={createMutation.isPending}
-              size="lg"
-              onClick={handleRandomCreate}
-              className="px-6 rounded-xl shadow-soft transition-all duration-200 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
-              data-testid="button-random-simulation"
-            >
-              {createMutation.isPending ? (
-                <Loader2 className="w-5 h-5 animate-spin mr-2" />
-              ) : (
-                <Sparkles className="w-5 h-5 mr-2" />
-              )}
-              Start Simulation
-            </Button>
-            <Button 
-              variant="outline"
               size="lg"
               onClick={() => setSelectorOpen(true)}
-              className="px-6 rounded-xl transition-all duration-200"
+              className="px-6 rounded-xl shadow-soft transition-all duration-200 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
               data-testid="button-pick-persona"
             >
-              <Plus className="w-5 h-5 mr-2" />
-              Pick Persona
+              <Sparkles className="w-5 h-5 mr-2" />
+              Start Training
             </Button>
           </div>
         </div>
