@@ -161,7 +161,7 @@ export default function LandingPage() {
               </div>
               <span className="font-semibold text-lg">Satori AI</span>
             </div>
-            <Button variant="outline" onClick={() => setLocation("/")} data-testid="button-login">
+            <Button variant="outline" onClick={() => setLocation("/dashboard")} data-testid="button-login">
               Log In
             </Button>
           </div>
@@ -522,7 +522,7 @@ export default function LandingPage() {
             </p>
             <Button
               size="lg"
-              onClick={() => setLocation("/")}
+              onClick={() => setLocation("/dashboard")}
               className="px-10 py-7 text-lg rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] shadow-lg shadow-primary/25"
               data-testid="button-start-trial"
             >

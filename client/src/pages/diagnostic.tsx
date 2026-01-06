@@ -659,7 +659,7 @@ export default function DiagnosticPage() {
   };
 
   const handleStartTraining = () => {
-    setLocation("/");
+    setLocation("/dashboard");
   };
 
   const isLastQuestion = currentQuestion === totalQuestions - 1;

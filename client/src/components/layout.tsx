@@ -21,9 +21,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="flex-1 space-y-2">
-        <Link href="/" onClick={onNavigate} className={`
+        <Link href="/dashboard" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
-          ${location === "/" 
+          ${location === "/dashboard" 
             ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
             : "text-slate-400 hover:text-white hover:bg-white/5"}
         `}>
