@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const NavContent = () => (
+  const NavContent = ({ onNavigate }: { onNavigate?: () => void }) => (
     <div className="flex flex-col h-full bg-slate-900 text-white p-6 space-y-8 border-r border-slate-800">
       <div className="flex items-center space-x-3 px-2">
         <div className="bg-primary/20 p-2 rounded-lg">
@@ -21,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="flex-1 space-y-2">
-        <Link href="/" className={`
+        <Link href="/" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/" 
             ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
@@ -31,7 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <span>Dashboard</span>
         </Link>
         
-        <Link href="/lessons" className={`
+        <Link href="/lessons" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/lessons" || location.startsWith("/lessons/")
             ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <span>Lessons</span>
         </Link>
         
-        <Link href="/diagnostic" className={`
+        <Link href="/diagnostic" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/diagnostic"
             ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
@@ -51,7 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <span>Diagnostic</span>
         </Link>
         
-        <Link href="/manager" className={`
+        <Link href="/manager" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/manager"
             ? "bg-primary text-white shadow-lg shadow-primary/25 font-medium" 
@@ -66,7 +66,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
         
         {/* In a real app, map recent sessions here */}
-        <Link href="/roleplay/new" className={`
+        <Link href="/roleplay/new" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
           ${location.startsWith("/roleplay") 
             ? "bg-slate-800 text-primary border border-primary/20" 
@@ -102,12 +102,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="md:hidden fixed top-4 left-4 z-50">
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="shadow-lg border-primary/20">
+            <Button variant="outline" size="icon" className="shadow-lg border-primary/20" data-testid="button-mobile-menu">
               <Menu className="w-5 h-5" />
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="p-0 border-none w-72">
-            <NavContent />
+            <NavContent onNavigate={() => setIsMobileOpen(false)} />
           </SheetContent>
         </Sheet>
       </div>
