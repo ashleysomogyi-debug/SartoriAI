@@ -200,12 +200,14 @@ export default function LessonsPage() {
   const handleNextLesson = () => {
     if (selectedLessonIndex !== null && selectedLessonIndex < currentLessons.length - 1) {
       setSelectedLessonIndex(selectedLessonIndex + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handlePrevLesson = () => {
     if (selectedLessonIndex !== null && selectedLessonIndex > 0) {
       setSelectedLessonIndex(selectedLessonIndex - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
