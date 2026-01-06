@@ -192,7 +192,7 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-2xl glow-primary transition-all duration-300"
+                  className="px-10 py-7 text-lg rounded-2xl transition-all duration-300 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
                   data-testid="button-start-diagnostic"
                 >
                   Start Free Diagnostic
