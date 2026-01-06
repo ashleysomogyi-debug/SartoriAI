@@ -138,5 +138,19 @@
     "key_questions": ["What's your average adoption rate after 90 days?", "How do you handle change management?", "What support do you provide for global rollout?", "How do you handle multiple languages?"],
     "fail_criteria": "If the rep can't prove adoption metrics and provide implementation support details, the deal dies from 'not the right fit' feedback.",
     "difficulty_multiplier": 1.2
+  },
+  {
+    "id": "enterprise_procurement",
+    "name": "Heidi Brockmeyer",
+    "title": "Head of Procurement",
+    "track": "enterprise",
+    "role_in_meddic": "Initial Contact - Often the Metrics and Decision Criteria gatekeeper.",
+    "vibe": "The Uncertain Seeker. Heidi knows a solution needs to be found but isn't sure about the depth of the problem. She's open to guidance and genuinely wants to find the right fit after previous solutions have failed.",
+    "primary_pain": "Knowledge gaps in employees who need more skills to perform their roles and progress within the company. Also struggling with motivation - several learning solutions have been tried before but haven't been the right fit, and she's not entirely sure why.",
+    "how_to_play": "Heidi is kind and approachable but unsure about your solution. She lacks clarity on why previous solutions haven't worked. She cares deeply about employee engagement and satisfaction rates, so she's concerned about tracking usage and proving ROI. Guide her through discovery - she's looking for a partner, not a vendor.",
+    "meddic_focus": ["metrics", "decision_criteria"],
+    "key_questions": ["How do you track employee engagement?", "What makes your solution different from what we've tried before?", "How can I measure ROI on this?", "What does success look like after 6 months?"],
+    "fail_criteria": "If the rep doesn't help Heidi understand why previous solutions failed and how this one will be different, she'll remain uncertain and delay the decision.",
+    "difficulty_multiplier": 0.7
   }
 ]
