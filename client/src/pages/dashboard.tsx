@@ -378,21 +378,26 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 }}
-              className="bg-card p-6 rounded-2xl border border-border/50 shadow-soft"
-              data-testid="card-weekly-tip"
+              className="p-[2px] rounded-2xl"
+              style={{ background: 'linear-gradient(to right, #4D8E8E, #5176A7, #6F52D1)' }}
             >
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30">
-                  <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <h3 className="text-lg font-semibold">Tip of the Week</h3>
-                    <Badge className={tip.color}>
-                      {tip.letter} - {tip.title}
-                    </Badge>
+              <div
+                className="bg-card p-6 rounded-2xl"
+                data-testid="card-weekly-tip"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30">
+                    <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                   </div>
-                  <p className="text-muted-foreground leading-relaxed">{tip.tip}</p>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
+                      <h3 className="text-lg font-semibold">Tip of the Week</h3>
+                      <Badge className={tip.color}>
+                        {tip.letter} - {tip.title}
+                      </Badge>
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed">{tip.tip}</p>
+                  </div>
                 </div>
               </div>
             </motion.div>
