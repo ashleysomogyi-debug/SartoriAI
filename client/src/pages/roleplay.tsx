@@ -62,6 +62,17 @@ export default function RoleplayPage() {
     champion: false,
   };
 
+  // Track-specific tips
+  const isEnterprise = roleplay.track === "enterprise";
+  const trackTips = {
+    metricsTip: isEnterprise
+      ? `In enterprise sales, "Metrics" mean hard ROI. Ask: "What's your current cost per employee for training, and what productivity gains would justify this investment?"`
+      : `In school districts, "Metrics" aren't just about dollars. Ask: "How would a 5% increase in literacy scores impact your Title I funding next year?"`,
+    coachTip: isEnterprise
+      ? `"Enterprise deals often stall in procurement. Finding the Economic Buyer and understanding their fiscal year timeline is critical to closing before budget freeze."`
+      : `"Don't forget to ask about the budget cycle early. Finding the Economic Buyer is key to closing before Q4."`,
+  };
+
   return (
     <Layout>
       <div className="h-[calc(100vh-1rem)] md:h-screen p-2 md:p-6 lg:p-8 overflow-hidden">
@@ -104,26 +115,25 @@ export default function RoleplayPage() {
                 <motion.div 
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-blue-50 border border-blue-200 p-4 rounded-2xl"
+                  className="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 p-4 rounded-2xl"
                 >
-                  <h4 className="font-bold text-blue-900 text-sm flex items-center gap-2 mb-1">
-                    <AlertCircle className="w-4 h-4 text-blue-600" />
-                    ROI Tip
+                  <h4 className="font-bold text-blue-900 dark:text-blue-100 text-sm flex items-center gap-2 mb-1">
+                    <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    {isEnterprise ? "Enterprise ROI Tip" : "K-12 ROI Tip"}
                   </h4>
-                  <p className="text-blue-700 text-xs leading-relaxed">
-                    In school districts, "Metrics" aren't just about dollars. Ask: "How would a 5% increase in literacy scores impact your Title I funding next year?"
+                  <p className="text-blue-700 dark:text-blue-300 text-xs leading-relaxed">
+                    {trackTips.metricsTip}
                   </p>
                 </motion.div>
               )}
 
               <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-xl bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center relative overflow-hidden group">
-                {/* Unsplash abstract gradient background */}
                 <div className="absolute inset-0 bg-slate-900/90 group-hover:bg-slate-900/80 transition-all duration-500" />
                 
                 <div className="relative z-10">
                   <h3 className="font-display font-bold text-lg mb-2 text-white">Coach's Tip</h3>
                   <p className="text-slate-300 text-sm leading-relaxed">
-                    "Don't forget to ask about the budget cycle early. Finding the <span className="text-primary-foreground font-semibold">Economic Buyer</span> is key to closing before Q4."
+                    {trackTips.coachTip}
                   </p>
                 </div>
               </div>

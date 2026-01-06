@@ -242,56 +242,97 @@ export async function registerRoutes(
           .filter(([_, val]) => !val)
           .map(([key, _]) => key);
         
-        feedback = `MEDDIC Audit Complete for ${persona}. You covered ${completedCount} out of 6 areas. `;
+        const trackLabel = track === "enterprise" ? "Enterprise B2B" : "K-12 EdTech";
+        feedback = `MEDDIC Audit Complete for ${persona} (${trackLabel}). You covered ${completedCount} out of 6 areas. `;
         
         const advice: string[] = [];
-        
-        // Persona-specific audit based on their MEDDIC focus
         const personaName = persona || "";
+        
+        // K-12 PERSONAS
         if (personaName.includes("Bob") || personaName.includes("Sterling")) {
-          // Economic Buyer - obsessed with ROI
           if (!newMeddic.metrics) {
-            advice.push("CRITICAL: You were talking to the CFO but never mentioned ROI, cost savings, or how this replaces existing tools. Bob sees you as a 'nice-to-have' luxury. Score: 0 for Metrics.");
+            advice.push("CRITICAL: You were talking to the CFO but never mentioned ROI, cost savings, or how this replaces existing tools. Bob sees you as a 'nice-to-have' luxury.");
           }
           if (!newMeddic.economic_buyer) {
             advice.push("You didn't establish budget authority or discuss funding sources like Title I or ESSER grants.");
           }
         } else if (personaName.includes("Greg") || personaName.includes("Simmons")) {
-          // CIO - cold, technical, integrations
           if (!newMeddic.decision_criteria) {
-            advice.push("CRITICAL: Greg asked about technical requirements but you couldn't answer. The Decision Criteria will now exclude your company. You needed to discuss LTI 1.3, SSO, API integrations.");
+            advice.push("CRITICAL: Greg asked about technical requirements but you couldn't answer. You needed to discuss LTI 1.3, SSO, Clever/ClassLink integrations.");
           }
           if (!newMeddic.decision_process) {
             advice.push("You didn't map out the technical evaluation process or security review timeline.");
           }
         } else if (personaName.includes("Maya") || personaName.includes("Patel")) {
-          // Champion - needs ammunition
           if (!newMeddic.identify_pain) {
             advice.push("CRITICAL: Maya wanted to champion your deal, but you didn't identify her personal pain (teacher burnout, being overwhelmed). She won't fight for you when things get tough.");
           }
           if (!newMeddic.champion) {
-            advice.push("You didn't arm Maya with the data and talking points she needs to sell internally.");
+            advice.push("You didn't arm Maya with the data and talking points she needs to sell internally to the Board.");
           }
         } else if (personaName.includes("Linda") || personaName.includes("Wu")) {
-          // Compliance Blocker
           if (!newMeddic.decision_process) {
             advice.push("CRITICAL: Linda is the compliance gatekeeper. Without a Privacy Whitepaper or DPA ready, your deal will stall 6 months in legal review.");
           }
           if (!newMeddic.decision_criteria) {
-            advice.push("You didn't address FERPA, COPPA, or data retention policies. Compliance is a dealbreaker.");
+            advice.push("You didn't address FERPA, COPPA, or data retention policies. Student data privacy is a dealbreaker.");
           }
         } else if (personaName.includes("Karen") || personaName.includes("Whitmore")) {
-          // Skeptical Trainer
           if (!newMeddic.metrics) {
-            advice.push("CRITICAL: Karen trains 500 teachers. If you can't prove quick adoption metrics and ease of use, she'll quietly sink the deal by telling the Superintendent it's 'not user-friendly.'");
+            advice.push("CRITICAL: Karen trains 500 teachers. If you can't prove quick adoption metrics and ease of use, she'll quietly sink the deal.");
           }
           if (!newMeddic.identify_pain) {
             advice.push("You didn't address Karen's pain of 'one more thing on my plate.' Implementation burden is her top concern.");
           }
-        } else {
-          // Generic fallback
+        }
+        // ENTERPRISE PERSONAS
+        else if (personaName.includes("Rick") || personaName.includes("Morrison")) {
+          if (!newMeddic.metrics) {
+            advice.push("CRITICAL: You were talking to the CFO but never quantified ROI in dollars. Rick needs payback period, cost-per-employee reduction, and productivity gains to approve spend.");
+          }
+          if (!newMeddic.economic_buyer) {
+            advice.push("You didn't confirm budget authority or understand the fiscal year timeline. Enterprise deals die when they miss budget cycles.");
+          }
+        } else if (personaName.includes("Sarah") || personaName.includes("Chen")) {
+          if (!newMeddic.identify_pain) {
+            advice.push("CRITICAL: Sarah wanted to champion your deal, but you didn't identify her personal pain (L&D being seen as a cost center, low engagement rates). She won't fight for you with the CHRO.");
+          }
+          if (!newMeddic.champion) {
+            advice.push("You didn't arm Sarah with executive-ready materials and business case data to sell internally.");
+          }
+        } else if (personaName.includes("David") || personaName.includes("Park")) {
+          if (!newMeddic.decision_criteria) {
+            advice.push("CRITICAL: David asked about integration requirements. You needed to discuss SCIM provisioning, SAML 2.0 SSO, and Workday/SAP HRIS integrations.");
+          }
+          if (!newMeddic.decision_process) {
+            advice.push("You didn't map out the IT security review process or discuss API documentation availability.");
+          }
+        } else if (personaName.includes("Amanda") || personaName.includes("Foster")) {
+          if (!newMeddic.decision_process) {
+            advice.push("CRITICAL: Amanda is the compliance gatekeeper. Without SOC2 Type II reports and GDPR documentation ready, your deal will stall indefinitely in legal review.");
+          }
+          if (!newMeddic.decision_criteria) {
+            advice.push("You didn't address GDPR, CCPA, or data residency requirements. Enterprise compliance is non-negotiable.");
+          }
+        } else if (personaName.includes("Marcus") || personaName.includes("Thompson")) {
+          if (!newMeddic.metrics) {
+            advice.push("CRITICAL: Marcus has been burned by low adoption. You needed to prove 90-day adoption rates and show how your platform drives engagement across global teams.");
+          }
+          if (!newMeddic.identify_pain) {
+            advice.push("You didn't address Marcus's pain of 'yet another tool' and change management burden for 10,000 employees.");
+          }
+        }
+        // Track-aware generic fallback
+        else if (track === "enterprise") {
           if (missing.includes("metrics")) {
-            advice.push("In EdTech, if you don't talk about student outcomes or teacher time-savings, the CFO sees you as a 'nice-to-have' luxury.");
+            advice.push("In enterprise SaaS, if you can't quantify productivity ROI and cost reduction, the CFO sees you as a nice-to-have that won't survive budget cuts.");
+          }
+          if (missing.includes("decision_process")) {
+            advice.push("You didn't ask about procurement timeline or fiscal year cycles. Most enterprise deals die because they miss Q4 budget freezes.");
+          }
+        } else {
+          if (missing.includes("metrics")) {
+            advice.push("In K-12 EdTech, if you don't talk about student outcomes or teacher time-savings, the CFO sees you as a 'nice-to-have' luxury.");
           }
           if (missing.includes("decision_process")) {
             advice.push("You didn't ask about the School Board meeting schedule. Most large EdTech deals die because they miss the June budget deadline.");
