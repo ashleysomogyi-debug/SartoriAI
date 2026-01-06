@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, RefreshCw } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, RefreshCw, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -8,6 +8,7 @@ import { type ChatMessage } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
+import { useToast } from "@/hooks/use-toast";
 
 interface ChatInterfaceProps {
   messages: ChatMessage[];
@@ -20,7 +21,98 @@ interface ChatInterfaceProps {
 export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [isFinished, setIsFinished] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const { toast } = useToast();
+
+  // Check for browser speech recognition support
+  const speechSupported = typeof window !== 'undefined' && 
+    ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+  // Initialize speech recognition
+  useEffect(() => {
+    if (!speechSupported) return;
+    
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+    
+    recognition.onresult = (event: any) => {
+      let finalTranscript = '';
+      let interimTranscript = '';
+      
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+      
+      // Update input with final or interim transcript
+      if (finalTranscript) {
+        setInput(prev => prev + finalTranscript);
+      } else if (interimTranscript) {
+        // Show interim results in a temporary way
+        setInput(prev => {
+          const baseText = prev.replace(/\s*\[.*\]$/, '');
+          return baseText + (baseText ? ' ' : '') + interimTranscript;
+        });
+      }
+    };
+    
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+      
+      if (event.error === 'not-allowed') {
+        toast({
+          title: "Microphone access denied",
+          description: "Please allow microphone access in your browser settings.",
+          variant: "destructive"
+        });
+      } else if (event.error !== 'aborted') {
+        toast({
+          title: "Voice recognition error",
+          description: `Error: ${event.error}`,
+          variant: "destructive"
+        });
+      }
+    };
+    
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+    
+    recognitionRef.current = recognition;
+    
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+    };
+  }, [speechSupported, toast]);
+
+  const toggleListening = useCallback(() => {
+    if (!recognitionRef.current) return;
+    
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (e) {
+        console.error('Failed to start speech recognition:', e);
+      }
+    }
+  }, [isListening]);
 
   // Update isFinished when roleplay state indicates session was manually ended
   useEffect(() => {
@@ -258,26 +350,46 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={isFinished ? "Session finished" : "Type your response..."}
-            className="
-              pr-14 py-6 rounded-xl border-slate-200 bg-slate-50 
+            placeholder={isFinished ? "Session finished" : isListening ? "Listening..." : "Type or use voice..."}
+            className={`
+              pr-28 py-6 rounded-xl border-slate-200 bg-slate-50 
               focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all shadow-inner
               text-base
-            "
+              ${isListening ? 'ring-2 ring-red-400 bg-red-50/50' : ''}
+            `}
             disabled={isLoading || isFinished}
+            data-testid="input-chat-message"
           />
-          <Button 
-            type="submit" 
-            size="icon"
-            disabled={!input.trim() || isLoading || isFinished}
-            className="
-              absolute right-2 top-1/2 -translate-y-1/2
-              h-10 w-10 rounded-lg shadow-lg shadow-primary/20
-              hover:scale-105 active:scale-95 transition-all duration-200
-            "
-          >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-          </Button>
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            {speechSupported && (
+              <Button 
+                type="button"
+                size="icon"
+                variant={isListening ? "destructive" : "ghost"}
+                onClick={toggleListening}
+                disabled={isLoading || isFinished}
+                className={`
+                  h-10 w-10 rounded-lg transition-all duration-200
+                  ${isListening ? 'animate-pulse' : ''}
+                `}
+                data-testid="button-voice-input"
+              >
+                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              </Button>
+            )}
+            <Button 
+              type="submit" 
+              size="icon"
+              disabled={!input.trim() || isLoading || isFinished}
+              className="
+                h-10 w-10 rounded-lg shadow-lg shadow-primary/20
+                hover:scale-105 active:scale-95 transition-all duration-200
+              "
+              data-testid="button-send-message"
+            >
+              {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+            </Button>
+          </div>
         </form>
         {!isFinished && messages.length > 0 && (
           <div className="flex items-center justify-center gap-3 mt-3 flex-wrap">
