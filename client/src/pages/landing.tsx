@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
+import iphoneMockup from "@assets/generated_images/iphone_with_sales_training_app.png";
+import laptopMockup from "@assets/generated_images/laptop_with_training_dashboard.png";
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
 
@@ -195,6 +197,75 @@ export default function LandingPage() {
                   No credit card required
                 </p>
               </motion.div>
+            </div>
+          </section>
+
+          {/* Product Showcase Section */}
+          <section className="py-20 px-6 overflow-hidden">
+            <div className="max-w-6xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="text-center mb-16"
+              >
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
+                  Train Anywhere, Anytime
+                </h2>
+                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                  Practice your MEDDIC skills on any device. Our AI coaching adapts to how you work.
+                </p>
+              </motion.div>
+
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                {/* Laptop Mockup */}
+                <motion.div
+                  initial={{ opacity: 0, x: -40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, delay: 0.1 }}
+                  className="relative"
+                >
+                  <div className="relative rounded-2xl overflow-hidden shadow-soft-lg">
+                    <img 
+                      src={laptopMockup} 
+                      alt="SartoriAI dashboard on laptop" 
+                      className="w-full h-auto"
+                      data-testid="img-laptop-mockup"
+                    />
+                  </div>
+                  <div className="mt-6 text-center">
+                    <h3 className="text-xl font-semibold mb-2">Full Dashboard Experience</h3>
+                    <p className="text-muted-foreground">
+                      Track progress, review lessons, and analyze your MEDDIC performance
+                    </p>
+                  </div>
+                </motion.div>
+
+                {/* iPhone Mockup */}
+                <motion.div
+                  initial={{ opacity: 0, x: 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, delay: 0.2 }}
+                  className="relative flex justify-center"
+                >
+                  <div className="relative max-w-xs">
+                    <div className="rounded-3xl overflow-hidden shadow-soft-lg">
+                      <img 
+                        src={iphoneMockup} 
+                        alt="SartoriAI roleplay on iPhone" 
+                        className="w-full h-auto"
+                        data-testid="img-iphone-mockup"
+                      />
+                    </div>
+                    <div className="mt-6 text-center">
+                      <h3 className="text-xl font-semibold mb-2">Practice On-the-Go</h3>
+                      <p className="text-muted-foreground">
+                        AI roleplay sessions that fit in your pocket
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </div>
           </section>
 
