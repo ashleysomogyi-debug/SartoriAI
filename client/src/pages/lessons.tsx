@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,10 @@ import {
   HelpCircle,
   ClipboardList,
   MessageSquare,
-  User
+  User,
+  Volume2,
+  VolumeX,
+  Loader2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import curriculum from "@shared/curriculum.json";
@@ -109,6 +112,50 @@ export default function LessonsPage() {
   const [, setLocation] = useLocation();
   const createMutation = useCreateRoleplay();
   
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
+  const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const handleListenToTheory = useCallback((text: string) => {
+    if (!('speechSynthesis' in window)) {
+      alert('Sorry, your browser does not support text-to-speech.');
+      return;
+    }
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    setIsLoadingSpeech(true);
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+    
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) 
+      || voices.find(v => v.lang.startsWith('en'));
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+    }
+
+    utterance.onstart = () => {
+      setIsLoadingSpeech(false);
+      setIsSpeaking(true);
+    };
+    utterance.onend = () => {
+      setIsSpeaking(false);
+    };
+    utterance.onerror = () => {
+      setIsSpeaking(false);
+      setIsLoadingSpeech(false);
+    };
+
+    speechSynthRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  }, [isSpeaking]);
+  
   const courses = getCoursesArray(selectedTrack);
   const allLessons = getAllLessons(selectedTrack);
   
@@ -130,7 +177,19 @@ export default function LessonsPage() {
     }
   };
 
+  const stopSpeech = useCallback(() => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    stopSpeech();
+  }, [selectedLessonIndex, stopSpeech]);
+
   const handleBackToList = () => {
+    stopSpeech();
     if (selectedLessonIndex !== null) {
       setSelectedLessonIndex(null);
     } else if (selectedCourseIndex !== null) {
@@ -309,11 +368,29 @@ export default function LessonsPage() {
         </div>
 
         <Card>
-          <CardHeader className="flex flex-row items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <BookOpen className="w-5 h-5 text-primary" />
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <BookOpen className="w-5 h-5 text-primary" />
+              </div>
+              <CardTitle>Theory</CardTitle>
             </div>
-            <CardTitle>Theory</CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleListenToTheory(selectedLesson.theory)}
+              className="gap-2"
+              data-testid="button-listen-theory"
+            >
+              {isLoadingSpeech ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : isSpeaking ? (
+                <VolumeX className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4" />
+              )}
+              {isSpeaking ? "Stop" : "Listen"}
+            </Button>
           </CardHeader>
           <CardContent>
             <div className="prose prose-slate dark:prose-invert max-w-none">
