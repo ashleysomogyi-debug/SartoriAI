@@ -185,21 +185,6 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="p-8 md:p-12 lg:p-16 space-y-16 max-w-5xl mx-auto">
-        
-        <div className="flex gap-3 flex-wrap">
-          <Link href="/diagnostic">
-            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground" data-testid="link-diagnostic">
-              <ClipboardCheck className="w-4 h-4" />
-              Diagnostic
-            </Button>
-          </Link>
-          <Link href="/manager">
-            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground" data-testid="link-manager">
-              <BarChart3 className="w-4 h-4" />
-              Manager Dashboard
-            </Button>
-          </Link>
-        </div>
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
           <div className="space-y-4">
