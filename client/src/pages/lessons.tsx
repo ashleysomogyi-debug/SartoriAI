@@ -276,7 +276,7 @@ export default function LessonsPage() {
               className={`hover-elevate transition-all rounded-xl border-l-4 ${colors.accent} ${colors.bg} bg-card border border-border/50 overflow-hidden`}
               data-testid={`card-course-${index}`}
             >
-              <div className="p-6">
+              <div className="p-6 cursor-pointer" onClick={() => setSelectedCourseIndex(index)}>
                 <div className="flex items-center justify-between gap-8">
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl ${colors.icon} flex items-center justify-center`}>
@@ -289,14 +289,7 @@ export default function LessonsPage() {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    onClick={() => setSelectedCourseIndex(index)}
-                    className="gap-2 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
-                    data-testid={`button-view-course-${index}`}
-                  >
-                    View Course
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
+                  <ChevronRight className="w-6 h-6 text-[#4900E7]" data-testid={`arrow-course-${index}`} />
                 </div>
               </div>
             </div>
