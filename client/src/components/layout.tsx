@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/dashboard" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/dashboard" 
-            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            ? "bg-[#4900E7] text-white shadow-lg shadow-[#4900E7]/25 font-medium" 
             : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `}>
           <LayoutDashboard className="w-5 h-5" />
@@ -34,7 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/lessons" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/lessons" || location.startsWith("/lessons/")
-            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            ? "bg-[#4900E7] text-white shadow-lg shadow-[#4900E7]/25 font-medium" 
             : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-lessons">
           <BookOpen className="w-5 h-5" />
@@ -44,7 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/diagnostic" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/diagnostic"
-            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            ? "bg-[#4900E7] text-white shadow-lg shadow-[#4900E7]/25 font-medium" 
             : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-diagnostic-nav">
           <ClipboardCheck className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/manager" onClick={onNavigate} className={`
           flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
           ${location === "/manager"
-            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-medium" 
+            ? "bg-[#4900E7] text-white shadow-lg shadow-[#4900E7]/25 font-medium" 
             : "text-muted-foreground hover:text-foreground hover:bg-background"}
         `} data-testid="link-manager-nav">
           <BarChart3 className="w-5 h-5" />

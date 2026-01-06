@@ -248,7 +248,7 @@ export default function Dashboard() {
               disabled={createMutation.isPending}
               size="lg"
               onClick={handleRandomCreate}
-              className="px-6 rounded-xl shadow-soft transition-all duration-200"
+              className="px-6 rounded-xl shadow-soft transition-all duration-200 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
               data-testid="button-random-simulation"
             >
               {createMutation.isPending ? (
