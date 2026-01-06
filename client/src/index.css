@@ -5,55 +5,55 @@
 @tailwind utilities;
 
 :root {
-  /* Scandinavian AI: Deep charcoal with premium feel */
-  --background: 220 15% 8%;
-  --foreground: 0 0% 95%;
+  /* Scandinavian AI: Clean white with premium feel */
+  --background: 0 0% 100%;
+  --foreground: 220 15% 15%;
 
-  --card: 220 15% 11%;
-  --card-foreground: 0 0% 95%;
+  --card: 220 10% 98%;
+  --card-foreground: 220 15% 15%;
 
-  --popover: 220 15% 11%;
-  --popover-foreground: 0 0% 95%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 15% 15%;
 
-  /* Primary - Soft cyan/teal accent */
-  --primary: 190 80% 60%;
-  --primary-foreground: 220 15% 8%;
+  /* Primary - Deep teal/cyan accent */
+  --primary: 190 70% 35%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 220 15% 15%;
-  --secondary-foreground: 0 0% 90%;
+  --secondary: 220 10% 94%;
+  --secondary-foreground: 220 15% 25%;
 
-  --muted: 220 12% 14%;
-  --muted-foreground: 220 10% 55%;
+  --muted: 220 10% 96%;
+  --muted-foreground: 220 10% 45%;
 
-  /* Accent - Soft lavender */
-  --accent: 260 60% 65%;
-  --accent-foreground: 220 15% 8%;
+  /* Accent - Soft violet/lavender */
+  --accent: 260 50% 55%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 70% 55%;
+  --destructive: 0 70% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 220 12% 18%;
-  --input: 220 12% 16%;
-  --ring: 190 80% 60%;
+  --border: 220 10% 90%;
+  --input: 220 10% 92%;
+  --ring: 190 70% 35%;
 
   --radius: 1rem;
 
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', system-ui, sans-serif;
 
-  /* Sidebar colors - deep charcoal */
-  --sidebar-background: 220 15% 6%;
-  --sidebar-foreground: 0 0% 95%;
-  --sidebar-primary: 190 80% 60%;
-  --sidebar-primary-foreground: 220 15% 8%;
-  --sidebar-accent: 220 15% 12%;
-  --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-border: 220 12% 15%;
-  --sidebar-ring: 190 80% 60%;
+  /* Sidebar colors - soft gray */
+  --sidebar-background: 220 10% 97%;
+  --sidebar-foreground: 220 15% 15%;
+  --sidebar-primary: 190 70% 35%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 10% 92%;
+  --sidebar-accent-foreground: 220 15% 20%;
+  --sidebar-border: 220 10% 88%;
+  --sidebar-ring: 190 70% 35%;
 
-  /* Glass effect colors */
-  --glass-bg: 220 15% 12%;
-  --glass-border: 0 0% 100%;
+  /* Glass effect colors - light mode */
+  --glass-bg: 0 0% 100%;
+  --glass-border: 220 10% 85%;
 }
 
 .dark {
@@ -141,9 +141,9 @@
   width: 200%;
   height: 200%;
   background: 
-    radial-gradient(ellipse 80% 50% at 20% 40%, hsl(190 80% 60% / 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse 60% 40% at 80% 20%, hsl(260 60% 65% / 0.12) 0%, transparent 50%),
-    radial-gradient(ellipse 50% 60% at 60% 80%, hsl(190 80% 60% / 0.08) 0%, transparent 50%);
+    radial-gradient(ellipse 80% 50% at 20% 40%, hsl(190 70% 35% / 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, hsl(260 50% 55% / 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 60% at 60% 80%, hsl(190 70% 35% / 0.05) 0%, transparent 50%);
   animation: fluid-move 20s ease-in-out infinite;
 }
 
@@ -168,23 +168,23 @@
   }
 }
 
-/* Glassmorphic Card */
+/* Glassmorphic Card - Light mode */
 .glass-card {
-  background: hsl(var(--glass-bg) / 0.4);
+  background: hsl(var(--glass-bg) / 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid hsl(var(--glass-border) / 0.08);
+  border: 1px solid hsl(var(--glass-border));
   border-radius: 1.25rem;
   box-shadow: 
-    0 0 0 1px hsl(var(--glass-border) / 0.05) inset,
-    0 4px 24px -4px rgba(0, 0, 0, 0.3);
+    0 0 0 1px hsl(var(--glass-border) / 0.5) inset,
+    0 4px 24px -4px rgba(0, 0, 0, 0.08);
 }
 
 .glass-card-subtle {
-  background: hsl(var(--glass-bg) / 0.25);
+  background: hsl(var(--glass-bg) / 0.6);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid hsl(var(--glass-border) / 0.06);
+  border: 1px solid hsl(var(--glass-border) / 0.5);
   border-radius: 1.25rem;
 }
 
@@ -213,13 +213,13 @@
   }
 }
 
-/* Glow effects */
+/* Glow effects - light mode */
 .glow-primary {
-  box-shadow: 0 0 40px -10px hsl(190 80% 60% / 0.4);
+  box-shadow: 0 0 40px -10px hsl(190 70% 35% / 0.25);
 }
 
 .glow-accent {
-  box-shadow: 0 0 40px -10px hsl(260 60% 65% / 0.4);
+  box-shadow: 0 0 40px -10px hsl(260 50% 55% / 0.25);
 }
 
 /* Clean, minimal scrollbar */
@@ -237,22 +237,22 @@
   background-color: hsl(var(--muted-foreground) / 0.4);
 }
 
-/* Glass panel - Scandinavian AI */
+/* Glass panel - Light mode */
 .glass-panel {
-  background: hsl(var(--glass-bg) / 0.4);
+  background: hsl(var(--glass-bg) / 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid hsl(var(--glass-border) / 0.08);
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.3);
+  border: 1px solid hsl(var(--glass-border));
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.06);
 }
 
-/* Soft shadow utilities - dark mode optimized */
+/* Soft shadow utilities - light mode optimized */
 .shadow-soft {
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
 }
 
 .shadow-soft-lg {
-  box-shadow: 0 8px 40px -8px rgba(0, 0, 0, 0.5), 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 40px -8px rgba(0, 0, 0, 0.1), 0 4px 16px -4px rgba(0, 0, 0, 0.06);
 }
 
 /* Hover elevation - subtle lift */
@@ -280,7 +280,7 @@
 
 /* Gradient text utility - cyan to lavender */
 .text-gradient {
-  @apply bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent;
+  @apply bg-gradient-to-r from-teal-600 to-violet-600 bg-clip-text text-transparent;
 }
 
 /* Soft card styling */
