@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -731,9 +731,18 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg max-w-2xl mx-auto"
+                className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg max-w-2xl mx-auto relative"
               >
-                <div className="flex items-start gap-3">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowStarterSuggestion(false)}
+                  className="absolute top-1 right-1 h-6 w-6 text-muted-foreground hover:text-foreground"
+                  data-testid="button-close-starter-suggestion"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+                <div className="flex items-start gap-3 pr-6">
                   <div className="p-1.5 rounded-md bg-primary/10">
                     <Lightbulb className="w-4 h-4 text-primary" />
                   </div>
