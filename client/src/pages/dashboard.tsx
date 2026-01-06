@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap, Target } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap, Target, Lightbulb } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -56,6 +56,52 @@ const difficultyColor = (difficulty: string) => {
     case 'Hard': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
     default: return 'bg-slate-100 text-slate-700';
   }
+};
+
+const weeklyMeddicTips = [
+  {
+    letter: 'M',
+    title: 'Metrics',
+    tip: 'Always quantify impact. Ask: "What would a 10% improvement mean for your bottom line?" Numbers build urgency and justify budget.',
+    color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+  },
+  {
+    letter: 'E',
+    title: 'Economic Buyer',
+    tip: 'Find out who controls the budget early. Ask: "Who signs off on investments like this?" Selling to non-buyers wastes months.',
+    color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+  },
+  {
+    letter: 'D',
+    title: 'Decision Criteria',
+    tip: 'Uncover what matters most. Ask: "What would make this a must-have vs. a nice-to-have?" Shape their criteria around your strengths.',
+    color: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
+  },
+  {
+    letter: 'D',
+    title: 'Decision Process',
+    tip: 'Map every step to close. Ask: "Walk me through how you\'ve bought similar solutions before." No surprises means faster deals.',
+    color: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
+  },
+  {
+    letter: 'I',
+    title: 'Identify Pain',
+    tip: 'Dig three levels deep. When they mention a problem, ask "Why is that a challenge?" three times to find the real pain that drives action.',
+    color: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+  },
+  {
+    letter: 'C',
+    title: 'Champion',
+    tip: 'Arm your champion. Ask: "What would you need to confidently present this to your leadership?" Give them the ammunition to sell internally.',
+    color: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400'
+  },
+];
+
+const getWeeklyTip = () => {
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const weekNumber = Math.ceil(((now.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7);
+  return weeklyMeddicTips[weekNumber % weeklyMeddicTips.length];
 };
 
 export default function Dashboard() {
@@ -338,6 +384,35 @@ export default function Dashboard() {
             </motion.div>
           ))}
         </div>
+
+        {/* Weekly MEDDIC Tip */}
+        {(() => {
+          const tip = getWeeklyTip();
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+              className="bg-card p-6 rounded-2xl border border-border/50 shadow-soft"
+              data-testid="card-weekly-tip"
+            >
+              <div className="flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30">
+                  <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2 flex-wrap">
+                    <h3 className="text-lg font-semibold">Tip of the Week</h3>
+                    <Badge className={tip.color}>
+                      {tip.letter} - {tip.title}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">{tip.tip}</p>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
 
         {/* Skills Spider Diagram */}
         {(() => {
