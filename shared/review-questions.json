@@ -1,0 +1,1310 @@
+{
+  "k12-metrics": [
+    {
+      "type": "multiple_choice",
+      "question": "Which metric directly impacts state funding for K-12 districts?",
+      "options": [
+        "Teacher satisfaction scores",
+        "Average Daily Attendance (ADA)",
+        "Number of software licenses",
+        "Parent survey responses"
+      ],
+      "correctIndex": 1,
+      "explanation": "Districts receive state funding based on Average Daily Attendance (ADA), meaning every percentage point improvement in attendance directly increases revenue. This is why ADA is one of the most powerful metrics to reference in K-12 sales."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The three categories of powerful K-12 metrics are academic performance indicators, operational efficiency metrics, and _____ measures.",
+      "blank": "type of measure",
+      "acceptableAnswers": ["financial impact", "financial", "financial impact measures"],
+      "explanation": "Financial impact measures like cost per student, grant utilization rates, and Title I fund optimization complete the trio of metrics that resonate most with K-12 administrators."
+    },
+    {
+      "type": "matching",
+      "question": "Match each metric type to its example:",
+      "pairs": [
+        { "left": "Academic Performance", "right": "Standardized test scores" },
+        { "left": "Operational Efficiency", "right": "Graduation rates" },
+        { "left": "Financial Impact", "right": "Grant utilization rates" }
+      ],
+      "explanation": "Understanding which category each metric falls into helps you speak the language of different stakeholders - principals care about academics, superintendents about operations, and CFOs about finances."
+    }
+  ],
+  "k12-economic-buyer": [
+    {
+      "type": "multiple_choice",
+      "question": "Which funding source is typically controlled by the Federal Programs Coordinator?",
+      "options": [
+        "General Fund",
+        "Title I, II, III, and IDEA grants",
+        "Building maintenance budget",
+        "Athletic department funds"
+      ],
+      "correctIndex": 1,
+      "explanation": "Federal grants like Title I, II, III, and IDEA are typically controlled by the Federal Programs Coordinator or Assistant Superintendent, not the CFO who manages the General Fund."
+    },
+    {
+      "type": "fill_blank",
+      "question": "For purchases above $_____, most districts require board approval.",
+      "blank": "dollar amount",
+      "acceptableAnswers": ["100,000", "100000", "$100,000", "$100000", "100k"],
+      "explanation": "While thresholds vary by district, purchases above $100,000 typically require board approval, making the Superintendent the economic buyer who shepherds it through the process."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What is the key to structuring deals effectively in K-12?",
+      "options": [
+        "Always push for the largest possible deal size",
+        "Ask about purchasing thresholds early to potentially stay under approval ceilings",
+        "Only work with the Superintendent directly",
+        "Avoid discussing budget categories"
+      ],
+      "correctIndex": 1,
+      "explanation": "Asking about purchasing thresholds early allows you to potentially structure deals to stay under approval ceilings, which can mean the difference between a 30-day close and a 6-month process."
+    }
+  ],
+  "k12-decision-criteria": [
+    {
+      "type": "multiple_choice",
+      "question": "Which compliance requirement protects student data privacy in K-12?",
+      "options": [
+        "HIPAA",
+        "FERPA",
+        "PCI-DSS",
+        "GDPR"
+      ],
+      "correctIndex": 1,
+      "explanation": "FERPA (Family Educational Rights and Privacy Act) is the primary federal law protecting student data privacy. Every K-12 vendor must demonstrate FERPA compliance."
+    },
+    {
+      "type": "matching",
+      "question": "Match each integration standard to its function:",
+      "pairs": [
+        { "left": "Clever/ClassLink", "right": "Rostering" },
+        { "left": "SAML/OAuth", "right": "Single Sign-On" },
+        { "left": "LTI", "right": "LMS Integration" }
+      ],
+      "explanation": "Understanding these technical integration standards is crucial because districts expect seamless rostering, SSO, and LMS integration. Failure in any area is often disqualifying."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Districts evaluate EdTech through three lenses: compliance requirements, technical integration standards, and _____ alignment.",
+      "blank": "third lens",
+      "acceptableAnswers": ["pedagogical", "pedagogical alignment", "curriculum", "instructional"],
+      "explanation": "Pedagogical alignment is the third lens - curriculum coordinators evaluate whether content aligns with state standards and evidence-based research requirements."
+    }
+  ],
+  "k12-decision-process": [
+    {
+      "type": "fill_blank",
+      "question": "The K-12 fiscal year runs from July 1 to June 30, creating the infamous '_____' when unspent funds often cannot roll over.",
+      "blank": "budget term",
+      "acceptableAnswers": ["June Budget Cliff", "budget cliff", "June cliff"],
+      "explanation": "The June Budget Cliff creates Q4 urgency for purchases because unspent funds often cannot roll over to the next fiscal year."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "When is the typical 'RFP season' for larger K-12 purchases?",
+      "options": [
+        "August-October",
+        "November-January",
+        "February-April",
+        "May-June"
+      ],
+      "correctIndex": 1,
+      "explanation": "November-January is RFP season for larger purchases that require competitive bidding. August-October is needs assessment and pilot season."
+    },
+    {
+      "type": "matching",
+      "question": "Match each time period to its typical K-12 buying activity:",
+      "pairs": [
+        { "left": "August-October", "right": "Needs assessment and pilots" },
+        { "left": "February-April", "right": "Budget planning for next year" },
+        { "left": "May-June", "right": "Use-it-or-lose-it spending" }
+      ],
+      "explanation": "Understanding the annual buying cycle helps you time your outreach and forecast deals accurately. Missing these windows can mean waiting an entire year."
+    }
+  ],
+  "k12-identify-pain": [
+    {
+      "type": "multiple_choice",
+      "question": "What technique helps uncover root causes of K-12 pain points?",
+      "options": [
+        "The Five Stages method",
+        "The Three Whys technique",
+        "The Pain Matrix framework",
+        "The Stakeholder Mapping approach"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Three Whys technique helps you dig deeper. When a principal says 'reading scores are low,' keep asking why until you find actionable pain you can address."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Post-pandemic, studies show students are 4-5 months behind in reading and _____ months behind in math.",
+      "blank": "number",
+      "acceptableAnswers": ["5-6", "5 to 6", "5", "6", "five to six"],
+      "explanation": "Learning loss data is powerful ammunition in sales conversations. These aren't abstract statistics - they're superintendent performance metrics that drive urgency."
+    },
+    {
+      "type": "matching",
+      "question": "Match each stakeholder level to their primary pain:",
+      "pairs": [
+        { "left": "Student-level", "right": "Achievement gaps and engagement" },
+        { "left": "Teacher-level", "right": "Burnout and non-instructional tasks" },
+        { "left": "Administrator-level", "right": "Accountability and budget pressure" }
+      ],
+      "explanation": "Effective discovery uncovers pain at each level because purchases require consensus. The most compelling sales connect these layers to show systemic impact."
+    }
+  ],
+  "k12-champion": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the foundation of an effective champion relationship?",
+      "options": [
+        "Their seniority in the organization",
+        "Their personal win from your solution",
+        "Their technical expertise",
+        "Their tenure at the district"
+      ],
+      "correctIndex": 1,
+      "explanation": "Personal win is the foundation. Champions don't advocate out of altruism - they need your solution to solve THEIR problem or advance THEIR goals."
+    },
+    {
+      "type": "fill_blank",
+      "question": "A fan says 'I love your product.' A champion says 'Let me schedule a meeting with our _____.'",
+      "blank": "role",
+      "acceptableAnswers": ["CFO", "Superintendent", "leadership", "decision maker", "economic buyer"],
+      "explanation": "Active advocacy separates champions from fans. Champions take action to move the deal forward, not just express enthusiasm."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "How should you verify a champion's effectiveness?",
+      "options": [
+        "Check their LinkedIn connections",
+        "Ask if they've successfully advocated for a technology purchase in the past two years",
+        "Count how many emails they send you",
+        "Review their job title hierarchy"
+      ],
+      "correctIndex": 1,
+      "explanation": "Champions with track records are gold. Ask 'Have you successfully advocated for a technology purchase in the past two years? What happened?' Those who've never pushed something through may be enthusiastic but ineffective."
+    }
+  ],
+  "enterprise-metrics-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What do executives ultimately buy when investing in L&D solutions?",
+      "options": [
+        "Training completion rates",
+        "Course library size",
+        "Revenue growth, cost reduction, and risk mitigation",
+        "Employee satisfaction surveys"
+      ],
+      "correctIndex": 2,
+      "explanation": "L&D metrics only matter when they connect to business outcomes. Executives don't buy training completion rates; they buy revenue growth, cost reduction, and risk mitigation."
+    },
+    {
+      "type": "matching",
+      "question": "Match each metric level to its example:",
+      "pairs": [
+        { "left": "Activity metrics", "right": "Logins and time spent" },
+        { "left": "Behavior metrics", "right": "Skills applied on the job" },
+        { "left": "Business impact metrics", "right": "Revenue influenced and costs saved" }
+      ],
+      "explanation": "The metrics hierarchy moves from activity to impact. Your job is to help prospects climb this hierarchy to reach business impact metrics that CFOs care about."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The metrics conversation should happen early in _____, not late in negotiation.",
+      "blank": "phase",
+      "acceptableAnswers": ["discovery", "the discovery phase", "qualification"],
+      "explanation": "If you wait until procurement to discuss ROI, you've lost control of the value narrative. Establish baseline metrics in your first substantive meeting."
+    }
+  ],
+  "enterprise-metrics-2": [
+    {
+      "type": "fill_blank",
+      "question": "Time-to-competency measures how quickly new hires become fully _____.",
+      "blank": "state",
+      "acceptableAnswers": ["productive", "competent", "proficient"],
+      "explanation": "Time-to-competency is a powerful productivity metric because it translates directly to dollars. Reducing ramp time means more productive days per employee."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What makes productivity business cases most credible?",
+      "options": [
+        "Using industry benchmarks exclusively",
+        "Using customer's own data whenever possible",
+        "Citing academic research studies",
+        "Referencing competitor case studies"
+      ],
+      "correctIndex": 1,
+      "explanation": "Using their numbers in your ROI model makes it credible and personal. Ask for their metrics and help them calculate if they don't know."
+    },
+    {
+      "type": "matching",
+      "question": "Match each role to its key productivity metric:",
+      "pairs": [
+        { "left": "Sales", "right": "Quota attainment" },
+        { "left": "Customer service", "right": "First-call resolution" },
+        { "left": "Manufacturing", "right": "Defect rates" }
+      ],
+      "explanation": "Whatever the role, there's a productivity metric that matters. Identifying and connecting to these role-specific metrics strengthens your value proposition."
+    }
+  ],
+  "enterprise-metrics-3": [
+    {
+      "type": "multiple_choice",
+      "question": "According to research, what is the top factor Millennials and Gen Z consider when evaluating jobs?",
+      "options": [
+        "Salary and compensation",
+        "Development opportunities",
+        "Office location",
+        "Company size"
+      ],
+      "correctIndex": 1,
+      "explanation": "Gallup research indicates that development is the top factor Millennials and Gen Z consider when evaluating job opportunities, creating a powerful metrics narrative for learning investments."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Industry benchmarks suggest replacing an employee costs _____% of annual salary depending on role level.",
+      "blank": "percentage range",
+      "acceptableAnswers": ["50-200", "50 to 200", "50-200%"],
+      "explanation": "The cost of turnover is substantial - 50-200% of annual salary. For a $100K employee, that's $50K-200K in recruiting, hiring, onboarding, and lost productivity costs."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Which retention metric specifically tracks high performers who leave?",
+      "options": [
+        "Voluntary turnover rate",
+        "First-year attrition",
+        "Regrettable turnover",
+        "Internal mobility rate"
+      ],
+      "correctIndex": 2,
+      "explanation": "Regrettable turnover specifically tracks high performers who leave. This metric is particularly important because losing top talent has an outsized impact on organizational performance."
+    }
+  ],
+  "enterprise-metrics-4": [
+    {
+      "type": "fill_blank",
+      "question": "The fully-loaded cost of training includes venue rental, travel, instructor fees, and _____ productivity loss.",
+      "blank": "type",
+      "acceptableAnswers": ["employee", "participant", "learner", "attendee"],
+      "explanation": "Employee productivity loss during training is often the largest hidden cost. A $150K employee sitting in training for 5 days costs nearly $3,000 in lost productivity alone."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What is the most compelling way to present training cost savings?",
+      "options": [
+        "Compare to the cheapest competitor",
+        "Calculate cost per learner per year across all expenses",
+        "Focus only on software licensing costs",
+        "Ignore travel and facilities costs"
+      ],
+      "correctIndex": 1,
+      "explanation": "Calculating cost per learner per year across all expenses (licensing, content, administration, facilities, travel, productivity loss) provides the most comprehensive and compelling cost picture."
+    },
+    {
+      "type": "matching",
+      "question": "Match each training cost category to its example:",
+      "pairs": [
+        { "left": "Direct costs", "right": "Instructor fees and venue rental" },
+        { "left": "Hidden costs", "right": "Employee productivity loss" },
+        { "left": "Opportunity costs", "right": "Sales time away from selling" }
+      ],
+      "explanation": "Understanding all cost categories helps you build comprehensive business cases that capture the true total cost of ownership for training programs."
+    }
+  ],
+  "enterprise-metrics-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What should you do if a prospect gives you an artificially high baseline metric?",
+      "options": [
+        "Accept it without question",
+        "Gently challenge with industry benchmarks",
+        "Immediately contradict them",
+        "Ignore metrics entirely"
+      ],
+      "correctIndex": 1,
+      "explanation": "If a prospect claims 95% compliance completion when industry average is 75%, gently challenge with benchmarks. Artificially high baselines make improvement hard to demonstrate."
+    },
+    {
+      "type": "fill_blank",
+      "question": "When building an ROI model, use _____ numbers whenever possible instead of generic industry benchmarks.",
+      "blank": "whose",
+      "acceptableAnswers": ["customer", "their", "prospect", "client", "customer's", "prospect's"],
+      "explanation": "Customer-specific numbers make ROI models credible and personal. When prospects see their own data in the model, the business case becomes undeniable."
+    },
+    {
+      "type": "matching",
+      "question": "Match each ROI best practice to its benefit:",
+      "pairs": [
+        { "left": "Use conservative estimates", "right": "Builds credibility with finance" },
+        { "left": "Document all assumptions", "right": "Enables procurement discussions" },
+        { "left": "Show multiple scenarios", "right": "Handles uncertainty professionally" }
+      ],
+      "explanation": "These ROI best practices help you build business cases that withstand CFO scrutiny and survive the procurement process."
+    }
+  ],
+  "enterprise-metrics-6": [
+    {
+      "type": "fill_blank",
+      "question": "When presenting metrics, lead with the _____ impact story first, then provide supporting data.",
+      "blank": "type of story",
+      "acceptableAnswers": ["business", "business impact", "impact"],
+      "explanation": "Don't lead with data - lead with the business impact story. 'Companies like yours have reduced new hire ramp time by 40%' is more compelling than starting with raw numbers."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "When should you present metrics to different stakeholders?",
+      "options": [
+        "Use the same metrics presentation for everyone",
+        "Customize metric emphasis based on each stakeholder's role",
+        "Only discuss metrics with the CFO",
+        "Avoid metrics discussions until final negotiations"
+      ],
+      "correctIndex": 1,
+      "explanation": "Customize for your audience - lead with engagement for L&D, retention for HR, productivity for operations, and hard ROI for finance."
+    },
+    {
+      "type": "matching",
+      "question": "Match each stakeholder to their primary metric interest:",
+      "pairs": [
+        { "left": "L&D Leader", "right": "Engagement and completion" },
+        { "left": "HR Executive", "right": "Retention and turnover" },
+        { "left": "CFO", "right": "ROI and cost reduction" }
+      ],
+      "explanation": "Understanding which metrics resonate with each stakeholder helps you tailor your presentation and build consensus across the buying committee."
+    }
+  ],
+  "enterprise-economic_buyer-1": [
+    {
+      "type": "multiple_choice",
+      "question": "Who is typically the ultimate economic buyer for enterprise-wide learning investments?",
+      "options": [
+        "Training Manager",
+        "IT Director",
+        "CHRO or CFO",
+        "Department Head"
+      ],
+      "correctIndex": 2,
+      "explanation": "For enterprise-wide L&D investments, the CHRO or CFO is typically the economic buyer. They control the budget and have authority to approve significant expenditures."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The economic buyer is defined as whoever has both authority to approve and _____ to block the purchase.",
+      "blank": "ability",
+      "acceptableAnswers": ["power", "ability", "authority", "veto power"],
+      "explanation": "Economic buyers can both approve AND block purchases. Identifying them early is crucial because working with someone who can't say yes wastes everyone's time."
+    },
+    {
+      "type": "matching",
+      "question": "Match each deal size to its typical economic buyer:",
+      "pairs": [
+        { "left": "Under $50K", "right": "VP of L&D" },
+        { "left": "$50K-$250K", "right": "SVP or CHRO" },
+        { "left": "Over $250K", "right": "C-suite with board visibility" }
+      ],
+      "explanation": "Deal size determines approval level. Understanding these thresholds helps you identify the true economic buyer and structure deals appropriately."
+    }
+  ],
+  "enterprise-economic_buyer-2": [
+    {
+      "type": "fill_blank",
+      "question": "L&D budget typically falls under HR (70%) or _____ (30%) depending on organizational structure.",
+      "blank": "department",
+      "acceptableAnswers": ["Operations", "Ops", "the Operations department"],
+      "explanation": "L&D budget is most commonly housed under HR, but in some organizations it falls under Operations or a dedicated Learning function."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What makes IT budget a potential funding source for learning technology?",
+      "options": [
+        "IT always has excess budget",
+        "Learning platforms are increasingly viewed as enterprise software",
+        "IT prefers to buy all software",
+        "HR never has budget"
+      ],
+      "correctIndex": 1,
+      "explanation": "Learning platforms are increasingly viewed as enterprise software infrastructure, which can open IT budget as a funding source, especially for technology-heavy solutions."
+    },
+    {
+      "type": "matching",
+      "question": "Match each budget type to when it's easiest to access:",
+      "pairs": [
+        { "left": "Annual operating budget", "right": "During planning cycles (Q3-Q4)" },
+        { "left": "Project/initiative budget", "right": "When tied to strategic priorities" },
+        { "left": "Cost savings reallocation", "right": "After eliminating existing spend" }
+      ],
+      "explanation": "Understanding different budget sources and their timing helps you position your solution for the fastest path to approval."
+    }
+  ],
+  "enterprise-economic_buyer-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What motivates CFOs when evaluating L&D investments?",
+      "options": [
+        "User interface design",
+        "Course catalog size",
+        "Payback period and cost reduction",
+        "Social learning features"
+      ],
+      "correctIndex": 2,
+      "explanation": "CFOs want hard numbers - payback period under 18 months, clear cost reduction, and documented efficiency gains. They care about financial returns, not features."
+    },
+    {
+      "type": "fill_blank",
+      "question": "CHROs increasingly need L&D investments that demonstrate impact on _____ and engagement.",
+      "blank": "metric",
+      "acceptableAnswers": ["retention", "employee retention", "talent retention"],
+      "explanation": "CHROs are under pressure to show L&D as a talent strategy, not just training. They need investments that demonstrably impact retention and engagement."
+    },
+    {
+      "type": "matching",
+      "question": "Match each executive to their decision driver:",
+      "pairs": [
+        { "left": "CFO", "right": "ROI and payback period" },
+        { "left": "CHRO", "right": "Talent strategy alignment" },
+        { "left": "COO", "right": "Operational efficiency" }
+      ],
+      "explanation": "Each C-suite executive evaluates L&D investments through their functional lens. Tailoring your message to each stakeholder's priorities is essential."
+    }
+  ],
+  "enterprise-economic_buyer-4": [
+    {
+      "type": "fill_blank",
+      "question": "Most large enterprises have fiscal year planning cycles that start _____ months before the new year.",
+      "blank": "number",
+      "acceptableAnswers": ["3-4", "3", "4", "3 to 4", "three to four"],
+      "explanation": "Understanding budget cycles is crucial. If you miss the planning window (typically Q3-Q4 for the following year), you may wait 12+ months for the next opportunity."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the best time to engage an economic buyer for next year's budget?",
+      "options": [
+        "January when the new year starts",
+        "During their Q3-Q4 planning cycle",
+        "Right before fiscal year end",
+        "Only after they have approved budget"
+      ],
+      "correctIndex": 1,
+      "explanation": "Engage during Q3-Q4 planning cycles when budgets are being set. This is when economic buyers are most receptive to considering new investments."
+    },
+    {
+      "type": "matching",
+      "question": "Match each budget timing scenario to the best approach:",
+      "pairs": [
+        { "left": "No current budget", "right": "Position for next year's planning cycle" },
+        { "left": "Year-end surplus", "right": "Use it or lose it urgency" },
+        { "left": "Mid-year approval needed", "right": "Tie to urgent business initiative" }
+      ],
+      "explanation": "Different budget timing scenarios require different strategies. Flexibility in positioning helps you find paths to approval regardless of where they are in their cycle."
+    }
+  ],
+  "enterprise-economic_buyer-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What's the first question to ask when accessing an economic buyer?",
+      "options": [
+        "What's your budget?",
+        "Can you share your strategic priorities for the year?",
+        "When can we demo?",
+        "Who else should be in our meetings?"
+      ],
+      "correctIndex": 1,
+      "explanation": "Start by understanding their strategic priorities. This positions you as a strategic partner rather than a vendor, and helps you align your solution to what matters most to them."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Economic buyers often have executive assistants who control their _____.",
+      "blank": "what they control",
+      "acceptableAnswers": ["calendar", "schedule", "time", "calendars", "schedules"],
+      "explanation": "Executive assistants are gatekeepers to economic buyers. Building a respectful relationship with them and being prepared with clear, concise value propositions helps you get access."
+    },
+    {
+      "type": "matching",
+      "question": "Match each access strategy to when it works best:",
+      "pairs": [
+        { "left": "Champion introduction", "right": "When you have an internal advocate" },
+        { "left": "Executive event attendance", "right": "For initial relationship building" },
+        { "left": "Business case document", "right": "When seeking formal approval" }
+      ],
+      "explanation": "Multiple paths can lead to economic buyer access. The right strategy depends on your current position in the deal and your relationship network."
+    }
+  ],
+  "enterprise-economic_buyer-6": [
+    {
+      "type": "fill_blank",
+      "question": "When presenting to economic buyers, lead with _____ impact before diving into features.",
+      "blank": "type",
+      "acceptableAnswers": ["business", "strategic", "financial"],
+      "explanation": "Economic buyers care about business impact first. Lead with outcomes and ROI, then support with how your solution delivers those results."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What should you always bring to an economic buyer meeting?",
+      "options": [
+        "Product roadmap presentation",
+        "Customer testimonials from similar companies",
+        "Technical documentation",
+        "Full product demo"
+      ],
+      "correctIndex": 1,
+      "explanation": "Customer testimonials from similar companies provide social proof and reduce perceived risk. Economic buyers want to know others like them have succeeded."
+    },
+    {
+      "type": "matching",
+      "question": "Match each presentation element to its purpose:",
+      "pairs": [
+        { "left": "Executive summary", "right": "Respect their limited time" },
+        { "left": "Peer company references", "right": "Reduce perceived risk" },
+        { "left": "Clear next steps", "right": "Maintain deal momentum" }
+      ],
+      "explanation": "Economic buyer presentations should be strategic, not tactical. Focus on what moves them toward a decision, not exhaustive product details."
+    }
+  ],
+  "enterprise-decision_criteria-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What are the four pillars of enterprise decision criteria?",
+      "options": [
+        "Price, speed, features, support",
+        "Technical, security, business, and user experience",
+        "Marketing, sales, implementation, maintenance",
+        "Training, adoption, ROI, integration"
+      ],
+      "correctIndex": 1,
+      "explanation": "Enterprise buyers evaluate solutions across four pillars: technical requirements, security/compliance standards, business fit, and user experience. Missing any pillar can disqualify you."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Understanding decision criteria early helps you _____ your solution to their requirements.",
+      "blank": "verb",
+      "acceptableAnswers": ["position", "align", "map", "tailor"],
+      "explanation": "Discovering decision criteria early allows you to position your solution effectively. You can emphasize strengths, address gaps, and shape the criteria in your favor."
+    },
+    {
+      "type": "matching",
+      "question": "Match each stakeholder to their primary decision criteria focus:",
+      "pairs": [
+        { "left": "IT/Security", "right": "Technical requirements and compliance" },
+        { "left": "Business owner", "right": "ROI and business outcomes" },
+        { "left": "End users", "right": "Usability and adoption ease" }
+      ],
+      "explanation": "Different stakeholders weight decision criteria differently. Understanding each perspective helps you build consensus across the buying committee."
+    }
+  ],
+  "enterprise-decision_criteria-2": [
+    {
+      "type": "fill_blank",
+      "question": "SCIM stands for System for Cross-domain Identity _____.",
+      "blank": "word",
+      "acceptableAnswers": ["Management", "management"],
+      "explanation": "SCIM (System for Cross-domain Identity Management) is a standard for automating user provisioning. Enterprise IT teams expect SCIM support for managing user access at scale."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Which SSO protocol is most commonly required by enterprise IT?",
+      "options": [
+        "Basic authentication",
+        "SAML 2.0",
+        "API keys",
+        "Custom tokens"
+      ],
+      "correctIndex": 1,
+      "explanation": "SAML 2.0 is the most widely required SSO protocol in enterprises. Supporting SAML is often a non-negotiable requirement for IT approval."
+    },
+    {
+      "type": "matching",
+      "question": "Match each integration standard to its purpose:",
+      "pairs": [
+        { "left": "SCIM", "right": "User provisioning automation" },
+        { "left": "SAML 2.0", "right": "Single sign-on authentication" },
+        { "left": "REST API", "right": "Custom integrations and data access" }
+      ],
+      "explanation": "Understanding these integration standards is essential for navigating IT evaluations. Missing any can result in rejection during technical review."
+    }
+  ],
+  "enterprise-decision_criteria-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What certification is most commonly required as a security baseline?",
+      "options": [
+        "ISO 9001",
+        "SOC 2 Type II",
+        "PMP certification",
+        "AWS certification"
+      ],
+      "correctIndex": 1,
+      "explanation": "SOC 2 Type II certification is the most commonly required security baseline for enterprise SaaS vendors. It demonstrates audited security controls over a period of time."
+    },
+    {
+      "type": "fill_blank",
+      "question": "GDPR applies to organizations processing data of _____ Union residents.",
+      "blank": "region",
+      "acceptableAnswers": ["European", "EU", "Europe", "the European"],
+      "explanation": "GDPR (General Data Protection Regulation) applies to processing data of EU residents, regardless of where your company is located. This is crucial for global enterprises."
+    },
+    {
+      "type": "matching",
+      "question": "Match each compliance standard to its focus:",
+      "pairs": [
+        { "left": "SOC 2", "right": "Security controls and data handling" },
+        { "left": "GDPR", "right": "EU data privacy rights" },
+        { "left": "CCPA", "right": "California consumer privacy" }
+      ],
+      "explanation": "Different compliance standards address different regulatory requirements. Enterprise buyers often require multiple certifications depending on their industry and geography."
+    }
+  ],
+  "enterprise-decision_criteria-4": [
+    {
+      "type": "fill_blank",
+      "question": "Business criteria typically focus on scalability, _____, and implementation timeline.",
+      "blank": "factor",
+      "acceptableAnswers": ["flexibility", "customization", "adaptability", "configurability"],
+      "explanation": "Beyond scalability and timeline, enterprises need flexibility to adapt solutions to their unique processes, organizational structure, and evolving requirements."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the most important business criterion for global enterprises?",
+      "options": [
+        "Lowest price point",
+        "Multi-language and multi-region support",
+        "Mobile app availability",
+        "Social features"
+      ],
+      "correctIndex": 1,
+      "explanation": "Global enterprises require multi-language, multi-region, and multi-timezone support. If you can't support their global footprint, you'll be disqualified regardless of other strengths."
+    },
+    {
+      "type": "matching",
+      "question": "Match each business criterion to its typical evaluator:",
+      "pairs": [
+        { "left": "Scalability", "right": "IT architecture team" },
+        { "left": "Implementation timeline", "right": "Project management office" },
+        { "left": "Total cost of ownership", "right": "Finance/procurement" }
+      ],
+      "explanation": "Different business criteria are owned by different stakeholders. Understanding who evaluates what helps you prepare the right materials for each conversation."
+    }
+  ],
+  "enterprise-decision_criteria-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What user experience metric do enterprises increasingly track for learning platforms?",
+      "options": [
+        "Number of features used",
+        "Net Promoter Score (NPS) from learners",
+        "Login frequency",
+        "Page load time"
+      ],
+      "correctIndex": 1,
+      "explanation": "Enterprises increasingly track learner NPS as an indicator of adoption likelihood. High NPS correlates with sustained engagement and platform success."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Mobile-first design is increasingly critical as _____ workers become a larger portion of the workforce.",
+      "blank": "type of worker",
+      "acceptableAnswers": ["frontline", "deskless", "field", "mobile"],
+      "explanation": "Frontline and deskless workers often only have mobile access. A solution that doesn't work well on mobile devices will struggle with adoption across the entire workforce."
+    },
+    {
+      "type": "matching",
+      "question": "Match each UX criterion to its business impact:",
+      "pairs": [
+        { "left": "Intuitive navigation", "right": "Faster time to value" },
+        { "left": "Mobile optimization", "right": "Frontline worker access" },
+        { "left": "Accessibility compliance", "right": "Legal risk mitigation" }
+      ],
+      "explanation": "User experience criteria directly impact business outcomes. Poor UX leads to low adoption, which undermines the entire business case for the investment."
+    }
+  ],
+  "enterprise-decision_criteria-6": [
+    {
+      "type": "fill_blank",
+      "question": "The best way to shape decision criteria is to engage _____ in the buying process.",
+      "blank": "when",
+      "acceptableAnswers": ["early", "early on", "at the start", "from the beginning"],
+      "explanation": "Engaging early allows you to shape criteria before they're formalized. Once an RFP is written, criteria are usually locked and harder to influence."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "How can you positively influence decision criteria?",
+      "options": [
+        "Criticize competitor weaknesses",
+        "Educate buyers on industry best practices",
+        "Demand they change their requirements",
+        "Wait for them to create the RFP"
+      ],
+      "correctIndex": 1,
+      "explanation": "Educating buyers on industry best practices helps them create better criteria that naturally favor your strengths. This is a consultative approach to shaping the evaluation."
+    },
+    {
+      "type": "matching",
+      "question": "Match each criteria-shaping tactic to its benefit:",
+      "pairs": [
+        { "left": "Share evaluation frameworks", "right": "Guide how they assess vendors" },
+        { "left": "Provide case studies", "right": "Set expectations for outcomes" },
+        { "left": "Offer technical workshops", "right": "Demonstrate unique capabilities" }
+      ],
+      "explanation": "These tactics help shape decision criteria in your favor while providing genuine value to the buyer. It's a win-win approach to influence."
+    }
+  ],
+  "enterprise-decision_process-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What is typically the first stage of enterprise buying processes?",
+      "options": [
+        "Contract negotiation",
+        "Problem recognition and needs assessment",
+        "Vendor selection",
+        "Implementation planning"
+      ],
+      "correctIndex": 1,
+      "explanation": "Enterprise buying starts with problem recognition and needs assessment. Understanding where they are in this journey helps you provide appropriate support."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Enterprise buying processes often have _____ to 12 stakeholders involved in the decision.",
+      "blank": "number",
+      "acceptableAnswers": ["6", "six", "5", "5-6", "6-12"],
+      "explanation": "Enterprise decisions typically involve 6-12 stakeholders, each with different priorities and influence. Mapping and addressing each is crucial for success."
+    },
+    {
+      "type": "matching",
+      "question": "Match each buying stage to its typical activities:",
+      "pairs": [
+        { "left": "Needs assessment", "right": "Stakeholder interviews and pain discovery" },
+        { "left": "Vendor evaluation", "right": "Demos, RFPs, and pilot programs" },
+        { "left": "Selection and negotiation", "right": "Reference calls and contract terms" }
+      ],
+      "explanation": "Understanding the buying stages helps you provide the right content and support at each phase, moving deals forward efficiently."
+    }
+  ],
+  "enterprise-decision_process-2": [
+    {
+      "type": "fill_blank",
+      "question": "A buying committee typically includes the economic buyer, technical evaluators, end users, and _____.",
+      "blank": "role type",
+      "acceptableAnswers": ["procurement", "legal", "compliance", "procurement/legal"],
+      "explanation": "Procurement and legal are critical parts of the buying committee. They can accelerate or stall deals based on contract terms and compliance requirements."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Who often has informal veto power in enterprise decisions?",
+      "options": [
+        "The most junior employee",
+        "IT security and compliance teams",
+        "Marketing department",
+        "External consultants"
+      ],
+      "correctIndex": 1,
+      "explanation": "IT security and compliance teams often have informal veto power. A security concern can kill a deal even if everyone else is enthusiastic."
+    },
+    {
+      "type": "matching",
+      "question": "Match each committee role to their primary concern:",
+      "pairs": [
+        { "left": "Economic buyer", "right": "Budget and ROI" },
+        { "left": "Technical evaluator", "right": "Integration and scalability" },
+        { "left": "Procurement", "right": "Contract terms and vendor risk" }
+      ],
+      "explanation": "Each committee member evaluates your solution through their functional lens. Missing any stakeholder's concerns can derail the entire deal."
+    }
+  ],
+  "enterprise-decision_process-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What typically extends enterprise sales cycles the most?",
+      "options": [
+        "Product demonstrations",
+        "Legal and security reviews",
+        "Stakeholder meetings",
+        "Pricing discussions"
+      ],
+      "correctIndex": 1,
+      "explanation": "Legal and security reviews often add 4-12 weeks to sales cycles. Having compliance documentation ready upfront can significantly reduce this delay."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Security reviews typically require documentation like SOC 2 reports, penetration test results, and _____.",
+      "blank": "document type",
+      "acceptableAnswers": ["DPA", "Data Processing Agreement", "security questionnaires", "security questionnaire"],
+      "explanation": "Data Processing Agreements (DPAs) and security questionnaires are standard requirements. Having these ready before they're requested accelerates the process."
+    },
+    {
+      "type": "matching",
+      "question": "Match each review type to its typical timeline:",
+      "pairs": [
+        { "left": "Legal review", "right": "2-4 weeks minimum" },
+        { "left": "Security assessment", "right": "4-8 weeks typical" },
+        { "left": "Procurement approval", "right": "1-3 weeks final stage" }
+      ],
+      "explanation": "Understanding typical review timelines helps you set realistic expectations and plan your deal strategy accordingly."
+    }
+  ],
+  "enterprise-decision_process-4": [
+    {
+      "type": "fill_blank",
+      "question": "RFPs typically have _____ to 8 weeks response windows for complex enterprise solutions.",
+      "blank": "number",
+      "acceptableAnswers": ["4", "four", "4-8", "4 to 8"],
+      "explanation": "RFP response windows typically range from 4-8 weeks for complex solutions. Preparing template responses for common questions saves time during this critical period."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the best way to influence an RFP before it's released?",
+      "options": [
+        "Wait for it to be published",
+        "Engage during the RFI/discovery phase",
+        "Complain about the requirements after release",
+        "Ask to see the RFP in advance"
+      ],
+      "correctIndex": 1,
+      "explanation": "Engaging during the RFI (Request for Information) or discovery phase allows you to shape requirements before the RFP is finalized."
+    },
+    {
+      "type": "matching",
+      "question": "Match each RFP strategy to its benefit:",
+      "pairs": [
+        { "left": "Pre-RFP engagement", "right": "Influence requirements" },
+        { "left": "Executive summary in response", "right": "Capture evaluator attention" },
+        { "left": "Reference customer stories", "right": "Prove real-world success" }
+      ],
+      "explanation": "Strategic RFP approaches increase win rates. Don't just respond to requirements - differentiate and demonstrate unique value."
+    }
+  ],
+  "enterprise-decision_process-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What's the most effective way to accelerate enterprise deals?",
+      "options": [
+        "Pressure the buyer with deadlines",
+        "Create mutual action plans with agreed milestones",
+        "Skip the pilot phase",
+        "Reduce the price significantly"
+      ],
+      "correctIndex": 1,
+      "explanation": "Mutual action plans with agreed milestones create shared accountability and keep deals moving. Both parties know what needs to happen and when."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Proactively providing security documentation and references reduces the typical _____ review timeline.",
+      "blank": "type of review",
+      "acceptableAnswers": ["security", "compliance", "legal", "vendor"],
+      "explanation": "Proactively providing security documentation shows you're prepared and professional. It can reduce review timelines by 50% or more."
+    },
+    {
+      "type": "matching",
+      "question": "Match each acceleration tactic to its impact:",
+      "pairs": [
+        { "left": "Early stakeholder mapping", "right": "Avoid late-stage surprises" },
+        { "left": "Prepared security package", "right": "Faster compliance approval" },
+        { "left": "Executive sponsor engagement", "right": "Remove internal blockers" }
+      ],
+      "explanation": "Multiple acceleration tactics used together can significantly reduce time-to-close. Each removes a common friction point in enterprise deals."
+    }
+  ],
+  "enterprise-decision_process-6": [
+    {
+      "type": "fill_blank",
+      "question": "Deals often stall when there's no clear _____ event driving urgency.",
+      "blank": "type of event",
+      "acceptableAnswers": ["compelling", "triggering", "deadline", "business"],
+      "explanation": "Compelling events create natural urgency - contract renewals, fiscal year deadlines, strategic initiatives. Without one, deals drift and stall."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What should you do when a deal stalls unexpectedly?",
+      "options": [
+        "Keep sending emails and hoping",
+        "Reach out through multiple channels to understand the real reason",
+        "Immediately offer a discount",
+        "Move on to the next opportunity"
+      ],
+      "correctIndex": 1,
+      "explanation": "When deals stall, proactively diagnose the real reason through multiple channels. Often there's an internal issue you can help address if you understand it."
+    },
+    {
+      "type": "matching",
+      "question": "Match each stall reason to its recovery approach:",
+      "pairs": [
+        { "left": "Budget freeze", "right": "Explore alternative funding sources" },
+        { "left": "Stakeholder change", "right": "Re-engage and rebuild relationships" },
+        { "left": "Competing priority", "right": "Stay visible and position for next window" }
+      ],
+      "explanation": "Different stall reasons require different recovery approaches. Diagnosing the root cause accurately is the first step to getting deals back on track."
+    }
+  ],
+  "enterprise-identify_pain-1": [
+    {
+      "type": "multiple_choice",
+      "question": "At what three levels should enterprise pain be understood?",
+      "options": [
+        "Past, present, and future",
+        "Organizational, departmental, and individual",
+        "Technical, financial, and legal",
+        "Short-term, medium-term, and long-term"
+      ],
+      "correctIndex": 1,
+      "explanation": "Understanding pain at organizational, departmental, and individual levels helps you build comprehensive cases that resonate with all stakeholders."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Technical pain at the _____ level might include system complexity, but you need to translate this to business impact.",
+      "blank": "level",
+      "acceptableAnswers": ["organizational", "enterprise", "company"],
+      "explanation": "Technical pain must be translated to business impact. System complexity might mean slower time-to-market, higher maintenance costs, or increased risk exposure."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pain level to an example:",
+      "pairs": [
+        { "left": "Organizational", "right": "Missing revenue targets" },
+        { "left": "Departmental", "right": "Low team productivity" },
+        { "left": "Individual", "right": "Career advancement concerns" }
+      ],
+      "explanation": "Pain exists at all levels. The most powerful sales connect individual pain to departmental challenges to organizational impact."
+    }
+  ],
+  "enterprise-identify_pain-2": [
+    {
+      "type": "fill_blank",
+      "question": "Open-ended questions help prospects _____ their pain rather than just confirming your assumptions.",
+      "blank": "verb",
+      "acceptableAnswers": ["articulate", "express", "describe", "explain", "reveal"],
+      "explanation": "Open-ended questions let prospects describe their situation in their own words. This reveals nuances and helps them feel heard and understood."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What type of question uncovers the impact of pain?",
+      "options": [
+        "'Do you have this problem?'",
+        "'What happens as a result of this challenge?'",
+        "'Would you like a demo?'",
+        "'Who else should I talk to?'"
+      ],
+      "correctIndex": 1,
+      "explanation": "Impact questions reveal consequences and help quantify the cost of inaction. 'What happens as a result?' connects problems to business outcomes."
+    },
+    {
+      "type": "matching",
+      "question": "Match each question type to its purpose:",
+      "pairs": [
+        { "left": "Situation questions", "right": "Understand current state" },
+        { "left": "Problem questions", "right": "Uncover pain points" },
+        { "left": "Implication questions", "right": "Reveal business impact" }
+      ],
+      "explanation": "Using a mix of question types builds a complete picture of the pain and its implications. This creates urgency and justifies investment."
+    }
+  ],
+  "enterprise-identify_pain-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What's the most important outcome of quantifying pain?",
+      "options": [
+        "Impressing the prospect with numbers",
+        "Creating a cost of inaction that justifies investment",
+        "Filling out sales documentation",
+        "Comparing to competitors"
+      ],
+      "correctIndex": 1,
+      "explanation": "Quantifying pain creates a cost of inaction. When the cost of the problem exceeds the cost of your solution, the investment becomes obvious."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The cost of inaction includes both direct costs and _____ costs like missed opportunities.",
+      "blank": "type of cost",
+      "acceptableAnswers": ["opportunity", "indirect", "hidden"],
+      "explanation": "Opportunity costs are often larger than direct costs but harder to see. Helping prospects understand missed opportunities strengthens the urgency to act."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pain quantification approach to its use case:",
+      "pairs": [
+        { "left": "Hours wasted calculation", "right": "Productivity pain" },
+        { "left": "Error rate cost analysis", "right": "Quality pain" },
+        { "left": "Turnover replacement costs", "right": "Retention pain" }
+      ],
+      "explanation": "Different types of pain require different quantification approaches. Using the right formula for each pain type makes the business case compelling."
+    }
+  ],
+  "enterprise-identify_pain-4": [
+    {
+      "type": "fill_blank",
+      "question": "Different stakeholders experience and describe _____ differently based on their role.",
+      "blank": "what",
+      "acceptableAnswers": ["pain", "problems", "challenges", "issues"],
+      "explanation": "The same underlying problem manifests differently for different stakeholders. Understanding each perspective helps you build consensus across the buying committee."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the risk of only understanding one stakeholder's pain?",
+      "options": [
+        "The deal moves too quickly",
+        "Other stakeholders may block the deal due to unaddressed concerns",
+        "You'll have too much information",
+        "The champion will be unhappy"
+      ],
+      "correctIndex": 1,
+      "explanation": "Unaddressed stakeholder pain can block deals late in the process. Understanding all perspectives early prevents late-stage surprises."
+    },
+    {
+      "type": "matching",
+      "question": "Match each stakeholder to their typical pain perspective:",
+      "pairs": [
+        { "left": "IT", "right": "Integration complexity and support burden" },
+        { "left": "Finance", "right": "Cost control and ROI certainty" },
+        { "left": "End users", "right": "Tool fatigue and usability" }
+      ],
+      "explanation": "Each stakeholder sees problems through their functional lens. A comprehensive discovery covers all perspectives to build broad support."
+    }
+  ],
+  "enterprise-identify_pain-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What often prevents prospects from discussing pain openly?",
+      "options": [
+        "They don't have any problems",
+        "Fear of appearing incompetent or exposing vulnerabilities",
+        "They're too busy",
+        "They don't trust you"
+      ],
+      "correctIndex": 1,
+      "explanation": "Admitting pain can feel like admitting failure. Create a safe environment where discussing challenges is normal and leads to improvement."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Referencing how _____ companies face similar challenges normalizes the prospect's pain.",
+      "blank": "type of companies",
+      "acceptableAnswers": ["other", "similar", "peer", "comparable"],
+      "explanation": "Referencing similar companies facing similar challenges normalizes pain. It shows they're not alone and that solutions exist."
+    },
+    {
+      "type": "matching",
+      "question": "Match each barrier to its solution:",
+      "pairs": [
+        { "left": "Fear of looking bad", "right": "Normalize with peer examples" },
+        { "left": "Political sensitivities", "right": "Frame as industry challenges" },
+        { "left": "Lack of awareness", "right": "Share benchmark data" }
+      ],
+      "explanation": "Different barriers require different approaches. Skilled discovery navigates these barriers to uncover real pain beneath the surface."
+    }
+  ],
+  "enterprise-identify_pain-6": [
+    {
+      "type": "fill_blank",
+      "question": "Pain discovered late in the sales cycle should be _____ to earlier deal stages for future opportunities.",
+      "blank": "verb",
+      "acceptableAnswers": ["documented", "recorded", "fed back", "captured", "applied"],
+      "explanation": "Pain discovered late should inform your approach to future deals. Document and systematize these insights to improve future discovery."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "How should you document pain throughout the sales process?",
+      "options": [
+        "Keep it in your head",
+        "Create a pain document that connects to business impact and quantification",
+        "Only share it verbally",
+        "Wait until the proposal stage"
+      ],
+      "correctIndex": 1,
+      "explanation": "A documented pain summary connecting problems to business impact becomes a powerful tool for building consensus and justifying investment."
+    },
+    {
+      "type": "matching",
+      "question": "Match each pain documentation element to its purpose:",
+      "pairs": [
+        { "left": "Stakeholder attribution", "right": "Shows broad organizational impact" },
+        { "left": "Quantified cost", "right": "Justifies investment size" },
+        { "left": "Business impact connection", "right": "Creates executive urgency" }
+      ],
+      "explanation": "Well-documented pain becomes a selling tool. It can be shared with stakeholders to build consensus and with executives to create urgency."
+    }
+  ],
+  "enterprise-champion-1": [
+    {
+      "type": "multiple_choice",
+      "question": "What's the key difference between a champion and a coach?",
+      "options": [
+        "Champions have bigger budgets",
+        "Champions actively sell on your behalf when you're not there",
+        "Coaches are more senior",
+        "There is no difference"
+      ],
+      "correctIndex": 1,
+      "explanation": "A coach provides information and guidance. A champion actively sells on your behalf in meetings you can't attend. Champions have skin in the game."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Champions advocate for your solution because they have a _____ in its success.",
+      "blank": "type of stake",
+      "acceptableAnswers": ["personal stake", "vested interest", "personal interest", "stake"],
+      "explanation": "Champions aren't just fans - they have a personal stake in your solution's success. It advances their goals, solves their problem, or enhances their reputation."
+    },
+    {
+      "type": "matching",
+      "question": "Match each champion characteristic to its importance:",
+      "pairs": [
+        { "left": "Personal motivation", "right": "Drives sustained advocacy" },
+        { "left": "Organizational influence", "right": "Ability to affect decisions" },
+        { "left": "Credibility with buyers", "right": "Trust in their recommendations" }
+      ],
+      "explanation": "Effective champions combine personal motivation with organizational influence and credibility. Missing any element weakens their ability to help you win."
+    }
+  ],
+  "enterprise-champion-2": [
+    {
+      "type": "fill_blank",
+      "question": "The best place to find champions is in departments most _____ by the problem you solve.",
+      "blank": "affected how",
+      "acceptableAnswers": ["impacted", "affected", "hurt", "burdened"],
+      "explanation": "Those most impacted by the problem have the greatest motivation to solve it. They experience the pain daily and will fight hardest for change."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's a red flag when evaluating potential champions?",
+      "options": [
+        "They ask tough questions about your product",
+        "They're enthusiastic but have no access to decision makers",
+        "They want to understand ROI",
+        "They mention budget constraints"
+      ],
+      "correctIndex": 1,
+      "explanation": "Enthusiasm without access creates a 'false champion.' They can't actually influence the decision and may create a false sense of progress."
+    },
+    {
+      "type": "matching",
+      "question": "Match each champion profile to where they're typically found:",
+      "pairs": [
+        { "left": "Rising star", "right": "Looking for career-boosting wins" },
+        { "left": "Frustrated operator", "right": "Dealing with daily pain points" },
+        { "left": "Transformation leader", "right": "Driving organizational change" }
+      ],
+      "explanation": "Different champion profiles exist in different parts of organizations. Understanding these profiles helps you identify and recruit effectively."
+    }
+  ],
+  "enterprise-champion-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What's the best way to test if someone can truly champion your deal?",
+      "options": [
+        "Ask them directly if they're your champion",
+        "Give them a specific task to advance the deal and see if they complete it",
+        "Check their LinkedIn connections",
+        "Count how many emails they respond to"
+      ],
+      "correctIndex": 1,
+      "explanation": "Test champions with specific tasks - scheduling a meeting, sharing information internally, or arranging introductions. Actions reveal true commitment."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Champions who consistently complete assigned tasks demonstrate _____ to advancing the deal.",
+      "blank": "what they show",
+      "acceptableAnswers": ["commitment", "dedication", "willingness", "ability"],
+      "explanation": "Commitment is demonstrated through action, not words. Champions who complete tasks reliably are worth investing significant time in supporting."
+    },
+    {
+      "type": "matching",
+      "question": "Match each validation question to what it tests:",
+      "pairs": [
+        { "left": "'Can you get me 15 min with the CFO?'", "right": "Access to economic buyer" },
+        { "left": "'Will you present this at the team meeting?'", "right": "Willingness to advocate" },
+        { "left": "'What pushback do you expect internally?'", "right": "Understanding of obstacles" }
+      ],
+      "explanation": "These validation questions test different aspects of champion effectiveness. Use them to ensure you're investing in the right internal allies."
+    }
+  ],
+  "enterprise-champion-4": [
+    {
+      "type": "fill_blank",
+      "question": "Champions need to be armed with _____, data, and answers to likely objections.",
+      "blank": "what else",
+      "acceptableAnswers": ["talking points", "messaging", "arguments", "key messages"],
+      "explanation": "Champions sell when you're not in the room. Arm them with talking points, data, and objection responses so they can advocate effectively."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the most useful asset to give a champion?",
+      "options": [
+        "A 100-page product manual",
+        "A one-page executive summary with key value points",
+        "Your company's stock price history",
+        "Technical documentation"
+      ],
+      "correctIndex": 1,
+      "explanation": "Champions need concise, shareable content. A one-page executive summary captures attention and delivers key value points quickly."
+    },
+    {
+      "type": "matching",
+      "question": "Match each enablement asset to its purpose:",
+      "pairs": [
+        { "left": "ROI calculator", "right": "Build business case" },
+        { "left": "Customer testimonial", "right": "Reduce perceived risk" },
+        { "left": "Competitive comparison", "right": "Handle alternative options" }
+      ],
+      "explanation": "Different enablement assets serve different purposes in the internal selling process. Provide champions with the right tools for each conversation."
+    }
+  ],
+  "enterprise-champion-5": [
+    {
+      "type": "multiple_choice",
+      "question": "How often should you communicate with your champion during an active deal?",
+      "options": [
+        "Only when you need something",
+        "Weekly touchpoints at minimum, more during critical phases",
+        "Once a month",
+        "Only after major meetings"
+      ],
+      "correctIndex": 1,
+      "explanation": "Regular touchpoints maintain momentum and surface issues early. Weekly communication at minimum keeps you aligned and aware of internal dynamics."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Champions need to know about internal _____ before they become blockers.",
+      "blank": "what",
+      "acceptableAnswers": ["obstacles", "objections", "concerns", "issues", "challenges"],
+      "explanation": "Early warning about internal obstacles allows you and your champion to proactively address concerns before they derail the deal."
+    },
+    {
+      "type": "matching",
+      "question": "Match each communication topic to when it matters most:",
+      "pairs": [
+        { "left": "Competitive threats", "right": "When alternatives are being evaluated" },
+        { "left": "Internal politics", "right": "Before stakeholder meetings" },
+        { "left": "Timeline changes", "right": "When urgency shifts" }
+      ],
+      "explanation": "Different topics matter at different deal stages. Champions should proactively share this intelligence to keep you informed and responsive."
+    }
+  ],
+  "enterprise-champion-6": [
+    {
+      "type": "fill_blank",
+      "question": "After winning a deal, champions become powerful _____ for future prospects.",
+      "blank": "what type",
+      "acceptableAnswers": ["references", "advocates", "testimonials", "case studies"],
+      "explanation": "Champions who helped you win become your best references. Their authentic advocacy is more compelling than any marketing material."
+    },
+    {
+      "type": "multiple_choice",
+      "question": "What's the best way to maintain champion relationships post-sale?",
+      "options": [
+        "Stop contacting them since the deal is closed",
+        "Ensure their success and celebrate their wins publicly",
+        "Only reach out when you need a reference",
+        "Hand them off to customer success and disengage"
+      ],
+      "correctIndex": 1,
+      "explanation": "Champion relationships are long-term investments. Ensure their success, celebrate their wins, and they'll continue advocating through references and referrals."
+    },
+    {
+      "type": "matching",
+      "question": "Match each post-sale activity to its benefit:",
+      "pairs": [
+        { "left": "Quarterly check-ins", "right": "Maintain relationship strength" },
+        { "left": "Success story creation", "right": "Build referenceable proof" },
+        { "left": "Industry event invitations", "right": "Deepen personal connection" }
+      ],
+      "explanation": "Post-sale champion nurturing creates an expanding network of advocates. These relationships compound value over your entire career."
+    }
+  ]
+}

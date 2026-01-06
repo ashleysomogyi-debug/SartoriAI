@@ -19,7 +19,9 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import curriculum from "@shared/curriculum.json";
 import personas from "@shared/personas.json";
+import reviewQuestionsData from "@shared/review-questions.json";
 import { useCreateRoleplay } from "@/hooks/use-roleplays";
+import ReviewQuestions, { type ReviewQuestion } from "@/components/review-questions";
 
 type TrackKey = "k12" | "enterprise";
 
@@ -367,6 +369,12 @@ export default function LessonsPage() {
             </div>
           </CardContent>
         </Card>
+
+        {(() => {
+          const questions = (reviewQuestionsData as Record<string, ReviewQuestion[]>)[selectedLesson.id];
+          if (!questions || questions.length === 0) return null;
+          return <ReviewQuestions questions={questions} />;
+        })()}
 
         <Card>
           <CardHeader className="flex flex-row items-center gap-3">
