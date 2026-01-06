@@ -360,18 +360,19 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="glass-card p-10 text-center glow-primary"
+                className="rounded-2xl p-10 text-center"
+                style={{ backgroundColor: '#4900E7' }}
               >
-                <h2 className="text-2xl md:text-3xl heading-display mb-6">
+                <h2 className="text-2xl md:text-3xl heading-display mb-6 text-white">
                   Ready to Level Up Your Sales Game?
                 </h2>
-                <p className="text-lg text-muted-foreground mb-8">
+                <p className="text-lg text-white/80 mb-8">
                   Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC mastery.
                 </p>
                 <Button
                   size="lg"
                   onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-2xl glow-primary"
+                  className="px-10 py-7 text-lg rounded-2xl bg-white text-[#4900E7] hover:bg-white/90"
                   data-testid="button-start-diagnostic-2"
                 >
                   Take the Free Diagnostic
