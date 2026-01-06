@@ -199,10 +199,47 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [showDossier, setShowDossier] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [showCoachingTip, setShowCoachingTip] = useState(false);
+  const [showStarterSuggestion, setShowStarterSuggestion] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
+
+  const getStarterSuggestion = (p: Persona | null | undefined): string => {
+    if (!p) return "Hi, I'd like to learn more about your current challenges and see if there's a way we can help.";
+    
+    const focusArea = p.meddic_focus[0] || 'identify_pain';
+    const starters: Record<string, string[]> = {
+      'metrics': [
+        `Hi ${p.name.split(' ')[0]}, I've been researching ${p.title.toLowerCase()} roles and would love to understand what metrics you're currently tracking to measure success.`,
+        `Hello! I understand you're focused on measurable outcomes. What key performance indicators are most important to you right now?`,
+      ],
+      'economic_buyer': [
+        `Hi ${p.name.split(' ')[0]}, thanks for taking the time to speak with me. I'd like to understand your budget planning process for initiatives like this.`,
+        `Hello! I know your time is valuable. Can you walk me through how investment decisions like this typically get approved at your organization?`,
+      ],
+      'decision_criteria': [
+        `Hi ${p.name.split(' ')[0]}, I appreciate you meeting with me. What requirements are most critical when you're evaluating solutions like ours?`,
+        `Hello! Before we dive in, I'd love to understand what criteria you'll be using to evaluate potential partners.`,
+      ],
+      'decision_process': [
+        `Hi ${p.name.split(' ')[0]}, thanks for connecting. Can you help me understand how your organization typically evaluates and approves new vendor relationships?`,
+        `Hello! I want to make sure I understand your timeline and process. Who else would be involved in making a decision like this?`,
+      ],
+      'identify_pain': [
+        `Hi ${p.name.split(' ')[0]}, I've been learning about the challenges facing ${p.title.toLowerCase()}s. What's the biggest obstacle you're facing right now?`,
+        `Hello! I'd love to understand what's driving your interest in exploring solutions. What challenges are you trying to solve?`,
+      ],
+      'champion': [
+        `Hi ${p.name.split(' ')[0]}, I understand you're looking to drive change in your organization. What would success look like for you personally?`,
+        `Hello! I'd love to understand your vision. What outcomes would make this initiative a win for you and your team?`,
+      ],
+    };
+    
+    const options = starters[focusArea] || starters['identify_pain'];
+    return options[Math.floor(Math.random() * options.length)];
+  };
 
   const userMessageCount = messages.filter(m => m.role === 'user').length;
   const canFinish = userMessageCount >= MINIMUM_MESSAGES_FOR_SCORING;
@@ -328,13 +365,43 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     };
   }, [messages, isFinished, isLoading]);
 
+  useEffect(() => {
+    if (!showDossier && messages.length === 0 && !isFinished && !isLoading) {
+      if (starterTimerRef.current) {
+        clearTimeout(starterTimerRef.current);
+      }
+      
+      starterTimerRef.current = setTimeout(() => {
+        setShowStarterSuggestion(true);
+      }, 15000);
+    } else {
+      setShowStarterSuggestion(false);
+      if (starterTimerRef.current) {
+        clearTimeout(starterTimerRef.current);
+      }
+    }
+    
+    return () => {
+      if (starterTimerRef.current) {
+        clearTimeout(starterTimerRef.current);
+      }
+    };
+  }, [showDossier, messages.length, isFinished, isLoading]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim() && !isLoading) {
       setShowCoachingTip(false);
+      setShowStarterSuggestion(false);
       onSendMessage(input);
       setInput("");
     }
+  };
+
+  const handleUseStarterSuggestion = () => {
+    const suggestion = getStarterSuggestion(persona);
+    setInput(suggestion);
+    setShowStarterSuggestion(false);
   };
 
   const handleStartChat = () => {
@@ -657,9 +724,48 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         )}
 
         {!isFinished && messages.length === 0 && !showDossier && (
-          <p className="text-center text-xs text-muted-foreground mt-3">
-            Start with a greeting to begin your MEDDIC practice session
-          </p>
+          <AnimatePresence mode="wait">
+            {showStarterSuggestion ? (
+              <motion.div
+                key="starter-suggestion"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg max-w-2xl mx-auto"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="p-1.5 rounded-md bg-primary/10">
+                    <Lightbulb className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-primary mb-1">Need help starting?</p>
+                    <p className="text-sm text-foreground leading-relaxed">
+                      Try opening with a question relevant to {persona?.name?.split(' ')[0] || 'this persona'}'s role:
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleUseStarterSuggestion}
+                      className="mt-2 text-left h-auto py-2 px-3 text-xs italic text-muted-foreground hover:text-foreground whitespace-normal"
+                      data-testid="button-use-starter-suggestion"
+                    >
+                      "{getStarterSuggestion(persona)}"
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.p
+                key="greeting-hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-center text-xs text-muted-foreground mt-3"
+              >
+                Start with a greeting to begin your MEDDIC practice session
+              </motion.p>
+            )}
+          </AnimatePresence>
         )}
       </div>
     </motion.div>
