@@ -674,7 +674,7 @@ export default function DiagnosticPage() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-2xl">
           <CardHeader>
-            <CardTitle data-testid="text-diagnostic-title">Satori AI Diagnostic</CardTitle>
+            <CardTitle data-testid="text-diagnostic-title">SartoriAI Diagnostic</CardTitle>
             <CardDescription>
               First, select the market you primarily sell into. This will customize your diagnostic questions.
             </CardDescription>

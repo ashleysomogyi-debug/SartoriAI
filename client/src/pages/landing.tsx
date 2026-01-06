@@ -159,7 +159,7 @@ export default function LandingPage() {
               <div className="p-2 rounded-lg bg-primary/10">
                 <Target className="w-5 h-5 text-primary" />
               </div>
-              <span className="font-semibold text-lg">Satori AI</span>
+              <span className="font-semibold text-lg">SartoriAI</span>
             </div>
             <Button variant="outline" onClick={() => setLocation("/dashboard")} data-testid="button-login">
               Log In
@@ -253,7 +253,7 @@ export default function LandingPage() {
 
         <footer className="border-t border-border/50 py-8 px-6">
           <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
-            Satori AI - AI-Powered Sales Training Platform
+            SartoriAI - AI-Powered Sales Training Platform
           </div>
         </footer>
       </div>

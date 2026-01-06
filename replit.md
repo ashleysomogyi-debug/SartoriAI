@@ -1,8 +1,8 @@
-# Satori AI - Sales Training Platform
+# SartoriAI - Sales Training Platform
 
 ## Overview
 
-Satori AI is an AI-powered sales training application that helps users practice the MEDDIC sales qualification framework through realistic roleplay scenarios. Users engage in conversations with AI personas representing different education sector decision-makers (K-12 Superintendents, University Provosts, Charter School Principals), while the system tracks their progress in uncovering key qualification criteria.
+SartoriAI is an AI-powered sales training application that helps users practice the MEDDIC sales qualification framework through realistic roleplay scenarios. Users engage in conversations with AI personas representing different education sector decision-makers (K-12 Superintendents, University Provosts, Charter School Principals), while the system tracks their progress in uncovering key qualification criteria.
 
 The application provides real-time feedback on MEDDIC criteria completion (Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion) and helps sales professionals improve their discovery and qualification skills.
 
