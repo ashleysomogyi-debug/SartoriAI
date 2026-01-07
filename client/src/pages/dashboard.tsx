@@ -261,7 +261,7 @@ export default function Dashboard() {
           setSelectorOpen(open);
           if (!open) setSelectedMarket(null);
         }}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {selectedMarket ? "Select Your Roleplay Partner" : "Choose Your Market"}
