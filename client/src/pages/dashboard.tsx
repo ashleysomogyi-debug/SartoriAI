@@ -147,13 +147,13 @@ export default function Dashboard() {
 
   // Calculate aggregated MEDDIC skills from diagnostic results and completed roleplay sessions
   const skillsData = useMemo(() => {
-    const skillLabels: Record<string, string> = {
-      metrics: 'Metrics',
-      economic_buyer: 'Economic Buyer',
-      decision_criteria: 'Decision Criteria',
-      decision_process: 'Decision Process',
-      identify_pain: 'Identify Pain',
-      champion: 'Champion',
+    const skillLabels: Record<string, { full: string; short: string }> = {
+      metrics: { full: 'Metrics', short: 'M' },
+      economic_buyer: { full: 'Economic Buyer', short: 'EB' },
+      decision_criteria: { full: 'Decision Criteria', short: 'DC' },
+      decision_process: { full: 'Decision Process', short: 'DP' },
+      identify_pain: { full: 'Identify Pain', short: 'IP' },
+      champion: { full: 'Champion', short: 'C' },
     };
     
     // Get diagnostic scores from the most recent user (if exists)
@@ -188,7 +188,7 @@ export default function Dashboard() {
 
     // Combine diagnostic and roleplay scores
     // Priority: If roleplay data exists, use weighted average; otherwise use diagnostic only
-    return Object.entries(skillLabels).map(([key, label]) => {
+    return Object.entries(skillLabels).map(([key, labels]) => {
       const diagnosticScore = diagnosticScores ? (diagnosticScores[key] || 0) : 0;
       const roleplayData = skillCounts[key as keyof typeof skillCounts];
       const roleplayScore = roleplayData.total > 0 
@@ -208,7 +208,8 @@ export default function Dashboard() {
       }
       
       return {
-        skill: label,
+        skill: labels.full,
+        skillShort: labels.short,
         value: finalScore,
         fullMark: 100,
       };
@@ -440,13 +441,13 @@ export default function Dashboard() {
                   <p>Complete the diagnostic quiz or roleplay sessions to see your skills</p>
                 </div>
               ) : (
-                <div className="h-72">
+                <div className="h-64 md:h-72">
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart data={skillsData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                    <RadarChart data={skillsData} margin={{ top: 25, right: 35, bottom: 25, left: 35 }}>
                       <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
                       <PolarAngleAxis 
-                        dataKey="skill" 
-                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                        dataKey="skillShort" 
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 13, fontWeight: 600 }}
                       />
                       <PolarRadiusAxis 
                         angle={30} 
@@ -467,10 +468,13 @@ export default function Dashboard() {
               )}
               
               {hasData && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/50">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 mt-6 pt-6 border-t border-border/50">
                   {skillsData.map((skill) => (
                     <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="text-muted-foreground truncate">{skill.skill}</span>
+                      <span className="text-muted-foreground">
+                        <span className="font-semibold text-foreground">{skill.skillShort}</span>
+                        <span className="hidden sm:inline"> - {skill.skill}</span>
+                      </span>
                       <span className="font-medium">
                         {skill.value}%
                       </span>
