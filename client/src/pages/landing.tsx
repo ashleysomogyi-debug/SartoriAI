@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import iphoneMockup from "@assets/generated_images/bright_sharp_iphone_flatlay.png";
-import laptopMockup from "@assets/generated_images/bright_sharp_laptop_yellow_chair.png";
+import laptopMockup from "@assets/generated_images/laptop_with_realistic_shadows.png";
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
 
