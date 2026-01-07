@@ -441,20 +441,22 @@ export default function Dashboard() {
                   <p>Complete the diagnostic quiz or roleplay sessions to see your skills</p>
                 </div>
               ) : (
-                <div className="h-80 md:h-[420px] lg:h-[480px]">
+                <div className="h-72 md:h-80 lg:h-96">
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart data={skillsData} margin={{ top: 50, right: 60, bottom: 50, left: 60 }} cx="50%" cy="50%" outerRadius="65%">
+                    <RadarChart data={skillsData} margin={{ top: 40, right: 40, bottom: 40, left: 40 }} cx="50%" cy="50%" outerRadius="80%">
                       <PolarGrid stroke="hsl(var(--muted-foreground))" strokeOpacity={0.4} />
                       <PolarAngleAxis 
                         dataKey="skillShort" 
-                        tick={{ fill: "hsl(var(--foreground))", fontSize: 14, fontWeight: 600 }}
+                        tick={{ fill: "hsl(var(--foreground))", fontSize: 14, fontWeight: 600, dy: 0 }}
                         tickLine={false}
+                        radius={115}
                       />
                       <PolarRadiusAxis 
                         angle={30} 
                         domain={[0, 100]} 
-                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                         tickCount={5}
+                        axisLine={false}
                       />
                       <Radar
                         name="Skills"
