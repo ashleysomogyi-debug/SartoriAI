@@ -63,6 +63,8 @@ const findBestPersona = (letter: string, track: TrackKey, lessonId?: string, cou
     } else {
       meddicKey = "decision_criteria";
     }
+  } else if (letter === "P") {
+    meddicKey = "paper_process";
   } else {
     const letterMap: Record<string, string> = {
       "M": "metrics",
@@ -111,6 +113,12 @@ const meddicColors: Record<string, { badge: string; accent: string; bg: string; 
     bg: "bg-gradient-to-r from-rose-50 to-transparent dark:from-rose-950/20",
     icon: "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400"
   },
+  "P": { 
+    badge: "bg-indigo-500 text-white", 
+    accent: "border-l-indigo-500",
+    bg: "bg-gradient-to-r from-indigo-50 to-transparent dark:from-indigo-950/20",
+    icon: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400"
+  },
 };
 
 const defaultColors = { 
@@ -120,7 +128,8 @@ const defaultColors = {
   icon: "bg-slate-100 text-slate-600 dark:bg-slate-900/40 dark:text-slate-400"
 };
 
-const courseOrder = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "identify_pain", "champion"];
+const courseOrderK12 = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "identify_pain", "champion"];
+const courseOrderEnterprise = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "paper_process", "identify_pain", "champion"];
 
 const getLetterColors = (letter: string) => {
   return meddicColors[letter] || defaultColors;
@@ -129,6 +138,7 @@ const getLetterColors = (letter: string) => {
 const getCoursesArray = (track: TrackKey): Course[] => {
   const trackData = curriculum[track] as { courses?: Record<string, Course> };
   if (!trackData.courses) return [];
+  const courseOrder = track === "enterprise" ? courseOrderEnterprise : courseOrderK12;
   return courseOrder.map(key => trackData.courses![key]).filter(Boolean);
 };
 
@@ -249,6 +259,7 @@ export default function LessonsPage() {
 
   const getCurrentCourseKey = (): string | undefined => {
     if (selectedCourseIndex === null) return undefined;
+    const courseOrder = selectedTrack === "enterprise" ? courseOrderEnterprise : courseOrderK12;
     return courseOrder[selectedCourseIndex];
   };
 
@@ -279,7 +290,7 @@ export default function LessonsPage() {
     >
       <div className="bg-muted/50 rounded-lg p-4 mb-6">
         <p className="text-sm text-muted-foreground">
-          The {selectedTrack === "k12" ? "K-12" : "Enterprise"} track contains 6 comprehensive courses with {allLessons.length} total lessons. 
+          The {selectedTrack === "k12" ? "K-12" : "Enterprise"} track contains {courses.length} comprehensive courses with {allLessons.length} total lessons. 
           Select a course to begin.
         </p>
       </div>
@@ -287,6 +298,7 @@ export default function LessonsPage() {
         {courses.map((course, index) => {
           const letter = course.lessons[0]?.letter || "M";
           const colors = getLetterColors(letter);
+          const courseOrder = selectedTrack === "enterprise" ? courseOrderEnterprise : courseOrderK12;
           return (
             <div
               key={courseOrder[index]}

@@ -51,7 +51,7 @@ The `shared/` directory contains code used by both frontend and backend:
 - `schema.ts`: Database table definitions and Zod insert schemas
 - `routes.ts`: API endpoint definitions with request/response schemas
 - `models/chat.ts`: Additional conversation/message models for the chat integration
-- `curriculum.json`: Comprehensive 6-lesson MEDDIC curriculum for both tracks
+- `curriculum.json`: Comprehensive curriculum with 6 courses for K-12 (MEDDIC) and 7 courses for Enterprise (MEDDPIC with Paper Process), each course containing 6 lessons
 
 ### MEDDIC Curriculum Structure
 Located in `shared/curriculum.json`, the curriculum contains two complete learning paths:

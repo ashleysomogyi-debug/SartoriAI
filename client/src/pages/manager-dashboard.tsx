@@ -15,6 +15,7 @@ type MeddicStatus = {
   economic_buyer: boolean;
   decision_criteria: boolean;
   decision_process: boolean;
+  paper_process?: boolean;
   identify_pain: boolean;
   champion: boolean;
 };
@@ -27,6 +28,18 @@ const MEDDIC_CATEGORIES = [
   { key: "identify_pain", label: "Identify Pain" },
   { key: "champion", label: "Champion" },
 ] as const;
+
+const MEDDPIC_CATEGORIES = [
+  { key: "metrics", label: "Metrics" },
+  { key: "economic_buyer", label: "Economic Buyer" },
+  { key: "decision_criteria", label: "Decision Criteria" },
+  { key: "decision_process", label: "Decision Process" },
+  { key: "paper_process", label: "Paper Process" },
+  { key: "identify_pain", label: "Identify Pain" },
+  { key: "champion", label: "Champion" },
+] as const;
+
+const getCategories = (track: string) => track === "enterprise" ? MEDDPIC_CATEGORIES : MEDDIC_CATEGORIES;
 
 interface AIInsight {
   category: string;
@@ -47,18 +60,26 @@ export default function ManagerDashboard() {
     queryKey: ["/api/roleplays"],
   });
 
+  const dominantTrack = useMemo(() => {
+    const k12Count = users.filter(u => u.preferredTrack === "k12").length;
+    const enterpriseCount = users.filter(u => u.preferredTrack === "enterprise").length;
+    return k12Count >= enterpriseCount ? "k12" : "enterprise";
+  }, [users]);
+
+  const activeCategories = useMemo(() => getCategories(dominantTrack), [dominantTrack]);
+
   const teamMeddicAverages = useMemo(() => {
     if (!users.length || !roleplays.length) return null;
     
     const categoryTotals: Record<string, { passed: number; total: number }> = {};
-    MEDDIC_CATEGORIES.forEach(cat => {
+    activeCategories.forEach(cat => {
       categoryTotals[cat.key] = { passed: 0, total: 0 };
     });
 
     roleplays.forEach(rp => {
       const status = rp.meddicStatus as MeddicStatus | null;
       if (status && typeof status === 'object' && 'metrics' in status) {
-        MEDDIC_CATEGORIES.forEach(cat => {
+        activeCategories.forEach(cat => {
           categoryTotals[cat.key].total++;
           if (status[cat.key as keyof MeddicStatus]) {
             categoryTotals[cat.key].passed++;
@@ -67,7 +88,7 @@ export default function ManagerDashboard() {
       }
     });
 
-    const averages: { key: string; label: string; percentage: number }[] = MEDDIC_CATEGORIES.map(cat => ({
+    const averages: { key: string; label: string; percentage: number }[] = activeCategories.map(cat => ({
       key: cat.key,
       label: cat.label,
       percentage: categoryTotals[cat.key].total > 0 
@@ -76,7 +97,7 @@ export default function ManagerDashboard() {
     }));
 
     return averages;
-  }, [users, roleplays]);
+  }, [users, roleplays, activeCategories]);
 
   const lowestCategory = useMemo(() => {
     if (!teamMeddicAverages || teamMeddicAverages.length === 0) return null;
@@ -84,12 +105,6 @@ export default function ManagerDashboard() {
       cat.percentage < min.percentage ? cat : min
     );
   }, [teamMeddicAverages]);
-
-  const dominantTrack = useMemo(() => {
-    const k12Count = users.filter(u => u.preferredTrack === "k12").length;
-    const enterpriseCount = users.filter(u => u.preferredTrack === "enterprise").length;
-    return k12Count >= enterpriseCount ? "k12" : "enterprise";
-  }, [users]);
 
   const fetchAIInsight = async () => {
     if (!lowestCategory) return;
@@ -124,6 +139,7 @@ export default function ManagerDashboard() {
       decision_process: track === "k12" 
         ? "Your team is struggling with EdTech procurement timelines. Remind them to ask about the March Board Approval window for the upcoming school year."
         : "Your team needs to map enterprise buying processes. Coach them to ask: 'Walk me through how you've purchased similar solutions before.'",
+      paper_process: "Your team is struggling with contract and procurement processes. Coach them to ask: 'What does your legal review timeline typically look like, and who needs to sign off on the MSA?'",
       identify_pain: "Your team isn't digging deep enough into pain points. Train them to use the 3-Why technique to get to the real pain.",
       champion: "Your team isn't cultivating champions. Remind them to ask: 'If you loved this solution, who else would you need to convince?'"
     };
@@ -158,14 +174,14 @@ export default function ManagerDashboard() {
     const scores = userRoleplays.filter((r) => r.score !== null).map((r) => r.score || 0);
     
     const meddicScores: Record<string, { total: number; passed: number }> = {};
-    MEDDIC_CATEGORIES.forEach(cat => {
+    activeCategories.forEach(cat => {
       meddicScores[cat.key] = { total: 0, passed: 0 };
     });
 
     userRoleplays.forEach((rp) => {
       const status = rp.meddicStatus as MeddicStatus | null;
       if (status && typeof status === 'object' && 'metrics' in status) {
-        MEDDIC_CATEGORIES.forEach(cat => {
+        activeCategories.forEach(cat => {
           meddicScores[cat.key].total++;
           if (status[cat.key as keyof MeddicStatus]) {
             meddicScores[cat.key].passed++;
@@ -175,7 +191,7 @@ export default function ManagerDashboard() {
     });
 
     const meddicPercentages: Record<string, number> = {};
-    MEDDIC_CATEGORIES.forEach(cat => {
+    activeCategories.forEach(cat => {
       const { total, passed } = meddicScores[cat.key];
       meddicPercentages[cat.key] = total > 0 ? Math.round((passed / total) * 100) : 0;
     });
@@ -189,7 +205,7 @@ export default function ManagerDashboard() {
   });
 
   const teamMeddicWeaknesses: { category: string; percentage: number; scenario: string }[] = [];
-  MEDDIC_CATEGORIES.forEach(cat => {
+  activeCategories.forEach(cat => {
     const allUserPercentages = userStats.map(u => u.meddicPercentages[cat.key]);
     const avgPercentage = allUserPercentages.length > 0 
       ? Math.round(allUserPercentages.reduce((a, b) => a + b, 0) / allUserPercentages.length)
@@ -282,7 +298,7 @@ export default function ManagerDashboard() {
     report += "-".repeat(30) + "\n";
     userStats.forEach(user => {
       report += `\n${user.name} (${user.baselineLevel} - ${user.preferredTrack === "k12" ? "K-12" : "Enterprise"}):\n`;
-      MEDDIC_CATEGORIES.forEach(cat => {
+      activeCategories.forEach(cat => {
         const pct = user.meddicPercentages[cat.key];
         const status = pct >= 70 ? "STRONG" : pct >= 40 ? "NEEDS WORK" : "CRITICAL";
         report += `  ${cat.label}: ${pct}% [${status}]\n`;
@@ -315,7 +331,7 @@ export default function ManagerDashboard() {
     if (needsImprovement.length > 0) {
       report += "\nINDIVIDUAL COACHING NEEDED:\n";
       needsImprovement.forEach(user => {
-        const weakestCategory = MEDDIC_CATEGORIES.reduce((min, cat) => 
+        const weakestCategory = activeCategories.reduce((min, cat) => 
           user.meddicPercentages[cat.key] < user.meddicPercentages[min.key] ? cat : min
         );
         report += `- ${user.name}: Focus 1-on-1 on ${weakestCategory.label} (currently ${user.meddicPercentages[weakestCategory.key]}%)\n`;
@@ -485,7 +501,7 @@ export default function ManagerDashboard() {
           <CardHeader>
             <CardTitle>Team Skill Heatmap</CardTitle>
             <CardDescription>
-              MEDDIC performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+              {dominantTrack === "enterprise" ? "MEDDPIC" : "MEDDIC"} performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -499,7 +515,7 @@ export default function ManagerDashboard() {
                   <thead>
                     <tr className="border-b">
                       <th className="text-left p-3 font-medium">Rep</th>
-                      {MEDDIC_CATEGORIES.map(cat => (
+                      {activeCategories.map(cat => (
                         <th key={cat.key} className="text-center p-3 font-medium text-sm">
                           {cat.label}
                         </th>
@@ -518,8 +534,8 @@ export default function ManagerDashboard() {
                             </p>
                           </div>
                         </td>
-                        {MEDDIC_CATEGORIES.map(cat => {
-                          const pct = user.meddicPercentages[cat.key];
+                        {activeCategories.map(cat => {
+                          const pct = user.meddicPercentages[cat.key] || 0;
                           return (
                             <td key={cat.key} className="p-2 text-center">
                               <div 

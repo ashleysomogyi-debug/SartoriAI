@@ -46,6 +46,7 @@ const MEDDIC_LABELS: Record<string, string> = {
   economic_buyer: "Economic Buyer",
   decision_criteria: "Decision Criteria",
   decision_process: "Decision Process",
+  paper_process: "Paper Process",
   identify_pain: "Identify Pain",
   champion: "Champion",
 };
