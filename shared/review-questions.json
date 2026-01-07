@@ -2422,5 +2422,191 @@
       ],
       "explanation": "Post-sale champion nurturing creates an expanding network of advocates. These relationships compound value over your entire career."
     }
+  ],
+  "enterprise-pp-1": [
+    {
+      "type": "multiple_choice",
+      "question": "When should you ideally start engaging procurement and legal in an enterprise deal?",
+      "options": [
+        "After the contract is verbally approved",
+        "Before final business approval, running in parallel with evaluation",
+        "Only when procurement reaches out to you",
+        "After the pilot is complete"
+      ],
+      "correctIndex": 1,
+      "explanation": "Front-loading procurement engagement prevents the paper process from adding weeks or months after you've won the deal technically. Start early and run in parallel with business evaluation."
+    },
+    {
+      "type": "fill_blank",
+      "question": "The Paper Process represents everything that happens between a verbal 'yes' and a _____ contract.",
+      "blank": "type of contract",
+      "acceptableAnswers": ["signed", "executed", "completed", "final"],
+      "explanation": "The Paper Process covers all steps from business approval to contract execution: vendor registration, security reviews, legal negotiations, pricing discussions, and signature collection."
+    },
+    {
+      "type": "matching",
+      "question": "Match each Paper Process stage to its primary focus:",
+      "pairs": [
+        { "left": "Vendor qualification", "right": "Assessing company viability and risk" },
+        { "left": "Security review", "right": "Evaluating data protection practices" },
+        { "left": "Legal review", "right": "Negotiating contract terms and conditions" }
+      ],
+      "explanation": "Each stage of the Paper Process has different stakeholders and concerns. Understanding what each team focuses on helps you prepare appropriate materials and responses."
+    }
+  ],
+  "enterprise-pp-2": [
+    {
+      "type": "multiple_choice",
+      "question": "Which security certification is most commonly requested during enterprise vendor evaluations?",
+      "options": [
+        "PCI DSS",
+        "SOC 2 Type II",
+        "HIPAA",
+        "FedRAMP"
+      ],
+      "correctIndex": 1,
+      "explanation": "SOC 2 Type II is the most commonly requested security certification for B2B SaaS vendors. It demonstrates that your organization has controls in place for security, availability, and confidentiality."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Security teams often have more authority to _____ deals than to approve them.",
+      "blank": "action",
+      "acceptableAnswers": ["block", "kill", "stop", "reject", "veto"],
+      "explanation": "A 'no' from security can override business approval. This is why engaging security stakeholders early and addressing their concerns proactively is essential for predictable deal closure."
+    },
+    {
+      "type": "matching",
+      "question": "Match each security concern to its typical question:",
+      "pairs": [
+        { "left": "Data residency", "right": "Where is customer data stored?" },
+        { "left": "Access controls", "right": "Who can access customer data?" },
+        { "left": "Incident response", "right": "What happens if there's a breach?" }
+      ],
+      "explanation": "Understanding the security team's framework and typical questions helps you prepare responses in advance, accelerating the review process."
+    }
+  ],
+  "enterprise-pp-3": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the most effective approach when an enterprise wants to use their own contract template?",
+      "options": [
+        "Refuse and insist on using your standard MSA",
+        "Accept their template since their legal team has already approved it",
+        "Ask them to wait while you create a custom contract",
+        "Suggest splitting the difference with a hybrid document"
+      ],
+      "correctIndex": 1,
+      "explanation": "Using their paper removes one review cycle since their legal team has already approved their own terms. This often accelerates the contracting process significantly."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Data Processing Agreements (DPAs) are now standard for any product handling _____ data.",
+      "blank": "type of data",
+      "acceptableAnswers": ["personal", "customer", "user", "private", "sensitive"],
+      "explanation": "DPAs aligned with GDPR, CCPA, and other privacy frameworks are required for any solution that processes personal data. Having your DPA ready accelerates legal review."
+    },
+    {
+      "type": "matching",
+      "question": "Match each contract focus area to its primary concern:",
+      "pairs": [
+        { "left": "Limitation of liability", "right": "How much financial exposure exists" },
+        { "left": "Indemnification", "right": "Who pays if something goes wrong" },
+        { "left": "Termination rights", "right": "How to exit the relationship" }
+      ],
+      "explanation": "Legal teams focus on risk allocation. Understanding these key areas helps you prepare for common negotiation points and respond substantively to redlines."
+    }
+  ],
+  "enterprise-pp-4": [
+    {
+      "type": "multiple_choice",
+      "question": "When procurement asks 'What's your best price?', what is the recommended response?",
+      "options": [
+        "Immediately offer a 15% discount to win the deal",
+        "Refuse to negotiate and hold your original price",
+        "Ask about their specific budget constraint before moving on price",
+        "Tell them to check competitor pricing first"
+      ],
+      "correctIndex": 2,
+      "explanation": "Make them reveal their constraint before you move on price. Asking about specific budget targets prevents negotiating against yourself and maintains deal value."
+    },
+    {
+      "type": "fill_blank",
+      "question": "When you must discount, you should always get something in _____ for the concession.",
+      "blank": "what",
+      "acceptableAnswers": ["return", "exchange", "trade"],
+      "explanation": "Every concession should be an exchange, not a giveaway. Longer contract terms, upfront payment, case study participation, or reference calls can all justify pricing adjustments."
+    },
+    {
+      "type": "matching",
+      "question": "Match each negotiation tactic to the appropriate response:",
+      "pairs": [
+        { "left": "Request for competitive bids", "right": "Reinforce unique value proposition" },
+        { "left": "Demand for blanket discount", "right": "Return to ROI and value delivered" },
+        { "left": "Extended payment terms request", "right": "Trade terms for other value" }
+      ],
+      "explanation": "Procurement negotiation tactics are predictable. Having prepared responses maintains deal value while keeping the relationship positive and moving forward."
+    }
+  ],
+  "enterprise-pp-5": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the primary advantage of having an MSA in place with a customer?",
+      "options": [
+        "It eliminates the need for legal review entirely",
+        "It makes subsequent purchases simpler since governing terms are established",
+        "It guarantees automatic contract renewal",
+        "It prevents the customer from negotiating pricing"
+      ],
+      "correctIndex": 1,
+      "explanation": "Once an MSA is in place, subsequent purchases often only require an Order Form, significantly simplifying and accelerating future transactions."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Order Forms typically reference the _____ for governing terms and conditions.",
+      "blank": "document",
+      "acceptableAnswers": ["MSA", "Master Service Agreement", "master agreement", "master services agreement"],
+      "explanation": "Order Forms define specific transactions while the MSA establishes the overall relationship terms. This structure allows for efficient purchasing once the MSA is negotiated."
+    },
+    {
+      "type": "matching",
+      "question": "Match each contract component to what it governs:",
+      "pairs": [
+        { "left": "Master Service Agreement", "right": "Overall relationship terms like liability and IP" },
+        { "left": "Order Form", "right": "Specific products, pricing, and term length" },
+        { "left": "Data Processing Addendum", "right": "Privacy and data handling requirements" }
+      ],
+      "explanation": "Understanding the enterprise contract hierarchy helps you navigate negotiations efficiently and know which document to address for different concerns."
+    }
+  ],
+  "enterprise-pp-6": [
+    {
+      "type": "multiple_choice",
+      "question": "What is the most effective way to prevent Paper Process delays?",
+      "options": [
+        "Wait for procurement to contact you with requirements",
+        "Front-load procurement engagement and run it in parallel with evaluation",
+        "Skip the security questionnaire to save time",
+        "Only engage legal after the pilot is complete"
+      ],
+      "correctIndex": 1,
+      "explanation": "Proactive management and parallel processing are key. By the time the business decision is made, procurement should already be halfway done."
+    },
+    {
+      "type": "fill_blank",
+      "question": "Once a deal enters contracting, you should review status _____ to prevent deals from drifting.",
+      "blank": "how often",
+      "acceptableAnswers": ["weekly", "every week", "each week"],
+      "explanation": "Weekly deal reviews during the Paper Process maintain momentum. Track what's pending, who's responsible, expected completion dates, and what's blocking progress."
+    },
+    {
+      "type": "matching",
+      "question": "Match each acceleration strategy to its benefit:",
+      "pairs": [
+        { "left": "Pre-completed security questionnaires", "right": "Fast response times build confidence" },
+        { "left": "Mapped approval chain", "right": "Prevents surprise delays from unknown stakeholders" },
+        { "left": "Escalation paths", "right": "Breaks logjams when deals stall" }
+      ],
+      "explanation": "Preparation and proactive management separate top performers from average sellers. Having materials ready and understanding escalation options accelerates deal closure."
+    }
   ]
 }

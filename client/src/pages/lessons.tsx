@@ -475,6 +475,7 @@ export default function LessonsPage() {
             'E': 'E',
             'D (Criteria)': 'D1',
             'D (Process)': 'D2',
+            'P': 'P',
             'I': 'I',
             'C': 'C'
           };
