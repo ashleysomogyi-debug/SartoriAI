@@ -247,10 +247,10 @@ export default function Dashboard() {
             <Button 
               size="lg"
               onClick={() => setSelectorOpen(true)}
-              className="px-6 rounded-xl shadow-soft transition-all duration-200 bg-[#4900E7] hover:bg-[#4900E7]/90 text-white"
+              className="px-8 py-7 text-lg rounded-2xl shadow-lg transition-all duration-300 bg-[#4900E7] hover:bg-[#4900E7]/90 hover:shadow-xl hover:scale-[1.02] text-white font-semibold"
               data-testid="button-pick-persona"
             >
-              <Sparkles className="w-5 h-5 mr-2" />
+              <Sparkles className="w-6 h-6 mr-3" />
               Start Training
             </Button>
           </div>
