@@ -184,7 +184,7 @@ export default function LandingPage() {
                 <p className="heading-wide text-primary mb-6">AI-POWERED SALES TRAINING</p>
                 <h1 className="text-4xl md:text-6xl heading-display mb-6">
                   Is Your EdTech Sales Team{" "}
-                  <span className="text-gradient">MEDDIC-Ready?</span>
+                  <span className="text-gradient">Qualification-Ready?</span>
                 </h1>
                 <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
                   Take the 2-minute Sales IQ test to identify gaps in your K-12 or Enterprise B2B strategy.
@@ -220,7 +220,7 @@ export default function LandingPage() {
                     <div className="heading-wide text-primary mb-3">DASHBOARD</div>
                     <h3 className="text-xl heading-display mb-3">Full Performance Analytics</h3>
                     <p className="text-muted-foreground text-sm mb-4">
-                      Track progress, review lessons, and analyze your MEDDIC performance in real-time.
+                      Track progress, review lessons, and analyze your MEDDIC/MEDDPIC performance in real-time.
                     </p>
                     <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-muted/50">
                       <img 
@@ -261,7 +261,7 @@ export default function LandingPage() {
               {/* Feature Cards - Equal size grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
                 {[
-                  { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement" },
+                  { icon: Target, title: "Your Qualification Gaps", description: "Identify which MEDDIC or MEDDPIC areas need the most improvement" },
                   { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style" },
                   { icon: TrendingUp, title: "Personalized Plan", description: "Get actionable recommendations to close more deals" },
                 ].map((feature, i) => (
@@ -368,7 +368,7 @@ export default function LandingPage() {
                   Ready to Level Up Your Sales Game?
                 </h2>
                 <p className="text-lg text-white/80 mb-8">
-                  Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC mastery.
+                  Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC and MEDDPIC mastery.
                 </p>
                 <div className="flex justify-center">
                   <Button
@@ -487,7 +487,7 @@ export default function LandingPage() {
             </div>
             <CardTitle className="text-2xl">Almost There!</CardTitle>
             <CardDescription className="text-base">
-              Enter your details to unlock your personalized MEDDIC coaching report.
+              Enter your details to unlock your personalized sales coaching report.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmitLead}>
@@ -561,7 +561,7 @@ export default function LandingPage() {
             className="text-center"
           >
             <h1 className="text-3xl md:text-4xl font-semibold mb-2">Your Sales IQ Results</h1>
-            <p className="text-muted-foreground">Here's what we discovered about your MEDDIC readiness</p>
+            <p className="text-muted-foreground">Here's what we discovered about your {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} readiness</p>
           </motion.div>
 
           <motion.div
@@ -572,7 +572,7 @@ export default function LandingPage() {
             <Card className="shadow-soft-lg">
               <CardHeader className="text-center pb-0">
                 <CardTitle className="text-6xl font-bold text-primary">{overallScore}%</CardTitle>
-                <CardDescription className="text-lg">Overall MEDDIC Readiness</CardDescription>
+                <CardDescription className="text-lg">Overall {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Readiness</CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="h-72">
@@ -651,7 +651,7 @@ export default function LandingPage() {
             transition={{ delay: 0.3 }}
             className="text-center space-y-4"
           >
-            <h2 className="text-2xl font-semibold">Ready to Master MEDDIC?</h2>
+            <h2 className="text-2xl font-semibold">Ready to Master {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"}?</h2>
             <p className="text-muted-foreground max-w-lg mx-auto">
               Practice with AI-powered role-play scenarios tailored to your recommended track.
             </p>
