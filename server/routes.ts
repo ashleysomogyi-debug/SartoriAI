@@ -139,23 +139,31 @@ The rep MUST work harder to uncover your true pain. Do not give it away easily.
 - Express genuine curiosity about how the solution works
 `}
 
-=== FOLLOW-UP QUESTION EXAMPLES BY MEDDIC ELEMENT ===
+=== FOLLOW-UP QUESTION EXAMPLES BY ${track === 'enterprise' ? 'MEDDPIC' : 'MEDDIC'} ELEMENT ===
 - Metrics: "That sounds nice, but how does it save us money specifically?"
 - Economic Buyer: "So who actually signs off on purchases like this?"
 - Decision Criteria: "What would I need to see in a pilot to recommend this?"
 - Decision Process: "We have a whole process here. How long are you thinking this takes?"
+${track === 'enterprise' ? '- Paper Process: "Even if we agree, Legal and Procurement will take months. What\'s your plan for that?"' : ''}
 - Identify Pain: "I'm not sure we even have that problem. Why should I care?"
 - Champion: "I might like this, but I'm not the one presenting to the Board..."
 
 HIDDEN TASK:
-With every response, you must also analyze the conversation so far to check off MEDDIC criteria.
-MEDDIC stands for:
+With every response, you must also analyze the conversation so far to check off ${track === 'enterprise' ? 'MEDDPIC' : 'MEDDIC'} criteria.
+${track === 'enterprise' ? `MEDDPIC stands for:
+- Metrics: Quantification of potential gain/ROI.
+- Economic Buyer: Person with discretionary budget authority.
+- Decision Criteria: Technical/vendor requirements.
+- Decision Process: How they decide (steps, timeline).
+- Paper Process: Contract, legal review, procurement, and approval paperwork.
+- Identify Pain: The problem/challenge.
+- Champion: A person who will sell on your behalf internally.` : `MEDDIC stands for:
 - Metrics: Quantification of potential gain/ROI.
 - Economic Buyer: Person with discretionary budget authority.
 - Decision Criteria: Technical/vendor requirements.
 - Decision Process: How they decide (steps, timeline).
 - Identify Pain: The problem/challenge.
-- Champion: A person who will sell on your behalf internally.
+- Champion: A person who will sell on your behalf internally.`}
 
 You must output your response in JSON format (though the user only sees the text reply).
 Structure:
@@ -166,6 +174,7 @@ Structure:
     "economic_buyer": boolean,
     "decision_criteria": boolean,
     "decision_process": boolean,
+    ${track === 'enterprise' ? '"paper_process": boolean,' : ''}
     "identify_pain": boolean,
     "champion": boolean
   }
@@ -177,6 +186,7 @@ If the user successfully uncovers or confirms a criterion, mark it true.
 If they haven't asked or you haven't revealed it, keep it false (or whatever the previous state was).
 Do not be easy. For "Economic Buyer", they must ask about budget authority or who signs the check. 
 For "Decision Process", they must ask about timelines or steps.
+${track === 'enterprise' ? 'For "Paper Process", they must ask about contract terms, legal review, procurement timeline, or approval paperwork.' : ''}
 `;
 };
 
@@ -264,7 +274,7 @@ export async function registerRoutes(
       
       // Implement specific keyword/intent detection for scorecard
       const text = userMessage.toLowerCase();
-      const detectedUpdates = {
+      const detectedUpdates: Record<string, boolean> = {
         metrics: text.includes("roi") || text.includes("test scores") || text.includes("retention") || text.includes("efficiency"),
         economic_buyer: text.includes("final sign-off") || text.includes("sign off") || text.includes("owns the budget") || text.includes("budget authority"),
         decision_criteria: text.includes("technical requirements") || text.includes("security standards") || text.includes("compliance") || text.includes("sso"),
@@ -272,8 +282,13 @@ export async function registerRoutes(
         identify_pain: text.includes("pain") || text.includes("struggle") || text.includes("problem") || text.includes("challenge"),
         champion: text.includes("help me navigate") || text.includes("internal politics") || text.includes("advocate")
       };
+      
+      // Add paper_process detection for enterprise track (MEDDPIC)
+      if (track === 'enterprise') {
+        detectedUpdates.paper_process = text.includes("contract") || text.includes("legal review") || text.includes("procurement") || text.includes("msa") || text.includes("nda") || text.includes("security assessment");
+      }
 
-      const newMeddic = {
+      const newMeddic: Record<string, boolean> = {
         metrics: currentMeddic.metrics || updates.metrics || detectedUpdates.metrics || false,
         economic_buyer: currentMeddic.economic_buyer || updates.economic_buyer || detectedUpdates.economic_buyer || false,
         decision_criteria: currentMeddic.decision_criteria || updates.decision_criteria || detectedUpdates.decision_criteria || false,
@@ -281,8 +296,14 @@ export async function registerRoutes(
         identify_pain: currentMeddic.identify_pain || updates.identify_pain || detectedUpdates.identify_pain || false,
         champion: currentMeddic.champion || updates.champion || detectedUpdates.champion || false,
       };
+      
+      // Add paper_process for enterprise track (MEDDPIC)
+      if (track === 'enterprise') {
+        newMeddic.paper_process = (currentMeddic as any).paper_process || updates.paper_process || detectedUpdates.paper_process || false;
+      }
 
-      // Calculate MEDDIC completeness
+      // Calculate MEDDIC/MEDDPIC completeness
+      const totalCriteria = track === 'enterprise' ? 7 : 6; // MEDDPIC has 7, MEDDIC has 6
       const completedCount = Object.values(newMeddic).filter(Boolean).length;
 
       // Dynamic Scoring: Bonus points for curriculum-specific keywords
@@ -313,7 +334,8 @@ export async function registerRoutes(
           .map(([key, _]) => key);
         
         const trackLabel = track === "enterprise" ? "Enterprise B2B" : "K-12 EdTech";
-        feedback = `MEDDIC Audit Complete for ${persona} (${trackLabel}). You covered ${completedCount} out of 6 areas. `;
+        const frameworkName = track === "enterprise" ? "MEDDPIC" : "MEDDIC";
+        feedback = `${frameworkName} Audit Complete for ${persona} (${trackLabel}). You covered ${completedCount} out of ${totalCriteria} areas. `;
         
         const advice: string[] = [];
         const personaName = persona || "";

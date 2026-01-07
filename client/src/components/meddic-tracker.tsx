@@ -6,11 +6,13 @@ type MeddicKey =
   | "economic_buyer"
   | "decision_criteria"
   | "decision_process"
+  | "paper_process"
   | "identify_pain"
   | "champion";
 
 interface MeddicTrackerProps {
-  status: Record<MeddicKey, boolean>;
+  status: Record<string, boolean>;
+  track?: "k12" | "enterprise";
 }
 
 const MEDDIC_LABELS: Record<MeddicKey, { label: string; desc: string }> = {
@@ -30,6 +32,10 @@ const MEDDIC_LABELS: Record<MeddicKey, { label: string; desc: string }> = {
     label: "Decision Process", 
     desc: "Steps to get the deal signed" 
   },
+  paper_process: {
+    label: "Paper Process",
+    desc: "Contract, legal, and procurement steps"
+  },
   identify_pain: { 
     label: "Identify Pain", 
     desc: "Problem causing financial loss" 
@@ -40,16 +46,22 @@ const MEDDIC_LABELS: Record<MeddicKey, { label: string; desc: string }> = {
   }
 };
 
-export function MeddicTracker({ status }: MeddicTrackerProps) {
-  const completedCount = Object.values(status).filter(Boolean).length;
-  const totalCount = Object.keys(status).length;
+// K-12 uses MEDDIC (6 elements), Enterprise uses MEDDPIC (7 elements with Paper Process)
+const MEDDIC_KEYS: MeddicKey[] = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "identify_pain", "champion"];
+const MEDDPIC_KEYS: MeddicKey[] = ["metrics", "economic_buyer", "decision_criteria", "decision_process", "paper_process", "identify_pain", "champion"];
+
+export function MeddicTracker({ status, track = "k12" }: MeddicTrackerProps) {
+  const keys = track === "enterprise" ? MEDDPIC_KEYS : MEDDIC_KEYS;
+  const frameworkName = track === "enterprise" ? "MEDDPIC" : "MEDDIC";
+  const completedCount = keys.filter(key => status[key]).length;
+  const totalCount = keys.length;
   const progress = (completedCount / totalCount) * 100;
 
   return (
     <div className="bg-card rounded-2xl shadow-sm border border-border/50 h-full flex flex-col overflow-hidden">
       <div className="p-6 border-b border-border/50 bg-muted/20">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-display font-bold text-lg">MEDDIC Score</h3>
+          <h3 className="font-display font-bold text-lg">{frameworkName} Score</h3>
           <span className="text-sm font-mono font-medium bg-primary/10 text-primary px-2 py-1 rounded-md">
             {completedCount}/{totalCount}
           </span>
@@ -65,8 +77,8 @@ export function MeddicTracker({ status }: MeddicTrackerProps) {
       </div>
       
       <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-        {(Object.keys(MEDDIC_LABELS) as MeddicKey[]).map((key) => {
-          const isDone = status[key];
+        {keys.map((key) => {
+          const isDone = status[key] || false;
           const info = MEDDIC_LABELS[key];
           
           return (

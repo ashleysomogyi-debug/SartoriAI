@@ -2,9 +2,15 @@
 
 ## Overview
 
-SartoriAI is an AI-powered sales training application that helps users practice the MEDDIC sales qualification framework through realistic roleplay scenarios. Users engage in conversations with AI personas representing different education sector decision-makers (K-12 Superintendents, University Provosts, Charter School Principals), while the system tracks their progress in uncovering key qualification criteria.
+SartoriAI is an AI-powered sales training application that helps users practice sales qualification frameworks through realistic roleplay scenarios. Users engage in conversations with AI personas representing different decision-makers (K-12 Superintendents, University Provosts, Charter School Principals for K-12 track; VP of L&D, CHRO, Digital Transformation leaders for Enterprise track), while the system tracks their progress in uncovering key qualification criteria.
 
-The application provides real-time feedback on MEDDIC criteria completion (Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion) and helps sales professionals improve their discovery and qualification skills.
+### Framework Support by Track
+- **K-12 Track**: Uses MEDDIC (6 criteria) - Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion
+- **Enterprise Track**: Uses MEDDPIC (7 criteria) - Metrics, Economic Buyer, Decision Criteria, Decision Process, **Paper Process**, Identify Pain, Champion
+
+The **Paper Process** criterion (unique to Enterprise MEDDPIC) covers contract negotiations, legal review timelines, MSA requirements, procurement processes, and security assessments. This reflects the more complex buying cycle typical of B2B enterprise sales.
+
+The application provides real-time feedback on framework criteria completion and helps sales professionals improve their discovery and qualification skills.
 
 ## User Preferences
 
@@ -79,13 +85,22 @@ Each persona includes `stressors_2026` data that simulates timely market pressur
 
 These stressors are woven into AI persona conversations and displayed in the PersonaDossier card before roleplay sessions.
 
-Each track has 6 lessons (one per MEDDIC letter):
+**K-12 Track** has 6 lessons (one per MEDDIC letter):
 1. **M - Metrics**: Quantifying impact with relevant KPIs
 2. **E - Economic Buyer**: Identifying budget authority
 3. **D - Decision Criteria**: Understanding requirements
 4. **D - Decision Process**: Navigating buying cycles
 5. **I - Identify Pain**: Uncovering challenges at all levels
 6. **C - Champion**: Building internal advocates
+
+**Enterprise Track** has 7 lessons (one per MEDDPIC letter):
+1. **M - Metrics**: Quantifying impact with business KPIs
+2. **E - Economic Buyer**: Identifying budget authority
+3. **D - Decision Criteria**: Understanding requirements
+4. **D - Decision Process**: Navigating buying cycles
+5. **P - Paper Process**: Contract terms, legal review, procurement timeline
+6. **I - Identify Pain**: Uncovering challenges at all levels
+7. **C - Champion**: Building internal advocates
 
 Each lesson contains:
 - ~300-word Theory section with market-specific examples

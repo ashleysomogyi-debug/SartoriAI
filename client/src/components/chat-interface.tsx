@@ -45,11 +45,22 @@ interface ChatInterfaceProps {
 
 const MINIMUM_MESSAGES_FOR_SCORING = 8;
 
+// K-12 uses MEDDIC (6 elements), Enterprise uses MEDDPIC (7 elements)
 const MEDDIC_LETTERS = [
   { letter: 'M', key: 'metrics', label: 'Metrics' },
   { letter: 'E', key: 'economic_buyer', label: 'Economic Buyer' },
   { letter: 'D', key: 'decision_criteria', label: 'Decision Criteria' },
   { letter: 'D', key: 'decision_process', label: 'Decision Process' },
+  { letter: 'I', key: 'identify_pain', label: 'Identify Pain' },
+  { letter: 'C', key: 'champion', label: 'Champion' },
+];
+
+const MEDDPIC_LETTERS = [
+  { letter: 'M', key: 'metrics', label: 'Metrics' },
+  { letter: 'E', key: 'economic_buyer', label: 'Economic Buyer' },
+  { letter: 'D', key: 'decision_criteria', label: 'Decision Criteria' },
+  { letter: 'D', key: 'decision_process', label: 'Decision Process' },
+  { letter: 'P', key: 'paper_process', label: 'Paper Process' },
   { letter: 'I', key: 'identify_pain', label: 'Identify Pain' },
   { letter: 'C', key: 'champion', label: 'Champion' },
 ];
@@ -68,10 +79,12 @@ function DifficultyRating({ multiplier }: { multiplier: number }) {
   );
 }
 
-function EnsoHUD({ status }: { status: Record<string, boolean> }) {
-  const segments = MEDDIC_LETTERS.map((item, idx) => {
-    const startAngle = (idx * 60) - 90;
-    const endAngle = ((idx + 1) * 60) - 90;
+function EnsoHUD({ status, track = "k12" }: { status: Record<string, boolean>; track?: string }) {
+  const letters = track === "enterprise" ? MEDDPIC_LETTERS : MEDDIC_LETTERS;
+  const segmentAngle = 360 / letters.length;
+  const segments = letters.map((item, idx) => {
+    const startAngle = (idx * segmentAngle) - 90;
+    const endAngle = ((idx + 1) * segmentAngle) - 90;
     const isActive = status[item.key];
     
     const startRad = (startAngle * Math.PI) / 180;
@@ -90,7 +103,8 @@ function EnsoHUD({ status }: { status: Record<string, boolean> }) {
     return { ...item, pathD, isActive, idx };
   });
 
-  const completedCount = Object.values(status).filter(Boolean).length;
+  // Count only the relevant criteria for this track
+  const completedCount = letters.filter(item => status[item.key]).length;
 
   return (
     <div className="relative w-20 h-20 md:w-24 md:h-24">
@@ -124,11 +138,11 @@ function EnsoHUD({ status }: { status: Record<string, boolean> }) {
         ))}
         <circle cx="50" cy="50" r="18" fill="hsl(var(--background))" stroke="hsl(var(--border))" strokeWidth="1" />
         <text x="50" y="54" textAnchor="middle" fontSize="12" fontWeight="bold" fill="hsl(var(--foreground))">
-          {completedCount}/6
+          {completedCount}/{letters.length}
         </text>
       </svg>
       <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-0.5">
-        {MEDDIC_LETTERS.map((item, idx) => (
+        {letters.map((item, idx) => (
           <Tooltip key={`enso-label-${item.key}-${idx}`}>
             <TooltipTrigger asChild>
               <motion.span
@@ -191,14 +205,16 @@ function SentimentGauges({ sentiment, closeProbability }: { sentiment: number; c
   );
 }
 
-function MeddicStatusBar({ status, showInfoBubble, onDismissInfoBubble }: { 
+function MeddicStatusBar({ status, showInfoBubble, onDismissInfoBubble, track = "k12" }: { 
   status: Record<string, boolean>; 
   showInfoBubble?: boolean;
   onDismissInfoBubble?: () => void;
+  track?: string;
 }) {
+  const letters = track === "enterprise" ? MEDDPIC_LETTERS : MEDDIC_LETTERS;
   return (
     <div className="relative flex items-center justify-center gap-1 md:gap-3 px-4 py-3 bg-card/50 border-b border-border/30">
-      {MEDDIC_LETTERS.map((item, idx) => (
+      {letters.map((item, idx) => (
         <Tooltip key={`${item.key}-${idx}`}>
           <TooltipTrigger asChild>
             <motion.div
@@ -680,7 +696,20 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     setShowDossier(false);
   };
 
-  const currentMeddic = roleplay?.meddicStatus || meddicStatus || {
+  // Derive track from roleplay first, then persona, then default to k12
+  const roleplayTrack = roleplay?.track || persona?.track || "k12";
+  const isEnterprise = roleplayTrack === "enterprise";
+  
+  // Default MEDDIC/MEDDPIC status based on track
+  const defaultMeddic = isEnterprise ? {
+    metrics: false,
+    economic_buyer: false,
+    decision_criteria: false,
+    decision_process: false,
+    paper_process: false,
+    identify_pain: false,
+    champion: false,
+  } : {
     metrics: false,
     economic_buyer: false,
     decision_criteria: false,
@@ -688,24 +717,31 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     identify_pain: false,
     champion: false,
   };
+  
+  const currentMeddic = roleplay?.meddicStatus || meddicStatus || defaultMeddic;
+  
+  // Use track-specific letters for chart data
+  const trackLetters = isEnterprise ? MEDDPIC_LETTERS : MEDDIC_LETTERS;
+  const chartData = trackLetters.map(item => ({
+    subject: item.label,
+    A: currentMeddic[item.key] ? 100 : 0,
+    fullMark: 100,
+  }));
 
-  const chartData = [
-    { subject: 'Metrics', A: currentMeddic.metrics ? 100 : 0, fullMark: 100 },
-    { subject: 'Economic Buyer', A: currentMeddic.economic_buyer ? 100 : 0, fullMark: 100 },
-    { subject: 'Decision Criteria', A: currentMeddic.decision_criteria ? 100 : 0, fullMark: 100 },
-    { subject: 'Decision Process', A: currentMeddic.decision_process ? 100 : 0, fullMark: 100 },
-    { subject: 'Identify Pain', A: currentMeddic.identify_pain ? 100 : 0, fullMark: 100 },
-    { subject: 'Champion', A: currentMeddic.champion ? 100 : 0, fullMark: 100 },
-  ];
+  const chartKey = trackLetters.map(item => currentMeddic[item.key] ? '1' : '0').join('');
 
-  const chartKey = Object.values(currentMeddic).map(v => v ? '1' : '0').join('');
-
-  const coachingTips = [
+  // Track-specific coaching tips
+  const baseCoachingTips = [
     "Try asking about their budget timeline to uncover the Economic Buyer.",
     "Quantify the impact - ask about specific metrics they track.",
     "Explore who else needs to approve this decision.",
     "Dig deeper into what's causing them the most pain right now.",
   ];
+  
+  // Add enterprise-specific tip for Paper Process
+  const coachingTips = isEnterprise 
+    ? [...baseCoachingTips, "Ask about their contract review process and procurement timeline."]
+    : baseCoachingTips;
 
   const currentTip = coachingTips[messages.length % coachingTips.length];
 
@@ -729,7 +765,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       <div className="flex flex-col flex-1 min-w-0">
         <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
           <div className="flex items-center gap-3 md:gap-4">
-            <EnsoHUD status={currentMeddic} />
+            <EnsoHUD status={currentMeddic} track={roleplay?.track} />
             <div className="ml-2 md:ml-4">
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />

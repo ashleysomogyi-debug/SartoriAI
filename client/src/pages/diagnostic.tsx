@@ -340,6 +340,39 @@ const questionsB2B: DiagnosticQuestion[] = [
     ],
     category: "champion",
   },
+  {
+    id: 17,
+    question: "[PAPER PROCESS] Legal has flagged concerns about data residency in your MSA. Your best response is:",
+    options: [
+      { value: "a", label: "Tell them to talk to your legal team directly", score: 1 },
+      { value: "b", label: "Proactively provide a data processing addendum and compliance documentation addressing their specific concerns", score: 3 },
+      { value: "c", label: "Say 'our standard terms cover that' and move on", score: 0 },
+      { value: "d", label: "Offer a discount to overlook the issue", score: 0 },
+    ],
+    category: "paper_process",
+  },
+  {
+    id: 18,
+    question: "[PAPER PROCESS] Procurement wants to add a 90-day termination clause. To protect the deal without losing it, you should:",
+    options: [
+      { value: "a", label: "Reject the clause outright and risk losing the deal", score: 0 },
+      { value: "b", label: "Negotiate for mutual termination rights with reasonable notice period and quantify the impact on pricing", score: 3 },
+      { value: "c", label: "Accept all procurement terms without question", score: 0 },
+      { value: "d", label: "Ignore it and hope it doesn't come up again", score: 0 },
+    ],
+    category: "paper_process",
+  },
+  {
+    id: 19,
+    question: "[PAPER PROCESS] The deal is stalled because Security hasn't completed their vendor assessment. Your next step is:",
+    options: [
+      { value: "a", label: "Wait patiently for Security to finish their review", score: 0 },
+      { value: "b", label: "Ask your Champion for the assessment questionnaire and offer to pre-populate it with your compliance documentation", score: 3 },
+      { value: "c", label: "Escalate to the CEO to pressure Security", score: 0 },
+      { value: "d", label: "Suggest skipping the security review", score: 0 },
+    ],
+    category: "paper_process",
+  },
 ];
 
 function DiagnosticResultsView({ results, onStartTraining }: { results: DiagnosticResults; onStartTraining: () => void }) {

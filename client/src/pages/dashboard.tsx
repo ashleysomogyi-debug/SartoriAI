@@ -145,9 +145,26 @@ export default function Dashboard() {
     }
   };
 
-  // Calculate aggregated MEDDIC skills from diagnostic results and completed roleplay sessions
+  // Calculate aggregated MEDDIC/MEDDPIC skills from diagnostic results and completed roleplay sessions
   const skillsData = useMemo(() => {
-    const skillLabels: Record<string, { full: string; short: string }> = {
+    // Get user's preferred track for display (MEDDIC vs MEDDPIC)
+    const latestUser = users && users.length > 0 ? users[0] : null;
+    const userTrack = latestUser?.preferredTrack || "k12";
+    
+    // Check if any enterprise roleplays exist - if so, show MEDDPIC to capture all data
+    const hasEnterpriseRoleplays = roleplays?.some(rp => rp.track === "enterprise") || false;
+    const isEnterprise = userTrack === "enterprise" || hasEnterpriseRoleplays;
+    
+    // K-12 uses MEDDIC, Enterprise uses MEDDPIC (with Paper Process)
+    const skillLabels: Record<string, { full: string; short: string }> = isEnterprise ? {
+      metrics: { full: 'Metrics', short: 'M' },
+      economic_buyer: { full: 'Economic Buyer', short: 'EB' },
+      decision_criteria: { full: 'Decision Criteria', short: 'DC' },
+      decision_process: { full: 'Decision Process', short: 'DP' },
+      paper_process: { full: 'Paper Process', short: 'PP' },
+      identify_pain: { full: 'Identify Pain', short: 'IP' },
+      champion: { full: 'Champion', short: 'C' },
+    } : {
       metrics: { full: 'Metrics', short: 'M' },
       economic_buyer: { full: 'Economic Buyer', short: 'EB' },
       decision_criteria: { full: 'Decision Criteria', short: 'DC' },
@@ -156,16 +173,15 @@ export default function Dashboard() {
       champion: { full: 'Champion', short: 'C' },
     };
     
-    // Get diagnostic scores from the most recent user (if exists)
-    const latestUser = users && users.length > 0 ? users[0] : null;
     const diagnosticScores = latestUser?.diagnosticCategoryScores as Record<string, number> | null;
     
-    // Calculate roleplay-based scores
-    const skillCounts = {
+    // Calculate roleplay-based scores - include all possible keys for accurate aggregation
+    const skillCounts: Record<string, { completed: number; total: number }> = {
       metrics: { completed: 0, total: 0 },
       economic_buyer: { completed: 0, total: 0 },
       decision_criteria: { completed: 0, total: 0 },
       decision_process: { completed: 0, total: 0 },
+      paper_process: { completed: 0, total: 0 },
       identify_pain: { completed: 0, total: 0 },
       champion: { completed: 0, total: 0 },
     };
@@ -173,12 +189,19 @@ export default function Dashboard() {
     if (roleplays && roleplays.length > 0) {
       roleplays.forEach((rp) => {
         const status = rp.meddicStatus as Record<string, boolean> | null;
+        const rpTrack = rp.track || "k12";
+        
+        // Determine which keys to count based on this roleplay's track
+        const keysToCount = rpTrack === "enterprise" 
+          ? ['metrics', 'economic_buyer', 'decision_criteria', 'decision_process', 'paper_process', 'identify_pain', 'champion']
+          : ['metrics', 'economic_buyer', 'decision_criteria', 'decision_process', 'identify_pain', 'champion'];
+        
         if (status) {
-          Object.entries(status).forEach(([key, value]) => {
-            if (skillCounts[key as keyof typeof skillCounts]) {
-              skillCounts[key as keyof typeof skillCounts].total += 1;
-              if (value) {
-                skillCounts[key as keyof typeof skillCounts].completed += 1;
+          keysToCount.forEach((key) => {
+            if (skillCounts[key]) {
+              skillCounts[key].total += 1;
+              if (status[key]) {
+                skillCounts[key].completed += 1;
               }
             }
           });
@@ -190,8 +213,8 @@ export default function Dashboard() {
     // Priority: If roleplay data exists, use weighted average; otherwise use diagnostic only
     return Object.entries(skillLabels).map(([key, labels]) => {
       const diagnosticScore = diagnosticScores ? (diagnosticScores[key] || 0) : 0;
-      const roleplayData = skillCounts[key as keyof typeof skillCounts];
-      const roleplayScore = roleplayData.total > 0 
+      const roleplayData = skillCounts[key];
+      const roleplayScore = roleplayData && roleplayData.total > 0 
         ? Math.round((roleplayData.completed / roleplayData.total) * 100) 
         : 0;
       
@@ -199,9 +222,9 @@ export default function Dashboard() {
       // If only diagnostic, use diagnostic score
       // If only roleplay, use roleplay score
       let finalScore = 0;
-      if (roleplayData.total > 0 && diagnosticScores) {
+      if (roleplayData && roleplayData.total > 0 && diagnosticScores) {
         finalScore = Math.round(roleplayScore * 0.6 + diagnosticScore * 0.4);
-      } else if (roleplayData.total > 0) {
+      } else if (roleplayData && roleplayData.total > 0) {
         finalScore = roleplayScore;
       } else if (diagnosticScores) {
         finalScore = diagnosticScore;
@@ -240,7 +263,7 @@ export default function Dashboard() {
               Ready to practice?
             </h1>
             <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
-              Master the MEDDIC framework through realistic AI role-plays.
+              Master sales qualification frameworks through realistic AI role-plays.
             </p>
           </div>
           
@@ -411,6 +434,8 @@ export default function Dashboard() {
           const hasDiagnosticData = !!(latestUser?.diagnosticCategoryScores);
           const hasRoleplayData = totalSessions > 0;
           const hasData = hasDiagnosticData || hasRoleplayData;
+          const userTrack = latestUser?.preferredTrack || "k12";
+          const frameworkName = userTrack === "enterprise" ? "MEDDPIC" : "MEDDIC";
           
           return (
             <motion.div
@@ -424,7 +449,7 @@ export default function Dashboard() {
                   <Target className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">Your MEDDIC Skills</h2>
+                  <h2 className="text-xl font-semibold">Your {frameworkName} Skills</h2>
                   <p className="text-sm text-muted-foreground">
                     {hasDiagnosticData && hasRoleplayData 
                       ? "Based on diagnostic and conversation outcomes"
