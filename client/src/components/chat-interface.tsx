@@ -873,7 +873,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                     Resume Conversation
                   </Button>
                   <Button 
-                    onClick={() => window.location.href = '/'}
+                    onClick={() => window.location.href = '/dashboard'}
                     variant="outline"
                     className="flex-1 py-5"
                   >
