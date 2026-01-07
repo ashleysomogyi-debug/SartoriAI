@@ -370,15 +370,17 @@ export default function LandingPage() {
                 <p className="text-lg text-white/80 mb-8">
                   Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC mastery.
                 </p>
-                <Button
-                  size="lg"
-                  onClick={handleStartQuiz}
-                  className="px-10 py-7 text-lg rounded-2xl bg-white text-[#3D7B8D] hover:bg-white/90"
-                  data-testid="button-start-diagnostic-2"
-                >
-                  Take the Free Diagnostic
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
+                <div className="flex justify-center">
+                  <Button
+                    size="lg"
+                    onClick={handleStartQuiz}
+                    className="px-10 py-7 text-lg rounded-2xl bg-white text-[#3D7B8D] hover:bg-white/90"
+                    data-testid="button-start-diagnostic-2"
+                  >
+                    Take the Free Diagnostic
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                </div>
               </motion.div>
             </div>
           </section>
