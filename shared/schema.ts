@@ -16,6 +16,7 @@ export const users = pgTable("users", {
     economic_buyer: number;
     decision_criteria: number;
     decision_process: number;
+    paper_process?: number; // Only for Enterprise MEDDPIC
     identify_pain: number;
     champion: number;
   }>(),
@@ -39,12 +40,14 @@ export const roleplays = pgTable("roleplays", {
   title: text("title").notNull().default("New Roleplay"),
   persona: text("persona").notNull().default("K-12 Superintendent"),
   
-  // MEDDIC status tracking
+  // MEDDIC/MEDDPIC status tracking
+  // paper_process is only used for Enterprise/B2B track (MEDDPIC)
   meddicStatus: jsonb("meddic_status").$type<{
     metrics: boolean;
     economic_buyer: boolean;
     decision_criteria: boolean;
     decision_process: boolean;
+    paper_process?: boolean; // Only for Enterprise MEDDPIC
     identify_pain: boolean;
     champion: boolean;
   }>().notNull().default({
@@ -105,12 +108,13 @@ export const insertReviewQuestionAttemptSchema = createInsertSchema(reviewQuesti
 export type ReviewQuestionAttempt = typeof reviewQuestionAttempts.$inferSelect;
 export type InsertReviewQuestionAttempt = z.infer<typeof insertReviewQuestionAttemptSchema>;
 
-// Aggregated review progress by MEDDIC letter
+// Aggregated review progress by MEDDIC/MEDDPIC letter
 export type ReviewProgress = {
   metrics: { correct: number; total: number };
   economic_buyer: { correct: number; total: number };
   decision_criteria: { correct: number; total: number };
   decision_process: { correct: number; total: number };
+  paper_process?: { correct: number; total: number }; // Only for Enterprise MEDDPIC
   identify_pain: { correct: number; total: number };
   champion: { correct: number; total: number };
 };
