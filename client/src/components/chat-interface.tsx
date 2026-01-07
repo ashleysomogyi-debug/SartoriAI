@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap } from "lucide-react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -64,6 +64,129 @@ function DifficultyRating({ multiplier }: { multiplier: number }) {
           className={`difficulty-pip ${pip <= rating ? 'difficulty-pip-active' : 'difficulty-pip-inactive'}`}
         />
       ))}
+    </div>
+  );
+}
+
+function EnsoHUD({ status }: { status: Record<string, boolean> }) {
+  const segments = MEDDIC_LETTERS.map((item, idx) => {
+    const startAngle = (idx * 60) - 90;
+    const endAngle = ((idx + 1) * 60) - 90;
+    const isActive = status[item.key];
+    
+    const startRad = (startAngle * Math.PI) / 180;
+    const endRad = (endAngle * Math.PI) / 180;
+    const radius = 40;
+    const cx = 50;
+    const cy = 50;
+    
+    const x1 = cx + radius * Math.cos(startRad);
+    const y1 = cy + radius * Math.sin(startRad);
+    const x2 = cx + radius * Math.cos(endRad);
+    const y2 = cy + radius * Math.sin(endRad);
+    
+    const pathD = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`;
+    
+    return { ...item, pathD, isActive, idx };
+  });
+
+  const completedCount = Object.values(status).filter(Boolean).length;
+
+  return (
+    <div className="relative w-20 h-20 md:w-24 md:h-24">
+      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="hsl(var(--border))" strokeWidth="1" opacity="0.3" />
+        {segments.map((seg) => (
+          <motion.path
+            key={seg.key}
+            d={seg.pathD}
+            initial={{ opacity: 0.15, scale: 0.95 }}
+            animate={{ 
+              opacity: seg.isActive ? 1 : 0.15,
+              scale: seg.isActive ? 1 : 0.95,
+            }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            fill={seg.isActive ? "hsl(142 76% 36%)" : "hsl(var(--muted))"}
+            stroke={seg.isActive ? "hsl(142 76% 46%)" : "hsl(var(--border))"}
+            strokeWidth="1"
+            filter={seg.isActive ? "url(#glow)" : "none"}
+            style={{ transformOrigin: "50px 50px" }}
+          />
+        ))}
+        <circle cx="50" cy="50" r="18" fill="hsl(var(--background))" stroke="hsl(var(--border))" strokeWidth="1" />
+        <text x="50" y="54" textAnchor="middle" fontSize="12" fontWeight="bold" fill="hsl(var(--foreground))">
+          {completedCount}/6
+        </text>
+      </svg>
+      <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-0.5">
+        {MEDDIC_LETTERS.map((item, idx) => (
+          <Tooltip key={`enso-label-${item.key}-${idx}`}>
+            <TooltipTrigger asChild>
+              <motion.span
+                initial={{ opacity: 0.4 }}
+                animate={{ opacity: status[item.key] ? 1 : 0.4 }}
+                className={`text-[10px] font-bold ${status[item.key] ? 'text-green-500' : 'text-muted-foreground'}`}
+              >
+                {item.letter}
+              </motion.span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="bg-card border-border">
+              <p className="text-xs font-medium">{item.label}</p>
+              <p className="text-[10px] text-muted-foreground">{status[item.key] ? 'Qualified' : 'Pending'}</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SentimentGauges({ sentiment, closeProbability }: { sentiment: number; closeProbability: number }) {
+  return (
+    <div className="hidden lg:flex flex-col gap-4 p-3 bg-card/50 border-r border-border/30 w-16">
+      <div className="flex flex-col items-center gap-1.5 flex-1">
+        <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium text-center leading-tight">
+          Buyer Mood
+        </span>
+        <div className="relative flex-1 w-3 bg-muted rounded-full overflow-hidden">
+          <motion.div
+            className="absolute bottom-0 left-0 right-0 rounded-full"
+            initial={{ height: "50%" }}
+            animate={{ height: `${sentiment}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            style={{
+              background: sentiment > 60 ? "hsl(142 76% 36%)" : sentiment > 30 ? "hsl(48 96% 53%)" : "hsl(0 84% 60%)"
+            }}
+          />
+        </div>
+        <span className="text-xs font-semibold" style={{ color: sentiment > 60 ? "hsl(142 76% 36%)" : sentiment > 30 ? "hsl(48 96% 53%)" : "hsl(0 84% 60%)" }}>
+          {sentiment}%
+        </span>
+      </div>
+      
+      <div className="flex flex-col items-center gap-1.5 flex-1">
+        <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium text-center leading-tight">
+          Close Prob
+        </span>
+        <div className="relative flex-1 w-3 bg-muted rounded-full overflow-hidden">
+          <motion.div
+            className="absolute bottom-0 left-0 right-0 rounded-full bg-primary"
+            initial={{ height: "10%" }}
+            animate={{ height: `${closeProbability}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          />
+        </div>
+        <span className="text-xs font-semibold text-primary">{closeProbability}%</span>
+      </div>
     </div>
   );
 }
@@ -136,6 +259,7 @@ function PersonaDossier({
   onStartChat: () => void;
 }) {
   const painSummary = persona.primary_pain.split('.')[0];
+  const hiddenOpportunity = persona.stressors_2026?.hidden_opportunity || "Discover through active questioning";
   
   return (
     <motion.div
@@ -143,44 +267,56 @@ function PersonaDossier({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="h-full flex items-center justify-center p-4 md:p-8"
+      className="h-full flex items-center justify-center p-4 md:p-8 overflow-y-auto"
     >
-      <Card className="dossier-card max-w-lg w-full p-6 md:p-8 border-border/50 shadow-2xl">
+      <Card className="dossier-card max-w-lg w-full border-border/50 shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-destructive via-amber-500 to-destructive" />
+        
+        <div className="p-4 bg-muted/30 border-b border-border/30 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4 text-destructive" />
+            <span className="text-xs font-bold uppercase tracking-widest text-destructive">Confidential Intelligence Brief</span>
+          </div>
+          <Badge variant="destructive" className="text-[10px] uppercase tracking-wider">
+            Classified
+          </Badge>
+        </div>
+        
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="space-y-6"
+          className="p-6 md:p-8 space-y-5"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
-                {persona.track === 'enterprise' ? 'Enterprise' : 'K-12'} Persona
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
+                Subject: {persona.track === 'enterprise' ? 'Enterprise Target' : 'K-12 District Target'}
               </p>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+              <h2 className="text-xl md:text-2xl font-bold text-foreground font-mono">
                 {persona.name}
               </h2>
               <p className="text-sm text-muted-foreground">{persona.title}</p>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <Badge variant="outline" className="text-xs border-border/50">
+              <Badge variant="outline" className="text-[10px] border-amber-500/50 text-amber-500 font-mono">
                 {persona.role_in_meddic.split(' - ')[0]}
               </Badge>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Difficulty</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Threat Level</span>
                 <DifficultyRating multiplier={persona.difficulty_multiplier} />
               </div>
             </div>
           </div>
 
-          <div className="space-y-4 py-4 border-y border-border/30">
+          <div className="space-y-4 py-4 border-y border-dashed border-border/50">
             {persona.stressors_2026 && (
-              <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3">
-                <h4 className="text-xs uppercase tracking-widest text-destructive font-semibold mb-1.5 flex items-center gap-2">
+              <div className="bg-destructive/5 border border-destructive/20 rounded-md p-3">
+                <h4 className="text-[10px] uppercase tracking-widest text-destructive font-bold mb-1.5 flex items-center gap-2">
                   <Zap className="w-3 h-3" />
-                  2026 Market Crisis
+                  Active Crisis Intel
                 </h4>
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-semibold text-foreground font-mono">
                   {persona.stressors_2026.headline}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -190,19 +326,33 @@ function PersonaDossier({
             )}
 
             <div>
-              <h4 className="text-xs uppercase tracking-widest text-primary font-semibold mb-2 flex items-center gap-2">
+              <h4 className="text-[10px] uppercase tracking-widest text-amber-500 font-bold mb-2 flex items-center gap-2">
                 <AlertTriangle className="w-3 h-3" />
-                Primary Pain Point
+                Known Pain Point
               </h4>
               <p className="text-sm text-foreground leading-relaxed">
                 {painSummary}
               </p>
             </div>
 
+            <div className="bg-muted/50 rounded-md p-3 border border-border/30">
+              <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-2 flex items-center gap-2">
+                <Lock className="w-3 h-3" />
+                Hidden Opportunity
+                <Badge variant="secondary" className="text-[9px] ml-auto">REDACTED</Badge>
+              </h4>
+              <p className="text-sm text-transparent bg-muted rounded select-none blur-[6px] leading-relaxed">
+                {hiddenOpportunity}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-2 italic">
+                Unlock through active discovery during roleplay
+              </p>
+            </div>
+
             <div>
-              <h4 className="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-2 flex items-center gap-2">
-                <Check className="w-3 h-3" />
-                How to Succeed
+              <h4 className="text-[10px] uppercase tracking-widest text-green-500 font-bold mb-2 flex items-center gap-2">
+                <Target className="w-3 h-3" />
+                Tactical Approach
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {persona.how_to_play.split('.').slice(0, 2).join('.')}...
@@ -210,11 +360,12 @@ function PersonaDossier({
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground mr-1">Focus:</span>
               {persona.meddic_focus.map((focus) => (
                 <Badge 
                   key={focus} 
-                  variant="secondary" 
-                  className="text-xs capitalize bg-primary/10 text-primary border-primary/20"
+                  variant="outline" 
+                  className="text-[10px] capitalize border-primary/30 text-primary font-mono"
                 >
                   {focus.replace('_', ' ')}
                 </Badge>
@@ -234,10 +385,10 @@ function PersonaDossier({
               data-testid="button-start-roleplay"
             >
               <Play className="w-5 h-5" />
-              Begin Roleplay Session
+              Begin High-Stakes Simulation
             </Button>
-            <p className="text-center text-xs text-muted-foreground mt-3">
-              You'll start the conversation. Complete 8+ exchanges to unlock scoring.
+            <p className="text-center text-[10px] text-muted-foreground mt-3 uppercase tracking-wider">
+              8+ exchanges required for scoring - Hidden intel unlocks during conversation
             </p>
           </motion.div>
         </motion.div>
@@ -254,11 +405,66 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [showCoachingTip, setShowCoachingTip] = useState(false);
   const [showStarterSuggestion, setShowStarterSuggestion] = useState(false);
   const [showMeddicInfo, setShowMeddicInfo] = useState(false);
+  const [frictionShake, setFrictionShake] = useState(false);
+  const [frictionTooltip, setFrictionTooltip] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
+
+  const sentiment = useMemo(() => {
+    if (messages.length === 0) return 50;
+    
+    const aiMessages = messages.filter(m => m.role === 'assistant');
+    if (aiMessages.length === 0) return 50;
+    
+    let score = 50;
+    const lastFewMessages = aiMessages.slice(-3);
+    
+    lastFewMessages.forEach(msg => {
+      const content = msg.content.toLowerCase();
+      const skepticalPhrases = ['not sure', 'don\'t see', 'skeptical', 'doubt', 'waste of time', 'not interested', 'too expensive', 'convince me', 'prove it'];
+      const positivePhrases = ['interesting', 'tell me more', 'that makes sense', 'good point', 'i see', 'helpful', 'understand'];
+      
+      skepticalPhrases.forEach(phrase => {
+        if (content.includes(phrase)) score -= 8;
+      });
+      positivePhrases.forEach(phrase => {
+        if (content.includes(phrase)) score += 5;
+      });
+    });
+    
+    return Math.max(10, Math.min(90, score));
+  }, [messages]);
+
+  const closeProbability = useMemo(() => {
+    const currentMeddic = roleplay?.meddicStatus || meddicStatus || {};
+    const completedCount = Object.values(currentMeddic).filter(Boolean).length;
+    const baseProb = (completedCount / 6) * 70;
+    const engagementBonus = Math.min(messages.length * 2, 20);
+    const sentimentBonus = (sentiment - 50) * 0.2;
+    return Math.max(5, Math.min(95, Math.round(baseProb + engagementBonus + sentimentBonus)));
+  }, [roleplay?.meddicStatus, meddicStatus, messages.length, sentiment]);
+
+  const handleFrictionCheck = useCallback(() => {
+    const currentMeddic = roleplay?.meddicStatus || meddicStatus || {};
+    const gaps: string[] = [];
+    
+    if (!currentMeddic.economic_buyer) gaps.push('Economic Buyer');
+    if (!currentMeddic.identify_pain) gaps.push('Identify Pain');
+    
+    if (gaps.length > 0) {
+      setFrictionShake(true);
+      setFrictionTooltip(`Critical Gap: ${gaps[0]} not identified`);
+      setTimeout(() => {
+        setFrictionShake(false);
+        setFrictionTooltip(null);
+      }, 2000);
+      return false;
+    }
+    return true;
+  }, [roleplay?.meddicStatus, meddicStatus]);
 
   useEffect(() => {
     const hasSeenMeddicInfo = localStorage.getItem('sartori_meddic_info_seen');
@@ -516,21 +722,16 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="flex flex-col h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-background rounded-lg shadow-2xl border border-border/30 overflow-hidden"
+      className="flex h-[calc(100vh-2rem)] md:h-[calc(100vh-3rem)] bg-background rounded-lg shadow-2xl border border-border/30 overflow-hidden"
     >
-      <MeddicStatusBar 
-        status={currentMeddic} 
-        showInfoBubble={showMeddicInfo}
-        onDismissInfoBubble={handleDismissMeddicInfo}
-      />
-
-      <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary border border-primary/30">
-            <User className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+      <SentimentGauges sentiment={sentiment} closeProbability={closeProbability} />
+      
+      <div className="flex flex-col flex-1 min-w-0">
+        <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <EnsoHUD status={currentMeddic} />
+            <div className="ml-2 md:ml-4">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />
               {persona?.name || roleplay?.persona || "Roleplay Session"}
             </h2>
@@ -762,34 +963,47 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         </form>
 
         {!isFinished && messages.length > 0 && (
-          <div className="flex items-center justify-center gap-3 mt-3 flex-wrap">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => onSendMessage("/end")}
-                    disabled={isLoading || !canFinish}
-                    className="gap-1.5 text-xs"
-                    data-testid="button-complete-simulation"
+          <div className="flex flex-col items-center justify-center gap-2 mt-3">
+            <div className="relative">
+              <AnimatePresence>
+                {frictionTooltip && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 5 }}
+                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-destructive text-destructive-foreground text-xs font-medium rounded-md shadow-lg whitespace-nowrap z-10"
                   >
-                    <Flag className="w-3.5 h-3.5" />
-                    Finish & Get Score
-                    {!canFinish && (
-                      <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">
-                        {MINIMUM_MESSAGES_FOR_SCORING - userMessageCount} more
-                      </Badge>
-                    )}
-                  </Button>
-                </div>
-              </TooltipTrigger>
-              {!canFinish && (
-                <TooltipContent side="top">
-                  <p className="text-xs">Send {MINIMUM_MESSAGES_FOR_SCORING - userMessageCount} more messages to unlock scoring</p>
-                </TooltipContent>
-              )}
-            </Tooltip>
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-destructive" />
+                    {frictionTooltip}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <motion.div
+                animate={frictionShake ? { x: [0, -8, 8, -8, 8, 0], transition: { duration: 0.5 } } : {}}
+              >
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (!canFinish) return;
+                    if (handleFrictionCheck()) {
+                      onSendMessage("/end");
+                    }
+                  }}
+                  disabled={isLoading}
+                  className={`gap-1.5 text-xs ${!canFinish ? 'opacity-60' : ''}`}
+                  data-testid="button-complete-simulation"
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  Finish & Get Score
+                  {!canFinish && (
+                    <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">
+                      {MINIMUM_MESSAGES_FOR_SCORING - userMessageCount} more
+                    </Badge>
+                  )}
+                </Button>
+              </motion.div>
+            </div>
           </div>
         )}
 
@@ -846,6 +1060,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             )}
           </AnimatePresence>
         )}
+      </div>
       </div>
     </motion.div>
   );
