@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import iphoneMockup from "@assets/generated_images/iphone_lifestyle_flat_lay.png";
-import laptopMockup from "@assets/generated_images/laptop_on_chair_lifestyle.png";
+import laptopMockup from "@assets/generated_images/full_laptop_on_yellow_chair.png";
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
 
@@ -222,11 +222,11 @@ export default function LandingPage() {
                     <p className="text-muted-foreground text-sm mb-4">
                       Track progress, review lessons, and analyze your MEDDIC performance in real-time.
                     </p>
-                    <div className="rounded-xl overflow-hidden mt-auto aspect-video bg-muted/50">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-muted/50">
                       <img 
                         src={laptopMockup} 
                         alt="SartoriAI dashboard on laptop" 
-                        className="w-full h-full object-cover object-top"
+                        className="w-full h-full object-contain"
                         data-testid="img-laptop-mockup"
                       />
                     </div>
@@ -246,11 +246,11 @@ export default function LandingPage() {
                     <p className="text-muted-foreground text-sm mb-4">
                       AI roleplay sessions that fit in your pocket.
                     </p>
-                    <div className="rounded-xl overflow-hidden mt-auto aspect-video bg-muted/50 flex items-center justify-center">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-muted/50 flex items-center justify-center">
                       <img 
                         src={iphoneMockup} 
                         alt="SartoriAI roleplay on iPhone" 
-                        className="h-full w-auto object-contain"
+                        className="w-full h-full object-contain"
                         data-testid="img-iphone-mockup"
                       />
                     </div>
