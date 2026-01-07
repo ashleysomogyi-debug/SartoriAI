@@ -174,7 +174,7 @@ export default function LandingPage() {
 
         <main className="relative z-10">
           {/* Hero Section */}
-          <section className="py-24 md:py-32 px-6">
+          <section className="pt-24 pb-12 md:pt-32 md:pb-16 px-6">
             <div className="max-w-4xl mx-auto text-center">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
