@@ -259,7 +259,7 @@ export default function LandingPage() {
               </div>
 
               {/* Feature Cards - Equal size grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
                 {[
                   { icon: Target, title: "Your MEDDIC Gaps", description: "Identify which qualification areas need the most improvement" },
                   { icon: Users, title: "Your Ideal Track", description: "K-12 or Enterprise? Find out which market fits your sales style" },
