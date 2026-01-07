@@ -1,12 +1,33 @@
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      if (currentScrollY < 50) {
+        setShowMobileMenu(true);
+      } else if (currentScrollY > lastScrollY.current) {
+        setShowMobileMenu(false);
+      } else {
+        setShowMobileMenu(true);
+      }
+      
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const NavContent = ({ onNavigate }: { onNavigate?: () => void }) => (
     <div className="flex flex-col h-full bg-muted/50 text-foreground p-6 space-y-8 border-r border-border">
@@ -99,7 +120,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Sidebar */}
-      <div className="md:hidden fixed top-4 left-4 z-50">
+      <div 
+        className={`md:hidden fixed top-4 left-4 z-50 transition-all duration-300 ${
+          showMobileMenu ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
+        }`}
+      >
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" className="shadow-lg border-primary/20" data-testid="button-mobile-menu">
