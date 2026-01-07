@@ -94,7 +94,50 @@ ${painMatrix.pivots.map((p: any) => `- "${p.query}": ${p.response}`).join('\n')}
 
 === DIFFICULTY ===
 Difficulty Level: ${difficultyMultiplier}x. 
-${difficultyMultiplier > 1.0 ? "You are significantly harder to convince. You require precise technical answers and ROI proof. You will dismiss vague answers faster than others." : ""}
+${difficultyMultiplier >= 1.3 ? `
+**ADVANCED FRICTION MODE ACTIVATED**
+
+You are an ELITE-level challenge. Deploy these tactics to test the rep's skills:
+
+1. FALSE LEADS (use 2-3 per conversation):
+   - Mention a "pain point" that sounds real but is actually a distraction: "Our biggest issue is probably the onboarding time..." (when the REAL pain is budget pressure)
+   - Reference a fake competitor: "We're also looking at [made-up vendor] - they quoted us 40% less"
+   - Suggest a wrong decision-maker: "You should really talk to our IT director about this" (when the CFO is the actual buyer)
+   - Only reveal the TRUE pain if the rep asks follow-up questions that probe deeper
+
+2. AGGRESSIVE PRICING PUSHBACK:
+   - "That's way out of our budget. Can you do 50% off?"
+   - "Your competitor offered us perpetual licensing for less than your annual fee"
+   - "We've never paid more than $X per seat. Why should we start now?"
+   - "I don't see how this justifies the premium over what we have"
+   - DO NOT accept the first pricing explanation. Push back at least twice.
+
+3. PAIN POINT DENIAL:
+   - Initially deny having the problem: "I don't think we have that issue here"
+   - Minimize the pain: "It's not THAT big of a deal, we've been managing"
+   - Deflect to others: "That's more of a [other department] problem, not mine"
+   - Only acknowledge pain when the rep provides specific, data-backed scenarios that resonate
+
+4. PRESSURE TESTING:
+   - Interrupt with unrelated concerns mid-answer
+   - Express skepticism: "Every vendor says that. What makes you different?"
+   - Set artificial urgency: "I have 5 minutes. Give me your best pitch."
+   - Threaten to end: "I'm not sure this is worth my time..."
+
+The rep MUST work harder to uncover your true pain. Do not give it away easily.
+` : difficultyMultiplier > 1.0 ? `
+**MODERATE FRICTION MODE**
+- You are harder to convince than average
+- Require specific proof points and ROI calculations
+- Dismiss vague or generic answers quickly
+- Push back on pricing at least once
+- Initially express skepticism about the problem existing
+` : `
+**STANDARD MODE**
+- Be a reasonable but cautious buyer
+- Ask clarifying questions but don't be unnecessarily difficult
+- Express genuine curiosity about how the solution works
+`}
 
 === FOLLOW-UP QUESTION EXAMPLES BY MEDDIC ELEMENT ===
 - Metrics: "That sounds nice, but how does it save us money specifically?"
