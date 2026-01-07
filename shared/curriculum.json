@@ -475,7 +475,7 @@
   },
   "enterprise": {
     "name": "Enterprise B2B EdTech Track",
-    "description": "Master MEDDIC for selling learning software to enterprise organizations",
+    "description": "Master MEDDPIC for selling learning software to enterprise organizations",
     "metrics": "Hard ROI, employee retention, time to productivity, and training completion rates.",
     "economic_buyer": "CHRO (Chief HR Officer), VP of Learning & Development, or CEO.",
     "decision_criteria": "Scalability, LMS/LXP compatibility, and enterprise security standards.",

@@ -623,10 +623,10 @@ export default function LessonsPage() {
       <div className="pt-20 px-6 pb-8 md:p-12 lg:p-16 space-y-8 max-w-5xl mx-auto">
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
-            MEDDIC Curriculum
+            {selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Curriculum
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            Master the MEDDIC framework with our comprehensive {allLessons.length}-lesson curriculum designed for {selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.
+            Master the {selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} framework with our comprehensive {allLessons.length}-lesson curriculum designed for {selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.
           </p>
         </div>
 
