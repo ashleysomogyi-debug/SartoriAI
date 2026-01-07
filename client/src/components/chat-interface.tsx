@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +9,14 @@ import { Card } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+interface Stressors2026 {
+  headline: string;
+  context: string;
+  urgent_concerns: string[];
+  hidden_opportunity: string;
+  conversation_hooks: string[];
+}
 
 interface Persona {
   id: string;
@@ -23,6 +31,7 @@ interface Persona {
   key_questions: string[];
   fail_criteria: string;
   difficulty_multiplier: number;
+  stressors_2026?: Stressors2026;
 }
 
 interface ChatInterfaceProps {
@@ -165,6 +174,21 @@ function PersonaDossier({
           </div>
 
           <div className="space-y-4 py-4 border-y border-border/30">
+            {persona.stressors_2026 && (
+              <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3">
+                <h4 className="text-xs uppercase tracking-widest text-destructive font-semibold mb-1.5 flex items-center gap-2">
+                  <Zap className="w-3 h-3" />
+                  2026 Market Crisis
+                </h4>
+                <p className="text-sm font-medium text-foreground">
+                  {persona.stressors_2026.headline}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  {persona.stressors_2026.context.split('.').slice(0, 2).join('.')}.
+                </p>
+              </div>
+            )}
+
             <div>
               <h4 className="text-xs uppercase tracking-widest text-primary font-semibold mb-2 flex items-center gap-2">
                 <AlertTriangle className="w-3 h-3" />

@@ -53,10 +53,31 @@ Located in `shared/curriculum.json`, the curriculum contains two complete learni
 **K-12 Track (B2C)** - Focused on selling EdTech to school districts:
 - Examples use district funding, Title I, FERPA compliance, school boards
 - Personas include Superintendents, Curriculum Directors, Tech Directors
+- 2026 Stressors: ESSER fiscal cliff, state AI literacy mandates, teacher exodus crisis
 
 **Enterprise Track (B2B)** - Focused on selling learning software to corporations:
 - Examples use ROI, CHRO relationships, procurement processes
 - Personas include VP of L&D, CHRO, Digital Transformation leaders
+- 2026 Stressors: AI productivity mandates, EU AI Act compliance, shadow AI epidemic, workforce AI anxiety
+
+### 2026 Market Stressors
+Each persona includes `stressors_2026` data that simulates timely market pressures:
+
+**K-12 Stressors:**
+- ESSER Fiscal Cliff Crisis: Federal COVID relief funds expired, districts facing 15%+ budget cuts
+- State AI Literacy Mandates: New laws requiring AI integration by Fall 2027
+- Teacher Exodus: 25%+ turnover rates, burnout at all-time highs
+- AI Security Incidents: Neighboring district data breaches, vendor consolidation mandates
+- New FTC AI Rules: Enhanced children's data protection requirements
+
+**Enterprise Stressors:**
+- Board AI Productivity Mandates: 15% productivity improvement required through AI
+- EU AI Act Enforcement: Compliance deadline August 2026
+- Shadow AI Epidemic: 40+ unauthorized AI tools discovered in audits
+- L&D Existential Crisis: Departments threatened with outsourcing
+- Workforce AI Anxiety: 67% of employees fear job replacement
+
+These stressors are woven into AI persona conversations and displayed in the PersonaDossier card before roleplay sessions.
 
 Each track has 6 lessons (one per MEDDIC letter):
 1. **M - Metrics**: Quantifying impact with relevant KPIs

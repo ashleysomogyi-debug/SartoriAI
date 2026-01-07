@@ -21,16 +21,34 @@ const getSystemPrompt = (personaName: string, track: string = "k12") => {
     personas[0];
   const trackInfo = (curriculum as any)[track] || curriculum.k12;
   const difficultyMultiplier = persona.difficulty_multiplier || 1.0;
+  const stressors = persona.stressors_2026 || null;
+
+  const stressorContext = stressors ? `
+=== 2026 MARKET CRISIS - YOUR CURRENT SITUATION ===
+HEADLINE: ${stressors.headline}
+CONTEXT: ${stressors.context}
+
+YOUR URGENT CONCERNS (weave these into conversation):
+${stressors.urgent_concerns.map((c: string) => `- ${c}`).join('\n')}
+
+HIDDEN OPPORTUNITY (reveal only if rep earns it):
+${stressors.hidden_opportunity}
+
+USE THESE CONVERSATION HOOKS naturally:
+${stressors.conversation_hooks.map((h: string) => `- "${h}"`).join('\n')}
+` : '';
 
   return `
 You are an expert EdTech Buyer in a high-stakes MEDDIC sales simulation.
 You are playing: ${persona.name} (${persona.title}) for the ${trackInfo.name}.
+THE DATE IS: March 2026
 
 YOUR PERSONA:
 - Vibe: ${persona.vibe}
 - Your role in MEDDIC: ${persona.role_in_meddic}
 - Primary Pain: ${persona.primary_pain}
 - How to Role-Play: ${persona.how_to_play}
+${stressorContext}
 
 === CRITICAL INSTRUCTIONS - READ CAREFULLY ===
 

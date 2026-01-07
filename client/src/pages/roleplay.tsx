@@ -10,6 +10,14 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import personas from "@shared/personas.json";
 
+interface Stressors2026 {
+  headline: string;
+  context: string;
+  urgent_concerns: string[];
+  hidden_opportunity: string;
+  conversation_hooks: string[];
+}
+
 interface Persona {
   id: string;
   name: string;
@@ -23,6 +31,7 @@ interface Persona {
   key_questions: string[];
   fail_criteria: string;
   difficulty_multiplier: number;
+  stressors_2026?: Stressors2026;
 }
 
 export default function RoleplayPage() {
