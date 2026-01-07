@@ -162,12 +162,27 @@ export default function LessonsPage() {
 
     setIsLoadingSpeech(true);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
+    utterance.rate = 0.92;
+    utterance.pitch = 1.0;
     
     const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) 
-      || voices.find(v => v.lang.startsWith('en'));
+    const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+    
+    // Priority order for natural-sounding voices:
+    // 1. Microsoft Neural voices (Natural, Neural, Online)
+    // 2. Samantha (high-quality macOS voice)
+    // 3. Google UK voices (more natural than US)
+    // 4. Any premium/enhanced voice
+    // 5. Fallback to any English voice
+    const preferredVoice = 
+      englishVoices.find(v => v.name.includes('Natural') || v.name.includes('Neural')) ||
+      englishVoices.find(v => v.name.includes('Samantha')) ||
+      englishVoices.find(v => v.name.includes('Jenny') || v.name.includes('Aria')) ||
+      englishVoices.find(v => v.name.includes('Google UK')) ||
+      englishVoices.find(v => v.name.includes('Premium') || v.name.includes('Enhanced')) ||
+      englishVoices.find(v => v.name.includes('Google')) ||
+      englishVoices[0];
+    
     if (preferredVoice) {
       utterance.voice = preferredVoice;
     }
