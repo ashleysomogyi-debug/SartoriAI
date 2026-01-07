@@ -193,11 +193,20 @@ export async function registerRoutes(
     const selectedPersona = req.body.persona || fallbackPersonas[Math.floor(Math.random() * fallbackPersonas.length)].name;
     const userBaseline = req.body.userBaseline || "intermediate";
     
+    // Get or create default user for session tracking
+    const users = await storage.getUsers();
+    let userId = users.length > 0 ? users[0].id : null;
+    if (!userId) {
+      const newUser = await storage.createUser({ name: "Sales Rep" });
+      userId = newUser.id;
+    }
+    
     const roleplay = await storage.createRoleplay({
       title: req.body.title || `Session with ${selectedPersona}`,
       persona: selectedPersona,
       track: track,
       userBaseline: userBaseline,
+      userId: userId,
     });
     res.status(201).json(roleplay);
   });
