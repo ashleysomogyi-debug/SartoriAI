@@ -168,20 +168,20 @@
     "fail_criteria": "If the rep can't quantify ROI in dollars and provide a business case template, the deal dies in finance review.",
     "difficulty_multiplier": 1.3,
     "stressors_2026": {
-      "headline": "AI Productivity Mandate & Headcount Pressure",
-      "context": "It's March 2026. The board just mandated 15% productivity improvement through AI adoption by Q4 2026 - without increasing headcount. Rick has already cut $12M from operating budgets but needs another $8M. Meanwhile, the CEO is publicly committed to being an 'AI-first company' while investors are asking where the ROI is.",
+      "headline": "Skills Gap Crisis & Learning Investment Scrutiny",
+      "context": "It's March 2026. A McKinsey audit revealed the company is losing $18M annually to skills gaps - employees lack the capabilities needed for strategic initiatives. Current L&D investments ($6.2M/year) aren't moving the needle on competency metrics. The board wants measurable upskilling results, and AI capabilities are one piece of a larger transformation puzzle.",
       "urgent_concerns": [
-        "Board mandate: 15% productivity gain from AI or face executive consequences",
-        "Competitors announced 20% workforce reductions through AI automation",
-        "Current AI investments ($4.5M) showing no measurable productivity improvement yet",
-        "Analysts downgraded stock citing 'unclear AI strategy'"
+        "Skills gap costing $18M annually in delayed projects and external consulting",
+        "Current LMS utilization at 23% despite $6.2M annual spend",
+        "Competitors gaining market share through better-trained sales and customer success teams",
+        "Board demanding proof that L&D investments drive business outcomes, not just completion rates"
       ],
-      "hidden_opportunity": "Rick needs wins to show the board. If you can demonstrate measurable productivity improvement in 90 days with a pilot, he'll find budget. He has a $2M 'AI transformation' fund he's hoarding for the right opportunity.",
+      "hidden_opportunity": "Rick needs wins to show the board. If you can demonstrate measurable skill development tied to business KPIs in 90 days with a pilot, he'll find budget. He has a $2M 'workforce transformation' fund he's hoarding for the right opportunity.",
       "conversation_hooks": [
-        "The board wants 15% productivity improvement from AI. We've spent $4.5M and I can't show them a single metric.",
-        "Our competitors just announced they're cutting 20% of their workforce through AI. We need to respond.",
-        "I'm not interested in 'potential' ROI. Show me customers who've measured actual productivity gains.",
-        "What happens when this AI hype cycle ends? I've seen this movie before with blockchain and metaverse."
+        "We spend $6.2M on learning and I can't tell you if it's made anyone better at their job.",
+        "Our competitors are outperforming us in customer retention. Their teams seem better trained. What am I missing?",
+        "I'm not interested in 'engagement metrics.' Show me customers who've measured actual business impact from training.",
+        "The board is asking tough questions about our L&D ROI. Help me build a business case that survives their scrutiny."
       ]
     }
   },
@@ -199,20 +199,20 @@
     "fail_criteria": "If the rep doesn't help Sarah build an internal business case and arm her with executive-ready materials, she can't champion the deal.",
     "difficulty_multiplier": 0.9,
     "stressors_2026": {
-      "headline": "AI Upskilling Emergency & L&D Existential Crisis",
-      "context": "It's March 2026. The CEO announced that 40% of roles will be 'AI-augmented' by 2027 and tasked L&D with upskilling 8,000 employees in 18 months. Sarah's current LMS has 12% engagement. HR is suggesting they outsource L&D entirely. This is Sarah's chance to prove L&D's strategic value - or watch her department get eliminated.",
+      "headline": "L&D Relevance Crisis & Upskilling at Scale",
+      "context": "It's March 2026. The company just announced a major strategic pivot requiring 8,000 employees to develop new competencies in data literacy, consultative selling, and emerging technologies including AI. Sarah's current LMS has 12% engagement and executives are questioning whether L&D can deliver. HR is suggesting they outsource training entirely.",
       "urgent_concerns": [
-        "CEO mandate: 40% of workforce AI-upskilled by end of 2027",
+        "Strategic pivot requires upskilling 8,000 employees across multiple competency areas in 18 months",
         "Current LMS engagement at 12% - CEO called it 'embarrassing' in all-hands meeting",
         "HR consulting firm presenting 'outsourcing L&D' proposal to CHRO next month",
-        "Three L&D team members just resigned citing 'unclear future of the department'"
+        "Employee feedback surveys cite 'irrelevant content' and 'no time for learning' as top complaints"
       ],
-      "hidden_opportunity": "Sarah has the CEO's attention for the first time in her career. If she can show early wins on AI upskilling, she'll be promoted. She's willing to take risks and move fast if you can help her.",
+      "hidden_opportunity": "Sarah has the CEO's attention for the first time in her career. If she can show measurable skill development with high engagement, she'll be promoted. She's willing to take risks and move fast if you can help her.",
       "conversation_hooks": [
-        "The CEO just told 8,000 employees they need to be 'AI-ready' by next year. My current platform has 12% engagement.",
+        "We need to upskill 8,000 people on everything from data literacy to AI to consultative selling. My current platform has 12% engagement.",
         "There's a consulting firm pitching HR on outsourcing my entire department. I have maybe 6 months to prove our value.",
         "I don't have time for pilots. I need something that works at scale, immediately.",
-        "The CHRO thinks L&D is obsolete. Help me prove her wrong."
+        "The CHRO thinks L&D is obsolete. Help me prove her wrong with measurable business impact."
       ]
     }
   },
@@ -230,20 +230,20 @@
     "fail_criteria": "If the rep can't provide API documentation and answer integration questions, IT will veto the deal.",
     "difficulty_multiplier": 1.5,
     "stressors_2026": {
-      "headline": "AI Governance Crisis & Shadow AI Epidemic",
-      "context": "It's March 2026. The EU AI Act enforcement begins in 6 months. David just discovered 47 unauthorized AI tools being used across departments - including 3 that process customer PII. The board is demanding an 'AI governance framework' and threatening to halt all AI spending until it's in place. He needs to consolidate, not add more tools.",
+      "headline": "Tech Stack Consolidation & Integration Overload",
+      "context": "It's March 2026. David is managing 147 SaaS vendors with an understaffed IT team. The CFO mandated reducing vendor count by 40% while the business keeps demanding new capabilities. His last three 'quick integrations' turned into 6-month projects. He needs platforms that consolidate, not fragment.",
       "urgent_concerns": [
-        "EU AI Act enforcement begins August 2026 - company not compliant",
-        "47 unauthorized AI tools discovered in shadow IT audit",
-        "Board froze all new AI spending until governance framework approved",
-        "Insurance provider threatening to exclude AI-related incidents from cyber coverage"
+        "147 SaaS vendors creating data silos and integration nightmares",
+        "Board mandate to cut vendor count by 40% while maintaining capabilities",
+        "Shadow IT audit found 52 unauthorized tools including learning and AI apps",
+        "Security team overwhelmed with vendor assessments - 4 month backlog"
       ],
-      "hidden_opportunity": "David needs a platform that can be the 'approved' AI tool that reduces shadow AI. If you can help him consolidate multiple unauthorized tools into one governed platform, you solve his biggest problem.",
+      "hidden_opportunity": "David needs a platform that can replace multiple point solutions. If your learning tool can consolidate 3+ existing vendors while meeting enterprise security requirements, you solve his biggest problem.",
       "conversation_hooks": [
-        "I just found 47 AI tools being used without IT approval. Why would I add number 48?",
-        "The EU AI Act enforcement is in 6 months. Can you even tell me your AI risk classification?",
-        "The board just froze all AI spending. You're wasting your time unless you can help me lift that freeze.",
-        "I need to eliminate tools, not add them. Can you replace anything we're already using?"
+        "I have 147 vendors and a mandate to cut 40%. Why would I add another one?",
+        "The last vendor who promised 'easy Workday integration' cost us 6 months and $200K in consulting fees.",
+        "We found 52 unauthorized tools in our last audit. Can you help me consolidate, not add to the problem?",
+        "I need to eliminate tools, not add them. Can you replace our current LMS and two other platforms?"
       ]
     }
   },
@@ -261,20 +261,20 @@
     "fail_criteria": "If the rep doesn't have security documentation ready and can't answer compliance questions, the deal stalls indefinitely in legal review.",
     "difficulty_multiplier": 1.0,
     "stressors_2026": {
-      "headline": "EU AI Act & Global AI Regulation Tsunami",
-      "context": "It's March 2026. The EU AI Act, Colorado AI Act, and proposed federal AI regulations are creating a compliance nightmare. Amanda's team has 89 AI vendors to assess for compliance by August. Last month, a competitor was fined $23M for AI bias in hiring. The board is paranoid about AI liability.",
+      "headline": "Vendor Risk Overload & Global Privacy Complexity",
+      "context": "It's March 2026. Amanda's team is drowning in vendor security assessments - 73 pending reviews with a 4-month backlog. GDPR enforcement has intensified with record fines in the EU, and three new US state privacy laws just took effect. She needs vendors who make compliance easy, not harder.",
       "urgent_concerns": [
-        "89 AI vendors need EU AI Act compliance assessment in 5 months",
-        "Competitor fined $23M for AI bias in HR tools - board demanding audit of all HR AI",
-        "New requirement: AI Impact Assessments for any tool making 'significant decisions' about employees",
-        "Class action lawsuit filed against company in different division over AI-generated performance reviews"
+        "73 vendor security reviews pending with 4-month backlog",
+        "GDPR enforcement intensifying - competitor fined $12M for inadequate data processing agreements",
+        "Three new US state privacy laws require updates to all vendor contracts",
+        "Employee data handled by 34 different HR/learning vendors - consolidation needed for compliance"
       ],
-      "hidden_opportunity": "Amanda needs vendors who make her job easier. If you have pre-built AI Impact Assessments, bias testing documentation, and EU AI Act compliance mapping, you jump to the front of her queue.",
+      "hidden_opportunity": "Amanda needs vendors who make her job easier. If you have pre-built compliance documentation, data processing agreements ready to sign, and can help consolidate multiple vendors, you jump to the front of her queue.",
       "conversation_hooks": [
-        "We have 89 AI vendors to assess for EU AI Act compliance. You're number 90. Why should I prioritize you?",
-        "A competitor just got hit with a $23M fine for AI bias. Walk me through your bias testing methodology.",
-        "Do you have an AI Impact Assessment ready? Because that's now required before we can proceed.",
-        "Our legal team is buried. If you don't have compliance documentation ready to go, this conversation is over."
+        "I have 73 vendor reviews in my queue. You're number 74. Why should I prioritize you?",
+        "Our competitor just got hit with a $12M GDPR fine. Walk me through your data protection approach.",
+        "Do you have your DPA and SOC2 ready to go? Because that's minimum table stakes to continue.",
+        "Our legal team is buried. If you don't have compliance documentation ready, this conversation is over."
       ]
     }
   },
@@ -292,20 +292,20 @@
     "fail_criteria": "If the rep can't prove adoption metrics and provide implementation support details, the deal dies from 'not the right fit' feedback.",
     "difficulty_multiplier": 1.2,
     "stressors_2026": {
-      "headline": "AI Anxiety & Workforce Resistance Crisis",
-      "context": "It's March 2026. After the competitor layoffs blamed on 'AI efficiency,' employees are terrified. A recent survey showed 67% of employees believe AI will eliminate their jobs within 3 years. Marcus is supposed to roll out AI upskilling but employees see it as 'training our replacements.' Morale is at a 10-year low.",
+      "headline": "Change Fatigue & Adoption Crisis",
+      "context": "It's March 2026. Employees are exhausted from constant change - three major platform rollouts in two years, all with poor adoption. The last LMS launch hit 20% utilization. Marcus needs a solution employees will actually use, with proper change management support. There's also anxiety about AI and automation, but it's one concern among many.",
       "urgent_concerns": [
-        "67% of employees surveyed believe AI will eliminate their jobs",
-        "AI training completion rates at 8% - employees refusing to engage",
-        "Internal Slack channels organizing resistance to 'forced AI adoption'",
-        "Exit interviews cite 'AI anxiety' as top reason for voluntary departures"
+        "Last three platform rollouts all had under 25% adoption after 6 months",
+        "Employee satisfaction with L&D at all-time low - 2.3 out of 5 stars",
+        "Managers refusing to release employees for training citing productivity pressure",
+        "Some employees anxious about AI and automation, complicating new technology rollouts"
       ],
-      "hidden_opportunity": "Marcus needs help with the human side of AI adoption. If your solution includes change management support, 'AI as ally' messaging, and employee anxiety resources, he'll advocate strongly for you.",
+      "hidden_opportunity": "Marcus needs help with the human side of learning adoption. If your solution includes robust change management support, manager enablement, and addresses employee concerns about new technologies, he'll advocate strongly for you.",
       "conversation_hooks": [
-        "Employees think AI training means we're preparing to fire them. How do I change that narrative?",
-        "Our AI training completion rate is 8%. Employees are literally refusing to participate.",
-        "There are Slack channels organizing resistance to 'forced AI.' This is becoming a culture crisis.",
-        "I need more than a platform. I need help with the human change management side."
+        "We've launched three platforms in two years. None of them stuck. Why would yours be different?",
+        "Our employees are exhausted from change. They see 'new learning platform' and they tune out.",
+        "Managers won't release people for training. How do you solve for that?",
+        "Some employees are nervous about AI - not panic, but definitely skepticism. How do you position learning in that context?"
       ]
     }
   },
