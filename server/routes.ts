@@ -24,18 +24,24 @@ const upload = multer({
   fileFilter: (_req, file, cb) => {
     const allowedTypes = [
       'application/pdf',
+      'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'image/png',
+      'image/jpeg',
+      'image/jpg',
       'text/plain',
       'text/csv',
       'text/markdown'
     ];
-    const allowedExtensions = ['.pdf', '.docx', '.txt', '.csv', '.md'];
+    const allowedExtensions = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.txt', '.csv', '.md'];
     const ext = path.extname(file.originalname).toLowerCase();
     
     if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Allowed: PDF, DOCX, TXT, CSV, MD'));
+      cb(new Error('Invalid file type. Allowed: PDF, DOC, DOCX, PPT, PPTX, PNG, JPG'));
     }
   }
 });
@@ -51,9 +57,23 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       return data.text.slice(0, 15000); // Limit to ~15k chars
     }
     
-    if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || ext === '.docx') {
+    if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || 
+        mimeType === 'application/msword' ||
+        ext === '.docx' || ext === '.doc') {
       const result = await mammoth.extractRawText({ path: filePath });
       return result.value.slice(0, 15000);
+    }
+    
+    // PowerPoint files - note as presentation (text extraction is complex)
+    if (mimeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ||
+        mimeType === 'application/vnd.ms-powerpoint' ||
+        ext === '.pptx' || ext === '.ppt') {
+      return `[PRESENTATION FILE: ${originalName}] - The sales rep has shared a PowerPoint presentation. Acknowledge receipt and ask relevant questions about its content.`;
+    }
+    
+    // Image files - note as image
+    if (mimeType.startsWith('image/') || ['.png', '.jpg', '.jpeg'].includes(ext)) {
+      return `[IMAGE FILE: ${originalName}] - The sales rep has shared an image/screenshot. Acknowledge receipt and ask what it shows or represents.`;
     }
     
     // Plain text files (txt, csv, md)

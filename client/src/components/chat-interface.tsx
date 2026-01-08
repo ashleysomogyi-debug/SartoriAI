@@ -1006,7 +1006,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             type="file"
             ref={fileInputRef}
             onChange={handleFileUpload}
-            accept=".pdf,.docx,.txt,.csv,.md"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"
             className="hidden"
             data-testid="input-file-upload"
           />
@@ -1025,7 +1025,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <p className="text-xs">Upload a document (PDF, DOCX, TXT)</p>
+              <p className="text-xs">Upload a file (PDF, DOC, PPT, PNG, JPG)</p>
             </TooltipContent>
           </Tooltip>
           <div className="relative flex-1">
