@@ -1010,24 +1010,18 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             className="hidden"
             data-testid="input-file-upload"
           />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isLoading || isFinished || isUploading}
-                className="flex-shrink-0"
-                data-testid="button-upload-document"
-              >
-                {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p className="text-xs">Upload a file (PDF, DOC, PPT, PNG, JPG)</p>
-            </TooltipContent>
-          </Tooltip>
+          <Button 
+            type="button"
+            size="icon"
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading || isFinished || isUploading}
+            className="flex-shrink-0"
+            data-testid="button-upload-document"
+            title="Upload a file (PDF, DOC, PPT, PNG, JPG)"
+          >
+            {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
+          </Button>
           <div className="relative flex-1">
             <Input
               value={input}
