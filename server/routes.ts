@@ -4,10 +4,73 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
+import multer from "multer";
+import mammoth from "mammoth";
+import { createRequire } from "module";
+import * as fs from "fs";
+import * as path from "path";
+
+const require = createRequire(import.meta.url);
+const pdfParse = require("pdf-parse");
 
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
 import painMatrix from "../shared/pain_matrix.json";
+
+// Configure multer for file uploads
+const upload = multer({
+  dest: '/tmp/uploads/',
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = [
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+      'text/csv',
+      'text/markdown'
+    ];
+    const allowedExtensions = ['.pdf', '.docx', '.txt', '.csv', '.md'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    
+    if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Allowed: PDF, DOCX, TXT, CSV, MD'));
+    }
+  }
+});
+
+// Extract text from uploaded documents
+async function extractTextFromDocument(filePath: string, mimeType: string, originalName: string): Promise<string> {
+  const ext = path.extname(originalName).toLowerCase();
+  
+  try {
+    if (mimeType === 'application/pdf' || ext === '.pdf') {
+      const dataBuffer = fs.readFileSync(filePath);
+      const data = await pdfParse(dataBuffer);
+      return data.text.slice(0, 15000); // Limit to ~15k chars
+    }
+    
+    if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || ext === '.docx') {
+      const result = await mammoth.extractRawText({ path: filePath });
+      return result.value.slice(0, 15000);
+    }
+    
+    // Plain text files (txt, csv, md)
+    const content = fs.readFileSync(filePath, 'utf-8');
+    return content.slice(0, 15000);
+  } finally {
+    // Clean up temp file
+    try {
+      fs.unlinkSync(filePath);
+    } catch (e) {
+      // Ignore cleanup errors
+    }
+  }
+}
+
+// In-memory document storage per roleplay session
+const roleplayDocuments: Map<number, Array<{ filename: string; content: string }>> = new Map();
 
 const openai = new OpenAI({ 
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
@@ -238,6 +301,66 @@ export async function registerRoutes(
     res.json(roleplay);
   });
 
+  // Document upload endpoint for roleplay sessions
+  app.post('/api/roleplays/:id/documents', upload.single('document'), async (req, res) => {
+    // Helper to clean up temp file
+    const cleanupTempFile = () => {
+      if (req.file?.path) {
+        try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ }
+      }
+    };
+
+    try {
+      const id = Number(req.params.id);
+      const roleplay = await storage.getRoleplay(id);
+      if (!roleplay) {
+        cleanupTempFile();
+        return res.status(404).json({ message: "Roleplay not found" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const extractedText = await extractTextFromDocument(
+        req.file.path,
+        req.file.mimetype,
+        req.file.originalname
+      );
+
+      // Store document content for this roleplay session
+      const existingDocs = roleplayDocuments.get(id) || [];
+      existingDocs.push({
+        filename: req.file.originalname,
+        content: extractedText
+      });
+      roleplayDocuments.set(id, existingDocs);
+
+      res.json({
+        success: true,
+        filename: req.file.originalname,
+        contentLength: extractedText.length,
+        message: `Document "${req.file.originalname}" uploaded successfully. The AI persona can now reference its contents.`
+      });
+    } catch (error: any) {
+      cleanupTempFile();
+      console.error('Document upload error:', error);
+      
+      // Handle multer errors specifically
+      if (error.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ message: "File too large. Maximum size is 10MB." });
+      }
+      res.status(500).json({ message: error.message || "Failed to process document" });
+    }
+  });
+
+  // Get uploaded documents for a roleplay
+  app.get('/api/roleplays/:id/documents', async (req, res) => {
+    const id = Number(req.params.id);
+    const docs = roleplayDocuments.get(id) || [];
+    res.json(docs.map(d => ({ filename: d.filename, contentLength: d.content.length })));
+  });
+
   app.post(api.roleplays.chat.path, async (req, res) => {
     const id = Number(req.params.id);
     const roleplay = await storage.getRoleplay(id);
@@ -247,9 +370,15 @@ export async function registerRoutes(
     const track = roleplay.track || "k12";
     const userMessage = req.body.message;
 
+    // Get any uploaded documents for this roleplay
+    const uploadedDocs = roleplayDocuments.get(id) || [];
+    const documentContext = uploadedDocs.length > 0 
+      ? `\n\n=== DOCUMENTS PROVIDED BY SALES REP ===\nThe sales rep has shared the following document(s). Reference this information when relevant to the conversation:\n\n${uploadedDocs.map(d => `--- ${d.filename} ---\n${d.content}`).join('\n\n')}\n=== END DOCUMENTS ===\n`
+      : '';
+
     // Construct messages for AI
     const messages = [
-      { role: "system" as const, content: getSystemPrompt(persona, track) },
+      { role: "system" as const, content: getSystemPrompt(persona, track) + documentContext },
       // Previous history
       ...roleplay.messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
       // Current user message

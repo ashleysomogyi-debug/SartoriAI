@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -423,11 +423,54 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [showMeddicInfo, setShowMeddicInfo] = useState(false);
   const [frictionShake, setFrictionShake] = useState(false);
   const [frictionTooltip, setFrictionTooltip] = useState<string | null>(null);
+  const [uploadedDocs, setUploadedDocs] = useState<Array<{ filename: string; contentLength: number }>>([]);
+  const [isUploading, setIsUploading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Handle document upload
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !roleplay?.id) return;
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('document', file);
+
+      const response = await fetch(`/api/roleplays/${roleplay.id}/documents`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Upload failed');
+      }
+
+      const result = await response.json();
+      setUploadedDocs(prev => [...prev, { filename: result.filename, contentLength: result.contentLength }]);
+      toast({
+        title: "Document uploaded",
+        description: `"${result.filename}" is now available to the AI persona.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Upload failed",
+        description: error.message || "Could not upload document",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
 
   const sentiment = useMemo(() => {
     if (messages.length === 0) return 50;
@@ -959,44 +1002,83 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
           onSubmit={handleSubmit}
           className="relative flex items-center gap-3 max-w-4xl mx-auto"
         >
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={isFinished ? "Session complete" : isListening ? "Listening..." : "Type your response..."}
-            className={`
-              pr-28 py-6 rounded-lg bg-background border-border/50
-              focus:ring-2 focus:ring-primary/30 transition-all
-              text-sm text-foreground placeholder:text-muted-foreground
-              ${isListening ? 'ring-2 ring-destructive/50 bg-destructive/5' : ''}
-            `}
-            disabled={isLoading || isFinished}
-            data-testid="input-chat-message"
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileUpload}
+            accept=".pdf,.docx,.txt,.csv,.md"
+            className="hidden"
+            data-testid="input-file-upload"
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-            {speechSupported && (
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button 
                 type="button"
                 size="icon"
-                variant={isListening ? "destructive" : "ghost"}
-                onClick={toggleListening}
-                disabled={isLoading || isFinished}
-                className={`h-9 w-9 ${isListening ? 'animate-pulse' : ''}`}
-                data-testid="button-voice-input"
+                variant="ghost"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isLoading || isFinished || isUploading}
+                className="flex-shrink-0"
+                data-testid="button-upload-document"
               >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
-            )}
-            <Button 
-              type="submit" 
-              size="icon"
-              disabled={!input.trim() || isLoading || isFinished}
-              className="h-9 w-9"
-              data-testid="button-send-message"
-            >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              <p className="text-xs">Upload a document (PDF, DOCX, TXT)</p>
+            </TooltipContent>
+          </Tooltip>
+          <div className="relative flex-1">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={isFinished ? "Session complete" : isListening ? "Listening..." : "Type your response..."}
+              className={`
+                pr-24 py-6 rounded-lg bg-background border-border/50
+                focus:ring-2 focus:ring-primary/30 transition-all
+                text-sm text-foreground placeholder:text-muted-foreground
+                ${isListening ? 'ring-2 ring-destructive/50 bg-destructive/5' : ''}
+              `}
+              disabled={isLoading || isFinished}
+              data-testid="input-chat-message"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {speechSupported && (
+                <Button 
+                  type="button"
+                  size="icon"
+                  variant={isListening ? "destructive" : "ghost"}
+                  onClick={toggleListening}
+                  disabled={isLoading || isFinished}
+                  className={`h-9 w-9 ${isListening ? 'animate-pulse' : ''}`}
+                  data-testid="button-voice-input"
+                >
+                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                </Button>
+              )}
+              <Button 
+                type="submit" 
+                size="icon"
+                disabled={!input.trim() || isLoading || isFinished}
+                className="h-9 w-9"
+                data-testid="button-send-message"
+              >
+                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              </Button>
+            </div>
           </div>
         </form>
+
+        {uploadedDocs.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2 max-w-4xl mx-auto">
+            {uploadedDocs.map((doc, idx) => (
+              <Badge key={idx} variant="secondary" className="text-xs gap-1">
+                <FileText className="w-3 h-3" />
+                {doc.filename}
+              </Badge>
+            ))}
+          </div>
+        )}
 
         {!isFinished && messages.length > 0 && (
           <div className="flex flex-col items-center justify-center gap-2 mt-3">
