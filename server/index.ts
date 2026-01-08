@@ -6,6 +6,11 @@ import { createServer } from "http";
 const app = express();
 const httpServer = createServer(app);
 
+// Health check endpoint - responds immediately for deployment health checks
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;

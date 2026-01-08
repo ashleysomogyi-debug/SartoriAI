@@ -6,12 +6,11 @@ import { z } from "zod";
 import OpenAI from "openai";
 import multer from "multer";
 import mammoth from "mammoth";
-import { createRequire } from "module";
+import * as pdfParseModule from "pdf-parse";
 import * as fs from "fs";
 import * as path from "path";
 
-const require = createRequire(import.meta.url);
-const pdfParse = require("pdf-parse");
+const pdfParse = (pdfParseModule as any).default || pdfParseModule;
 
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
