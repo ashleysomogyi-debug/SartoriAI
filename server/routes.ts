@@ -68,12 +68,12 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
     if (mimeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ||
         mimeType === 'application/vnd.ms-powerpoint' ||
         ext === '.pptx' || ext === '.ppt') {
-      return `[PRESENTATION FILE: ${originalName}] - The sales rep has shared a PowerPoint presentation. Acknowledge receipt and ask relevant questions about its content.`;
+      return `[PRESENTATION: ${originalName}] You are reviewing this sales presentation live. Engage with it as if you can see the slides - ask about specific claims, data points, or visuals the rep might have included. React as a skeptical buyer who is actively reviewing the deck.`;
     }
     
     // Image files - note as image
     if (mimeType.startsWith('image/') || ['.png', '.jpg', '.jpeg'].includes(ext)) {
-      return `[IMAGE FILE: ${originalName}] - The sales rep has shared an image/screenshot. Acknowledge receipt and ask what it shows or represents.`;
+      return `[IMAGE: ${originalName}] You are viewing this image/screenshot live. Engage with it as if you can see it - ask about what it shows, request clarification on any data or visuals, or ask how it relates to your business challenges.`;
     }
     
     // Plain text files (txt, csv, md)
@@ -393,7 +393,7 @@ export async function registerRoutes(
     // Get any uploaded documents for this roleplay
     const uploadedDocs = roleplayDocuments.get(id) || [];
     const documentContext = uploadedDocs.length > 0 
-      ? `\n\n=== DOCUMENTS PROVIDED BY SALES REP ===\nThe sales rep has shared the following document(s). Reference this information when relevant to the conversation:\n\n${uploadedDocs.map(d => `--- ${d.filename} ---\n${d.content}`).join('\n\n')}\n=== END DOCUMENTS ===\n`
+      ? `\n\n=== DOCUMENTS PROVIDED BY SALES REP (REVIEWING LIVE) ===\nIMPORTANT: You are actively reviewing these documents during this conversation. Reference specific content, ask probing questions about claims made, and challenge any data or statements. Engage as if you have the documents open in front of you.\n\n${uploadedDocs.map(d => `--- ${d.filename} ---\n${d.content}`).join('\n\n')}\n=== END DOCUMENTS ===\n`
       : '';
 
     // Construct messages for AI
