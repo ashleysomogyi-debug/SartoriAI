@@ -211,14 +211,25 @@ export default function ManagerDashboard() {
     );
   }
 
-  const totalUsers = users.length;
-  const completedDiagnostics = users.filter((u) => u.diagnosticCompleted).length;
-  const totalSessions = roleplays.length;
+  // Filter data based on selected track view
+  const filteredRoleplays = roleplays.filter(r => 
+    selectedTrackView === "k12" 
+      ? (r.track === "k12" || !r.track) 
+      : r.track === "enterprise"
+  );
+  const filteredUsers = users.filter(u => u.preferredTrack === selectedTrackView);
   
-  const sessionsWithScores = roleplays.filter((r) => r.score !== null && r.score > 0);
+  const totalUsers = filteredUsers.length;
+  const completedDiagnostics = filteredUsers.filter((u) => u.diagnosticCompleted).length;
+  const totalSessions = filteredRoleplays.length;
+  
+  const sessionsWithScores = filteredRoleplays.filter((r) => r.score !== null && r.score > 0);
   const avgScore = sessionsWithScores.length > 0
     ? Math.round(sessionsWithScores.reduce((sum, r) => sum + (r.score || 0), 0) / sessionsWithScores.length)
     : 0;
+  
+  const currentCategories = selectedTrackView === "enterprise" ? MEDDPIC_CATEGORIES : MEDDIC_CATEGORIES;
+  const frameworkName = selectedTrackView === "enterprise" ? "MEDDPIC" : "MEDDIC";
 
   const userStats = users.map((user) => {
     const userRoleplays = roleplays.filter((r) => r.userId === user.id);
@@ -436,13 +447,42 @@ export default function ManagerDashboard() {
             </Link>
             <div>
               <h1 className="text-2xl font-bold" data-testid="text-manager-title">Manager Dashboard</h1>
-              <p className="text-muted-foreground">Team Performance Overview</p>
+              <p className="text-muted-foreground">
+                {selectedTrackView === "k12" ? "K-12 Track (MEDDIC)" : "Enterprise Track (MEDDPIC)"} Performance
+              </p>
             </div>
           </div>
-          <Button onClick={generateCoachingReport} data-testid="button-export-report">
-            <Download className="h-4 w-4 mr-2" />
-            Download Coaching Report
-          </Button>
+          
+          <div className="flex items-center gap-3">
+            {/* Page-Level Track Toggle */}
+            <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="track-toggle">
+              <Button
+                variant={selectedTrackView === "k12" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setSelectedTrackView("k12")}
+                className="gap-2"
+                data-testid="button-toggle-k12"
+              >
+                <GraduationCap className="h-4 w-4" />
+                K-12
+              </Button>
+              <Button
+                variant={selectedTrackView === "enterprise" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setSelectedTrackView("enterprise")}
+                className="gap-2"
+                data-testid="button-toggle-enterprise"
+              >
+                <Building2 className="h-4 w-4" />
+                Enterprise
+              </Button>
+            </div>
+            
+            <Button onClick={generateCoachingReport} data-testid="button-export-report">
+              <Download className="h-4 w-4 mr-2" />
+              Download Report
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -482,7 +522,7 @@ export default function ManagerDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold" data-testid="text-avg-score">{avgScore}%</p>
-                  <p className="text-sm text-muted-foreground">Avg MEDDIC Score</p>
+                  <p className="text-sm text-muted-foreground">Avg {frameworkName} Score</p>
                 </div>
               </div>
             </CardContent>
@@ -562,129 +602,62 @@ export default function ManagerDashboard() {
           </Card>
         )}
 
-        {/* Track Performance Overview - Shows both K-12 and Enterprise results */}
-        {(hasK12Data || hasEnterpriseData) && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {hasK12Data && (
-              <Card data-testid="card-k12-performance">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-500/10">
-                      <GraduationCap className="h-5 w-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">K-12 Track (MEDDIC)</CardTitle>
-                      <CardDescription>
-                        {trackStats.k12Users} user{trackStats.k12Users !== 1 ? 's' : ''} | {trackStats.k12Roleplays} session{trackStats.k12Roleplays !== 1 ? 's' : ''}
-                      </CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {trackAverages.k12.map((cat) => (
-                      <div 
-                        key={cat.key}
-                        className="flex flex-col items-center p-3 rounded-lg bg-muted/50"
-                        data-testid={`k12-stat-${cat.key}`}
-                      >
-                        <span className="text-xs text-muted-foreground mb-1">{cat.label}</span>
-                        <span className={`text-lg font-bold ${
-                          cat.percentage >= 70 ? 'text-green-600' :
-                          cat.percentage >= 40 ? 'text-yellow-600' : 'text-red-600'
-                        }`}>
-                          {cat.total > 0 ? `${cat.percentage}%` : '—'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+        {/* Track Performance Overview - Shows selected track */}
+        <Card data-testid={`card-${selectedTrackView}-performance`}>
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
+                {selectedTrackView === "k12" ? (
+                  <GraduationCap className="h-5 w-5 text-blue-600" />
+                ) : (
+                  <Building2 className="h-5 w-5 text-purple-600" />
+                )}
+              </div>
+              <div>
+                <CardTitle className="text-lg">{frameworkName} Criteria Performance</CardTitle>
+                <CardDescription>
+                  Team averages across all {frameworkName} criteria
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {(selectedTrackView === "k12" ? trackAverages.k12 : trackAverages.enterprise).map((cat) => (
+                <div 
+                  key={cat.key}
+                  className="flex flex-col items-center p-4 rounded-lg bg-muted/50"
+                  data-testid={`${selectedTrackView}-stat-${cat.key}`}
+                >
+                  <span className="text-xs text-muted-foreground mb-1 text-center">{cat.label}</span>
+                  <span className={`text-2xl font-bold ${
+                    cat.percentage >= 70 ? 'text-green-600' :
+                    cat.percentage >= 40 ? 'text-yellow-600' : 'text-red-600'
+                  }`}>
+                    {cat.total > 0 ? `${cat.percentage}%` : '—'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
-            {hasEnterpriseData && (
-              <Card data-testid="card-enterprise-performance">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-purple-500/10">
-                      <Building2 className="h-5 w-5 text-purple-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">Enterprise Track (MEDDPIC)</CardTitle>
-                      <CardDescription>
-                        {trackStats.enterpriseUsers} user{trackStats.enterpriseUsers !== 1 ? 's' : ''} | {trackStats.enterpriseRoleplays} session{trackStats.enterpriseRoleplays !== 1 ? 's' : ''}
-                      </CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {trackAverages.enterprise.map((cat) => (
-                      <div 
-                        key={cat.key}
-                        className="flex flex-col items-center p-3 rounded-lg bg-muted/50"
-                        data-testid={`enterprise-stat-${cat.key}`}
-                      >
-                        <span className="text-xs text-muted-foreground mb-1">{cat.label}</span>
-                        <span className={`text-lg font-bold ${
-                          cat.percentage >= 70 ? 'text-green-600' :
-                          cat.percentage >= 40 ? 'text-yellow-600' : 'text-red-600'
-                        }`}>
-                          {cat.total > 0 ? `${cat.percentage}%` : '—'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        )}
-
-        {/* Team Skill Heatmap with Track Toggle */}
+        {/* Team Skill Heatmap */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
-                  {selectedTrackView === "k12" ? (
-                    <GraduationCap className="h-5 w-5 text-blue-600" />
-                  ) : (
-                    <Building2 className="h-5 w-5 text-purple-600" />
-                  )}
-                </div>
-                <div>
-                  <CardTitle>
-                    {selectedTrackView === "k12" ? "K-12 Team Skill Heatmap (MEDDIC)" : "Enterprise Team Skill Heatmap (MEDDPIC)"}
-                  </CardTitle>
-                  <CardDescription>
-                    Performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
-                  </CardDescription>
-                </div>
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
+                {selectedTrackView === "k12" ? (
+                  <GraduationCap className="h-5 w-5 text-blue-600" />
+                ) : (
+                  <Building2 className="h-5 w-5 text-purple-600" />
+                )}
               </div>
-              
-              {/* Track Toggle Button */}
-              <div className="flex items-center gap-2 p-1 bg-muted rounded-lg">
-                <Button
-                  variant={selectedTrackView === "k12" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setSelectedTrackView("k12")}
-                  className="gap-2"
-                  data-testid="button-toggle-k12"
-                >
-                  <GraduationCap className="h-4 w-4" />
-                  K-12
-                </Button>
-                <Button
-                  variant={selectedTrackView === "enterprise" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setSelectedTrackView("enterprise")}
-                  className="gap-2"
-                  data-testid="button-toggle-enterprise"
-                >
-                  <Building2 className="h-4 w-4" />
-                  Enterprise
-                </Button>
+              <div>
+                <CardTitle>Team Skill Heatmap</CardTitle>
+                <CardDescription>
+                  {frameworkName} performance by rep (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+                </CardDescription>
               </div>
             </div>
           </CardHeader>
