@@ -51,6 +51,7 @@ interface AIInsight {
 export default function ManagerDashboard() {
   const [aiInsight, setAiInsight] = useState<AIInsight | null>(null);
   const [isLoadingInsight, setIsLoadingInsight] = useState(false);
+  const [selectedTrackView, setSelectedTrackView] = useState<"k12" | "enterprise">("k12");
 
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
@@ -640,23 +641,60 @@ export default function ManagerDashboard() {
           </div>
         )}
 
-        {/* K-12 Team Skill Heatmap */}
-        {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length > 0 && (
-          <Card>
-            <CardHeader>
+        {/* Team Skill Heatmap with Track Toggle */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-blue-500/10">
-                  <GraduationCap className="h-5 w-5 text-blue-600" />
+                <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
+                  {selectedTrackView === "k12" ? (
+                    <GraduationCap className="h-5 w-5 text-blue-600" />
+                  ) : (
+                    <Building2 className="h-5 w-5 text-purple-600" />
+                  )}
                 </div>
                 <div>
-                  <CardTitle>K-12 Team Skill Heatmap (MEDDIC)</CardTitle>
+                  <CardTitle>
+                    {selectedTrackView === "k12" ? "K-12 Team Skill Heatmap (MEDDIC)" : "Enterprise Team Skill Heatmap (MEDDPIC)"}
+                  </CardTitle>
                   <CardDescription>
                     Performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
                   </CardDescription>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
+              
+              {/* Track Toggle Button */}
+              <div className="flex items-center gap-2 p-1 bg-muted rounded-lg">
+                <Button
+                  variant={selectedTrackView === "k12" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setSelectedTrackView("k12")}
+                  className="gap-2"
+                  data-testid="button-toggle-k12"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  K-12
+                </Button>
+                <Button
+                  variant={selectedTrackView === "enterprise" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setSelectedTrackView("enterprise")}
+                  className="gap-2"
+                  data-testid="button-toggle-enterprise"
+                >
+                  <Building2 className="h-4 w-4" />
+                  Enterprise
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {userStats.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">
+                No team members yet. Have your team take the diagnostic test to get started.
+              </p>
+            ) : selectedTrackView === "k12" ? (
+              /* K-12 Heatmap */
               <div className="overflow-x-auto">
                 <table className="w-full" data-testid="table-skill-heatmap-k12">
                   <thead>
@@ -672,61 +710,50 @@ export default function ManagerDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).map((user) => (
-                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-${user.id}`}>
-                        <td className="p-3">
-                          <div>
-                            <p className="font-medium">{user.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {user.baselineLevel}
-                            </p>
-                          </div>
-                        </td>
-                        {MEDDIC_CATEGORIES.map(cat => {
-                          const pct = user.meddicPercentages[cat.key] || 0;
-                          return (
-                            <td key={cat.key} className="p-2 text-center">
-                              <div 
-                                className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
-                                data-testid={`cell-k12-${user.id}-${cat.key}`}
-                              >
-                                {pct}%
-                              </div>
-                            </td>
-                          );
-                        })}
-                        <td className="p-2 text-center">
-                          <Badge variant="secondary">{user.k12SessionCount}</Badge>
-                        </td>
-                        <td className="p-2 text-center">
-                          <Badge variant="outline">{user.averageScore}%</Badge>
+                    {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length === 0 ? (
+                      <tr>
+                        <td colSpan={MEDDIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
+                          No K-12 sessions recorded yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).map((user) => (
+                        <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-${user.id}`}>
+                          <td className="p-3">
+                            <div>
+                              <p className="font-medium">{user.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {user.baselineLevel}
+                              </p>
+                            </div>
+                          </td>
+                          {MEDDIC_CATEGORIES.map(cat => {
+                            const pct = user.meddicPercentages[cat.key] || 0;
+                            return (
+                              <td key={cat.key} className="p-2 text-center">
+                                <div 
+                                  className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                  data-testid={`cell-k12-${user.id}-${cat.key}`}
+                                >
+                                  {pct}%
+                                </div>
+                              </td>
+                            );
+                          })}
+                          <td className="p-2 text-center">
+                            <Badge variant="secondary">{user.k12SessionCount}</Badge>
+                          </td>
+                          <td className="p-2 text-center">
+                            <Badge variant="outline">{user.averageScore}%</Badge>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Enterprise Team Skill Heatmap */}
-        {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length > 0 && (
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-purple-500/10">
-                  <Building2 className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <CardTitle>Enterprise Team Skill Heatmap (MEDDPIC)</CardTitle>
-                  <CardDescription>
-                    Performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
+            ) : (
+              /* Enterprise Heatmap */
               <div className="overflow-x-auto">
                 <table className="w-full" data-testid="table-skill-heatmap-enterprise">
                   <thead>
@@ -742,54 +769,51 @@ export default function ManagerDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).map((user) => (
-                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-${user.id}`}>
-                        <td className="p-3">
-                          <div>
-                            <p className="font-medium">{user.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {user.baselineLevel}
-                            </p>
-                          </div>
-                        </td>
-                        {MEDDPIC_CATEGORIES.map(cat => {
-                          const pct = user.meddicPercentages[cat.key] || 0;
-                          return (
-                            <td key={cat.key} className="p-2 text-center">
-                              <div 
-                                className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
-                                data-testid={`cell-enterprise-${user.id}-${cat.key}`}
-                              >
-                                {pct}%
-                              </div>
-                            </td>
-                          );
-                        })}
-                        <td className="p-2 text-center">
-                          <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
-                        </td>
-                        <td className="p-2 text-center">
-                          <Badge variant="outline">{user.averageScore}%</Badge>
+                    {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length === 0 ? (
+                      <tr>
+                        <td colSpan={MEDDPIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
+                          No Enterprise sessions recorded yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).map((user) => (
+                        <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-${user.id}`}>
+                          <td className="p-3">
+                            <div>
+                              <p className="font-medium">{user.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {user.baselineLevel}
+                              </p>
+                            </div>
+                          </td>
+                          {MEDDPIC_CATEGORIES.map(cat => {
+                            const pct = user.meddicPercentages[cat.key] || 0;
+                            return (
+                              <td key={cat.key} className="p-2 text-center">
+                                <div 
+                                  className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                  data-testid={`cell-enterprise-${user.id}-${cat.key}`}
+                                >
+                                  {pct}%
+                                </div>
+                              </td>
+                            );
+                          })}
+                          <td className="p-2 text-center">
+                            <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
+                          </td>
+                          <td className="p-2 text-center">
+                            <Badge variant="outline">{user.averageScore}%</Badge>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Empty state if no users */}
-        {userStats.length === 0 && (
-          <Card>
-            <CardContent className="py-8">
-              <p className="text-muted-foreground text-center">
-                No team members yet. Have your team take the diagnostic test to get started.
-              </p>
-            </CardContent>
-          </Card>
-        )}
+            )}
+          </CardContent>
+        </Card>
 
         {teamMeddicWeaknesses.length > 0 && (
           <Card className="border-yellow-500/50">
