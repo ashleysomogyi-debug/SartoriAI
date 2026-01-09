@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity, Sparkles, RefreshCw } from "lucide-react";
+import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity, Sparkles, RefreshCw, GraduationCap, Building2 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { User, Roleplay } from "@shared/schema";
 import { format, subDays } from "date-fns";
@@ -60,6 +60,18 @@ export default function ManagerDashboard() {
     queryKey: ["/api/roleplays"],
   });
 
+  const trackStats = useMemo(() => {
+    const k12Users = users.filter(u => u.preferredTrack === "k12").length;
+    const enterpriseUsers = users.filter(u => u.preferredTrack === "enterprise").length;
+    const k12Roleplays = roleplays.filter(r => r.track === "k12" || !r.track).length;
+    const enterpriseRoleplays = roleplays.filter(r => r.track === "enterprise").length;
+    return { k12Users, enterpriseUsers, k12Roleplays, enterpriseRoleplays };
+  }, [users, roleplays]);
+
+  const hasK12Data = trackStats.k12Users > 0 || trackStats.k12Roleplays > 0;
+  const hasEnterpriseData = trackStats.enterpriseUsers > 0 || trackStats.enterpriseRoleplays > 0;
+  const hasBothTracks = hasK12Data && hasEnterpriseData;
+
   const dominantTrack = useMemo(() => {
     const k12Count = users.filter(u => u.preferredTrack === "k12").length;
     const enterpriseCount = users.filter(u => u.preferredTrack === "enterprise").length;
@@ -98,6 +110,44 @@ export default function ManagerDashboard() {
 
     return averages;
   }, [users, roleplays, activeCategories]);
+
+  const trackAverages = useMemo(() => {
+    const computeAverages = (trackRoleplays: Roleplay[], categories: typeof MEDDIC_CATEGORIES | typeof MEDDPIC_CATEGORIES) => {
+      const categoryTotals: Record<string, { passed: number; total: number }> = {};
+      categories.forEach(cat => {
+        categoryTotals[cat.key] = { passed: 0, total: 0 };
+      });
+
+      trackRoleplays.forEach(rp => {
+        const status = rp.meddicStatus as MeddicStatus | null;
+        if (status && typeof status === 'object' && 'metrics' in status) {
+          categories.forEach(cat => {
+            categoryTotals[cat.key].total++;
+            if (status[cat.key as keyof MeddicStatus]) {
+              categoryTotals[cat.key].passed++;
+            }
+          });
+        }
+      });
+
+      return categories.map(cat => ({
+        key: cat.key,
+        label: cat.label,
+        percentage: categoryTotals[cat.key].total > 0 
+          ? Math.round((categoryTotals[cat.key].passed / categoryTotals[cat.key].total) * 100)
+          : 0,
+        total: categoryTotals[cat.key].total
+      }));
+    };
+
+    const k12Roleplays = roleplays.filter(r => r.track === "k12" || !r.track);
+    const enterpriseRoleplays = roleplays.filter(r => r.track === "enterprise");
+
+    return {
+      k12: computeAverages(k12Roleplays, MEDDIC_CATEGORIES),
+      enterprise: computeAverages(enterpriseRoleplays, MEDDPIC_CATEGORIES)
+    };
+  }, [roleplays]);
 
   const lowestCategory = useMemo(() => {
     if (!teamMeddicAverages || teamMeddicAverages.length === 0) return null;
@@ -495,6 +545,85 @@ export default function ManagerDashboard() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Track Performance Overview - Shows both K-12 and Enterprise results */}
+        {(hasK12Data || hasEnterpriseData) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {hasK12Data && (
+              <Card data-testid="card-k12-performance">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-blue-500/10">
+                      <GraduationCap className="h-5 w-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg">K-12 Track (MEDDIC)</CardTitle>
+                      <CardDescription>
+                        {trackStats.k12Users} user{trackStats.k12Users !== 1 ? 's' : ''} | {trackStats.k12Roleplays} session{trackStats.k12Roleplays !== 1 ? 's' : ''}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {trackAverages.k12.map((cat) => (
+                      <div 
+                        key={cat.key}
+                        className="flex flex-col items-center p-3 rounded-lg bg-muted/50"
+                        data-testid={`k12-stat-${cat.key}`}
+                      >
+                        <span className="text-xs text-muted-foreground mb-1">{cat.label}</span>
+                        <span className={`text-lg font-bold ${
+                          cat.percentage >= 70 ? 'text-green-600' :
+                          cat.percentage >= 40 ? 'text-yellow-600' : 'text-red-600'
+                        }`}>
+                          {cat.total > 0 ? `${cat.percentage}%` : '—'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {hasEnterpriseData && (
+              <Card data-testid="card-enterprise-performance">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-purple-500/10">
+                      <Building2 className="h-5 w-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg">Enterprise Track (MEDDPIC)</CardTitle>
+                      <CardDescription>
+                        {trackStats.enterpriseUsers} user{trackStats.enterpriseUsers !== 1 ? 's' : ''} | {trackStats.enterpriseRoleplays} session{trackStats.enterpriseRoleplays !== 1 ? 's' : ''}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {trackAverages.enterprise.map((cat) => (
+                      <div 
+                        key={cat.key}
+                        className="flex flex-col items-center p-3 rounded-lg bg-muted/50"
+                        data-testid={`enterprise-stat-${cat.key}`}
+                      >
+                        <span className="text-xs text-muted-foreground mb-1">{cat.label}</span>
+                        <span className={`text-lg font-bold ${
+                          cat.percentage >= 70 ? 'text-green-600' :
+                          cat.percentage >= 40 ? 'text-yellow-600' : 'text-red-600'
+                        }`}>
+                          {cat.total > 0 ? `${cat.percentage}%` : '—'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         )}
 
         <Card>
