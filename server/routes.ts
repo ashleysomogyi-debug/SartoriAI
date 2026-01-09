@@ -689,6 +689,10 @@ export async function registerRoutes(
             ? "Your team is struggling with EdTech procurement timelines. Remind them to ask about the March Board Approval window for the upcoming school year and Title I funding cycles."
             : "Your team needs to map enterprise buying processes. Coach them to ask: 'Walk me through how you've purchased similar solutions before' and 'What stakeholders need to sign off?'"
         },
+        paper_process: {
+          context: "contract negotiations and procurement processes",
+          tip: "Your team is struggling with the Paper Process. Coach them to ask: 'What does your legal review timeline typically look like?' and 'Who needs to sign off on the MSA and what security assessments are required?' This is critical for enterprise deals where procurement can add 30-60 days."
+        },
         identify_pain: {
           context: "uncovering real business pain",
           tip: "Your team isn't digging deep enough into pain points. Train them to use the 3-Why technique: after the prospect mentions a problem, ask 'Why is that a problem for you?' three times to get to the real pain."
@@ -701,23 +705,24 @@ export async function registerRoutes(
 
       const insight = categoryInsights[lowestCategory] || categoryInsights.decision_process;
       
+      const frameworkName = track === "enterprise" ? "MEDDPIC" : "MEDDIC";
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: `You are an expert sales coach specializing in the MEDDIC methodology for EdTech sales. Generate a specific, actionable coaching insight based on the team's performance data. Be concise (2-3 sentences max) and provide a specific action the manager can take this week.`
+            content: `You are an expert sales coach specializing in the ${frameworkName} methodology for ${track === "k12" ? "EdTech" : "Enterprise B2B"} sales. Generate a specific, actionable coaching insight based on the team's performance data. Be concise (2-3 sentences max) and provide a specific action the manager can take this week.`
           },
           {
             role: "user",
-            content: `The team's lowest MEDDIC score is in "${lowestCategory}" at ${categoryScore}%. They primarily sell to the ${track === "k12" ? "K-12 education" : "Enterprise/Higher-Ed"} market. 
+            content: `The team's lowest ${frameworkName} score is in "${lowestCategory}" at ${categoryScore}%. They primarily sell to the ${track === "k12" ? "K-12 education" : "Enterprise/Corporate L&D"} market. 
 
 Context: The team is struggling with ${insight.context}.
 
 Generate a coaching tip that:
-1. Acknowledges the specific weakness
+1. Acknowledges the specific weakness in ${lowestCategory.replace(/_/g, ' ')}
 2. Provides a concrete action or question to practice
-3. Is specific to the ${track === "k12" ? "K-12" : "Enterprise"} market context`
+3. Is specific to the ${track === "k12" ? "K-12 EdTech" : "Enterprise B2B"} market context${track === "enterprise" && lowestCategory === "paper_process" ? "\n4. Focus on contract negotiations, MSA requirements, legal review timelines, and procurement processes" : ""}`
           }
         ],
         max_tokens: 200,

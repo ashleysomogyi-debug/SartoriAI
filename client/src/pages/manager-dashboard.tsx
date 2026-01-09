@@ -150,37 +150,52 @@ export default function ManagerDashboard() {
     };
   }, [roleplays]);
 
-  const lowestCategory = useMemo(() => {
-    if (!teamMeddicAverages || teamMeddicAverages.length === 0) return null;
-    return teamMeddicAverages.reduce((min, cat) => 
+  // Track-specific lowest category based on selectedTrackView
+  const trackLowestCategory = useMemo(() => {
+    const averages = selectedTrackView === "k12" 
+      ? trackAverages.k12 
+      : trackAverages.enterprise;
+    
+    if (!averages || averages.length === 0) return null;
+    
+    // Filter out categories with no data
+    const categoriesWithData = averages.filter(cat => cat.total > 0);
+    if (categoriesWithData.length === 0) return null;
+    
+    return categoriesWithData.reduce((min, cat) => 
       cat.percentage < min.percentage ? cat : min
     );
-  }, [teamMeddicAverages]);
+  }, [trackAverages, selectedTrackView]);
 
   const fetchAIInsight = async () => {
-    if (!lowestCategory) return;
+    if (!trackLowestCategory) return;
     
     setIsLoadingInsight(true);
     try {
       const response = await apiRequest("POST", "/api/manager/insight", {
-        lowestCategory: lowestCategory.key,
-        categoryScore: lowestCategory.percentage,
-        track: dominantTrack
+        lowestCategory: trackLowestCategory.key,
+        categoryScore: trackLowestCategory.percentage,
+        track: selectedTrackView
       });
       const data = await response.json();
       setAiInsight(data);
     } catch (error) {
       console.error("Failed to fetch AI insight:", error);
       setAiInsight({
-        category: lowestCategory.key,
-        score: lowestCategory.percentage,
-        insight: getFallbackTip(lowestCategory.key, dominantTrack),
-        fallbackTip: getFallbackTip(lowestCategory.key, dominantTrack)
+        category: trackLowestCategory.key,
+        score: trackLowestCategory.percentage,
+        insight: getFallbackTip(trackLowestCategory.key, selectedTrackView),
+        fallbackTip: getFallbackTip(trackLowestCategory.key, selectedTrackView)
       });
     } finally {
       setIsLoadingInsight(false);
     }
   };
+
+  // Clear insight when track changes
+  useEffect(() => {
+    setAiInsight(null);
+  }, [selectedTrackView]);
 
   const getFallbackTip = (category: string, track: string): string => {
     const tips: Record<string, string> = {
@@ -198,10 +213,10 @@ export default function ManagerDashboard() {
   };
 
   useEffect(() => {
-    if (lowestCategory && !aiInsight && !isLoadingInsight) {
+    if (trackLowestCategory && !aiInsight && !isLoadingInsight) {
       fetchAIInsight();
     }
-  }, [lowestCategory]);
+  }, [trackLowestCategory, aiInsight]);
 
   if (usersLoading || roleplaysLoading) {
     return (
@@ -543,18 +558,18 @@ export default function ManagerDashboard() {
           </Card>
         </div>
 
-        {lowestCategory && (
+        {trackLowestCategory && (
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Sparkles className="h-5 w-5 text-primary" />
+                  <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
+                    <Sparkles className={`h-5 w-5 ${selectedTrackView === "k12" ? "text-blue-600" : "text-purple-600"}`} />
                   </div>
                   <div>
-                    <CardTitle className="text-lg">AI Manager Insight</CardTitle>
+                    <CardTitle className="text-lg">AI Manager Insight ({frameworkName})</CardTitle>
                     <CardDescription>
-                      Personalized coaching based on your team's lowest-performing area
+                      Personalized coaching for {selectedTrackView === "k12" ? "K-12" : "Enterprise"} track performance
                     </CardDescription>
                   </div>
                 </div>
@@ -573,10 +588,10 @@ export default function ManagerDashboard() {
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Badge variant="destructive" className="text-sm">
-                    Lowest: {lowestCategory.label}
+                    Lowest: {trackLowestCategory.label}
                   </Badge>
                   <span className="text-sm text-muted-foreground">
-                    Team average: {lowestCategory.percentage}%
+                    Team average: {trackLowestCategory.percentage}%
                   </span>
                 </div>
                 
