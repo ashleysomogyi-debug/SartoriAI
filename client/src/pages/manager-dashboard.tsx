@@ -223,15 +223,24 @@ export default function ManagerDashboard() {
     const userRoleplays = roleplays.filter((r) => r.userId === user.id);
     const scores = userRoleplays.filter((r) => r.score !== null).map((r) => r.score || 0);
     
+    // Use the user's preferred track to determine which categories to track
+    const userTrack = user.preferredTrack || "k12";
+    const userCategories = getCategories(userTrack);
+    
     const meddicScores: Record<string, { total: number; passed: number }> = {};
-    activeCategories.forEach(cat => {
+    // Initialize all possible categories (both MEDDIC and MEDDPIC)
+    [...MEDDIC_CATEGORIES, ...MEDDPIC_CATEGORIES].forEach(cat => {
       meddicScores[cat.key] = { total: 0, passed: 0 };
     });
 
     userRoleplays.forEach((rp) => {
       const status = rp.meddicStatus as MeddicStatus | null;
+      const rpTrack = rp.track || "k12";
+      const rpCategories = getCategories(rpTrack);
+      
       if (status && typeof status === 'object' && 'metrics' in status) {
-        activeCategories.forEach(cat => {
+        // Count only the categories relevant to this roleplay's track
+        rpCategories.forEach(cat => {
           meddicScores[cat.key].total++;
           if (status[cat.key as keyof MeddicStatus]) {
             meddicScores[cat.key].passed++;
@@ -241,16 +250,21 @@ export default function ManagerDashboard() {
     });
 
     const meddicPercentages: Record<string, number> = {};
-    activeCategories.forEach(cat => {
+    // Calculate percentages for all categories
+    [...MEDDIC_CATEGORIES, ...MEDDPIC_CATEGORIES].forEach(cat => {
       const { total, passed } = meddicScores[cat.key];
       meddicPercentages[cat.key] = total > 0 ? Math.round((passed / total) * 100) : 0;
     });
     
     return {
       ...user,
+      userTrack,
+      userCategories,
       sessionsCompleted: userRoleplays.length,
       averageScore: scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
       meddicPercentages,
+      k12SessionCount: userRoleplays.filter(r => r.track === "k12" || !r.track).length,
+      enterpriseSessionCount: userRoleplays.filter(r => r.track === "enterprise").length,
     };
   });
 
@@ -626,56 +640,64 @@ export default function ManagerDashboard() {
           </div>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Team Skill Heatmap</CardTitle>
-            <CardDescription>
-              {dominantTrack === "enterprise" ? "MEDDPIC" : "MEDDIC"} performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {userStats.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">
-                No team members yet. Have your team take the diagnostic test to get started.
-              </p>
-            ) : (
+        {/* K-12 Team Skill Heatmap */}
+        {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-blue-500/10">
+                  <GraduationCap className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <CardTitle>K-12 Team Skill Heatmap (MEDDIC)</CardTitle>
+                  <CardDescription>
+                    Performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full" data-testid="table-skill-heatmap">
+                <table className="w-full" data-testid="table-skill-heatmap-k12">
                   <thead>
                     <tr className="border-b">
                       <th className="text-left p-3 font-medium">Rep</th>
-                      {activeCategories.map(cat => (
+                      {MEDDIC_CATEGORIES.map(cat => (
                         <th key={cat.key} className="text-center p-3 font-medium text-sm">
                           {cat.label}
                         </th>
                       ))}
+                      <th className="text-center p-3 font-medium">Sessions</th>
                       <th className="text-center p-3 font-medium">Avg</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {userStats.map((user) => (
-                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-${user.id}`}>
+                    {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).map((user) => (
+                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-${user.id}`}>
                         <td className="p-3">
                           <div>
                             <p className="font-medium">{user.name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {user.preferredTrack === "k12" ? "K-12" : "Enterprise"}
+                              {user.baselineLevel}
                             </p>
                           </div>
                         </td>
-                        {activeCategories.map(cat => {
+                        {MEDDIC_CATEGORIES.map(cat => {
                           const pct = user.meddicPercentages[cat.key] || 0;
                           return (
                             <td key={cat.key} className="p-2 text-center">
                               <div 
                                 className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
-                                data-testid={`cell-${user.id}-${cat.key}`}
+                                data-testid={`cell-k12-${user.id}-${cat.key}`}
                               >
                                 {pct}%
                               </div>
                             </td>
                           );
                         })}
+                        <td className="p-2 text-center">
+                          <Badge variant="secondary">{user.k12SessionCount}</Badge>
+                        </td>
                         <td className="p-2 text-center">
                           <Badge variant="outline">{user.averageScore}%</Badge>
                         </td>
@@ -684,9 +706,90 @@ export default function ManagerDashboard() {
                   </tbody>
                 </table>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Enterprise Team Skill Heatmap */}
+        {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-purple-500/10">
+                  <Building2 className="h-5 w-5 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle>Enterprise Team Skill Heatmap (MEDDPIC)</CardTitle>
+                  <CardDescription>
+                    Performance by team member (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full" data-testid="table-skill-heatmap-enterprise">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left p-3 font-medium">Rep</th>
+                      {MEDDPIC_CATEGORIES.map(cat => (
+                        <th key={cat.key} className="text-center p-3 font-medium text-sm">
+                          {cat.label}
+                        </th>
+                      ))}
+                      <th className="text-center p-3 font-medium">Sessions</th>
+                      <th className="text-center p-3 font-medium">Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).map((user) => (
+                      <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-${user.id}`}>
+                        <td className="p-3">
+                          <div>
+                            <p className="font-medium">{user.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {user.baselineLevel}
+                            </p>
+                          </div>
+                        </td>
+                        {MEDDPIC_CATEGORIES.map(cat => {
+                          const pct = user.meddicPercentages[cat.key] || 0;
+                          return (
+                            <td key={cat.key} className="p-2 text-center">
+                              <div 
+                                className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                data-testid={`cell-enterprise-${user.id}-${cat.key}`}
+                              >
+                                {pct}%
+                              </div>
+                            </td>
+                          );
+                        })}
+                        <td className="p-2 text-center">
+                          <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
+                        </td>
+                        <td className="p-2 text-center">
+                          <Badge variant="outline">{user.averageScore}%</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Empty state if no users */}
+        {userStats.length === 0 && (
+          <Card>
+            <CardContent className="py-8">
+              <p className="text-muted-foreground text-center">
+                No team members yet. Have your team take the diagnostic test to get started.
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         {teamMeddicWeaknesses.length > 0 && (
           <Card className="border-yellow-500/50">
