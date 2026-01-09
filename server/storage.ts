@@ -93,6 +93,7 @@ export class DatabaseStorage implements IStorage {
       'E': 'economic_buyer',
       'D1': 'decision_criteria',
       'D2': 'decision_process',
+      'P': 'paper_process',
       'I': 'identify_pain',
       'C': 'champion'
     };
@@ -102,6 +103,7 @@ export class DatabaseStorage implements IStorage {
       economic_buyer: { correct: 0, total: 0 },
       decision_criteria: { correct: 0, total: 0 },
       decision_process: { correct: 0, total: 0 },
+      paper_process: { correct: 0, total: 0 },
       identify_pain: { correct: 0, total: 0 },
       champion: { correct: 0, total: 0 },
     };
@@ -110,10 +112,10 @@ export class DatabaseStorage implements IStorage {
     
     for (const attempt of allAttempts) {
       const key = letterMapping[attempt.meddicLetter];
-      if (key) {
-        defaultProgress[key].total += 1;
+      if (key && defaultProgress[key]) {
+        defaultProgress[key]!.total += 1;
         if (attempt.wasCorrect) {
-          defaultProgress[key].correct += 1;
+          defaultProgress[key]!.correct += 1;
         }
       }
     }

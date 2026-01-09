@@ -17,7 +17,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useQuery } from "@tanstack/react-query";
-import type { User as UserType } from "@shared/schema";
+import type { User as UserType, ReviewProgress } from "@shared/schema";
 
 type MarketKey = "k12" | "enterprise";
 
@@ -107,6 +107,7 @@ const getWeeklyTip = () => {
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const { data: users } = useQuery<UserType[]>({ queryKey: ["/api/users"] });
+  const { data: reviewProgress } = useQuery<ReviewProgress>({ queryKey: ["/api/review-progress"] });
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -209,8 +210,8 @@ export default function Dashboard() {
       });
     }
 
-    // Combine diagnostic and roleplay scores
-    // Priority: If roleplay data exists, use weighted average; otherwise use diagnostic only
+    // Combine diagnostic, roleplay, and lesson progress scores
+    // Priority: Use weighted average of all available data sources
     return Object.entries(skillLabels).map(([key, labels]) => {
       const diagnosticScore = diagnosticScores ? (diagnosticScores[key] || 0) : 0;
       const roleplayData = skillCounts[key];
@@ -218,16 +219,37 @@ export default function Dashboard() {
         ? Math.round((roleplayData.completed / roleplayData.total) * 100) 
         : 0;
       
-      // If we have both sources, take weighted average (60% roleplay, 40% diagnostic)
-      // If only diagnostic, use diagnostic score
-      // If only roleplay, use roleplay score
+      // Get lesson progress score for this skill
+      const lessonData = reviewProgress?.[key as keyof ReviewProgress];
+      const lessonScore = lessonData && lessonData.total > 0
+        ? Math.round((lessonData.correct / lessonData.total) * 100)
+        : 0;
+      
+      // Calculate final score with weighted average from all sources
+      // Weights: 40% conversations, 30% lessons, 30% diagnostic
+      const hasRoleplayData = roleplayData && roleplayData.total > 0;
+      const hasLessonData = lessonData && lessonData.total > 0;
+      const hasDiagnosticData = !!diagnosticScores && diagnosticScores[key] !== undefined;
+      
       let finalScore = 0;
-      if (roleplayData && roleplayData.total > 0 && diagnosticScores) {
-        finalScore = Math.round(roleplayScore * 0.6 + diagnosticScore * 0.4);
-      } else if (roleplayData && roleplayData.total > 0) {
-        finalScore = roleplayScore;
-      } else if (diagnosticScores) {
-        finalScore = diagnosticScore;
+      let totalWeight = 0;
+      
+      if (hasRoleplayData) {
+        finalScore += roleplayScore * 0.4;
+        totalWeight += 0.4;
+      }
+      if (hasLessonData) {
+        finalScore += lessonScore * 0.3;
+        totalWeight += 0.3;
+      }
+      if (hasDiagnosticData) {
+        finalScore += diagnosticScore * 0.3;
+        totalWeight += 0.3;
+      }
+      
+      // Normalize by total weight to get final percentage
+      if (totalWeight > 0) {
+        finalScore = Math.round(finalScore / totalWeight);
       }
       
       return {
@@ -237,7 +259,7 @@ export default function Dashboard() {
         fullMark: 100,
       };
     });
-  }, [roleplays, users]);
+  }, [roleplays, users, reviewProgress]);
 
   if (isLoading) {
     return (
@@ -433,7 +455,8 @@ export default function Dashboard() {
           const latestUser = users && users.length > 0 ? users[0] : null;
           const hasDiagnosticData = !!(latestUser?.diagnosticCategoryScores);
           const hasRoleplayData = totalSessions > 0;
-          const hasData = hasDiagnosticData || hasRoleplayData;
+          const hasLessonProgress = reviewProgress && Object.values(reviewProgress).some(p => p && p.total > 0);
+          const hasData = hasDiagnosticData || hasRoleplayData || hasLessonProgress;
           const userTrack = latestUser?.preferredTrack || "k12";
           const frameworkName = userTrack === "enterprise" ? "MEDDPIC" : "MEDDIC";
           
@@ -449,13 +472,18 @@ export default function Dashboard() {
                   <Target className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">Your {frameworkName} Skills</h2>
+                  <h2 className="text-xl font-semibold">Skills Graph</h2>
                   <p className="text-sm text-muted-foreground">
-                    {hasDiagnosticData && hasRoleplayData 
-                      ? "Based on diagnostic and conversation outcomes"
-                      : hasDiagnosticData 
-                        ? "Based on your diagnostic results"
-                        : "Based on your conversation outcomes"}
+                    {(() => {
+                      const hasLessonData = reviewProgress && Object.values(reviewProgress).some(p => p && p.total > 0);
+                      const sources = [];
+                      if (hasRoleplayData) sources.push("conversations");
+                      if (hasLessonData) sources.push("lessons");
+                      if (hasDiagnosticData) sources.push("diagnostic");
+                      return sources.length > 0 
+                        ? `Based on your ${sources.join(", ").replace(/, ([^,]*)$/, ' and $1')}`
+                        : "Complete activities to see your skills";
+                    })()}
                   </p>
                 </div>
               </div>
@@ -463,7 +491,7 @@ export default function Dashboard() {
               {!hasData ? (
                 <div className="text-center py-16 text-muted-foreground">
                   <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
-                  <p>Complete the diagnostic quiz or roleplay sessions to see your skills</p>
+                  <p>Complete lessons, roleplay sessions, or the diagnostic quiz to see your skills</p>
                 </div>
               ) : (
                 <div className="aspect-square w-full max-w-md mx-auto">
