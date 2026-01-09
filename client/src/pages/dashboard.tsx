@@ -473,18 +473,7 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold">Skills Graph</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {(() => {
-                      const hasLessonData = reviewProgress && Object.values(reviewProgress).some(p => p && p.total > 0);
-                      const sources = [];
-                      if (hasRoleplayData) sources.push("conversations");
-                      if (hasLessonData) sources.push("lessons");
-                      if (hasDiagnosticData) sources.push("diagnostic");
-                      return sources.length > 0 
-                        ? `Based on your ${sources.join(", ").replace(/, ([^,]*)$/, ' and $1')}`
-                        : "Complete activities to see your skills";
-                    })()}
-                  </p>
+                  <p className="text-sm text-muted-foreground">Based on your learnings</p>
                 </div>
               </div>
               
