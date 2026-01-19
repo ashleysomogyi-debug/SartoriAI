@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { db } from '../server/db';
 import { organizations, users, roleplays } from '../shared/schema';
-import { eq } from 'drizzle-orm';
+import { eq, ne, and } from 'drizzle-orm';
 
 const FTSE_500_NAMES = [
   'Global Dynamics Corp',
@@ -194,6 +194,49 @@ export async function clearDemoData() {
     organizations: deletedOrgs.length,
     users: deletedUsers.length,
     roleplays: deletedRoleplays.length,
+  };
+}
+
+export async function resetEnvironment() {
+  console.log('Resetting environment (preserving Master org and Admin users)...');
+  
+  // First, get the master org to preserve it
+  const masterOrgs = await db.select().from(organizations).where(eq(organizations.isMaster, true));
+  const masterOrgId = masterOrgs[0]?.id;
+  
+  if (!masterOrgId) {
+    throw new Error('No master organization found - cannot reset environment');
+  }
+  
+  // Count preserved users in master org before deletion
+  const preservedUsers = await db.select().from(users).where(eq(users.organizationId, masterOrgId));
+  console.log(`Preserving ${preservedUsers.length} admin users in master org`);
+  
+  // Delete ALL roleplays (including any test sessions by admin users)
+  const deletedRoleplays = await db.delete(roleplays).returning();
+  console.log(`Deleted ${deletedRoleplays.length} roleplays`);
+  
+  // Delete all users except those in master org (admin accounts)
+  const deletedUsers = await db.delete(users)
+    .where(ne(users.organizationId, masterOrgId))
+    .returning();
+  console.log(`Deleted ${deletedUsers.length} users`);
+  
+  // Delete all organizations except master
+  const deletedOrgs = await db.delete(organizations)
+    .where(ne(organizations.id, masterOrgId))
+    .returning();
+  console.log(`Deleted ${deletedOrgs.length} organizations`);
+  
+  return {
+    organizations: deletedOrgs.length,
+    users: deletedUsers.length,
+    roleplays: deletedRoleplays.length,
+    preserved: {
+      masterOrgId,
+      masterOrgName: masterOrgs[0]?.name,
+      adminUsers: preservedUsers.length,
+    }
   };
 }
 

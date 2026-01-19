@@ -37,6 +37,7 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - All demo records are marked with `isDemo=true` flag for easy identification and cleanup
 - Demo data generation/clearing is logged in the audit trail
 - API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
+- **Reset Environment**: Complete environment reset that deletes ALL organizations, users, and roleplays except the Master org and Admin accounts - ideal for post-presentation cleanup
 
 ## External Dependencies
 

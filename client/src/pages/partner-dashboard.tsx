@@ -280,6 +280,32 @@ export default function PartnerDashboard() {
       });
     },
   });
+
+  const resetEnvironmentMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", "/api/demo/reset-environment", {});
+      if (!res.ok) throw new Error("Failed to reset environment");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/demo/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/summary"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Environment Reset",
+        description: `Removed ${data.organizations} organizations, ${data.users} users, and ${data.roleplays} roleplay sessions. Master org preserved.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to reset environment.",
+        variant: "destructive",
+      });
+    },
+  });
   
   // Sync security settings when master org loads
   const updateSecurityMutation = useMutation({
@@ -1622,6 +1648,60 @@ export default function PartnerDashboard() {
                         <li>Token usage and cost data for analytics testing</li>
                       </ul>
                     </div>
+
+                    {/* Reset Environment Section */}
+                    <Card className="border-destructive/50">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <RefreshCw className="h-5 w-5 text-destructive" />
+                          Reset Environment
+                        </CardTitle>
+                        <CardDescription>
+                          Complete environment reset for post-presentation cleanup. Deletes ALL organizations, users, and roleplays except your Master Template and Admin account.
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="destructive"
+                              disabled={generateDemoMutation.isPending || clearDemoMutation.isPending || resetEnvironmentMutation.isPending}
+                              className="w-full"
+                              data-testid="button-reset-environment"
+                            >
+                              {resetEnvironmentMutation.isPending ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  Resetting Environment...
+                                </>
+                              ) : (
+                                <>
+                                  <RefreshCw className="h-4 w-4 mr-2" />
+                                  Reset Environment
+                                </>
+                              )}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Reset Entire Environment?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will permanently delete ALL organizations, users, and roleplay sessions except your Master Template organization and Admin account. This is useful for cleaning up after a demo presentation. This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel data-testid="button-cancel-reset">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => resetEnvironmentMutation.mutate()}
+                                data-testid="button-confirm-reset"
+                              >
+                                Reset Environment
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </CardContent>
+                    </Card>
                   </>
                 )}
               </CardContent>

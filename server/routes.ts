@@ -1426,6 +1426,35 @@ Generate a coaching tip that:
     }
   });
 
+  // Reset entire environment (Partner Admin only) - preserves Master org and Admin users
+  app.delete("/api/demo/reset-environment", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const { resetEnvironment } = await import("../scripts/seed-demo");
+      const result = await resetEnvironment();
+      
+      await createAuditLog({
+        req,
+        action: "environment_reset",
+        resourceType: "system",
+        resourceId: "environment",
+        details: {
+          organizations: result.organizations,
+          users: result.users,
+          roleplays: result.roleplays,
+          preserved: result.preserved,
+          description: `Reset environment: deleted ${result.organizations} orgs, ${result.users} users, ${result.roleplays} roleplays. Preserved: ${result.preserved.masterOrgName}`,
+        },
+      });
+      
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Error resetting environment:", error);
+      res.status(500).json({ message: "Failed to reset environment" });
+    }
+  });
+
   // Audit Logs API - requires authentication for enterprise compliance
   app.get("/api/audit-logs", requireAuthentication, async (req, res) => {
     try {
