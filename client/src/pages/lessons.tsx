@@ -1082,6 +1082,34 @@ export default function LessonsPage() {
       return renderCustomContent();
     }
 
+    // When organization has custom track but no blueprint uploaded yet
+    if (myOrg?.defaultTrack === "custom" && !myOrg?.hasCustomContent) {
+      return (
+        <motion.div
+          key="awaiting-content"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="space-y-6"
+        >
+          <Card className="border-dashed">
+            <CardContent className="p-12 text-center space-y-4">
+              <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <h3 className="text-xl font-semibold">Custom Training Content</h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Your organization uses a custom sales methodology. Your admin will upload the training content shortly.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Please check back soon or contact your administrator for more information.
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      );
+    }
+
     if (selectedLesson) {
       return renderLessonDetail();
     }
@@ -1098,19 +1126,21 @@ export default function LessonsPage() {
       <div className="pt-20 px-6 pb-8 md:p-12 lg:p-16 space-y-8 max-w-5xl mx-auto">
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
-            {myOrg?.hasCustomContent 
+            {myOrg?.hasCustomContent || myOrg?.defaultTrack === "custom"
               ? "Training Curriculum"
               : `${selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Curriculum`}
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
             {myOrg?.hasCustomContent 
-              ? `Master your organization's sales methodology with our comprehensive ${allLessons.length}-lesson curriculum.`
-              : `Master the ${selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} framework with our comprehensive ${allLessons.length}-lesson curriculum designed for ${selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.`}
+              ? `Master your organization's sales methodology with our comprehensive training curriculum.`
+              : myOrg?.defaultTrack === "custom"
+                ? "Your organization's custom training content is being prepared."
+                : `Master the ${selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} framework with our comprehensive ${allLessons.length}-lesson curriculum designed for ${selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.`}
           </p>
         </div>
 
-        {/* Track selector - hidden when organization has custom content */}
-        {!myOrg?.hasCustomContent && (
+        {/* Track selector - hidden when organization has custom content or custom track */}
+        {!myOrg?.hasCustomContent && myOrg?.defaultTrack !== "custom" && (
           <Tabs value={selectedTrack} onValueChange={(v) => {
             setSelectedTrack(v as TrackKey);
             setSelectedLessonIndex(null);
