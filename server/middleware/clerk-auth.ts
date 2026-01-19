@@ -59,9 +59,35 @@ interface DomainMapping {
   organizationId: number;
 }
 
+interface UserOrgMapping {
+  userId: string;
+  organizationId: number;
+  cachedAt: number;
+}
+
 let domainMappingCache: DomainMapping[] = [];
 let lastCacheUpdate = 0;
 const CACHE_TTL = 60000;
+
+// Cache user→organization lookups to reduce Clerk API calls
+const userOrgCache = new Map<string, UserOrgMapping>();
+const USER_ORG_CACHE_TTL = 300000; // 5 minutes
+
+function getCachedUserOrg(userId: string): number | null {
+  const cached = userOrgCache.get(userId);
+  if (cached && Date.now() - cached.cachedAt < USER_ORG_CACHE_TTL) {
+    return cached.organizationId;
+  }
+  return null;
+}
+
+function setCachedUserOrg(userId: string, organizationId: number): void {
+  userOrgCache.set(userId, {
+    userId,
+    organizationId,
+    cachedAt: Date.now(),
+  });
+}
 
 async function refreshDomainCache() {
   const now = Date.now();
@@ -107,15 +133,69 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     req.clerkUserId = auth.userId;
     req.clerkOrgId = auth.orgId;
     
-    if (auth.orgId) {
-      const [org] = await db.select()
-        .from(organizations)
-        .where(eq(organizations.clerkOrgId, auth.orgId));
-      
-      if (org) {
-        req.organizationId = org.id;
-        await db.execute(sql`SELECT set_config('app.current_organization_id', ${org.id.toString()}, true)`);
+    let organizationId: number | null = null;
+    
+    // Check cache first for performance
+    const cachedOrgId = getCachedUserOrg(auth.userId);
+    if (cachedOrgId) {
+      organizationId = cachedOrgId;
+    } else {
+      // First try: Clerk org ID mapping
+      if (auth.orgId) {
+        const [org] = await db.select()
+          .from(organizations)
+          .where(eq(organizations.clerkOrgId, auth.orgId));
+        
+        if (org) {
+          organizationId = org.id;
+        }
       }
+      
+      // Second try: Look up user's email domain from Clerk
+      if (!organizationId) {
+        try {
+          const { clerkClient } = await import("@clerk/express");
+          const user = await clerkClient.users.getUser(auth.userId);
+          const primaryEmail = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId);
+          
+          if (primaryEmail?.emailAddress) {
+            const emailDomain = primaryEmail.emailAddress.split("@")[1]?.toLowerCase();
+            if (emailDomain) {
+              const [domainOrg] = await db.select()
+                .from(organizations)
+                .where(eq(organizations.emailDomain, emailDomain));
+              
+              if (domainOrg) {
+                organizationId = domainOrg.id;
+              }
+            }
+          }
+        } catch (emailError) {
+          console.error("Error fetching user email for org lookup:", emailError);
+        }
+      }
+      
+      // Third try: Fall back to master organization for authenticated users without org
+      if (!organizationId) {
+        const [masterOrg] = await db.select()
+          .from(organizations)
+          .where(eq(organizations.isMaster, true));
+        
+        if (masterOrg) {
+          organizationId = masterOrg.id;
+        }
+      }
+      
+      // Cache the result for future requests
+      if (organizationId) {
+        setCachedUserOrg(auth.userId, organizationId);
+      }
+    }
+    
+    // Set organization context for RLS
+    if (organizationId) {
+      req.organizationId = organizationId;
+      await db.execute(sql`SELECT set_config('app.current_organization_id', ${organizationId.toString()}, true)`);
     }
   } catch (error) {
     console.error("Error setting authenticated org context:", error);

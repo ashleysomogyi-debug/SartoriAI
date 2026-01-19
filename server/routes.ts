@@ -356,7 +356,23 @@ export async function registerRoutes(
         }
       }
       
-      // No matching organization found - user will be unassigned
+      // No matching organization found - assign to master/default organization for direct users
+      const [masterOrg] = await db.select()
+        .from(organizations)
+        .where(eq(organizations.isMaster, true));
+      
+      if (masterOrg) {
+        req.organizationId = masterOrg.id;
+        return res.json({ 
+          organizationId: masterOrg.id, 
+          organizationName: masterOrg.name,
+          matched: true,
+          isDefault: true,
+          message: "Assigned to default organization" 
+        });
+      }
+      
+      // No master organization exists
       return res.json({ 
         organizationId: null, 
         matched: false,
@@ -368,7 +384,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post(api.roleplays.create.path, async (req, res) => {
+  // Protected roleplay routes - require authentication
+  app.post(api.roleplays.create.path, requireAuthentication, async (req, res) => {
     const track = req.body.track || "k12";
     // Filter personas by track, then pick randomly if none specified
     const trackPersonas = personas.filter((p: any) => p.track === track);
@@ -395,19 +412,19 @@ export async function registerRoutes(
     res.status(201).json(roleplay);
   });
 
-  app.get(api.roleplays.list.path, async (req, res) => {
+  app.get(api.roleplays.list.path, requireAuthentication, async (req, res) => {
     const list = await storage.getRoleplays();
     res.json(list);
   });
 
-  app.get(api.roleplays.get.path, async (req, res) => {
+  app.get(api.roleplays.get.path, requireAuthentication, async (req, res) => {
     const roleplay = await storage.getRoleplay(Number(req.params.id));
     if (!roleplay) return res.status(404).json({ message: "Not found" });
     res.json(roleplay);
   });
 
-  // Document upload endpoint for roleplay sessions
-  app.post('/api/roleplays/:id/documents', chatRateLimiter, upload.single('document'), async (req, res) => {
+  // Document upload endpoint for roleplay sessions (protected)
+  app.post('/api/roleplays/:id/documents', requireAuthentication, chatRateLimiter, upload.single('document'), async (req, res) => {
     // Helper to clean up temp file
     const cleanupTempFile = () => {
       if (req.file?.path) {
@@ -459,14 +476,14 @@ export async function registerRoutes(
     }
   });
 
-  // Get uploaded documents for a roleplay
-  app.get('/api/roleplays/:id/documents', async (req, res) => {
+  // Get uploaded documents for a roleplay (protected)
+  app.get('/api/roleplays/:id/documents', requireAuthentication, async (req, res) => {
     const id = Number(req.params.id);
     const docs = roleplayDocuments.get(id) || [];
     res.json(docs.map(d => ({ filename: d.filename, contentLength: d.content.length })));
   });
 
-  app.post(api.roleplays.chat.path, chatRateLimiter, async (req, res) => {
+  app.post(api.roleplays.chat.path, requireAuthentication, chatRateLimiter, async (req, res) => {
     const id = Number(req.params.id);
     const roleplay = await storage.getRoleplay(id);
     if (!roleplay) return res.status(404).json({ message: "Not found" });
@@ -714,8 +731,8 @@ export async function registerRoutes(
     }
   });
 
-  // User API routes
-  app.post("/api/users", authRateLimiter, async (req, res) => {
+  // User API routes (protected)
+  app.post("/api/users", requireAuthentication, authRateLimiter, async (req, res) => {
     const { name, baselineLevel, preferredTrack, diagnosticScore, diagnosticCategoryScores } = req.body;
     
     // Basic validation
@@ -751,19 +768,19 @@ export async function registerRoutes(
     res.status(201).json(user);
   });
 
-  app.get("/api/users", async (req, res) => {
+  app.get("/api/users", requireAuthentication, async (req, res) => {
     const list = await storage.getUsers();
     res.json(list);
   });
 
-  app.get("/api/users/:id", async (req, res) => {
+  app.get("/api/users/:id", requireAuthentication, async (req, res) => {
     const id = Number(req.params.id);
     const user = await storage.getUser(id);
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json(user);
   });
 
-  app.patch("/api/users/:id", async (req, res) => {
+  app.patch("/api/users/:id", requireAuthentication, async (req, res) => {
     const id = Number(req.params.id);
     const existingUser = await storage.getUser(id);
     const user = await storage.updateUser(id, req.body);
@@ -784,8 +801,8 @@ export async function registerRoutes(
     res.json(user);
   });
 
-  // AI Manager Insight endpoint
-  app.post("/api/manager/insight", async (req, res) => {
+  // AI Manager Insight endpoint (protected)
+  app.post("/api/manager/insight", requireAuthentication, async (req, res) => {
     try {
       const { lowestCategory, categoryScore, track } = req.body;
       
@@ -865,8 +882,8 @@ Generate a coaching tip that:
     }
   });
 
-  // Review Question Attempts API
-  app.post("/api/review-attempts", async (req, res) => {
+  // Review Question Attempts API (protected)
+  app.post("/api/review-attempts", requireAuthentication, async (req, res) => {
     const { lessonId, questionIndex, meddicLetter, wasCorrect, attemptNumber } = req.body;
     
     if (!lessonId || typeof questionIndex !== "number" || !meddicLetter || typeof wasCorrect !== "boolean") {
@@ -883,12 +900,12 @@ Generate a coaching tip that:
     res.status(201).json(attempt);
   });
 
-  app.get("/api/review-progress", async (req, res) => {
+  app.get("/api/review-progress", requireAuthentication, async (req, res) => {
     const progress = await storage.getReviewProgress();
     res.json(progress);
   });
 
-  app.get("/api/review-attempts/count", async (req, res) => {
+  app.get("/api/review-attempts/count", requireAuthentication, async (req, res) => {
     const { lessonId, questionIndex } = req.query;
     if (!lessonId || questionIndex === undefined) {
       return res.status(400).json({ message: "Missing lessonId or questionIndex" });
@@ -897,10 +914,10 @@ Generate a coaching tip that:
     res.json({ count });
   });
 
-  // ============ ORGANIZATION / PARTNER ADMIN ROUTES ============
+  // ============ ORGANIZATION / PARTNER ADMIN ROUTES (protected) ============
 
   // Get all organizations
-  app.get("/api/organizations", organizationRateLimiter, async (_req, res) => {
+  app.get("/api/organizations", requireAuthentication, organizationRateLimiter, async (_req, res) => {
     try {
       const orgs = await storage.getOrganizations();
       res.json(orgs);
@@ -911,7 +928,7 @@ Generate a coaching tip that:
   });
 
   // Get master organization
-  app.get("/api/organizations/master", async (_req, res) => {
+  app.get("/api/organizations/master", requireAuthentication, async (_req, res) => {
     try {
       const master = await storage.getMasterOrganization();
       res.json(master || null);
@@ -922,7 +939,7 @@ Generate a coaching tip that:
   });
 
   // Get single organization
-  app.get("/api/organizations/:id", async (req, res) => {
+  app.get("/api/organizations/:id", requireAuthentication, async (req, res) => {
     try {
       const org = await storage.getOrganization(Number(req.params.id));
       if (!org) return res.status(404).json({ message: "Organization not found" });
@@ -940,7 +957,7 @@ Generate a coaching tip that:
     cloneFromMaster: z.boolean().optional().default(false),
   });
 
-  app.post("/api/organizations", organizationRateLimiter, async (req, res) => {
+  app.post("/api/organizations", requireAuthentication, organizationRateLimiter, async (req, res) => {
     try {
       const parseResult = createOrgSchema.safeParse(req.body);
       if (!parseResult.success) {
@@ -1010,7 +1027,7 @@ Generate a coaching tip that:
     sessionTimeoutMinutes: z.number().min(5).max(480).optional(),
   });
 
-  app.patch("/api/organizations/:id", async (req, res) => {
+  app.patch("/api/organizations/:id", requireAuthentication, async (req, res) => {
     try {
       const org = await storage.getOrganization(Number(req.params.id));
       if (!org) return res.status(404).json({ message: "Organization not found" });
@@ -1060,7 +1077,7 @@ Generate a coaching tip that:
   });
 
   // Delete organization (cannot delete master)
-  app.delete("/api/organizations/:id", async (req, res) => {
+  app.delete("/api/organizations/:id", requireAuthentication, async (req, res) => {
     try {
       const org = await storage.getOrganization(Number(req.params.id));
       if (!org) return res.status(404).json({ message: "Organization not found" });
@@ -1117,7 +1134,7 @@ Generate a coaching tip that:
   });
 
   // Cost Dashboard API - Get aggregated costs per organization
-  app.get("/api/costs/by-organization", async (_req, res) => {
+  app.get("/api/costs/by-organization", requireAuthentication, async (_req, res) => {
     try {
       const organizations = await storage.getOrganizations();
       const roleplays = await storage.getRoleplays();
