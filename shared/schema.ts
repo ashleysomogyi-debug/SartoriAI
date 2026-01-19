@@ -10,6 +10,7 @@ export const users = pgTable("users", {
   organizationId: integer("organization_id"), // Links user to their organization
   clerkUserId: text("clerk_user_id"), // Clerk user ID for auth mapping
   isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing
+  isGuest: boolean("is_guest").notNull().default(false), // Guest login users
   baselineLevel: text("baseline_level").notNull().default("novice"), // novice, intermediate, advanced
   preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
   diagnosticScore: integer("diagnostic_score").default(0),

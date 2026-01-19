@@ -1,10 +1,14 @@
 import { SignIn, SignUp, useSignIn } from "@clerk/clerk-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UserCircle, Loader2 } from "lucide-react";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -67,6 +71,21 @@ function EnterpriseSSO() {
 }
 
 export default function SignInPage() {
+  const [, setLocation] = useLocation();
+  
+  const guestLoginMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/auth/guest-login", { track: "k12" });
+      if (!res.ok) throw new Error("Failed to create guest session");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      localStorage.setItem("guestSession", JSON.stringify(data));
+      localStorage.setItem("guestToken", data.sessionToken);
+      setLocation("/dashboard");
+    },
+  });
+
   if (!CLERK_PUBLISHABLE_KEY) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -117,6 +136,29 @@ export default function SignInPage() {
               <EnterpriseSSO />
             </TabsContent>
           </Tabs>
+          
+          <div className="mt-6 pt-4 border-t">
+            <p className="text-center text-sm text-muted-foreground mb-3">
+              Just want to try it out?
+            </p>
+            <Button
+              variant="outline"
+              className="w-full gap-2"
+              onClick={() => guestLoginMutation.mutate()}
+              disabled={guestLoginMutation.isPending}
+              data-testid="button-guest-login"
+            >
+              {guestLoginMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <UserCircle className="h-4 w-4" />
+              )}
+              Continue as Guest
+            </Button>
+            <p className="text-xs text-muted-foreground text-center mt-2">
+              No account needed - explore the platform instantly
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

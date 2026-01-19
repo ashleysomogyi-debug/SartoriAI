@@ -384,6 +384,103 @@ export async function registerRoutes(
     }
   });
 
+  // Guest login - creates a temporary guest user without Clerk authentication
+  app.post("/api/auth/guest-login", async (req, res) => {
+    try {
+      // Generate a unique guest identifier
+      const guestId = `guest_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      const guestEmail = `${guestId}@guest.sartori.ai`;
+      
+      // Get master organization for guest users
+      const [masterOrg] = await db.select()
+        .from(organizations)
+        .where(eq(organizations.isMaster, true));
+      
+      // Create guest user
+      const guestUser = await storage.createUser({
+        name: "Guest User",
+        email: guestEmail,
+        organizationId: masterOrg?.id || null,
+        isGuest: true,
+        baselineLevel: "intermediate",
+        preferredTrack: req.body.track || "k12",
+      });
+      
+      // Generate a simple session token (in production, use proper JWT)
+      const sessionToken = Buffer.from(JSON.stringify({
+        guestId: guestUser.id,
+        email: guestEmail,
+        isGuest: true,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      })).toString('base64');
+      
+      await createAuditLog({
+        req,
+        action: "guest_login",
+        resourceType: "user",
+        resourceId: String(guestUser.id),
+        organizationId: masterOrg?.id || undefined,
+        details: {
+          guestEmail,
+          description: "Guest user logged in",
+        },
+      });
+      
+      res.json({
+        success: true,
+        user: {
+          id: guestUser.id,
+          name: guestUser.name,
+          email: guestUser.email,
+          isGuest: true,
+          track: guestUser.preferredTrack,
+          baselineLevel: guestUser.baselineLevel,
+        },
+        sessionToken,
+        organizationId: masterOrg?.id || null,
+      });
+    } catch (error) {
+      console.error("Error creating guest login:", error);
+      res.status(500).json({ message: "Failed to create guest session" });
+    }
+  });
+
+  // Get guest session info
+  app.get("/api/auth/guest-session", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader?.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "No guest session" });
+      }
+      
+      const token = authHeader.substring(7);
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
+      
+      if (!decoded.isGuest || decoded.expiresAt < Date.now()) {
+        return res.status(401).json({ message: "Invalid or expired guest session" });
+      }
+      
+      const guestUser = await storage.getUser(decoded.guestId);
+      if (!guestUser || !guestUser.isGuest) {
+        return res.status(401).json({ message: "Guest user not found" });
+      }
+      
+      res.json({
+        user: {
+          id: guestUser.id,
+          name: guestUser.name,
+          email: guestUser.email,
+          isGuest: true,
+          track: guestUser.preferredTrack,
+          baselineLevel: guestUser.baselineLevel,
+        },
+      });
+    } catch (error) {
+      return res.status(401).json({ message: "Invalid guest session" });
+    }
+  });
+
   // Protected roleplay routes - require authentication
   app.post(api.roleplays.create.path, requireAuthentication, async (req, res) => {
     const track = req.body.track || "k12";

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { SignIn, useSignIn } from "@clerk/clerk-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap, X, Building, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap, X, Building, Mail, UserCircle, Loader2 } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import iphoneMockup from "@assets/generated_images/bright_sharp_iphone_flatlay.png";
 import laptopMockup from "@assets/generated_images/laptop_with_realistic_shadows.png";
@@ -76,6 +78,22 @@ function EnterpriseSSO({ onClose }: { onClose: () => void }) {
 }
 
 function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [, setLocation] = useLocation();
+  
+  const guestLoginMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/auth/guest-login", { track: "k12" });
+      if (!res.ok) throw new Error("Failed to create guest session");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      localStorage.setItem("guestSession", JSON.stringify(data));
+      localStorage.setItem("guestToken", data.sessionToken);
+      onClose();
+      setLocation("/dashboard");
+    },
+  });
+
   if (!isOpen) return null;
 
   return (
@@ -156,6 +174,29 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
                   </p>
                 </div>
               )}
+              
+              <div className="mt-6 pt-4 border-t">
+                <p className="text-center text-sm text-muted-foreground mb-3">
+                  Just want to try it out?
+                </p>
+                <Button
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={() => guestLoginMutation.mutate()}
+                  disabled={guestLoginMutation.isPending}
+                  data-testid="button-guest-login"
+                >
+                  {guestLoginMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UserCircle className="h-4 w-4" />
+                  )}
+                  Continue as Guest
+                </Button>
+                <p className="text-xs text-muted-foreground text-center mt-2">
+                  No account needed - explore the platform instantly
+                </p>
+              </div>
             </CardContent>
           </Card>
         </motion.div>

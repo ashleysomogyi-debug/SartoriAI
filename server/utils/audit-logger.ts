@@ -16,7 +16,14 @@ export type AuditAction =
   | "organization_deleted"
   | "system_prompt_updated"
   | "lesson_structure_updated"
-  | "security_settings_updated";
+  | "security_settings_updated"
+  | "guest_login"
+  | "lessons_pushed"
+  | "demo_data_generated"
+  | "demo_data_cleared"
+  | "learner_preview_started"
+  | "environment_reset"
+  | "user_assigned_to_organization";
 
 export type ResourceType = 
   | "lesson"
@@ -24,18 +31,16 @@ export type ResourceType =
   | "organization"
   | "system_prompt"
   | "ai_vibe"
-  | "security";
+  | "security"
+  | "system"
+  | "roleplay";
 
 interface AuditLogParams {
   req: Request;
   action: AuditAction;
   resourceType: ResourceType;
   resourceId?: string;
-  details?: {
-    before?: Record<string, unknown>;
-    after?: Record<string, unknown>;
-    description?: string;
-  };
+  details?: Record<string, unknown>;
   organizationId?: number;
 }
 
