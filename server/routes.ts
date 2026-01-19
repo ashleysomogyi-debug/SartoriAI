@@ -1182,6 +1182,156 @@ Generate a coaching tip that:
       res.status(500).json({ message: "Failed to delete organization" });
     }
   });
+
+  // Push Master lessons to selected client organizations
+  // Allows Partner Admin to sync lesson updates from template to clients
+  app.post("/api/organizations/push-lessons", requireAuthentication, async (req, res) => {
+    try {
+      const { targetOrganizationIds, overwrite } = req.body;
+      
+      if (!Array.isArray(targetOrganizationIds) || targetOrganizationIds.length === 0) {
+        return res.status(400).json({ message: "targetOrganizationIds array is required" });
+      }
+
+      // Find the master/template organization
+      const masterOrg = await db.select().from(organizations)
+        .where(eq(organizations.isMaster, true))
+        .limit(1);
+      
+      if (masterOrg.length === 0) {
+        return res.status(404).json({ message: "Master organization not found" });
+      }
+
+      const master = masterOrg[0];
+      
+      // Get master lessons
+      const masterLessons = await db.select().from(lessons)
+        .where(eq(lessons.organizationId, master.id));
+      
+      if (masterLessons.length === 0) {
+        return res.status(404).json({ message: "No lessons found in master organization" });
+      }
+
+      const results: { orgId: number; orgName: string; lessonsUpdated: number; status: string }[] = [];
+
+      for (const targetId of targetOrganizationIds) {
+        const targetOrg = await storage.getOrganization(Number(targetId));
+        if (!targetOrg) {
+          results.push({ orgId: targetId, orgName: 'Unknown', lessonsUpdated: 0, status: 'not_found' });
+          continue;
+        }
+        
+        // Skip master/template orgs
+        if (targetOrg.isMaster || targetOrg.isTemplate) {
+          results.push({ orgId: targetId, orgName: targetOrg.name, lessonsUpdated: 0, status: 'skipped_template' });
+          continue;
+        }
+
+        try {
+          if (overwrite) {
+            // Delete existing lessons and replace with master lessons
+            await db.delete(lessons).where(eq(lessons.organizationId, targetId));
+          }
+
+          let lessonsCreated = 0;
+          for (const masterLesson of masterLessons) {
+            // Check if lesson already exists (by lessonId)
+            const existing = await db.select().from(lessons)
+              .where(and(
+                eq(lessons.organizationId, targetId),
+                eq(lessons.lessonId, masterLesson.lessonId)
+              ))
+              .limit(1);
+
+            if (existing.length === 0) {
+              // Insert new lesson
+              await db.insert(lessons).values({
+                lessonId: masterLesson.lessonId,
+                organizationId: targetId,
+                track: masterLesson.track,
+                letter: masterLesson.letter,
+                title: masterLesson.title,
+                theory: masterLesson.theory,
+                discoveryQuestions: masterLesson.discoveryQuestions,
+                finalExam: masterLesson.finalExam,
+                courseKey: masterLesson.courseKey,
+                sortOrder: masterLesson.sortOrder,
+                isActive: masterLesson.isActive,
+              });
+              lessonsCreated++;
+            } else if (overwrite) {
+              // Update existing lesson
+              await db.update(lessons)
+                .set({
+                  title: masterLesson.title,
+                  theory: masterLesson.theory,
+                  discoveryQuestions: masterLesson.discoveryQuestions,
+                  finalExam: masterLesson.finalExam,
+                  sortOrder: masterLesson.sortOrder,
+                  isActive: masterLesson.isActive,
+                  updatedAt: new Date(),
+                })
+                .where(eq(lessons.id, existing[0].id));
+              lessonsCreated++;
+            }
+          }
+
+          results.push({ orgId: targetId, orgName: targetOrg.name, lessonsUpdated: lessonsCreated, status: 'success' });
+          
+          // Audit log
+          await createAuditLog({
+            req,
+            action: "lessons_pushed",
+            resourceType: "lesson",
+            resourceId: String(targetId),
+            organizationId: targetId,
+            details: {
+              sourceOrg: master.name,
+              lessonsCount: lessonsCreated,
+              overwrite: !!overwrite,
+              description: `Pushed ${lessonsCreated} lessons from ${master.name} to ${targetOrg.name}`,
+            },
+          });
+        } catch (err) {
+          console.error(`Error pushing lessons to org ${targetId}:`, err);
+          results.push({ orgId: targetId, orgName: targetOrg.name, lessonsUpdated: 0, status: 'error' });
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        results,
+        summary: {
+          total: results.length,
+          successful: results.filter(r => r.status === 'success').length,
+          failed: results.filter(r => r.status === 'error' || r.status === 'not_found').length,
+          skipped: results.filter(r => r.status === 'skipped_template').length,
+        }
+      });
+    } catch (error) {
+      console.error("Error pushing lessons:", error);
+      res.status(500).json({ message: "Failed to push lessons" });
+    }
+  });
+
+  // Get lessons for a specific organization (for viewing/editing)
+  app.get("/api/organizations/:id/lessons", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      if (isNaN(orgId)) {
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const orgLessons = await db.select().from(lessons)
+        .where(eq(lessons.organizationId, orgId))
+        .orderBy(lessons.track, lessons.sortOrder);
+
+      res.json(orgLessons);
+    } catch (error) {
+      console.error("Error fetching lessons:", error);
+      res.status(500).json({ message: "Failed to fetch lessons" });
+    }
+  });
   
   // Audit Logs API - requires authentication for enterprise compliance
   app.get("/api/audit-logs", requireAuthentication, async (req, res) => {
