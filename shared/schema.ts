@@ -145,6 +145,8 @@ export const organizations = pgTable("organizations", {
     k12?: object[];
     enterprise?: object[];
   }>(),
+  require2FA: boolean("require_2fa").notNull().default(false),
+  sessionTimeoutMinutes: integer("session_timeout_minutes").notNull().default(30),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

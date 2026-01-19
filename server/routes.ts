@@ -1006,6 +1006,8 @@ Generate a coaching tip that:
       k12: z.array(z.any()).optional(),
       enterprise: z.array(z.any()).optional(),
     }).optional(),
+    require2FA: z.boolean().optional(),
+    sessionTimeoutMinutes: z.number().min(5).max(480).optional(),
   });
 
   app.patch("/api/organizations/:id", async (req, res) => {
@@ -1023,8 +1025,8 @@ Generate a coaching tip that:
       const updated = await storage.updateOrganization(Number(req.params.id), parseResult.data);
       
       // Determine specific action based on what was updated
-      let action: "ai_vibe_updated" | "lesson_structure_updated" | "system_prompt_updated" | "organization_updated" = "organization_updated";
-      let resourceType: "organization" | "ai_vibe" | "lesson" | "system_prompt" = "organization";
+      let action: "ai_vibe_updated" | "lesson_structure_updated" | "system_prompt_updated" | "security_settings_updated" | "organization_updated" = "organization_updated";
+      let resourceType: "organization" | "ai_vibe" | "lesson" | "system_prompt" | "security" = "organization";
       
       if (parseResult.data.systemPrompts) {
         action = "system_prompt_updated";
@@ -1032,6 +1034,9 @@ Generate a coaching tip that:
       } else if (parseResult.data.lessonStructures) {
         action = "lesson_structure_updated";
         resourceType = "lesson";
+      } else if (parseResult.data.require2FA !== undefined || parseResult.data.sessionTimeoutMinutes !== undefined) {
+        action = "security_settings_updated";
+        resourceType = "security";
       }
       
       await createAuditLog({
