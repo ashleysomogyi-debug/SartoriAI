@@ -15,6 +15,7 @@ const pdfParse = (pdfParseModule as any).default || pdfParseModule;
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
 import painMatrix from "../shared/pain_matrix.json";
+import { calculateLLMCost } from "./utils/cost-calculator";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -411,6 +412,12 @@ export async function registerRoutes(
         response_format: { type: "json_object" }
       });
 
+      // Extract token usage for cost tracking
+      const usage = completion.usage;
+      const promptTokens = usage?.prompt_tokens || 0;
+      const completionTokens = usage?.completion_tokens || 0;
+      const costCalc = calculateLLMCost({ promptTokens, completionTokens }, "gpt-4o");
+
       const aiContent = completion.choices[0].message.content;
       if (!aiContent) throw new Error("No response from AI");
 
@@ -598,6 +605,10 @@ export async function registerRoutes(
       const updateData: any = {
         messages: newMessages,
         meddicStatus: newMeddic,
+        // Accumulate token usage and costs
+        totalInputTokens: (roleplay.totalInputTokens || 0) + promptTokens,
+        totalOutputTokens: (roleplay.totalOutputTokens || 0) + completionTokens,
+        estimatedCost: (roleplay.estimatedCost || 0) + costCalc.totalCost,
       };
       
       if (shouldFinish) {
