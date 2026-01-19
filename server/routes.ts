@@ -21,7 +21,7 @@ import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLi
 import { setOrganizationContext } from "./middleware/org-context";
 import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
 import { db } from "./db";
-import { organizations } from "@shared/schema";
+import { organizations, lessons } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 
@@ -953,9 +953,20 @@ Generate a coaching tip that:
   // Create organization with optional clone from master
   const createOrgSchema = z.object({
     name: z.string().min(1, "Organization name is required"),
+    slug: z.string().min(1, "Slug is required").regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, and hyphens only"),
+    brandColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Brand color must be a valid hex color").optional().default("#4900E7"),
     logoUrl: z.string().url().optional().nullable(),
     cloneFromMaster: z.boolean().optional().default(false),
   });
+
+  // Helper to generate slug from name
+  const generateSlug = (name: string): string => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .substring(0, 50);
+  };
 
   app.post("/api/organizations", requireAuthentication, organizationRateLimiter, async (req, res) => {
     try {
@@ -966,7 +977,13 @@ Generate a coaching tip that:
         });
       }
 
-      const { name, logoUrl, cloneFromMaster } = parseResult.data;
+      const { name, slug, brandColor, logoUrl, cloneFromMaster } = parseResult.data;
+
+      // Check if slug is already taken
+      const existingOrg = await db.select().from(organizations).where(eq(organizations.slug, slug)).limit(1);
+      if (existingOrg.length > 0) {
+        return res.status(400).json({ message: "This subdomain is already taken. Please choose a different one." });
+      }
 
       // Generate unique invite code server-side
       const inviteCode = `INV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
@@ -985,12 +1002,46 @@ Generate a coaching tip that:
 
       const org = await storage.createOrganization({
         name,
+        slug,
+        brandColor,
         logoUrl: logoUrl || null,
         isMaster: false,
         inviteCode,
         systemPrompts,
         lessonStructures,
       });
+
+      // Clone lessons from master curriculum to the new organization
+      if (cloneFromMaster) {
+        const curriculumData = curriculum as any;
+        let sortOrder = 0;
+        
+        for (const track of ['k12', 'enterprise']) {
+          const trackData = curriculumData[track];
+          if (!trackData?.courses) continue;
+          
+          for (const [courseKey, courseData] of Object.entries(trackData.courses)) {
+            const course = courseData as any;
+            if (!course.lessons) continue;
+            
+            for (const lesson of course.lessons) {
+              await db.insert(lessons).values({
+                lessonId: lesson.id,
+                organizationId: org.id,
+                track,
+                letter: lesson.letter,
+                title: lesson.title,
+                theory: lesson.theory,
+                discoveryQuestions: lesson.discovery_questions || [],
+                finalExam: lesson.final_exam || null,
+                courseKey,
+                sortOrder: sortOrder++,
+                isActive: true,
+              });
+            }
+          }
+        }
+      }
 
       await createAuditLog({
         req,
@@ -999,7 +1050,7 @@ Generate a coaching tip that:
         resourceId: org.id.toString(),
         organizationId: org.id,
         details: {
-          after: { name: org.name, inviteCode: org.inviteCode, cloneFromMaster },
+          after: { name: org.name, slug: org.slug, inviteCode: org.inviteCode, cloneFromMaster },
           description: `Created organization: ${org.name}`,
         },
       });

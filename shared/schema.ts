@@ -132,6 +132,8 @@ export type ReviewProgress = {
 export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  slug: text("slug"), // URL-friendly identifier (e.g., 'acme-corp') - nullable for backward compatibility
+  brandColor: text("brand_color").default("#4900E7"), // Primary brand color for theming
   logoUrl: text("logo_url"),
   isMaster: boolean("is_master").notNull().default(false),
   inviteCode: text("invite_code").notNull().unique(),
@@ -149,6 +151,33 @@ export const organizations = pgTable("organizations", {
   sessionTimeoutMinutes: integer("session_timeout_minutes").notNull().default(30),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Lessons table for storing organization-specific lessons (cloned from master)
+export const lessons = pgTable("lessons", {
+  id: serial("id").primaryKey(),
+  lessonId: text("lesson_id").notNull(), // Original lesson ID from curriculum (e.g., 'k12-metrics-1')
+  organizationId: integer("organization_id").notNull(),
+  track: text("track").notNull(), // 'k12' or 'enterprise'
+  letter: text("letter").notNull(), // MEDDIC/MEDDPIC letter (M, E, D, D, I, C, P)
+  title: text("title").notNull(),
+  theory: text("theory").notNull(),
+  discoveryQuestions: jsonb("discovery_questions").$type<string[]>().default([]),
+  finalExam: text("final_exam"),
+  courseKey: text("course_key").notNull(), // e.g., 'metrics', 'economic_buyer'
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertLessonSchema = createInsertSchema(lessons).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = z.infer<typeof insertLessonSchema>;
 
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({
   id: true,

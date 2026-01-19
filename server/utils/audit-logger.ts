@@ -15,14 +15,16 @@ export type AuditAction =
   | "organization_updated"
   | "organization_deleted"
   | "system_prompt_updated"
-  | "lesson_structure_updated";
+  | "lesson_structure_updated"
+  | "security_settings_updated";
 
 export type ResourceType = 
   | "lesson"
   | "user"
   | "organization"
   | "system_prompt"
-  | "ai_vibe";
+  | "ai_vibe"
+  | "security";
 
 interface AuditLogParams {
   req: Request;

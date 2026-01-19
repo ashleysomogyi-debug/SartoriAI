@@ -80,10 +80,15 @@ function getActionBadgeVariant(action: string): "default" | "secondary" | "destr
 export default function PartnerDashboard() {
   const { toast } = useToast();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+  const [createdOrg, setCreatedOrg] = useState<Organization | null>(null);
   const [newClientName, setNewClientName] = useState("");
+  const [newClientSlug, setNewClientSlug] = useState("");
+  const [newClientBrandColor, setNewClientBrandColor] = useState("#4900E7");
   const [newClientLogo, setNewClientLogo] = useState("");
   const [cloneFromMaster, setCloneFromMaster] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [copiedInviteLink, setCopiedInviteLink] = useState(false);
   const [activeTab, setActiveTab] = useState("clients");
   
   // Security settings state
@@ -132,20 +137,25 @@ export default function PartnerDashboard() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; logoUrl: string; cloneFromMaster: boolean }) => {
+    mutationFn: async (data: { name: string; slug: string; brandColor: string; logoUrl: string; cloneFromMaster: boolean }) => {
       const res = await apiRequest("POST", "/api/organizations", data);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to create organization");
+      }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (org: Organization) => {
       queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
       setIsCreateOpen(false);
+      setCreatedOrg(org);
+      setIsSuccessOpen(true);
       setNewClientName("");
+      setNewClientSlug("");
+      setNewClientBrandColor("#4900E7");
       setNewClientLogo("");
       setCloneFromMaster(true);
-      toast({
-        title: "Client Created",
-        description: "New client organization has been created successfully.",
-      });
+      setSlugManuallyEdited(false);
     },
     onError: (error: Error) => {
       toast({
@@ -177,24 +187,86 @@ export default function PartnerDashboard() {
     },
   });
 
+  // Auto-generate slug from company name
+  const generateSlugFromName = (name: string) => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .substring(0, 50);
+  };
+
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+
+  const handleNameChange = (name: string) => {
+    setNewClientName(name);
+    // Auto-generate slug only if user hasn't manually edited it
+    if (!slugManuallyEdited) {
+      setNewClientSlug(generateSlugFromName(name));
+    }
+  };
+
+  const handleSlugChange = (slug: string) => {
+    setSlugManuallyEdited(true);
+    setNewClientSlug(slug.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+  };
+
   const handleCreateClient = () => {
     if (!newClientName.trim()) {
       toast({
         title: "Error",
-        description: "Please enter a client name.",
+        description: "Please enter a company name.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (!newClientSlug.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a subdomain/slug.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (!/^[a-z0-9-]+$/.test(newClientSlug)) {
+      toast({
+        title: "Error",
+        description: "Subdomain must be lowercase letters, numbers, and hyphens only.",
         variant: "destructive",
       });
       return;
     }
     createMutation.mutate({
       name: newClientName.trim(),
+      slug: newClientSlug.trim(),
+      brandColor: newClientBrandColor,
       logoUrl: newClientLogo.trim(),
       cloneFromMaster,
     });
   };
 
+  const getInviteLink = (org: Organization) => {
+    // Use the slug-based signup link as the primary format for new clients
+    return `${window.location.origin}/signup?org=${org.slug || org.inviteCode}`;
+  };
+
+  const copyCreatedInviteLink = async () => {
+    if (!createdOrg) return;
+    const inviteUrl = getInviteLink(createdOrg);
+    await navigator.clipboard.writeText(inviteUrl);
+    setCopiedInviteLink(true);
+    setTimeout(() => setCopiedInviteLink(false), 2000);
+    toast({
+      title: "Link Copied",
+      description: "Invitation link has been copied to clipboard.",
+    });
+  };
+
   const copyInviteLink = async (org: Organization) => {
-    const inviteUrl = `${window.location.origin}/invite/${org.inviteCode}`;
+    // Use the same format as the new signup links for consistency
+    const inviteUrl = org.slug 
+      ? `${window.location.origin}/signup?org=${org.slug}`
+      : `${window.location.origin}/invite/${org.inviteCode}`;
     await navigator.clipboard.writeText(inviteUrl);
     setCopiedId(org.id);
     setTimeout(() => setCopiedId(null), 2000);
@@ -259,7 +331,7 @@ export default function PartnerDashboard() {
                 Create New Client
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Create New Client</DialogTitle>
                 <DialogDescription>
@@ -268,14 +340,57 @@ export default function PartnerDashboard() {
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="client-name">Client Name</Label>
+                  <Label htmlFor="client-name">Company Name</Label>
                   <Input
                     id="client-name"
                     placeholder="e.g., Acme Corporation"
                     value={newClientName}
-                    onChange={(e) => setNewClientName(e.target.value)}
+                    onChange={(e) => handleNameChange(e.target.value)}
                     data-testid="input-client-name"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="client-slug">Subdomain / Slug</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="client-slug"
+                      placeholder="e.g., acme-corp"
+                      value={newClientSlug}
+                      onChange={(e) => handleSlugChange(e.target.value)}
+                      className="font-mono"
+                      data-testid="input-client-slug"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    This will be used in signup links: yourapp.com/signup?org=<span className="font-mono">{newClientSlug || 'slug'}</span>
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="client-brand-color">Primary Brand Color</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      id="client-brand-color"
+                      value={newClientBrandColor}
+                      onChange={(e) => setNewClientBrandColor(e.target.value)}
+                      className="h-10 w-14 rounded-md border cursor-pointer"
+                      data-testid="input-brand-color"
+                    />
+                    <Input
+                      value={newClientBrandColor}
+                      onChange={(e) => setNewClientBrandColor(e.target.value)}
+                      placeholder="#4900E7"
+                      className="font-mono w-28"
+                      maxLength={7}
+                      data-testid="input-brand-color-hex"
+                    />
+                    <div 
+                      className="h-10 flex-1 rounded-md border flex items-center justify-center text-white text-sm font-medium"
+                      style={{ backgroundColor: newClientBrandColor }}
+                    >
+                      Preview
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="logo-url">Logo URL (optional)</Label>
@@ -289,9 +404,9 @@ export default function PartnerDashboard() {
                 </div>
                 <div className="flex items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <Label htmlFor="clone-master" className="text-base">Clone From Master</Label>
+                    <Label htmlFor="clone-master" className="text-base">Include Curriculum Content</Label>
                     <p className="text-sm text-muted-foreground">
-                      Copy system prompts and lesson structures from the master organization
+                      Copy all standard lessons and system prompts to the new organization
                     </p>
                   </div>
                   <Switch
@@ -301,17 +416,10 @@ export default function PartnerDashboard() {
                     data-testid="switch-clone-master"
                   />
                 </div>
-                {cloneFromMaster && masterOrg && (
+                {cloneFromMaster && (
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-sm text-muted-foreground">
-                      Cloning from: <span className="font-medium text-foreground">{masterOrg.name}</span>
-                    </p>
-                  </div>
-                )}
-                {cloneFromMaster && !masterOrg && (
-                  <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
-                    <p className="text-sm text-amber-600 dark:text-amber-400">
-                      No master organization found. The client will be created with empty prompts and lessons.
+                      All K-12 and Enterprise curriculum lessons will be included.
                     </p>
                   </div>
                 )}
@@ -327,6 +435,74 @@ export default function PartnerDashboard() {
                 >
                   {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Create Client
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isSuccessOpen} onOpenChange={setIsSuccessOpen}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                  <Check className="h-6 w-6 text-green-600 dark:text-green-400" />
+                </div>
+                <DialogTitle className="text-center">Client Created Successfully</DialogTitle>
+                <DialogDescription className="text-center">
+                  {createdOrg?.name} has been created with all curriculum lessons and system prompts configured.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label>Signup Link (Recommended)</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      readOnly
+                      value={createdOrg ? getInviteLink(createdOrg) : ''}
+                      className="font-mono text-sm"
+                      data-testid="input-created-invite-link"
+                    />
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={copyCreatedInviteLink}
+                      data-testid="button-copy-created-link"
+                    >
+                      {copiedInviteLink ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Share this link with your client to invite users to their organization.
+                  </p>
+                </div>
+                {createdOrg && (
+                  <div className="rounded-lg border p-4 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div 
+                        className="h-4 w-4 rounded-full border"
+                        style={{ backgroundColor: createdOrg.brandColor || '#4900E7' }}
+                      />
+                      <span className="font-medium">{createdOrg.name}</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Subdomain: <span className="font-mono">{createdOrg.slug}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <DialogFooter>
+                <Button 
+                  onClick={() => {
+                    setIsSuccessOpen(false);
+                    setCreatedOrg(null);
+                  }}
+                  className="w-full"
+                  data-testid="button-close-success"
+                >
+                  Done
                 </Button>
               </DialogFooter>
             </DialogContent>
