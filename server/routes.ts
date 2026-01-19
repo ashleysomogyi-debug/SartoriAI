@@ -40,17 +40,19 @@ const upload = multer({
       'image/png',
       'image/jpeg',
       'image/jpg',
+      'image/gif',
+      'image/webp',
       'text/plain',
       'text/csv',
       'text/markdown'
     ];
-    const allowedExtensions = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.txt', '.csv', '.md'];
+    const allowedExtensions = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv', '.md'];
     const ext = path.extname(file.originalname).toLowerCase();
     
     if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Allowed: PDF, DOC, DOCX, PPT, PPTX, PNG, JPG'));
+      cb(new Error('Invalid file type. Allowed: PDF, DOC, DOCX, PPT, PPTX, PNG, JPG, GIF, WEBP'));
     }
   }
 });
@@ -1573,6 +1575,70 @@ Generate a coaching tip that:
     } catch (error) {
       console.error("Error updating organization:", error);
       res.status(500).json({ message: "Failed to update organization" });
+    }
+  });
+
+  // Upload organization logo
+  app.post("/api/organizations/:id/logo", requireAuthentication, upload.single('logo'), async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      // Verify caller has access (must be master org user)
+      const callerOrgId = (req as any).organizationId;
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Only Partner Admins can upload logos" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (!['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(ext)) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Invalid file type. Only PNG, JPG, GIF, and WEBP images are allowed." });
+      }
+
+      // Read file and convert to base64 data URL for storage
+      const fileBuffer = fs.readFileSync(req.file.path);
+      const base64 = fileBuffer.toString('base64');
+      const mimeType = req.file.mimetype || 'image/png';
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+
+      // Clean up temp file
+      fs.unlinkSync(req.file.path);
+
+      // Update organization with data URL
+      const updated = await storage.updateOrganization(orgId, { logoUrl: dataUrl });
+
+      await createAuditLog({
+        req,
+        action: "organization_updated",
+        resourceType: "organization",
+        resourceId: orgId.toString(),
+        organizationId: orgId,
+        details: {
+          description: `Uploaded logo for organization: ${org.name}`,
+        },
+      });
+
+      res.json({ 
+        success: true, 
+        logoUrl: dataUrl,
+        organization: updated 
+      });
+    } catch (error) {
+      console.error("Error uploading logo:", error);
+      // Clean up temp file on error
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      res.status(500).json({ message: "Failed to upload logo" });
     }
   });
 

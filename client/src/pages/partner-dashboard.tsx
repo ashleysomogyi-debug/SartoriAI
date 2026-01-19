@@ -183,6 +183,7 @@ export default function PartnerDashboard() {
   const [editLogoUrl, setEditLogoUrl] = useState("");
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
   const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise">("k12");
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   // Content customization state
   const [contentSelectedOrg, setContentSelectedOrg] = useState<Organization | null>(null);
@@ -2353,16 +2354,74 @@ export default function PartnerDashboard() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-logo">Logo URL</Label>
-              <Input
-                id="edit-logo"
-                value={editLogoUrl}
-                onChange={(e) => setEditLogoUrl(e.target.value)}
-                placeholder="https://example.com/logo.png"
-                data-testid="input-edit-logo"
-              />
+              <Label htmlFor="edit-logo">Logo</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="edit-logo"
+                  value={editLogoUrl}
+                  onChange={(e) => setEditLogoUrl(e.target.value)}
+                  placeholder="https://example.com/logo.png"
+                  className="flex-1"
+                  data-testid="input-edit-logo"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="default"
+                  disabled={isUploadingLogo || !editingOrg}
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/png,image/jpeg,image/gif,image/webp';
+                    input.onchange = async (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      if (!file || !editingOrg) return;
+                      
+                      setIsUploadingLogo(true);
+                      try {
+                        const formData = new FormData();
+                        formData.append('logo', file);
+                        
+                        const response = await fetch(`/api/organizations/${editingOrg.id}/logo`, {
+                          method: 'POST',
+                          body: formData,
+                        });
+                        
+                        if (!response.ok) {
+                          const error = await response.json();
+                          throw new Error(error.message || 'Upload failed');
+                        }
+                        
+                        const result = await response.json();
+                        setEditLogoUrl(result.logoUrl);
+                        queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+                        toast({
+                          title: "Logo uploaded",
+                          description: "The logo has been uploaded successfully.",
+                        });
+                      } catch (error) {
+                        toast({
+                          title: "Upload failed",
+                          description: error instanceof Error ? error.message : "Failed to upload logo",
+                          variant: "destructive",
+                        });
+                      } finally {
+                        setIsUploadingLogo(false);
+                      }
+                    };
+                    input.click();
+                  }}
+                  data-testid="button-upload-logo"
+                >
+                  {isUploadingLogo ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
               <p className="text-xs text-muted-foreground">
-                Enter a URL to your company logo image
+                Enter a URL or upload an image file (PNG, JPG, GIF, WEBP)
               </p>
               {editLogoUrl && (
                 <div className="mt-2 flex items-center gap-3">
