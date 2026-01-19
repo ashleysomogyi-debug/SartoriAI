@@ -126,12 +126,15 @@ export async function getOrganizationByEmailDomain(email: string): Promise<numbe
 
 export async function setAuthenticatedOrgContext(req: Request, res: Response, next: NextFunction) {
   if (!process.env.CLERK_SECRET_KEY) {
+    console.log("[OrgContext] No CLERK_SECRET_KEY, skipping");
     return next();
   }
   
   try {
     const auth = getAuth(req);
+    console.log("[OrgContext] Auth result:", { userId: auth.userId, orgId: auth.orgId });
     if (!auth.userId) {
+      console.log("[OrgContext] No userId, skipping");
       return next();
     }
     
