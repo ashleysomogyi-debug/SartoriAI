@@ -1858,6 +1858,34 @@ Generate a coaching tip that:
     }
   });
 
+  // Get organization by invite code (for public invite links)
+  app.get("/api/organizations/by-invite/:code", async (req, res) => {
+    try {
+      const inviteCode = req.params.code;
+      if (!inviteCode) {
+        return res.status(400).json({ message: "Invite code required" });
+      }
+
+      const result = await db.select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        brandColor: organizations.brandColor,
+        logoUrl: organizations.logoUrl,
+        track: organizations.defaultTrack,
+      }).from(organizations).where(eq(organizations.inviteCode, inviteCode)).limit(1);
+
+      if (result.length === 0) {
+        return res.status(404).json({ message: "Invalid invite link" });
+      }
+
+      res.json(result[0]);
+    } catch (error) {
+      console.error("Error fetching organization by invite code:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
   // Get organization by ID for public branded signup (no auth required)
   // Only returns non-sensitive branding info - NO invite codes or secrets
   app.get("/api/organizations/public/:id", async (req, res) => {
