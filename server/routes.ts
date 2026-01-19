@@ -774,6 +774,111 @@ Generate a coaching tip that:
     res.json({ count });
   });
 
+  // ============ ORGANIZATION / PARTNER ADMIN ROUTES ============
+
+  // Get all organizations
+  app.get("/api/organizations", async (_req, res) => {
+    try {
+      const orgs = await storage.getOrganizations();
+      res.json(orgs);
+    } catch (error) {
+      console.error("Error fetching organizations:", error);
+      res.status(500).json({ message: "Failed to fetch organizations" });
+    }
+  });
+
+  // Get master organization
+  app.get("/api/organizations/master", async (_req, res) => {
+    try {
+      const master = await storage.getMasterOrganization();
+      res.json(master || null);
+    } catch (error) {
+      console.error("Error fetching master organization:", error);
+      res.status(500).json({ message: "Failed to fetch master organization" });
+    }
+  });
+
+  // Get single organization
+  app.get("/api/organizations/:id", async (req, res) => {
+    try {
+      const org = await storage.getOrganization(Number(req.params.id));
+      if (!org) return res.status(404).json({ message: "Organization not found" });
+      res.json(org);
+    } catch (error) {
+      console.error("Error fetching organization:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
+  // Create organization with optional clone from master
+  app.post("/api/organizations", async (req, res) => {
+    try {
+      const { name, logoUrl, cloneFromMaster } = req.body;
+      
+      if (!name) {
+        return res.status(400).json({ message: "Organization name is required" });
+      }
+
+      // Generate unique invite code
+      const inviteCode = `INV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+      let systemPrompts = null;
+      let lessonStructures = null;
+
+      // Clone from master if requested
+      if (cloneFromMaster) {
+        const master = await storage.getMasterOrganization();
+        if (master) {
+          systemPrompts = master.systemPrompts;
+          lessonStructures = master.lessonStructures;
+        }
+      }
+
+      const org = await storage.createOrganization({
+        name,
+        logoUrl: logoUrl || null,
+        isMaster: false,
+        inviteCode,
+        systemPrompts,
+        lessonStructures,
+      });
+
+      res.status(201).json(org);
+    } catch (error) {
+      console.error("Error creating organization:", error);
+      res.status(500).json({ message: "Failed to create organization" });
+    }
+  });
+
+  // Update organization
+  app.patch("/api/organizations/:id", async (req, res) => {
+    try {
+      const org = await storage.getOrganization(Number(req.params.id));
+      if (!org) return res.status(404).json({ message: "Organization not found" });
+
+      const updated = await storage.updateOrganization(Number(req.params.id), req.body);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating organization:", error);
+      res.status(500).json({ message: "Failed to update organization" });
+    }
+  });
+
+  // Delete organization (cannot delete master)
+  app.delete("/api/organizations/:id", async (req, res) => {
+    try {
+      const org = await storage.getOrganization(Number(req.params.id));
+      if (!org) return res.status(404).json({ message: "Organization not found" });
+      if (org.isMaster) return res.status(403).json({ message: "Cannot delete master organization" });
+
+      await storage.deleteOrganization(Number(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting organization:", error);
+      res.status(500).json({ message: "Failed to delete organization" });
+    }
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {
