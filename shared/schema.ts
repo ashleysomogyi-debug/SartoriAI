@@ -119,6 +119,32 @@ export type ReviewProgress = {
   champion: { correct: number; total: number };
 };
 
+// Organizations table for multi-tenant Partner Admin functionality
+export const organizations = pgTable("organizations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logoUrl: text("logo_url"),
+  isMaster: boolean("is_master").notNull().default(false),
+  inviteCode: text("invite_code").notNull().unique(),
+  systemPrompts: jsonb("system_prompts").$type<{
+    k12?: string;
+    enterprise?: string;
+  }>(),
+  lessonStructures: jsonb("lesson_structures").$type<{
+    k12?: object[];
+    enterprise?: object[];
+  }>(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertOrganizationSchema = createInsertSchema(organizations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Organization = typeof organizations.$inferSelect;
+export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
