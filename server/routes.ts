@@ -7,6 +7,7 @@ import OpenAI from "openai";
 import multer from "multer";
 import mammoth from "mammoth";
 import * as pdfParseModule from "pdf-parse";
+import officeparser from "officeparser";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -72,11 +73,12 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       return result.value.slice(0, 15000);
     }
     
-    // PowerPoint files - note as presentation (text extraction is complex)
+    // PowerPoint files - extract text from slides
     if (mimeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ||
         mimeType === 'application/vnd.ms-powerpoint' ||
         ext === '.pptx' || ext === '.ppt') {
-      return `[PRESENTATION: ${originalName}] You are reviewing this sales presentation live. Engage with it as if you can see the slides - ask about specific claims, data points, or visuals the rep might have included. React as a skeptical buyer who is actively reviewing the deck.`;
+      const text = await officeparser.parseOffice(filePath);
+      return text.slice(0, 15000);
     }
     
     // Image files - note as image
