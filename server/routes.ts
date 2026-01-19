@@ -22,7 +22,7 @@ import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLi
 import { setOrganizationContext } from "./middleware/org-context";
 import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
 import { db } from "./db";
-import { organizations, lessons, users, roleplays, clientBlueprints } from "@shared/schema";
+import { organizations, lessons, users, roleplays, clientBlueprints, auditLogs } from "@shared/schema";
 import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 
@@ -1670,6 +1670,62 @@ Generate a coaching tip that:
     } catch (error) {
       console.error("Error fetching lessons:", error);
       res.status(500).json({ message: "Failed to fetch lessons" });
+    }
+  });
+
+  // Delete a specific lesson (Partner Admin only)
+  app.delete("/api/organizations/:orgId/lessons/:lessonId", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = Number(req.params.orgId);
+      const lessonId = Number(req.params.lessonId);
+      
+      if (isNaN(orgId) || isNaN(lessonId)) {
+        return res.status(400).json({ message: "Invalid organization or lesson ID" });
+      }
+
+      // Verify Partner Admin access
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Access denied: No organization context" });
+      }
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Access denied: Partner Admin access required" });
+      }
+
+      // Verify lesson exists and belongs to the specified org
+      const [lesson] = await db.select().from(lessons)
+        .where(and(eq(lessons.id, lessonId), eq(lessons.organizationId, orgId)));
+      
+      if (!lesson) {
+        return res.status(404).json({ message: "Lesson not found" });
+      }
+
+      // Delete the lesson
+      await db.delete(lessons).where(eq(lessons.id, lessonId));
+
+      // Log the action
+      await db.insert(auditLogs).values({
+        organizationId: callerOrgId,
+        userId: (req as any).auth?.userId || 'system',
+        action: 'lesson_deleted',
+        resourceType: 'lesson',
+        resourceId: lessonId.toString(),
+        details: {
+          description: `Deleted lesson "${lesson.title}" from organization ${orgId}`,
+          after: {
+            targetOrgId: orgId,
+            lessonTitle: lesson.title,
+            lessonLetter: lesson.letter,
+            track: lesson.track,
+          },
+        },
+      });
+
+      res.json({ success: true, message: "Lesson deleted" });
+    } catch (error) {
+      console.error("Error deleting lesson:", error);
+      res.status(500).json({ message: "Failed to delete lesson" });
     }
   });
 

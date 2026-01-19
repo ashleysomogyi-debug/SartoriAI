@@ -609,6 +609,33 @@ export default function PartnerDashboard() {
     },
   });
 
+  // Delete lesson mutation
+  const deleteLessonMutation = useMutation({
+    mutationFn: async ({ orgId, lessonId }: { orgId: number; lessonId: number }) => {
+      const res = await apiRequest("DELETE", `/api/organizations/${orgId}/lessons/${lessonId}`);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to delete lesson");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations", contentSelectedOrg?.id, "lessons"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Lesson Deleted",
+        description: "The lesson has been removed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete lesson.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Toggle selection for push targets
   const togglePushTarget = (orgId: number) => {
     setSelectedPushTargets(prev => 
@@ -1577,9 +1604,48 @@ export default function PartnerDashboard() {
                                   </div>
                                 </div>
                               </div>
-                              <Badge variant={lesson.isActive ? "default" : "secondary"}>
-                                {lesson.isActive ? 'Active' : 'Inactive'}
-                              </Badge>
+                              <div className="flex items-center gap-2">
+                                <Badge variant={lesson.isActive ? "default" : "secondary"}>
+                                  {lesson.isActive ? 'Active' : 'Inactive'}
+                                </Badge>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button 
+                                      variant="ghost" 
+                                      size="icon"
+                                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                      data-testid={`button-delete-lesson-${lesson.id}`}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete Lesson</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Are you sure you want to delete "{lesson.title}"? This action cannot be undone.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => {
+                                          if (contentSelectedOrg) {
+                                            deleteLessonMutation.mutate({
+                                              orgId: contentSelectedOrg.id,
+                                              lessonId: lesson.id,
+                                            });
+                                          }
+                                        }}
+                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                        data-testid={`button-confirm-delete-lesson-${lesson.id}`}
+                                      >
+                                        Delete
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </div>
                             </div>
                           ))}
                         </div>
