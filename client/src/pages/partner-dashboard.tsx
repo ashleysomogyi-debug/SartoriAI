@@ -2390,6 +2390,7 @@ export default function PartnerDashboard() {
                         const response = await fetch(`/api/organizations/${editingOrg.id}/logo`, {
                           method: 'POST',
                           body: formData,
+                          credentials: 'include',
                         });
                         
                         if (!response.ok) {
