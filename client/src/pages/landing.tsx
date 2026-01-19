@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { SignIn, useSignIn } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,11 +8,161 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Target, Users, TrendingUp, Sparkles, Building2, GraduationCap, Rocket, Heart, Zap, X, Building, Mail } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import iphoneMockup from "@assets/generated_images/bright_sharp_iphone_flatlay.png";
 import laptopMockup from "@assets/generated_images/laptop_with_realistic_shadows.png";
+
+const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+function EnterpriseSSO({ onClose }: { onClose: () => void }) {
+  const { signIn, isLoaded } = useSignIn();
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSSOSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoaded || !signIn) return;
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      await signIn.authenticateWithRedirect({
+        identifier: email,
+        strategy: "enterprise_sso",
+        redirectUrl: "/sso-callback",
+        redirectUrlComplete: "/dashboard",
+      });
+    } catch (err: any) {
+      setError(err.errors?.[0]?.message || "SSO sign-in failed. Please check your email domain.");
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSSOSignIn} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="sso-email">Work Email</Label>
+        <Input
+          id="sso-email"
+          type="email"
+          placeholder="you@company.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          data-testid="input-sso-email"
+        />
+      </div>
+      {error && (
+        <p className="text-sm text-destructive" data-testid="text-sso-error">{error}</p>
+      )}
+      <Button 
+        type="submit" 
+        className="w-full" 
+        disabled={isLoading || !email}
+        data-testid="button-sso-signin"
+      >
+        {isLoading ? "Redirecting..." : "Sign in with SSO"}
+      </Button>
+      <p className="text-xs text-muted-foreground text-center">
+        Enter your corporate email to be redirected to your company's login portal
+      </p>
+    </form>
+  );
+}
+
+function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  if (!isOpen) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          transition={{ duration: 0.2 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Card className="w-full max-w-md relative">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-2 top-2 z-10"
+              onClick={onClose}
+              data-testid="button-close-login"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+            <CardHeader className="text-center pb-2">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <div className="p-2 rounded-xl bg-primary/15">
+                  <Target className="w-5 h-5 text-primary" />
+                </div>
+                <span className="heading-display text-xl">SartoriAI</span>
+              </div>
+              <CardTitle className="text-xl">Welcome Back</CardTitle>
+              <CardDescription>
+                Choose your sign-in method
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {CLERK_PUBLISHABLE_KEY ? (
+                <Tabs defaultValue="standard" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 mb-4">
+                    <TabsTrigger value="standard" className="gap-2" data-testid="tab-standard-login">
+                      <Mail className="w-4 h-4" />
+                      Email
+                    </TabsTrigger>
+                    <TabsTrigger value="sso" className="gap-2" data-testid="tab-sso-login">
+                      <Building className="w-4 h-4" />
+                      Enterprise SSO
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="standard">
+                    <SignIn 
+                      appearance={{
+                        elements: {
+                          rootBox: "w-full",
+                          card: "shadow-none border-0 p-0",
+                          headerTitle: "hidden",
+                          headerSubtitle: "hidden",
+                          socialButtonsBlockButton: "w-full",
+                          formButtonPrimary: "w-full bg-primary hover:bg-primary/90",
+                        }
+                      }}
+                      routing="hash"
+                      afterSignInUrl="/dashboard"
+                    />
+                  </TabsContent>
+                  <TabsContent value="sso">
+                    <EnterpriseSSO onClose={onClose} />
+                  </TabsContent>
+                </Tabs>
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-muted-foreground text-sm">
+                    Authentication is not configured. Please set up Clerk credentials.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
 
 type QuizStep = "hero" | "quiz" | "lead-capture" | "results";
 
@@ -91,6 +242,7 @@ export default function LandingPage() {
   const [email, setEmail] = useState("");
   const [companySize, setCompanySize] = useState("");
   const [results, setResults] = useState<QuizResults | null>(null);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
   const currentQ = quizQuestions[currentQuestion];
@@ -166,7 +318,7 @@ export default function LandingPage() {
               </div>
               <span className="heading-display text-xl">SartoriAI</span>
             </div>
-            <Button variant="outline" onClick={() => setLocation("/dashboard")} className="rounded-xl" data-testid="button-login">
+            <Button variant="outline" onClick={() => setShowLoginModal(true)} className="rounded-xl" data-testid="button-login">
               Log In
             </Button>
           </div>
@@ -391,6 +543,8 @@ export default function LandingPage() {
             SartoriAI - AI-Powered Sales Training Platform
           </div>
         </footer>
+
+        <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
       </div>
     );
   }
