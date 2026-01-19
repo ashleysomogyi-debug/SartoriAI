@@ -191,7 +191,7 @@ export default function PartnerDashboard() {
 
   // Blueprint upload state
   const [blueprintName, setBlueprintName] = useState("");
-  const [blueprintTrack, setBlueprintTrack] = useState<"k12" | "enterprise">("k12");
+  const [blueprintTrack, setBlueprintTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [blueprintFile, setBlueprintFile] = useState<File | null>(null);
   const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
 
@@ -1463,7 +1463,7 @@ export default function PartnerDashboard() {
                         <div className="flex-1">
                           <div className="font-medium">{org.name}</div>
                           <div className="text-xs text-muted-foreground">
-                            {org.defaultTrack === 'enterprise' ? 'Enterprise (MEDDPIC)' : 'K-12 (MEDDIC)'}
+                            {org.defaultTrack === 'enterprise' ? 'Enterprise (MEDDPIC)' : org.defaultTrack === 'custom' ? 'Custom' : 'K-12 (MEDDIC)'}
                           </div>
                         </div>
                         {contentSelectedOrg?.id === org.id && (
@@ -1573,7 +1573,7 @@ export default function PartnerDashboard() {
                                 <div>
                                   <div className="font-medium text-sm">{lesson.title}</div>
                                   <div className="text-xs text-muted-foreground">
-                                    {lesson.track === 'enterprise' ? 'Enterprise' : 'K-12'} | {lesson.courseKey}
+                                    {lesson.track === 'enterprise' ? 'Enterprise' : lesson.track === 'custom' ? 'Custom' : 'K-12'} | {lesson.courseKey}
                                   </div>
                                 </div>
                               </div>
@@ -1639,11 +1639,12 @@ export default function PartnerDashboard() {
                               id="blueprint-track"
                               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                               value={blueprintTrack}
-                              onChange={(e) => setBlueprintTrack(e.target.value as "k12" | "enterprise")}
+                              onChange={(e) => setBlueprintTrack(e.target.value as "k12" | "enterprise" | "custom")}
                               data-testid="select-blueprint-track"
                             >
                               <option value="k12">K-12 (MEDDIC)</option>
                               <option value="enterprise">Enterprise (MEDDPIC)</option>
+                              <option value="custom">Custom</option>
                             </select>
                           </div>
                         </div>
@@ -1708,7 +1709,7 @@ export default function PartnerDashboard() {
                                   <div>
                                     <div className="font-medium text-sm">{bp.name}</div>
                                     <div className="text-xs text-muted-foreground">
-                                      {bp.track === 'enterprise' ? 'Enterprise' : 'K-12'} | 
+                                      {bp.track === 'enterprise' ? 'Enterprise' : bp.track === 'custom' ? 'Custom' : 'K-12'} | 
                                       {bp.sourceFileName && ` From: ${bp.sourceFileName}`}
                                     </div>
                                   </div>

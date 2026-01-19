@@ -307,7 +307,7 @@ function PersonaDossier({
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-                Subject: {persona.track === 'enterprise' ? 'Enterprise Target' : 'K-12 District Target'}
+                Subject: {persona.track === 'enterprise' ? 'Enterprise Target' : persona.track === 'custom' ? 'Custom Target' : 'K-12 District Target'}
               </p>
               <h2 className="text-xl md:text-2xl font-bold text-foreground font-mono">
                 {persona.name}

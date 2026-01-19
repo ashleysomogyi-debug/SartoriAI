@@ -176,7 +176,7 @@ export default function LearnerPreviewPage() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Track</p>
-                <Badge variant="outline">{demoUser.track === "k12" ? "K-12 (MEDDIC)" : "Enterprise (MEDDPIC)"}</Badge>
+                <Badge variant="outline">{demoUser.track === "k12" ? "K-12 (MEDDIC)" : demoUser.track === "custom" ? "Custom" : "Enterprise (MEDDPIC)"}</Badge>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Level</p>
