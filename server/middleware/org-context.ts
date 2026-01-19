@@ -28,9 +28,8 @@ export async function setOrganizationContext(
         console.error("Failed to set organization context:", error);
       }
     }
-  } else {
-    req.organizationId = null;
   }
+  // Don't overwrite organizationId if already set by setAuthenticatedOrgContext
   
   next();
 }
