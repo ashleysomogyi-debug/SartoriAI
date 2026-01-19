@@ -26,7 +26,11 @@ import {
   BarChart3,
   TrendingUp,
   MessageSquare,
-  ChevronRight
+  ChevronRight,
+  BookOpen,
+  RefreshCw,
+  CheckCircle2,
+  XCircle
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -150,7 +154,16 @@ export default function PartnerDashboard() {
   const [require2FA, setRequire2FA] = useState(false);
   const [sessionTimeout, setSessionTimeout] = useState(30);
 
-  const { data: organizations = [], isLoading } = useQuery<Organization[]>({
+  // Push lessons state
+  const [selectedPushTargets, setSelectedPushTargets] = useState<number[]>([]);
+  const [overwriteLessons, setOverwriteLessons] = useState(false);
+  const [pushResults, setPushResults] = useState<{
+    success: boolean;
+    results: { orgId: number; orgName: string; lessonsUpdated: number; status: string }[];
+    summary: { total: number; successful: number; failed: number; skipped: number };
+  } | null>(null);
+
+  const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
   });
 
@@ -273,6 +286,47 @@ export default function PartnerDashboard() {
       });
     },
   });
+
+  // Push lessons mutation
+  const pushLessonsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/organizations/push-lessons", {
+        targetOrganizationIds: selectedPushTargets,
+        overwrite: overwriteLessons,
+      });
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to push lessons");
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setPushResults(data);
+      setSelectedPushTargets([]);
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Lessons Pushed",
+        description: `Successfully updated ${data.summary.successful} client${data.summary.successful !== 1 ? 's' : ''}.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to push lessons.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Toggle selection for push targets
+  const togglePushTarget = (orgId: number) => {
+    setSelectedPushTargets(prev => 
+      prev.includes(orgId) 
+        ? prev.filter(id => id !== orgId)
+        : [...prev, orgId]
+    );
+    setPushResults(null); // Clear previous results when selection changes
+  };
 
   // Auto-generate slug from company name
   const generateSlugFromName = (name: string) => {
@@ -602,7 +656,7 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-xl grid-cols-3">
+          <TabsList className="grid w-full max-w-2xl grid-cols-4">
             <TabsTrigger value="analytics" className="flex items-center gap-2" data-testid="tab-analytics">
               <BarChart3 className="h-4 w-4" />
               Analytics
@@ -610,6 +664,10 @@ export default function PartnerDashboard() {
             <TabsTrigger value="clients" className="flex items-center gap-2" data-testid="tab-clients">
               <Building2 className="h-4 w-4" />
               Clients
+            </TabsTrigger>
+            <TabsTrigger value="lessons" className="flex items-center gap-2" data-testid="tab-lessons">
+              <BookOpen className="h-4 w-4" />
+              Lessons
             </TabsTrigger>
             <TabsTrigger value="security" className="flex items-center gap-2" data-testid="tab-security">
               <Shield className="h-4 w-4" />
@@ -934,7 +992,7 @@ export default function PartnerDashboard() {
             <CardDescription>Manage your partner network clients and their invite links</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
+            {organizationsLoading ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
@@ -1038,6 +1096,170 @@ export default function PartnerDashboard() {
             )}
           </CardContent>
         </Card>
+          </TabsContent>
+
+          {/* Lessons Tab - Push to Clients functionality */}
+          <TabsContent value="lessons" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <RefreshCw className="h-5 w-5" />
+                  Push Lessons to Clients
+                </CardTitle>
+                <CardDescription>
+                  Sync lesson updates from the Master template to client organizations. 
+                  Select which clients should receive the updated lessons.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="rounded-lg border p-4 bg-muted/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="h-5 w-5 text-primary" />
+                    <span className="font-medium">Master Template Lessons</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Updates made to lessons in the Master organization can be pushed to client organizations. 
+                    Choose to overwrite existing lessons or only add new ones.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base">Select Clients to Update</Label>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        id="overwrite-lessons"
+                        checked={overwriteLessons}
+                        onCheckedChange={setOverwriteLessons}
+                        data-testid="switch-overwrite-lessons"
+                      />
+                      <Label htmlFor="overwrite-lessons" className="text-sm text-muted-foreground">
+                        Overwrite existing lessons
+                      </Label>
+                    </div>
+                  </div>
+
+                  {organizationsLoading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : organizations && organizations.filter((o: Organization) => !o.isMaster && !o.isTemplate).length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      No client organizations available.
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-80 overflow-y-auto">
+                      {organizations?.filter((o: Organization) => !o.isMaster && !o.isTemplate).map((org: Organization) => (
+                        <div 
+                          key={org.id}
+                          className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
+                            selectedPushTargets.includes(org.id) 
+                              ? 'border-primary bg-primary/5' 
+                              : 'hover:bg-muted/50'
+                          }`}
+                          onClick={() => togglePushTarget(org.id)}
+                          data-testid={`push-target-${org.id}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div 
+                              className="h-8 w-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
+                              style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                            >
+                              {org.name.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="font-medium">{org.name}</span>
+                          </div>
+                          <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
+                            selectedPushTargets.includes(org.id) 
+                              ? 'border-primary bg-primary' 
+                              : 'border-muted-foreground'
+                          }`}>
+                            {selectedPushTargets.includes(org.id) && (
+                              <Check className="h-3 w-3 text-white" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {selectedPushTargets.length > 0 && (
+                    <div className="pt-4 border-t">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-sm text-muted-foreground">
+                          {selectedPushTargets.length} client{selectedPushTargets.length !== 1 ? 's' : ''} selected
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setSelectedPushTargets([])}
+                          data-testid="button-clear-selection"
+                        >
+                          Clear Selection
+                        </Button>
+                      </div>
+                      <Button
+                        onClick={() => pushLessonsMutation.mutate()}
+                        disabled={pushLessonsMutation.isPending}
+                        className="w-full"
+                        data-testid="button-push-lessons"
+                      >
+                        {pushLessonsMutation.isPending ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Pushing Lessons...
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Push Lessons to {selectedPushTargets.length} Client{selectedPushTargets.length !== 1 ? 's' : ''}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  )}
+
+                  {pushResults && (
+                    <div className="pt-4 border-t space-y-3">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                        <span className="font-medium">Push Complete</span>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Successfully updated: {pushResults.summary.successful} | 
+                        Failed: {pushResults.summary.failed} | 
+                        Skipped: {pushResults.summary.skipped}
+                      </div>
+                      <div className="space-y-2">
+                        {pushResults.results.map((result: { orgId: number; orgName: string; lessonsUpdated: number; status: string }) => (
+                          <div 
+                            key={result.orgId}
+                            className={`flex items-center justify-between p-2 rounded text-sm ${
+                              result.status === 'success' ? 'bg-green-500/10' : 
+                              result.status === 'error' ? 'bg-destructive/10' : 'bg-muted'
+                            }`}
+                          >
+                            <span>{result.orgName}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-muted-foreground">
+                                {result.lessonsUpdated} lesson{result.lessonsUpdated !== 1 ? 's' : ''}
+                              </span>
+                              {result.status === 'success' ? (
+                                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                              ) : result.status === 'error' ? (
+                                <XCircle className="h-4 w-4 text-destructive" />
+                              ) : (
+                                <span className="text-xs text-muted-foreground">skipped</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="security" className="space-y-6">
