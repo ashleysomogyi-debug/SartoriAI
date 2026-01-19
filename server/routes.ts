@@ -1388,25 +1388,64 @@ Generate a coaching tip that:
             const blueprint = blueprintsByTrack[masterLesson.track];
             let customizedTheory = masterLesson.theory;
             let customizedQuestions = masterLesson.discoveryQuestions;
+            let customizedFinalExam: string | null = masterLesson.finalExam;
 
             if (blueprint && blueprint.extractedData) {
               blueprintApplied = true;
-              const bpData = blueprint.extractedData;
+              const bpData = blueprint.extractedData as any;
               
-              // Enhance theory with blueprint methodology
-              if (bpData.theory) {
-                customizedTheory = `${masterLesson.theory}\n\n---\n\n**Client-Specific Methodology:**\n${bpData.theory}`;
+              // Inject Executive Summary into Theory
+              if (bpData.executiveSummary) {
+                customizedTheory = `${masterLesson.theory}\n\n---\n\n## Client-Specific Methodology\n\n${bpData.executiveSummary}`;
               }
               
-              // Merge discovery questions from blueprint
-              if (bpData.discoveryQuestions && bpData.discoveryQuestions.length > 0) {
+              // Merge discovery questions from blueprint (new structured format)
+              if (bpData.discoveryQuestions && Array.isArray(bpData.discoveryQuestions)) {
                 const existingQuestions = Array.isArray(customizedQuestions) ? customizedQuestions : [];
-                // Add blueprint questions as additional context
-                const blueprintQuestions = bpData.discoveryQuestions.map((q: string) => 
-                  `[Client-Specific] ${q}`
+                const blueprintQuestions = bpData.discoveryQuestions.map((dq: any) => 
+                  typeof dq === 'string' ? `[Client-Specific] ${dq}` : `[Client-Specific] ${dq.question}`
                 );
                 customizedQuestions = [...existingQuestions, ...blueprintQuestions];
               }
+
+              // Build enhanced final exam data with blueprint content
+              let examData: any = {};
+              try {
+                examData = customizedFinalExam ? JSON.parse(customizedFinalExam) : {};
+              } catch {
+                examData = { originalExam: customizedFinalExam };
+              }
+
+              // Inject Knowledge Check MCQs into finalExam
+              if (bpData.knowledgeCheck && Array.isArray(bpData.knowledgeCheck)) {
+                examData.knowledgeCheck = bpData.knowledgeCheck.map((mcq: any) => ({
+                  question: mcq.question,
+                  options: mcq.options,
+                  correctIndex: mcq.correctIndex,
+                  explanation: mcq.explanation,
+                  isClientSpecific: true
+                }));
+              }
+
+              // Inject Buyer Personas into finalExam scenario
+              if (bpData.buyerPersonas && Array.isArray(bpData.buyerPersonas)) {
+                examData.clientPersonas = bpData.buyerPersonas.map((persona: any) => ({
+                  title: persona.title,
+                  description: persona.description,
+                  painPoints: persona.painPoints,
+                  motivations: persona.motivations,
+                  objections: persona.objections
+                }));
+              }
+
+              // Store discovery questions for semantic validation in roleplay
+              if (bpData.discoveryQuestions && Array.isArray(bpData.discoveryQuestions)) {
+                examData.blueprintDiscoveryQuestions = bpData.discoveryQuestions.map((dq: any) =>
+                  typeof dq === 'string' ? dq : dq.question
+                );
+              }
+
+              customizedFinalExam = JSON.stringify(examData);
             }
 
             if (existing.length === 0) {
@@ -1419,7 +1458,7 @@ Generate a coaching tip that:
                 title: masterLesson.title,
                 theory: customizedTheory,
                 discoveryQuestions: customizedQuestions,
-                finalExam: masterLesson.finalExam,
+                finalExam: customizedFinalExam,
                 courseKey: masterLesson.courseKey,
                 sortOrder: masterLesson.sortOrder,
                 isActive: masterLesson.isActive,
@@ -1432,7 +1471,7 @@ Generate a coaching tip that:
                   title: masterLesson.title,
                   theory: customizedTheory,
                   discoveryQuestions: customizedQuestions,
-                  finalExam: masterLesson.finalExam,
+                  finalExam: customizedFinalExam,
                   sortOrder: masterLesson.sortOrder,
                   isActive: masterLesson.isActive,
                   updatedAt: new Date(),
@@ -1558,29 +1597,57 @@ Generate a coaching tip that:
         return res.status(400).json({ message: "Could not extract sufficient text from document" });
       }
 
-      // Use LLM to extract methodology structure
-      const extractionPrompt = `You are an expert sales methodology analyst. Extract the core sales methodology from the following document text. Organize your analysis into a structured JSON format.
+      // Use LLM to extract methodology structure with MCQs, Discovery Questions, and Buyer Personas
+      const extractionPrompt = `You are an expert sales methodology analyst. Identify the core sales methodology and terminology within this document. Structure the output into a comprehensive JSON format for a sales training platform.
 
 DOCUMENT TEXT:
 ${documentText}
 
 Extract and return ONLY a valid JSON object with this exact structure:
 {
-  "theory": "A comprehensive summary of the core sales methodology theory and approach described in the document. Include key principles, frameworks, and philosophies. (2-4 paragraphs)",
-  "discoveryQuestions": ["List of 8-12 key discovery questions that salespeople should ask based on this methodology"],
-  "customerPainPoints": ["List of 6-10 typical customer pain points that this methodology addresses"],
-  "successMetrics": ["List of 5-8 success metrics or KPIs that would indicate successful implementation of this sales approach"]
+  "executiveSummary": "A comprehensive 2-4 paragraph executive summary of the core sales methodology theory and approach. Include key principles, frameworks, philosophies, and unique terminology from the document.",
+  "knowledgeCheck": [
+    {
+      "question": "A multiple choice question testing understanding of the methodology",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "explanation": "Brief explanation of why this answer is correct"
+    }
+  ],
+  "discoveryQuestions": [
+    {
+      "question": "A high-value discovery question salespeople should ask",
+      "purpose": "Why this question is valuable and what it uncovers",
+      "timing": "When in the sales process to ask this question"
+    }
+  ],
+  "buyerPersonas": [
+    {
+      "title": "Job title or role (e.g., CFO, IT Director, Operations Manager)",
+      "description": "Brief description of this persona's responsibilities and priorities",
+      "painPoints": ["Specific pain point 1", "Specific pain point 2", "Specific pain point 3"],
+      "motivations": "What drives this persona's decisions",
+      "objections": ["Common objection 1", "Common objection 2"]
+    }
+  ]
 }
+
+REQUIREMENTS:
+- Generate exactly 3 multiple choice questions for knowledgeCheck
+- Generate exactly 3 high-value discovery questions
+- Generate exactly 3 buyer personas with at least 3 pain points each
+- All content must be derived from or inspired by the document's methodology
+- Use specific terminology and concepts from the document
 
 Return ONLY the JSON object, no additional text or markdown formatting.`;
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4.1",
         messages: [
-          { role: "system", content: "You are a precise JSON extraction assistant. You always return valid JSON only." },
+          { role: "system", content: "You are a precise JSON extraction assistant specializing in sales methodology analysis. You always return valid JSON only." },
           { role: "user", content: extractionPrompt }
         ],
-        max_completion_tokens: 2000,
+        max_completion_tokens: 3000,
       });
 
       const responseText = completion.choices[0]?.message?.content || '';
@@ -1704,45 +1771,63 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(400).json({ message: "Could not extract sufficient text from document" });
       }
 
-      // Use LLM to extract methodology structure
-      const openai = new OpenAI({
-        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-      });
-
-      const extractionPrompt = `You are an expert sales methodology analyst. Extract the core sales methodology from the following document text. Organize your analysis into a structured JSON format.
+      // Use LLM to extract methodology structure with MCQs, Discovery Questions, and Buyer Personas
+      const extractionPrompt = `You are an expert sales methodology analyst. Identify the core sales methodology and terminology within this document. Structure the output into a comprehensive JSON format for a sales training platform.
 
 DOCUMENT TEXT:
 ${documentText}
 
 Extract and return ONLY a valid JSON object with this exact structure:
 {
-  "theory": "A comprehensive summary of the core sales methodology theory and approach described in the document. Include key principles, frameworks, and philosophies. (2-4 paragraphs)",
-  "discoveryQuestions": ["List of 8-12 key discovery questions that salespeople should ask based on this methodology"],
-  "customerPainPoints": ["List of 6-10 typical customer pain points that this methodology addresses"],
-  "successMetrics": ["List of 5-8 success metrics or KPIs that would indicate successful implementation of this sales approach"]
+  "executiveSummary": "A comprehensive 2-4 paragraph executive summary of the core sales methodology theory and approach. Include key principles, frameworks, philosophies, and unique terminology from the document.",
+  "knowledgeCheck": [
+    {
+      "question": "A multiple choice question testing understanding of the methodology",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "explanation": "Brief explanation of why this answer is correct"
+    }
+  ],
+  "discoveryQuestions": [
+    {
+      "question": "A high-value discovery question salespeople should ask",
+      "purpose": "Why this question is valuable and what it uncovers",
+      "timing": "When in the sales process to ask this question"
+    }
+  ],
+  "buyerPersonas": [
+    {
+      "title": "Job title or role (e.g., CFO, IT Director, Operations Manager)",
+      "description": "Brief description of this persona's responsibilities and priorities",
+      "painPoints": ["Specific pain point 1", "Specific pain point 2", "Specific pain point 3"],
+      "motivations": "What drives this persona's decisions",
+      "objections": ["Common objection 1", "Common objection 2"]
+    }
+  ]
 }
+
+REQUIREMENTS:
+- Generate exactly 3 multiple choice questions for knowledgeCheck
+- Generate exactly 3 high-value discovery questions
+- Generate exactly 3 buyer personas with at least 3 pain points each
+- All content must be derived from or inspired by the document's methodology
+- Use specific terminology and concepts from the document
 
 Return ONLY the JSON object, no additional text or markdown formatting.`;
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4.1",
         messages: [
-          { role: "system", content: "You are a precise JSON extraction assistant. You always return valid JSON only." },
+          { role: "system", content: "You are a precise JSON extraction assistant specializing in sales methodology analysis. You always return valid JSON only." },
           { role: "user", content: extractionPrompt }
         ],
-        max_completion_tokens: 2000,
+        max_completion_tokens: 3000,
       });
 
       const responseText = completion.choices[0]?.message?.content || '';
       
       // Parse the JSON response
-      let extractedData: {
-        theory: string;
-        discoveryQuestions: string[];
-        customerPainPoints: string[];
-        successMetrics: string[];
-      };
+      let extractedData: any;
 
       try {
         // Try to extract JSON from the response (handle potential markdown wrapping)
@@ -1753,8 +1838,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         extractedData = JSON.parse(jsonMatch[0]);
         
         // Validate structure
-        if (!extractedData.theory || !Array.isArray(extractedData.discoveryQuestions) || 
-            !Array.isArray(extractedData.customerPainPoints) || !Array.isArray(extractedData.successMetrics)) {
+        if (!extractedData.executiveSummary || !Array.isArray(extractedData.knowledgeCheck) || 
+            !Array.isArray(extractedData.discoveryQuestions) || !Array.isArray(extractedData.buyerPersonas)) {
           throw new Error("Invalid structure");
         }
       } catch (parseError) {
