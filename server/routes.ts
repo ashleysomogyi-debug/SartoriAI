@@ -17,7 +17,8 @@ import curriculum from "../shared/curriculum.json";
 import painMatrix from "../shared/pain_matrix.json";
 import { calculateLLMCost } from "./utils/cost-calculator";
 import { sanitizePII, sanitizeMessages, createSanitizedLog } from "./utils/pii-sanitizer";
-import { globalRateLimiter, chatRateLimiter, organizationRateLimiter } from "./middleware/rate-limiter";
+import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLimiter } from "./middleware/rate-limiter";
+import { setOrganizationContext } from "./middleware/org-context";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -286,8 +287,9 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
-  // Apply global rate limiter to all API routes
+  // Apply global rate limiter and organization context to all API routes
   app.use("/api", globalRateLimiter);
+  app.use("/api", setOrganizationContext);
 
   app.post(api.roleplays.create.path, async (req, res) => {
     const track = req.body.track || "k12";
@@ -310,6 +312,7 @@ export async function registerRoutes(
       persona: selectedPersona,
       track: track,
       userBaseline: userBaseline,
+      organizationId: req.organizationId || null,
       userId: userId,
     });
     res.status(201).json(roleplay);
@@ -327,7 +330,7 @@ export async function registerRoutes(
   });
 
   // Document upload endpoint for roleplay sessions
-  app.post('/api/roleplays/:id/documents', upload.single('document'), async (req, res) => {
+  app.post('/api/roleplays/:id/documents', chatRateLimiter, upload.single('document'), async (req, res) => {
     // Helper to clean up temp file
     const cleanupTempFile = () => {
       if (req.file?.path) {
@@ -430,8 +433,8 @@ export async function registerRoutes(
       
       const newMessages: { role: "user" | "assistant" | "system"; content: string }[] = [
         ...roleplay.messages,
-        { role: "user" as const, content: userMessage },
-        { role: "assistant" as const, content: parsed.reply }
+        { role: "user" as const, content: sanitizePII(userMessage) },
+        { role: "assistant" as const, content: sanitizePII(parsed.reply) }
       ];
 
       // Merge MEDDIC status (keep true if ever true)
@@ -635,7 +638,7 @@ export async function registerRoutes(
   });
 
   // User API routes
-  app.post("/api/users", async (req, res) => {
+  app.post("/api/users", authRateLimiter, async (req, res) => {
     const { name, baselineLevel, preferredTrack, diagnosticScore, diagnosticCategoryScores } = req.body;
     
     // Basic validation
