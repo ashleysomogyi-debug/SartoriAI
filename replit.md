@@ -243,3 +243,24 @@ When users authenticate via SSO, they are automatically assigned to the correct 
 **Database Fields for SSO**:
 - `organizations.emailDomain`: Email domain for automatic user assignment
 - `organizations.clerkOrgId`: Clerk Organization ID for SSO-based assignment
+
+### Audit Logging
+Located in `server/utils/audit-logger.ts`:
+- **Immutable Audit Trail**: All administrative actions logged for FTSE 500/SOC2 compliance
+- **Table Schema**: `audit_logs` with timestamp, userId, userName, userEmail, organizationId, action, resourceType, resourceId, details (JSON), ipAddress, userAgent
+
+**Actions Logged**:
+- `organization_created` - New client organization created
+- `organization_updated` - Organization settings modified (also logs system_prompt_updated, lesson_structure_updated)
+- `organization_deleted` - Organization removed
+- `user_created` - New user account created
+- `user_updated` - User profile modified
+
+**API Endpoint**:
+- `GET /api/audit-logs` - Requires authentication, tenant-scoped
+  - Query params: `organizationId`, `limit`, `offset`, `startDate`, `endDate`
+  - Master organization users can query cross-tenant logs
+  - Returns paginated results with total count
+
+**Partner Dashboard Integration**:
+Audit logs displayed in Partner Admin Dashboard with filterable table showing timestamp, action, resource, user, and IP address for compliance review.
