@@ -430,6 +430,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const baseInputBeforeListening = useRef<string>("");
   const { toast } = useToast();
 
   // Handle document upload
@@ -592,7 +593,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       let finalTranscript = '';
       let interimTranscript = '';
       
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i = 0; i < event.results.length; i++) {
         const transcript = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
           finalTranscript += transcript;
@@ -601,13 +602,14 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         }
       }
       
+      const baseText = baseInputBeforeListening.current;
+      const separator = baseText && baseText.trim() ? ' ' : '';
+      
       if (finalTranscript) {
-        setInput(prev => prev + finalTranscript);
+        setInput(baseText + separator + finalTranscript.trim());
+        baseInputBeforeListening.current = baseText + separator + finalTranscript.trim();
       } else if (interimTranscript) {
-        setInput(prev => {
-          const baseText = prev.replace(/\s*\[.*\]$/, '');
-          return baseText + (baseText ? ' ' : '') + interimTranscript;
-        });
+        setInput(baseText + separator + interimTranscript.trim());
       }
     };
     
@@ -651,13 +653,14 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       setIsListening(false);
     } else {
       try {
+        baseInputBeforeListening.current = input;
         recognitionRef.current.start();
         setIsListening(true);
       } catch (e) {
         console.error('Failed to start speech recognition:', e);
       }
     }
-  }, [isListening]);
+  }, [isListening, input]);
 
   useEffect(() => {
     if (roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10) {
