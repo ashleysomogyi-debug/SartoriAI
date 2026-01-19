@@ -1333,6 +1333,79 @@ Generate a coaching tip that:
     }
   });
   
+  // ============ DEMO DATA API ============
+
+  // Generate demo data for testing
+  app.post("/api/demo/generate", requireAuthentication, async (req, res) => {
+    try {
+      const { seedDemoData } = await import("../scripts/seed-demo");
+      const result = await seedDemoData();
+      
+      await createAuditLog({
+        req,
+        action: "demo_data_generated",
+        resourceType: "system",
+        resourceId: "demo",
+        details: {
+          organizations: result.organizations,
+          users: result.users,
+          roleplays: result.roleplays,
+          description: `Generated ${result.organizations} demo orgs, ${result.users} users, ${result.roleplays} roleplays`,
+        },
+      });
+      
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Error generating demo data:", error);
+      res.status(500).json({ message: "Failed to generate demo data" });
+    }
+  });
+
+  // Clear all demo data
+  app.delete("/api/demo/clear", requireAuthentication, async (req, res) => {
+    try {
+      const { clearDemoData } = await import("../scripts/seed-demo");
+      const result = await clearDemoData();
+      
+      await createAuditLog({
+        req,
+        action: "demo_data_cleared",
+        resourceType: "system",
+        resourceId: "demo",
+        details: {
+          organizations: result.organizations,
+          users: result.users,
+          roleplays: result.roleplays,
+          description: `Cleared ${result.organizations} demo orgs, ${result.users} users, ${result.roleplays} roleplays`,
+        },
+      });
+      
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Error clearing demo data:", error);
+      res.status(500).json({ message: "Failed to clear demo data" });
+    }
+  });
+
+  // Check if demo data exists
+  app.get("/api/demo/status", requireAuthentication, async (_req, res) => {
+    try {
+      const demoOrgs = await db.select({ count: count() }).from(organizations).where(eq(organizations.isDemo, true));
+      const demoUsers = await db.select({ count: count() }).from(users).where(eq(users.isDemo, true));
+      const demoRoleplays = await db.select({ count: count() }).from(roleplays).where(eq(roleplays.isDemo, true));
+      
+      res.json({
+        hasDemo: (demoOrgs[0]?.count || 0) > 0,
+        organizations: demoOrgs[0]?.count || 0,
+        users: demoUsers[0]?.count || 0,
+        roleplays: demoRoleplays[0]?.count || 0,
+      });
+    } catch (error) {
+      console.error("Error checking demo status:", error);
+      res.status(500).json({ message: "Failed to check demo status" });
+    }
+  });
+
   // Audit Logs API - requires authentication for enterprise compliance
   app.get("/api/audit-logs", requireAuthentication, async (req, res) => {
     try {
