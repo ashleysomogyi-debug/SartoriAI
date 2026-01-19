@@ -1655,7 +1655,7 @@ export default function PartnerDashboard() {
                             <Input
                               id="blueprint-file"
                               type="file"
-                              accept=".pdf,.ppt,.pptx"
+                              accept=".pdf,.doc,.docx,.ppt,.pptx"
                               onChange={(e) => setBlueprintFile(e.target.files?.[0] || null)}
                               className="flex-1"
                               data-testid="input-blueprint-file"
@@ -1679,7 +1679,7 @@ export default function PartnerDashboard() {
                             </Button>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Accepted formats: PDF, PPT, PPTX (max 20MB)
+                            Accepted formats: PDF, DOC, DOCX, PPT, PPTX (max 20MB)
                           </p>
                         </div>
                       </div>
