@@ -135,6 +135,8 @@ export const organizations = pgTable("organizations", {
   logoUrl: text("logo_url"),
   isMaster: boolean("is_master").notNull().default(false),
   inviteCode: text("invite_code").notNull().unique(),
+  emailDomain: text("email_domain"),
+  clerkOrgId: text("clerk_org_id"),
   systemPrompts: jsonb("system_prompts").$type<{
     k12?: string;
     enterprise?: string;

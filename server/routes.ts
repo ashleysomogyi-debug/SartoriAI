@@ -19,6 +19,10 @@ import { calculateLLMCost } from "./utils/cost-calculator";
 import { sanitizePII, sanitizeMessages, createSanitizedLog } from "./utils/pii-sanitizer";
 import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLimiter } from "./middleware/rate-limiter";
 import { setOrganizationContext } from "./middleware/org-context";
+import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
+import { db } from "./db";
+import { organizations } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -287,9 +291,63 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
-  // Apply global rate limiter and organization context to all API routes
+  // Apply global rate limiter, Clerk auth, and organization context to all API routes
   app.use("/api", globalRateLimiter);
+  app.use(clerkAuthMiddleware());
+  app.use("/api", optionalAuth);
+  app.use("/api", setAuthenticatedOrgContext);
   app.use("/api", setOrganizationContext);
+  
+  // Sync organization based on email domain (called from frontend after Clerk auth)
+  app.post("/api/auth/sync-organization", async (req, res) => {
+    try {
+      const { email, emailDomain, clerkOrgId } = req.body;
+      
+      if (!email || !emailDomain) {
+        return res.status(400).json({ message: "Email and email domain required" });
+      }
+      
+      // Find organization by email domain
+      const [org] = await db.select()
+        .from(organizations)
+        .where(eq(organizations.emailDomain, emailDomain.toLowerCase()));
+      
+      if (org) {
+        req.organizationId = org.id;
+        return res.json({ 
+          organizationId: org.id, 
+          organizationName: org.name,
+          matched: true 
+        });
+      }
+      
+      // If no match by email domain, try Clerk org ID
+      if (clerkOrgId) {
+        const [clerkOrg] = await db.select()
+          .from(organizations)
+          .where(eq(organizations.clerkOrgId, clerkOrgId));
+        
+        if (clerkOrg) {
+          req.organizationId = clerkOrg.id;
+          return res.json({ 
+            organizationId: clerkOrg.id, 
+            organizationName: clerkOrg.name,
+            matched: true 
+          });
+        }
+      }
+      
+      // No matching organization found - user will be unassigned
+      return res.json({ 
+        organizationId: null, 
+        matched: false,
+        message: "No organization found for this email domain" 
+      });
+    } catch (error) {
+      console.error("Error syncing organization:", error);
+      return res.status(500).json({ message: "Failed to sync organization" });
+    }
+  });
 
   app.post(api.roleplays.create.path, async (req, res) => {
     const track = req.body.track || "k12";

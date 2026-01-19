@@ -1,0 +1,124 @@
+import { SignIn, SignUp, useSignIn } from "@clerk/clerk-react";
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+function EnterpriseSSO() {
+  const { signIn, isLoaded } = useSignIn();
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSSOSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoaded || !signIn) return;
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      await signIn.authenticateWithRedirect({
+        identifier: email,
+        strategy: "enterprise_sso",
+        redirectUrl: "/sso-callback",
+        redirectUrlComplete: "/dashboard",
+      });
+    } catch (err: any) {
+      setError(err.errors?.[0]?.message || "SSO sign-in failed. Please check your email domain.");
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSSOSignIn} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="sso-email">Work Email</Label>
+        <Input
+          id="sso-email"
+          type="email"
+          placeholder="you@company.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          data-testid="input-sso-email"
+        />
+      </div>
+      {error && (
+        <p className="text-sm text-destructive" data-testid="text-sso-error">{error}</p>
+      )}
+      <Button 
+        type="submit" 
+        className="w-full" 
+        disabled={isLoading || !email}
+        data-testid="button-sso-signin"
+      >
+        {isLoading ? "Redirecting..." : "Sign in with SSO"}
+      </Button>
+      <p className="text-xs text-muted-foreground text-center">
+        Enter your corporate email to be redirected to your company's login portal
+      </p>
+    </form>
+  );
+}
+
+export default function SignInPage() {
+  if (!CLERK_PUBLISHABLE_KEY) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Authentication Not Configured</CardTitle>
+            <CardDescription>
+              Clerk authentication keys are not set. Please configure VITE_CLERK_PUBLISHABLE_KEY environment variable.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">Welcome to SartoriAI</CardTitle>
+          <CardDescription>
+            Sign in to access your sales training dashboard
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="standard" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="standard" data-testid="tab-standard-signin">Standard</TabsTrigger>
+              <TabsTrigger value="enterprise" data-testid="tab-enterprise-sso">Enterprise SSO</TabsTrigger>
+            </TabsList>
+            <TabsContent value="standard" className="mt-4">
+              <SignIn 
+                appearance={{
+                  elements: {
+                    rootBox: "w-full",
+                    card: "shadow-none border-0 p-0",
+                    headerTitle: "hidden",
+                    headerSubtitle: "hidden",
+                    socialButtonsBlockButton: "w-full",
+                    formButtonPrimary: "w-full bg-primary hover:bg-primary/90",
+                  }
+                }}
+                routing="hash"
+                afterSignInUrl="/dashboard"
+              />
+            </TabsContent>
+            <TabsContent value="enterprise" className="mt-4">
+              <EnterpriseSSO />
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

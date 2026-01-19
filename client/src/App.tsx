@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { OptionalAuthProvider } from "@/components/auth/clerk-provider";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import RoleplayPage from "@/pages/roleplay";
@@ -12,11 +13,13 @@ import PartnerDashboard from "@/pages/partner-dashboard";
 import CostDashboard from "@/pages/cost-dashboard";
 import LandingPage from "@/pages/landing";
 import LessonsPage from "@/pages/lessons";
+import SignInPage from "@/pages/sign-in";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/sign-in" component={SignInPage} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/lessons" component={LessonsPage} />
       <Route path="/diagnostic" component={DiagnosticPage} />
@@ -33,8 +36,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <OptionalAuthProvider>
+          <Toaster />
+          <Router />
+        </OptionalAuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
