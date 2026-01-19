@@ -135,3 +135,35 @@ Pre-built integration modules in `server/replit_integrations/`:
 - `wouter`: Lightweight routing
 - `zod`: Schema validation
 - `openai`: AI API client
+
+## Partner Admin Dashboard
+
+### Multi-Tenant Organization Management
+Located at `/partner/dashboard`, the Partner Admin dashboard allows primary client administrators to manage client organizations:
+
+**Features:**
+- **Create New Client**: Add new client organizations with name and optional logo URL
+- **Clone From Master**: Automatically copy system prompts and lesson structures from the Master Organization
+- **Invite Links**: Auto-generated unique invite codes for each client (format: `INV-{timestamp}-{random}`)
+- **Client Management**: View, copy invite links, and delete client organizations
+
+**Database Schema - Organizations Table:**
+- `id`: Primary key
+- `name`: Organization name (required)
+- `logoUrl`: Optional logo URL
+- `isMaster`: Boolean flag for master organization
+- `inviteCode`: Unique invite code for onboarding
+- `systemPrompts`: JSON object with k12/enterprise system prompts
+- `lessonStructures`: JSON object with k12/enterprise lesson data
+- `createdAt`: Timestamp
+
+**API Endpoints:**
+- `GET /api/organizations` - List all organizations
+- `GET /api/organizations/master` - Get master organization
+- `GET /api/organizations/:id` - Get single organization
+- `POST /api/organizations` - Create new organization (with Zod validation)
+- `PATCH /api/organizations/:id` - Update organization
+- `DELETE /api/organizations/:id` - Delete organization (cannot delete master)
+
+**Clone From Master Logic:**
+When creating a new client with `cloneFromMaster: true`, the API performs a deep copy of the master organization's `systemPrompts` and `lessonStructures` to ensure the new client has independent copies that can be customized later.

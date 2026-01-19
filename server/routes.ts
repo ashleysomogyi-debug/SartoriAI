@@ -811,26 +811,35 @@ Generate a coaching tip that:
   });
 
   // Create organization with optional clone from master
+  const createOrgSchema = z.object({
+    name: z.string().min(1, "Organization name is required"),
+    logoUrl: z.string().url().optional().nullable(),
+    cloneFromMaster: z.boolean().optional().default(false),
+  });
+
   app.post("/api/organizations", async (req, res) => {
     try {
-      const { name, logoUrl, cloneFromMaster } = req.body;
-      
-      if (!name) {
-        return res.status(400).json({ message: "Organization name is required" });
+      const parseResult = createOrgSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: parseResult.error.errors[0]?.message || "Invalid request data" 
+        });
       }
 
-      // Generate unique invite code
+      const { name, logoUrl, cloneFromMaster } = parseResult.data;
+
+      // Generate unique invite code server-side
       const inviteCode = `INV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
       let systemPrompts = null;
       let lessonStructures = null;
 
-      // Clone from master if requested
+      // Clone from master if requested - deep copy to ensure independence
       if (cloneFromMaster) {
         const master = await storage.getMasterOrganization();
         if (master) {
-          systemPrompts = master.systemPrompts;
-          lessonStructures = master.lessonStructures;
+          systemPrompts = master.systemPrompts ? JSON.parse(JSON.stringify(master.systemPrompts)) : null;
+          lessonStructures = master.lessonStructures ? JSON.parse(JSON.stringify(master.lessonStructures)) : null;
         }
       }
 
@@ -851,12 +860,32 @@ Generate a coaching tip that:
   });
 
   // Update organization
+  const updateOrgSchema = z.object({
+    name: z.string().min(1).optional(),
+    logoUrl: z.string().url().optional().nullable(),
+    systemPrompts: z.object({
+      k12: z.string().optional(),
+      enterprise: z.string().optional(),
+    }).optional(),
+    lessonStructures: z.object({
+      k12: z.array(z.any()).optional(),
+      enterprise: z.array(z.any()).optional(),
+    }).optional(),
+  });
+
   app.patch("/api/organizations/:id", async (req, res) => {
     try {
       const org = await storage.getOrganization(Number(req.params.id));
       if (!org) return res.status(404).json({ message: "Organization not found" });
 
-      const updated = await storage.updateOrganization(Number(req.params.id), req.body);
+      const parseResult = updateOrgSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: parseResult.error.errors[0]?.message || "Invalid request data" 
+        });
+      }
+
+      const updated = await storage.updateOrganization(Number(req.params.id), parseResult.data);
       res.json(updated);
     } catch (error) {
       console.error("Error updating organization:", error);
@@ -905,6 +934,26 @@ Generate a coaching tip that:
       score: 45
     });
     console.log("Seeded database with sample roleplay");
+  }
+
+  // Seed Master Organization if none exists
+  const masterOrg = await storage.getMasterOrganization();
+  if (!masterOrg) {
+    await storage.createOrganization({
+      name: "SartoriAI Master",
+      logoUrl: null,
+      isMaster: true,
+      inviteCode: "MASTER-ORG-001",
+      systemPrompts: {
+        k12: "Default K-12 system prompts",
+        enterprise: "Default Enterprise system prompts"
+      },
+      lessonStructures: {
+        k12: [(curriculum as any).k12],
+        enterprise: [(curriculum as any).enterprise]
+      }
+    });
+    console.log("Seeded database with master organization");
   }
 
   return httpServer;
