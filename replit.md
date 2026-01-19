@@ -39,11 +39,20 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
 - **Reset Environment**: Complete environment reset that deletes ALL organizations, users, and roleplays except the Master org and Admin accounts - ideal for post-presentation cleanup
 
-**Client IP Upload (Sales Methodology Extraction):**
-- Partner Admins can upload PDF/Word documents containing client-specific sales playbooks or methodology documents
-- Documents are processed by LLM to extract: Theory, Discovery Questions, Customer Pain Points, and Success Metrics
-- Extracted methodology is stored in `client_blueprints` table as structured JSON
-- When "Push Lessons" syncs content to clients, active blueprints automatically customize lesson theory and discovery questions
+**Client IP Ingestion System:**
+- **File Ingestion**: Partner Admins can upload PDF/Word documents via `/api/upload-ip` endpoint using pdf-parse and mammoth libraries
+- **AI Extraction**: LLM (GPT-4) extracts structured methodology including:
+  - Executive Summary (Theory) - Core sales methodology and terminology
+  - 3 Multiple Choice Questions (Knowledge Check) - Tests understanding with explanations
+  - 3 High-Value Discovery Questions - With purpose and timing context
+  - 3 Buyer Personas - With pain points, motivations, and objections
+- **Database Integration**: Extracted JSON stored in `client_blueprints` table linked to organization_id
+- **Lesson Deployment**: "Push Lessons" injects blueprint data into:
+  - Theory section (Executive Summary)
+  - Knowledge Check component (MCQs)
+  - Scenario component (Buyer Personas)
+  - Discovery questions list
+- **Semantic Validation**: Roleplay AI tracks user questions and unlocks "Finish" only when at least 3 questions are semantically similar to the parsed Discovery Questions (using keyword overlap and phrase matching)
 - Blueprints can be managed (view, delete, toggle active) per client organization in the Content tab
 - Audit logging tracks blueprint creation and deletion events
 

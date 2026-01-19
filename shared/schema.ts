@@ -84,6 +84,9 @@ export const roleplays = pgTable("roleplays", {
   totalInputTokens: integer("total_input_tokens").notNull().default(0),
   totalOutputTokens: integer("total_output_tokens").notNull().default(0),
   estimatedCost: real("estimated_cost").notNull().default(0),
+  
+  // Discovery question tracking for semantic validation
+  matchedDiscoveryQuestions: jsonb("matched_discovery_questions").$type<string[]>().default([]),
 });
 
 export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 
@@ -231,10 +234,29 @@ export const clientBlueprints = pgTable("client_blueprints", {
   name: text("name").notNull(), // e.g., "Q1 2026 Sales Playbook"
   sourceFileName: text("source_file_name"), // Original uploaded file name
   extractedData: jsonb("extracted_data").$type<{
-    theory: string;
-    discoveryQuestions: string[];
-    customerPainPoints: string[];
-    successMetrics: string[];
+    executiveSummary?: string;
+    knowledgeCheck?: Array<{
+      question: string;
+      options: string[];
+      correctIndex: number;
+      explanation: string;
+    }>;
+    discoveryQuestions?: Array<{
+      question: string;
+      purpose?: string;
+      timing?: string;
+    } | string>;
+    buyerPersonas?: Array<{
+      title: string;
+      description: string;
+      painPoints: string[];
+      motivations: string;
+      objections: string[];
+    }>;
+    // Legacy fields for backward compatibility
+    theory?: string;
+    customerPainPoints?: string[];
+    successMetrics?: string[];
   }>().notNull(),
   track: text("track").notNull().default("k12"), // Which track this applies to
   isActive: boolean("is_active").notNull().default(true),

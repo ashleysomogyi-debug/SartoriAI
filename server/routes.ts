@@ -585,9 +585,40 @@ export async function registerRoutes(
     const roleplay = await storage.getRoleplay(id);
     if (!roleplay) return res.status(404).json({ message: "Not found" });
 
+    // Authorization: verify user has access to this roleplay's organization
+    const callerOrgId = (req as any).organizationId;
+    if (roleplay.organizationId && callerOrgId && roleplay.organizationId !== callerOrgId) {
+      // Allow master org users to access all roleplays (Partner Admin/preview mode)
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Access denied: Roleplay belongs to different organization" });
+      }
+    }
+
     const persona = roleplay.persona;
     const track = roleplay.track || "k12";
     const userMessage = req.body.message;
+
+    // Get blueprint discovery questions for semantic validation
+    let blueprintDiscoveryQuestions: string[] = [];
+    if (roleplay.organizationId) {
+      const orgBlueprints = await db.select().from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.organizationId, roleplay.organizationId),
+          eq(clientBlueprints.isActive, true),
+          eq(clientBlueprints.track, track)
+        ));
+      
+      for (const bp of orgBlueprints) {
+        const bpData = bp.extractedData as any;
+        if (bpData?.discoveryQuestions && Array.isArray(bpData.discoveryQuestions)) {
+          for (const dq of bpData.discoveryQuestions) {
+            const question = typeof dq === 'string' ? dq : dq.question;
+            if (question) blueprintDiscoveryQuestions.push(question);
+          }
+        }
+      }
+    }
 
     // Get any uploaded documents for this roleplay
     const uploadedDocs = roleplayDocuments.get(id) || [];
@@ -678,13 +709,72 @@ export async function registerRoutes(
 
       const calculatedScore = Math.min(100, Math.round(completedCount * 15) + bonusScore);
 
+      // Semantic validation for blueprint discovery questions
+      // Check if user message is semantically similar to any blueprint discovery questions
+      let discoveryMatchCount = 0;
+      let matchedDiscoveryQuestions: string[] = [];
+      
+      if (blueprintDiscoveryQuestions.length > 0) {
+        // Load persisted matched questions from roleplay record (database persistence)
+        const existingMatches = new Set<string>((roleplay as any).matchedDiscoveryQuestions || []);
+        
+        // Simple semantic matching using keyword overlap and phrase similarity
+        const userWords = new Set(userMessage.toLowerCase().split(/\s+/).filter((w: string) => w.length > 3));
+        const allUserMessages = roleplay.messages
+          .filter(m => m.role === 'user')
+          .map(m => m.content.toLowerCase())
+          .join(' ') + ' ' + userMessage.toLowerCase();
+        
+        for (const discoveryQ of blueprintDiscoveryQuestions) {
+          if (existingMatches.has(discoveryQ)) continue; // Already matched
+          
+          const questionWords = new Set(discoveryQ.toLowerCase().split(/\s+/).filter(w => w.length > 3));
+          
+          // Calculate overlap score
+          let overlapCount = 0;
+          const questionWordsArray = Array.from(questionWords);
+          for (const word of questionWordsArray) {
+            if (userWords.has(word) || allUserMessages.includes(word)) {
+              overlapCount++;
+            }
+          }
+          
+          // Also check for key phrases (2-3 word combinations)
+          const questionLower = discoveryQ.toLowerCase();
+          const keyPhrases = questionLower.match(/\b\w+\s+\w+(?:\s+\w+)?\b/g) || [];
+          let phraseMatches = 0;
+          for (const phrase of keyPhrases) {
+            if (allUserMessages.includes(phrase)) {
+              phraseMatches++;
+            }
+          }
+          
+          // Consider a match if significant overlap (>40% of question words) or phrase match
+          const overlapRatio = questionWords.size > 0 ? overlapCount / questionWords.size : 0;
+          if (overlapRatio >= 0.4 || phraseMatches >= 1) {
+            existingMatches.add(discoveryQ);
+          }
+        }
+        
+        discoveryMatchCount = existingMatches.size;
+        matchedDiscoveryQuestions = Array.from(existingMatches);
+      }
+      
+      // Require at least 3 discovery questions for organizations with blueprints
+      const minDiscoveryQuestions = 3;
+      const hasEnoughDiscoveryQuestions = blueprintDiscoveryQuestions.length === 0 || 
+                                          discoveryMatchCount >= minDiscoveryQuestions;
+
       // Session only ends when user explicitly requests it
       const lowerMessage = userMessage.toLowerCase().trim();
       const isManualEnd = lowerMessage.includes("i'm done") || 
                          lowerMessage.includes("check my score") ||
                          lowerMessage === "/end" ||
                          lowerMessage.startsWith("/end ");
-      const shouldFinish = isManualEnd;
+      
+      // Only allow finish if discovery question requirement is met
+      const shouldFinish = isManualEnd && hasEnoughDiscoveryQuestions;
+      const finishBlocked = isManualEnd && !hasEnoughDiscoveryQuestions;
 
       // Persona-specific MEDDIC Audit feedback
       let feedback = roleplay.feedback || "";
@@ -808,6 +898,8 @@ export async function registerRoutes(
         totalInputTokens: (roleplay.totalInputTokens || 0) + promptTokens,
         totalOutputTokens: (roleplay.totalOutputTokens || 0) + completionTokens,
         estimatedCost: (roleplay.estimatedCost || 0) + costCalc.totalCost,
+        // Persist matched discovery questions for semantic validation
+        matchedDiscoveryQuestions: matchedDiscoveryQuestions,
       };
       
       if (shouldFinish) {
@@ -817,10 +909,31 @@ export async function registerRoutes(
       
       const updatedRoleplay = await storage.updateRoleplay(id, updateData);
 
-      res.json({
+      // Build response with discovery question progress
+      const response: any = {
         roleplay: updatedRoleplay,
         message: { role: "assistant", content: parsed.reply }
-      });
+      };
+      
+      // Include discovery question progress if blueprint validation is active
+      if (blueprintDiscoveryQuestions.length > 0) {
+        response.discoveryProgress = {
+          matched: discoveryMatchCount,
+          required: minDiscoveryQuestions,
+          total: blueprintDiscoveryQuestions.length,
+          canFinish: hasEnoughDiscoveryQuestions,
+          matchedQuestions: matchedDiscoveryQuestions
+        };
+      }
+      
+      // If finish was blocked due to discovery question requirement, send special message
+      if (finishBlocked) {
+        const remaining = minDiscoveryQuestions - discoveryMatchCount;
+        response.finishBlocked = true;
+        response.finishBlockedReason = `You need to ask ${remaining} more discovery question${remaining > 1 ? 's' : ''} before finishing. Your client's methodology requires demonstrating these key questions.`;
+      }
+      
+      res.json(response);
 
     } catch (err: any) {
       console.error("AI Error:", createSanitizedLog({ error: err.message, stack: err.stack }));
