@@ -1,14 +1,16 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3 } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3, Building2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { useIsAdmin } from "@/components/auth/admin-protected-route";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(true);
   const lastScrollY = useRef(0);
+  const isAdmin = useIsAdmin();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -81,6 +83,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <BarChart3 className="w-5 h-5" />
           <span>Manager Dashboard</span>
         </Link>
+        
+        {isAdmin && (
+          <Link href="/partner-admin" onClick={onNavigate} className={`
+            flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group
+            ${location === "/partner-admin"
+              ? "bg-[#4900E7] text-white shadow-lg shadow-[#4900E7]/25 font-medium" 
+              : "text-muted-foreground hover:text-foreground hover:bg-background"}
+          `} data-testid="link-partner-admin-nav">
+            <Building2 className="w-5 h-5" />
+            <span>Partner Dashboard</span>
+          </Link>
+        )}
         
         <div className="pt-4 pb-2 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Recent Sessions

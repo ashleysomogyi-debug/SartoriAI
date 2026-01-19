@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OptionalAuthProvider } from "@/components/auth/clerk-provider";
+import { AdminProtectedRoute } from "@/components/auth/admin-protected-route";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import RoleplayPage from "@/pages/roleplay";
@@ -15,6 +16,14 @@ import LandingPage from "@/pages/landing";
 import LessonsPage from "@/pages/lessons";
 import SignInPage from "@/pages/sign-in";
 
+function ProtectedPartnerDashboard() {
+  return (
+    <AdminProtectedRoute>
+      <PartnerDashboard />
+    </AdminProtectedRoute>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -24,7 +33,7 @@ function Router() {
       <Route path="/lessons" component={LessonsPage} />
       <Route path="/diagnostic" component={DiagnosticPage} />
       <Route path="/manager" component={ManagerDashboard} />
-      <Route path="/partner/dashboard" component={PartnerDashboard} />
+      <Route path="/partner-admin" component={ProtectedPartnerDashboard} />
       <Route path="/cost/dashboard" component={CostDashboard} />
       <Route path="/roleplay/:id" component={RoleplayPage} />
       <Route component={NotFound} />
