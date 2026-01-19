@@ -224,6 +224,33 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 
+// Client Blueprints table for storing extracted sales methodology from uploaded documents
+export const clientBlueprints = pgTable("client_blueprints", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  name: text("name").notNull(), // e.g., "Q1 2026 Sales Playbook"
+  sourceFileName: text("source_file_name"), // Original uploaded file name
+  extractedData: jsonb("extracted_data").$type<{
+    theory: string;
+    discoveryQuestions: string[];
+    customerPainPoints: string[];
+    successMetrics: string[];
+  }>().notNull(),
+  track: text("track").notNull().default("k12"), // Which track this applies to
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertClientBlueprintSchema = createInsertSchema(clientBlueprints).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type ClientBlueprint = typeof clientBlueprints.$inferSelect;
+export type InsertClientBlueprint = z.infer<typeof insertClientBlueprintSchema>;
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
