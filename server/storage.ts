@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { roleplays, users, reviewQuestionAttempts, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress } from "@shared/schema";
+import { roleplays, users, reviewQuestionAttempts, organizations, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress, type Organization, type InsertOrganization } from "@shared/schema";
 import { eq, desc, sql, and } from "drizzle-orm";
 
 export interface IStorage {
@@ -18,6 +18,14 @@ export interface IStorage {
   logReviewAttempt(attempt: InsertReviewQuestionAttempt): Promise<ReviewQuestionAttempt>;
   getReviewProgress(): Promise<ReviewProgress>;
   getAttemptCount(lessonId: string, questionIndex: number): Promise<number>;
+  
+  // Organization methods
+  createOrganization(org: InsertOrganization): Promise<Organization>;
+  getOrganizations(): Promise<Organization[]>;
+  getOrganization(id: number): Promise<Organization | undefined>;
+  getMasterOrganization(): Promise<Organization | undefined>;
+  updateOrganization(id: number, updates: Partial<Organization>): Promise<Organization>;
+  deleteOrganization(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -121,6 +129,38 @@ export class DatabaseStorage implements IStorage {
     }
 
     return defaultProgress;
+  }
+
+  // Organization methods
+  async createOrganization(insertOrg: InsertOrganization): Promise<Organization> {
+    const [org] = await db.insert(organizations).values(insertOrg).returning();
+    return org;
+  }
+
+  async getOrganizations(): Promise<Organization[]> {
+    return await db.select().from(organizations).orderBy(desc(organizations.createdAt));
+  }
+
+  async getOrganization(id: number): Promise<Organization | undefined> {
+    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
+    return org;
+  }
+
+  async getMasterOrganization(): Promise<Organization | undefined> {
+    const [org] = await db.select().from(organizations).where(eq(organizations.isMaster, true));
+    return org;
+  }
+
+  async updateOrganization(id: number, updates: Partial<Organization>): Promise<Organization> {
+    const [updated] = await db.update(organizations)
+      .set(updates)
+      .where(eq(organizations.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteOrganization(id: number): Promise<void> {
+    await db.delete(organizations).where(eq(organizations.id, id));
   }
 }
 
