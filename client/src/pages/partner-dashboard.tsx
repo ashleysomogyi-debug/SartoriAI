@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "wouter";
 import { 
   ArrowLeft, 
@@ -19,9 +20,11 @@ import {
   Trash2,
   Shield,
   Clock,
-  Activity
+  Activity,
+  KeyRound,
+  Timer
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -81,6 +84,11 @@ export default function PartnerDashboard() {
   const [newClientLogo, setNewClientLogo] = useState("");
   const [cloneFromMaster, setCloneFromMaster] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState("clients");
+  
+  // Security settings state
+  const [require2FA, setRequire2FA] = useState(false);
+  const [sessionTimeout, setSessionTimeout] = useState(30);
 
   const { data: organizations = [], isLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -92,6 +100,30 @@ export default function PartnerDashboard() {
   
   const { data: auditLogsData, isLoading: isLoadingAuditLogs } = useQuery<AuditLogsResponse>({
     queryKey: ["/api/audit-logs", { limit: 50 }],
+  });
+  
+  // Sync security settings when master org loads
+  const updateSecurityMutation = useMutation({
+    mutationFn: async (data: { require2FA?: boolean; sessionTimeoutMinutes?: number }) => {
+      if (!masterOrg) throw new Error("No master organization");
+      const res = await apiRequest("PATCH", `/api/organizations/${masterOrg.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Security Settings Updated",
+        description: "Your security settings have been saved.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update security settings.",
+        variant: "destructive",
+      });
+    },
   });
 
   const createMutation = useMutation({
@@ -168,6 +200,21 @@ export default function PartnerDashboard() {
   };
 
   const clientOrgs = organizations.filter(org => !org.isMaster);
+  
+  // Sync security settings when master org loads
+  useEffect(() => {
+    if (masterOrg) {
+      setRequire2FA(masterOrg.require2FA ?? false);
+      setSessionTimeout(masterOrg.sessionTimeoutMinutes ?? 30);
+    }
+  }, [masterOrg]);
+  
+  const handleSaveSecuritySettings = () => {
+    updateSecurityMutation.mutate({
+      require2FA,
+      sessionTimeoutMinutes: sessionTimeout,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -266,7 +313,20 @@ export default function PartnerDashboard() {
           </Dialog>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="clients" className="flex items-center gap-2" data-testid="tab-clients">
+              <Building2 className="h-4 w-4" />
+              Clients
+            </TabsTrigger>
+            <TabsTrigger value="security" className="flex items-center gap-2" data-testid="tab-security">
+              <Shield className="h-4 w-4" />
+              Security
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="clients" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
@@ -413,91 +473,166 @@ export default function PartnerDashboard() {
             )}
           </CardContent>
         </Card>
+          </TabsContent>
 
-        {/* Audit Logs Section */}
-        <Card data-testid="card-audit-logs">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="h-5 w-5" />
-                Audit Logs
-              </CardTitle>
-              <CardDescription>
-                Complete audit trail for FTSE 500 compliance - tracks all admin actions
-              </CardDescription>
+          <TabsContent value="security" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <KeyRound className="h-5 w-5" />
+                    Two-Factor Authentication
+                  </CardTitle>
+                  <CardDescription>
+                    Require all users to enable 2FA for enhanced account security
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <Label htmlFor="require-2fa" className="text-base">Require 2FA for all users</Label>
+                      <p className="text-sm text-muted-foreground">
+                        When enabled, all users must set up two-factor authentication
+                      </p>
+                    </div>
+                    <Switch
+                      id="require-2fa"
+                      checked={require2FA}
+                      onCheckedChange={setRequire2FA}
+                      data-testid="switch-require-2fa"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Timer className="h-5 w-5" />
+                    Session Timeout
+                  </CardTitle>
+                  <CardDescription>
+                    Automatically log out users after a period of inactivity
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="session-timeout">Timeout Duration (minutes)</Label>
+                      <Input
+                        id="session-timeout"
+                        type="number"
+                        min={5}
+                        max={480}
+                        value={sessionTimeout}
+                        onChange={(e) => setSessionTimeout(Number(e.target.value))}
+                        data-testid="input-session-timeout"
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        Users will be logged out after {sessionTimeout} minutes of inactivity (5-480 min)
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-            <Badge variant="outline" className="flex items-center gap-1">
-              <Activity className="h-3 w-3" />
-              {auditLogsData?.total || 0} entries
-            </Badge>
-          </CardHeader>
-          <CardContent>
-            {isLoadingAuditLogs ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-              </div>
-            ) : !auditLogsData?.logs?.length ? (
-              <div className="text-center py-12">
-                <Shield className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h3 className="text-lg font-medium mb-2">No audit logs yet</h3>
-                <p className="text-muted-foreground">
-                  Admin actions will be recorded here automatically.
-                </p>
-              </div>
-            ) : (
-              <div className="rounded-md border overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[180px]">Timestamp</TableHead>
-                      <TableHead>Action</TableHead>
-                      <TableHead>Resource</TableHead>
-                      <TableHead>Details</TableHead>
-                      <TableHead className="w-[140px]">IP Address</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {auditLogsData.logs.map((log) => (
-                      <TableRow key={log.id} data-testid={`row-audit-${log.id}`}>
-                        <TableCell className="font-mono text-xs">
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-muted-foreground" />
-                            {log.timestamp 
-                              ? new Date(log.timestamp).toLocaleString() 
-                              : "Unknown"}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={getActionBadgeVariant(log.action)}>
-                            {formatAction(log.action)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm">
-                            {log.resourceType}
-                            {log.resourceId && (
-                              <span className="text-muted-foreground ml-1">
-                                #{log.resourceId}
+
+            <div className="flex justify-end">
+              <Button 
+                onClick={handleSaveSecuritySettings}
+                disabled={updateSecurityMutation.isPending}
+                data-testid="button-save-security"
+              >
+                {updateSecurityMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Save Security Settings
+              </Button>
+            </div>
+
+            <Card data-testid="card-audit-logs">
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="h-5 w-5" />
+                    Audit Logs
+                  </CardTitle>
+                  <CardDescription>
+                    Complete audit trail for your organization - tracks all admin actions
+                  </CardDescription>
+                </div>
+                <Badge variant="outline" className="flex items-center gap-1">
+                  <Activity className="h-3 w-3" />
+                  {auditLogsData?.total || 0} entries
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                {isLoadingAuditLogs ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : !auditLogsData?.logs?.length ? (
+                  <div className="text-center py-12">
+                    <Shield className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-medium mb-2">No audit logs yet</h3>
+                    <p className="text-muted-foreground">
+                      Admin actions will be recorded here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-md border overflow-hidden">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-[180px]">Timestamp</TableHead>
+                          <TableHead>Action</TableHead>
+                          <TableHead>Resource</TableHead>
+                          <TableHead>Details</TableHead>
+                          <TableHead className="w-[140px]">IP Address</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {auditLogsData.logs.map((log) => (
+                          <TableRow key={log.id} data-testid={`row-audit-${log.id}`}>
+                            <TableCell className="font-mono text-xs">
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3 text-muted-foreground" />
+                                {log.timestamp 
+                                  ? new Date(log.timestamp).toLocaleString() 
+                                  : "Unknown"}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant={getActionBadgeVariant(log.action)}>
+                                {formatAction(log.action)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-sm">
+                                {log.resourceType}
+                                {log.resourceId && (
+                                  <span className="text-muted-foreground ml-1">
+                                    #{log.resourceId}
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </span>
-                        </TableCell>
-                        <TableCell className="max-w-[200px]">
-                          <span className="text-sm text-muted-foreground truncate block">
-                            {(log.details as any)?.description || "-"}
-                          </span>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          {log.ipAddress || "Unknown"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                            </TableCell>
+                            <TableCell className="max-w-[200px]">
+                              <span className="text-sm text-muted-foreground truncate block">
+                                {(log.details as any)?.description || "-"}
+                              </span>
+                            </TableCell>
+                            <TableCell className="font-mono text-xs text-muted-foreground">
+                              {log.ipAddress || "Unknown"}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
