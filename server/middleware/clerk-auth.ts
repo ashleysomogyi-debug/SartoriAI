@@ -44,19 +44,36 @@ export const optionalAuth = (req: Request, res: Response, next: NextFunction) =>
   next();
 };
 
-export const requireAuthentication = (req: Request, res: Response, next: NextFunction) => {
+export const requireAuthentication = async (req: Request, res: Response, next: NextFunction) => {
   if (!process.env.CLERK_SECRET_KEY) {
     return next();
   }
   
   const auth = getAuth(req);
-  if (!auth.userId) {
-    return res.status(401).json({ message: "Authentication required" });
+  if (auth.userId) {
+    req.clerkUserId = auth.userId;
+    req.clerkOrgId = auth.orgId;
+    return next();
   }
   
-  req.clerkUserId = auth.userId;
-  req.clerkOrgId = auth.orgId;
-  next();
+  // Check for guest session token in Authorization header
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith('Bearer ')) {
+    try {
+      const token = authHeader.substring(7);
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
+      
+      if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
+        // Set a special guest user ID format so org-context can identify it
+        req.clerkUserId = `guest_${decoded.guestId}`;
+        return next();
+      }
+    } catch (e) {
+      // Invalid token format, fall through to 401
+    }
+  }
+  
+  return res.status(401).json({ message: "Authentication required" });
 };
 
 interface DomainMapping {
