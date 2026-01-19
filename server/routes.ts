@@ -523,14 +523,51 @@ export async function registerRoutes(
   });
 
   app.get(api.roleplays.list.path, requireAuthentication, async (req, res) => {
-    const list = await storage.getRoleplays();
-    res.json(list);
+    try {
+      const callerOrgId = (req as any).organizationId;
+      
+      // Require organization context for security
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      let list = await storage.getRoleplays();
+      
+      // Filter by organization unless caller is from master org
+      if (!callerOrg?.isMaster) {
+        // Client org users only see their organization's roleplays
+        list = list.filter(rp => rp.organizationId === callerOrgId);
+      }
+      
+      res.json(list);
+    } catch (error) {
+      console.error("Error fetching roleplays:", error);
+      res.status(500).json({ message: "Failed to fetch roleplays" });
+    }
   });
 
   app.get(api.roleplays.get.path, requireAuthentication, async (req, res) => {
-    const roleplay = await storage.getRoleplay(Number(req.params.id));
-    if (!roleplay) return res.status(404).json({ message: "Not found" });
-    res.json(roleplay);
+    try {
+      const roleplay = await storage.getRoleplay(Number(req.params.id));
+      if (!roleplay) return res.status(404).json({ message: "Not found" });
+      
+      // Organization access check - require org context
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster && roleplay.organizationId && roleplay.organizationId !== callerOrgId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(roleplay);
+    } catch (error) {
+      console.error("Error fetching roleplay:", error);
+      res.status(500).json({ message: "Failed to fetch roleplay" });
+    }
   });
 
   // Document upload endpoint for roleplay sessions (protected)
@@ -548,6 +585,19 @@ export async function registerRoutes(
       if (!roleplay) {
         cleanupTempFile();
         return res.status(404).json({ message: "Roleplay not found" });
+      }
+
+      // Organization access check - require org context
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        cleanupTempFile();
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster && roleplay.organizationId && roleplay.organizationId !== callerOrgId) {
+        cleanupTempFile();
+        return res.status(403).json({ message: "Access denied" });
       }
 
       if (!req.file) {
@@ -588,9 +638,28 @@ export async function registerRoutes(
 
   // Get uploaded documents for a roleplay (protected)
   app.get('/api/roleplays/:id/documents', requireAuthentication, async (req, res) => {
-    const id = Number(req.params.id);
-    const docs = roleplayDocuments.get(id) || [];
-    res.json(docs.map(d => ({ filename: d.filename, contentLength: d.content.length })));
+    try {
+      const id = Number(req.params.id);
+      const roleplay = await storage.getRoleplay(id);
+      if (!roleplay) return res.status(404).json({ message: "Roleplay not found" });
+      
+      // Organization access check - require org context
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster && roleplay.organizationId && roleplay.organizationId !== callerOrgId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const docs = roleplayDocuments.get(id) || [];
+      res.json(docs.map(d => ({ filename: d.filename, contentLength: d.content.length })));
+    } catch (error) {
+      console.error("Error fetching roleplay documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
   });
 
   app.post(api.roleplays.chat.path, requireAuthentication, chatRateLimiter, async (req, res) => {
@@ -992,8 +1061,28 @@ export async function registerRoutes(
   });
 
   app.get("/api/users", requireAuthentication, async (req, res) => {
-    const list = await storage.getUsers();
-    res.json(list);
+    try {
+      const callerOrgId = (req as any).organizationId;
+      
+      // Require organization context for security
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      let list = await storage.getUsers();
+      
+      // Filter by organization unless caller is from master org
+      if (!callerOrg?.isMaster) {
+        // Client org users only see their organization's users
+        list = list.filter(user => user.organizationId === callerOrgId);
+      }
+      
+      res.json(list);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
   });
 
   // Get current user's organization data
@@ -1022,31 +1111,68 @@ export async function registerRoutes(
   });
 
   app.get("/api/users/:id", requireAuthentication, async (req, res) => {
-    const id = Number(req.params.id);
-    const user = await storage.getUser(id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-    res.json(user);
+    try {
+      const id = Number(req.params.id);
+      const user = await storage.getUser(id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      
+      // Organization access check - require org context
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster && user.organizationId && user.organizationId !== callerOrgId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
   });
 
   app.patch("/api/users/:id", requireAuthentication, async (req, res) => {
-    const id = Number(req.params.id);
-    const existingUser = await storage.getUser(id);
-    const user = await storage.updateUser(id, req.body);
-    
-    await createAuditLog({
-      req,
-      action: "user_updated",
-      resourceType: "user",
-      resourceId: id.toString(),
-      organizationId: req.organizationId || undefined,
-      details: {
-        before: existingUser ? { name: existingUser.name } : undefined,
-        after: req.body,
-        description: `Updated user: ${user.name}`,
-      },
-    });
-    
-    res.json(user);
+    try {
+      const id = Number(req.params.id);
+      const existingUser = await storage.getUser(id);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Organization access check - require org context
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster && existingUser.organizationId && existingUser.organizationId !== callerOrgId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const user = await storage.updateUser(id, req.body);
+      
+      await createAuditLog({
+        req,
+        action: "user_updated",
+        resourceType: "user",
+        resourceId: id.toString(),
+        organizationId: req.organizationId || undefined,
+        details: {
+          before: existingUser ? { name: existingUser.name } : undefined,
+          after: req.body,
+          description: `Updated user: ${user.name}`,
+        },
+      });
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
   });
 
   // AI Manager Insight endpoint (protected)
