@@ -19,7 +19,12 @@ export const clerkAuthMiddleware = () => {
       next();
     };
   }
-  return clerkMiddleware();
+  // Use VITE_CLERK_PUBLISHABLE_KEY if CLERK_PUBLISHABLE_KEY is not set
+  const publishableKey = process.env.CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY;
+  return clerkMiddleware({
+    publishableKey,
+    secretKey: process.env.CLERK_SECRET_KEY,
+  });
 };
 
 export const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
