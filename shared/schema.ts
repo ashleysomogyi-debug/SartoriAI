@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   email: text("email"),
   organizationId: integer("organization_id"), // Links user to their organization
   clerkUserId: text("clerk_user_id"), // Clerk user ID for auth mapping
+  isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing
   baselineLevel: text("baseline_level").notNull().default("novice"), // novice, intermediate, advanced
   preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
   diagnosticScore: integer("diagnostic_score").default(0),
@@ -78,6 +79,7 @@ export const roleplays = pgTable("roleplays", {
   
   // AI Cost tracking
   organizationId: integer("organization_id"),
+  isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing
   totalInputTokens: integer("total_input_tokens").notNull().default(0),
   totalOutputTokens: integer("total_output_tokens").notNull().default(0),
   estimatedCost: real("estimated_cost").notNull().default(0),
@@ -139,6 +141,7 @@ export const organizations = pgTable("organizations", {
   logoUrl: text("logo_url"),
   isMaster: boolean("is_master").notNull().default(false),
   isTemplate: boolean("is_template").notNull().default(false), // Template orgs cannot be deleted and serve as lesson sources
+  isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing - can be cleared
   inviteCode: text("invite_code").notNull().unique(),
   emailDomain: text("email_domain"), // If set, restricts signup to this email domain
   allowPublicEnrollment: boolean("allow_public_enrollment").notNull().default(true), // If true, anyone with invite link can join
