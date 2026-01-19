@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { 
   BookOpen, 
   GraduationCap, 
@@ -17,7 +19,12 @@ import {
   User,
   Volume2,
   VolumeX,
-  Loader2
+  Loader2,
+  CheckCircle,
+  XCircle,
+  Target,
+  Clock,
+  Users
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import curriculum from "@shared/curriculum.json";
@@ -35,6 +42,41 @@ interface MyOrganization {
   brandColor: string | null;
   defaultTrack: string | null;
   hasCustomContent?: boolean;
+}
+
+interface BlueprintKnowledgeCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+interface BlueprintDiscoveryQuestion {
+  question: string;
+  purpose?: string;
+  timing?: string;
+}
+
+interface BlueprintBuyerPersona {
+  title: string;
+  description: string;
+  painPoints: string[];
+  motivations: string;
+  objections: string[];
+}
+
+interface BlueprintExtractedData {
+  executiveSummary?: string;
+  knowledgeCheck?: BlueprintKnowledgeCheck[];
+  discoveryQuestions?: (BlueprintDiscoveryQuestion | string)[];
+  buyerPersonas?: BlueprintBuyerPersona[];
+}
+
+interface Blueprint {
+  id: number;
+  name: string;
+  extractedData: BlueprintExtractedData | null;
+  track: string | null;
 }
 
 type TrackKey = "k12" | "enterprise";
@@ -165,6 +207,16 @@ export default function LessonsPage() {
   const [, setLocation] = useLocation();
   const createMutation = useCreateRoleplay();
   const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
+  const { data: blueprint } = useQuery<Blueprint | null>({ 
+    queryKey: ["/api/my-blueprint"],
+    enabled: !!myOrg?.hasCustomContent,
+  });
+  
+  // Custom content state
+  const [customSection, setCustomSection] = useState<"overview" | "knowledge" | "discovery" | "personas">("overview");
+  const [selectedPersonaIndex, setSelectedPersonaIndex] = useState<number | null>(null);
+  const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<number, number>>({});
+  const [knowledgeSubmitted, setKnowledgeSubmitted] = useState<Record<number, boolean>>({});
   
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
@@ -618,7 +670,418 @@ export default function LessonsPage() {
     );
   };
 
+  const handleStartCustomPractice = async (persona: BlueprintBuyerPersona) => {
+    try {
+      const newRoleplay = await createMutation.mutateAsync({
+        title: `Practice: ${persona.title}`,
+        persona: persona.title,
+        track: (blueprint?.track as TrackKey) || "enterprise"
+      });
+      setLocation(`/roleplay/${newRoleplay.id}`);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const renderCustomContent = () => {
+    const extractedData = blueprint?.extractedData;
+    if (!extractedData) {
+      return (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">Loading custom training content...</p>
+        </div>
+      );
+    }
+
+    const knowledgeChecks = extractedData.knowledgeCheck || [];
+    const discoveryQuestions = extractedData.discoveryQuestions || [];
+    const buyerPersonas = extractedData.buyerPersonas || [];
+
+    return (
+      <motion.div
+        key="custom-content"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        className="space-y-6"
+      >
+        {/* Section Navigation */}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={customSection === "overview" ? "default" : "outline"}
+            onClick={() => setCustomSection("overview")}
+            className="gap-2"
+            data-testid="btn-section-overview"
+          >
+            <BookOpen className="w-4 h-4" />
+            Theory
+          </Button>
+          <Button
+            variant={customSection === "knowledge" ? "default" : "outline"}
+            onClick={() => setCustomSection("knowledge")}
+            className="gap-2"
+            data-testid="btn-section-knowledge"
+          >
+            <ClipboardList className="w-4 h-4" />
+            Knowledge Check ({knowledgeChecks.length})
+          </Button>
+          <Button
+            variant={customSection === "discovery" ? "default" : "outline"}
+            onClick={() => setCustomSection("discovery")}
+            className="gap-2"
+            data-testid="btn-section-discovery"
+          >
+            <HelpCircle className="w-4 h-4" />
+            Discovery Questions ({discoveryQuestions.length})
+          </Button>
+          <Button
+            variant={customSection === "personas" ? "default" : "outline"}
+            onClick={() => setCustomSection("personas")}
+            className="gap-2"
+            data-testid="btn-section-personas"
+          >
+            <Users className="w-4 h-4" />
+            Scenarios ({buyerPersonas.length})
+          </Button>
+        </div>
+
+        {/* Theory Section */}
+        {customSection === "overview" && (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                </div>
+                <CardTitle>Sales Methodology Overview</CardTitle>
+              </div>
+              {extractedData.executiveSummary && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleListenToTheory(extractedData.executiveSummary!)}
+                  className="gap-2"
+                  data-testid="button-listen-custom-theory"
+                >
+                  {isLoadingSpeech ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isSpeaking ? (
+                    <VolumeX className="w-4 h-4" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" />
+                  )}
+                  {isSpeaking ? "Stop" : "Listen"}
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              <div className="prose prose-slate dark:prose-invert max-w-none">
+                {extractedData.executiveSummary ? (
+                  extractedData.executiveSummary.split('\n\n').map((paragraph, i) => (
+                    <p key={i} className="text-foreground leading-relaxed mb-4">
+                      {paragraph}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground italic">No theory content available.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Knowledge Check Section */}
+        {customSection === "knowledge" && (
+          <div className="space-y-6">
+            {knowledgeChecks.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <p className="text-muted-foreground">No knowledge check questions available.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              knowledgeChecks.map((kc, index) => {
+                const isSubmitted = knowledgeSubmitted[index];
+                const selectedAnswer = knowledgeAnswers[index];
+                const isCorrect = selectedAnswer === kc.correctIndex;
+
+                return (
+                  <Card key={index}>
+                    <CardHeader>
+                      <CardTitle className="text-lg">Question {index + 1}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="font-medium">{kc.question}</p>
+                      <RadioGroup
+                        value={selectedAnswer?.toString() || ""}
+                        onValueChange={(v) => {
+                          if (!isSubmitted) {
+                            setKnowledgeAnswers(prev => ({ ...prev, [index]: parseInt(v) }));
+                          }
+                        }}
+                        className="space-y-2"
+                      >
+                        {kc.options.map((option, optIndex) => (
+                          <div
+                            key={optIndex}
+                            className={`flex items-center space-x-3 p-3 rounded-md border transition-colors ${
+                              isSubmitted
+                                ? optIndex === kc.correctIndex
+                                  ? "border-green-500 bg-green-50 dark:bg-green-900/20"
+                                  : optIndex === selectedAnswer && !isCorrect
+                                  ? "border-red-500 bg-red-50 dark:bg-red-900/20"
+                                  : ""
+                                : selectedAnswer === optIndex
+                                ? "border-primary"
+                                : "hover:bg-muted/50"
+                            }`}
+                          >
+                            <RadioGroupItem 
+                              value={optIndex.toString()} 
+                              id={`q${index}-opt${optIndex}`}
+                              disabled={isSubmitted}
+                            />
+                            <Label 
+                              htmlFor={`q${index}-opt${optIndex}`}
+                              className="flex-1 cursor-pointer"
+                            >
+                              {option}
+                            </Label>
+                            {isSubmitted && optIndex === kc.correctIndex && (
+                              <CheckCircle className="w-5 h-5 text-green-500" />
+                            )}
+                            {isSubmitted && optIndex === selectedAnswer && !isCorrect && (
+                              <XCircle className="w-5 h-5 text-red-500" />
+                            )}
+                          </div>
+                        ))}
+                      </RadioGroup>
+                      
+                      {!isSubmitted && selectedAnswer !== undefined && (
+                        <Button
+                          onClick={() => setKnowledgeSubmitted(prev => ({ ...prev, [index]: true }))}
+                          data-testid={`btn-submit-answer-${index}`}
+                        >
+                          Check Answer
+                        </Button>
+                      )}
+
+                      {isSubmitted && (
+                        <div className={`p-4 rounded-lg ${isCorrect ? "bg-green-50 dark:bg-green-900/20" : "bg-amber-50 dark:bg-amber-900/20"}`}>
+                          <p className={`font-medium mb-2 ${isCorrect ? "text-green-700 dark:text-green-400" : "text-amber-700 dark:text-amber-400"}`}>
+                            {isCorrect ? "Correct!" : "Not quite right"}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{kc.explanation}</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* Discovery Questions Section */}
+        {customSection === "discovery" && (
+          <Card>
+            <CardHeader className="flex flex-row items-center gap-3">
+              <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
+                <HelpCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+              </div>
+              <CardTitle>High-Value Discovery Questions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">
+                Practice asking these questions to uncover key information:
+              </p>
+              {discoveryQuestions.length === 0 ? (
+                <p className="text-muted-foreground italic">No discovery questions available.</p>
+              ) : (
+                <div className="space-y-4">
+                  {discoveryQuestions.map((dq, i) => {
+                    const isObject = typeof dq !== 'string';
+                    const question = isObject ? (dq as BlueprintDiscoveryQuestion).question : dq;
+                    const purpose = isObject ? (dq as BlueprintDiscoveryQuestion).purpose : undefined;
+                    const timing = isObject ? (dq as BlueprintDiscoveryQuestion).timing : undefined;
+
+                    return (
+                      <div key={i} className="p-4 bg-muted/50 rounded-lg space-y-2">
+                        <div className="flex gap-3">
+                          <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-sm font-medium text-primary">
+                            {i + 1}
+                          </div>
+                          <p className="text-foreground font-medium">{question}</p>
+                        </div>
+                        {(purpose || timing) && (
+                          <div className="ml-9 space-y-1 text-sm text-muted-foreground">
+                            {purpose && (
+                              <div className="flex items-center gap-2">
+                                <Target className="w-4 h-4" />
+                                <span><strong>Purpose:</strong> {purpose}</span>
+                              </div>
+                            )}
+                            {timing && (
+                              <div className="flex items-center gap-2">
+                                <Clock className="w-4 h-4" />
+                                <span><strong>When to ask:</strong> {timing}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Buyer Personas / Scenarios Section */}
+        {customSection === "personas" && (
+          <div className="space-y-6">
+            {buyerPersonas.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <p className="text-muted-foreground">No buyer personas available.</p>
+                </CardContent>
+              </Card>
+            ) : selectedPersonaIndex !== null ? (
+              // Persona Detail View
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="space-y-6"
+              >
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setSelectedPersonaIndex(null)}
+                  className="gap-2"
+                  data-testid="button-back-to-personas"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back to Scenarios
+                </Button>
+
+                {(() => {
+                  const persona = buyerPersonas[selectedPersonaIndex];
+                  return (
+                    <>
+                      <Card>
+                        <CardHeader className="flex flex-row items-center gap-3">
+                          <div className="p-2 rounded-full bg-muted">
+                            <User className="w-6 h-6 text-muted-foreground" />
+                          </div>
+                          <div>
+                            <CardTitle>{persona.title}</CardTitle>
+                            <p className="text-sm text-muted-foreground">{persona.description}</p>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                          <div>
+                            <h4 className="font-medium mb-2 flex items-center gap-2">
+                              <Target className="w-4 h-4 text-red-500" />
+                              Pain Points
+                            </h4>
+                            <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                              {persona.painPoints.map((point, i) => (
+                                <li key={i}>{point}</li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h4 className="font-medium mb-2 flex items-center gap-2">
+                              <CheckCircle className="w-4 h-4 text-green-500" />
+                              Motivations
+                            </h4>
+                            <p className="text-muted-foreground">{persona.motivations}</p>
+                          </div>
+
+                          <div>
+                            <h4 className="font-medium mb-2 flex items-center gap-2">
+                              <XCircle className="w-4 h-4 text-amber-500" />
+                              Common Objections
+                            </h4>
+                            <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                              {persona.objections.map((obj, i) => (
+                                <li key={i}>{obj}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="border-primary/20 bg-primary/5">
+                        <CardHeader className="flex flex-row items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/20">
+                            <MessageSquare className="w-5 h-5 text-primary" />
+                          </div>
+                          <CardTitle>Practice with AI</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <p className="text-muted-foreground">
+                            Ready to apply what you've learned? Practice selling to {persona.title} with an AI roleplay partner.
+                          </p>
+                          <Button 
+                            onClick={() => handleStartCustomPractice(persona)}
+                            disabled={createMutation.isPending}
+                            className="w-full gap-2"
+                            data-testid="button-start-custom-practice"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                            {createMutation.isPending ? "Starting..." : "Start Practice Session"}
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </>
+                  );
+                })()}
+              </motion.div>
+            ) : (
+              // Persona List View
+              <div className="grid gap-4">
+                {buyerPersonas.map((persona, index) => (
+                  <Card
+                    key={index}
+                    className="hover-elevate cursor-pointer"
+                    onClick={() => setSelectedPersonaIndex(index)}
+                    data-testid={`card-persona-${index}`}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <div className="p-2 rounded-full bg-muted">
+                            <User className="w-6 h-6 text-muted-foreground" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold">{persona.title}</h3>
+                            <p className="text-sm text-muted-foreground line-clamp-1">{persona.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">{persona.painPoints.length} pain points</Badge>
+                          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </motion.div>
+    );
+  };
+
   const renderContent = () => {
+    // When organization has custom content, show blueprint-based lessons
+    if (myOrg?.hasCustomContent) {
+      return renderCustomContent();
+    }
+
     if (selectedLesson) {
       return renderLessonDetail();
     }

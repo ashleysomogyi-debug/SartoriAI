@@ -1123,6 +1123,39 @@ export async function registerRoutes(
     }
   });
 
+  // Get active blueprint content for the user's organization (for custom lessons)
+  app.get("/api/my-blueprint", requireAuthentication, async (req, res) => {
+    try {
+      if (!req.organizationId) {
+        return res.status(200).json(null);
+      }
+      
+      // Get the active blueprint for this organization
+      const [activeBlueprint] = await db.select().from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.organizationId, req.organizationId),
+          eq(clientBlueprints.isActive, true)
+        ))
+        .orderBy(desc(clientBlueprints.updatedAt))
+        .limit(1);
+      
+      if (!activeBlueprint) {
+        return res.status(200).json(null);
+      }
+      
+      // Return the blueprint with extracted content for lesson rendering
+      res.json({
+        id: activeBlueprint.id,
+        name: activeBlueprint.name,
+        extractedData: activeBlueprint.extractedData,
+        track: activeBlueprint.track,
+      });
+    } catch (error) {
+      console.error("Error fetching user blueprint:", error);
+      res.status(500).json({ message: "Failed to fetch blueprint" });
+    }
+  });
+
   app.get("/api/users/:id", requireAuthentication, async (req, res) => {
     try {
       const id = Number(req.params.id);
