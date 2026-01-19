@@ -14,15 +14,15 @@ function OrganizationSync({ children }: { children: React.ReactNode }) {
   
   useEffect(() => {
     if (userLoaded && user) {
-      const emailDomain = user.primaryEmailAddress?.emailAddress?.split("@")[1];
-      if (emailDomain) {
-        apiRequest("POST", "/api/auth/sync-organization", {
-          userId: user.id,
-          email: user.primaryEmailAddress?.emailAddress,
-          emailDomain,
-          clerkOrgId: organization?.id || null,
-        }).catch(console.error);
-      }
+      // Server derives email from authenticated Clerk token for security
+      apiRequest("POST", "/api/auth/sync-organization", {})
+        .then(res => res.json())
+        .then(data => {
+          if (data.matched && data.organizationId) {
+            console.log(`Assigned to organization: ${data.organizationName}`);
+          }
+        })
+        .catch(console.error);
     }
   }, [user, userLoaded, organization, orgLoaded]);
   

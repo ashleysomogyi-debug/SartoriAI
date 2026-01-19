@@ -293,24 +293,42 @@ export async function registerRoutes(
 
   // Apply global rate limiter, Clerk auth, and organization context to all API routes
   app.use("/api", globalRateLimiter);
-  app.use(clerkAuthMiddleware());
+  app.use("/api", clerkAuthMiddleware());
   app.use("/api", optionalAuth);
   app.use("/api", setAuthenticatedOrgContext);
   app.use("/api", setOrganizationContext);
   
-  // Sync organization based on email domain (called from frontend after Clerk auth)
-  app.post("/api/auth/sync-organization", async (req, res) => {
+  // Sync organization based on email domain (requires authentication - uses Clerk token)
+  app.post("/api/auth/sync-organization", requireAuthentication, async (req, res) => {
     try {
-      const { email, emailDomain, clerkOrgId } = req.body;
+      // Get email from authenticated Clerk user (not from client request body)
+      const { getAuth } = await import("@clerk/express");
+      const { clerkClient } = await import("@clerk/express");
       
-      if (!email || !emailDomain) {
-        return res.status(400).json({ message: "Email and email domain required" });
+      const auth = getAuth(req);
+      if (!auth.userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      // Fetch user details from Clerk to get verified email
+      const user = await clerkClient.users.getUser(auth.userId);
+      const primaryEmail = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId);
+      
+      if (!primaryEmail?.emailAddress) {
+        return res.status(400).json({ message: "No verified email found" });
+      }
+      
+      const email = primaryEmail.emailAddress;
+      const emailDomain = email.split("@")[1]?.toLowerCase();
+      
+      if (!emailDomain) {
+        return res.status(400).json({ message: "Invalid email format" });
       }
       
       // Find organization by email domain
       const [org] = await db.select()
         .from(organizations)
-        .where(eq(organizations.emailDomain, emailDomain.toLowerCase()));
+        .where(eq(organizations.emailDomain, emailDomain));
       
       if (org) {
         req.organizationId = org.id;
@@ -322,10 +340,10 @@ export async function registerRoutes(
       }
       
       // If no match by email domain, try Clerk org ID
-      if (clerkOrgId) {
+      if (auth.orgId) {
         const [clerkOrg] = await db.select()
           .from(organizations)
-          .where(eq(organizations.clerkOrgId, clerkOrgId));
+          .where(eq(organizations.clerkOrgId, auth.orgId));
         
         if (clerkOrg) {
           req.organizationId = clerkOrg.id;

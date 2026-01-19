@@ -197,3 +197,49 @@ Located in `server/middleware/org-context.ts`:
 - Executes `SET app.current_organization_id` on database connection for RLS
 - Provides `requireOrganization` middleware for protected routes
 - New roleplays automatically assigned organization_id from request context
+
+### Clerk Authentication Integration
+Located in `server/middleware/clerk-auth.ts` and `client/src/components/auth/clerk-provider.tsx`:
+- **ClerkProvider**: Wraps the React app with Clerk authentication context
+- **OrganizationSync**: Automatically syncs users to organizations based on email domain
+- **clerkAuthMiddleware**: Express middleware for verifying Clerk tokens
+- **optionalAuth / requireAuthentication**: Middleware for protected routes
+
+**Email Domain Mapping**:
+- Organizations can have an `emailDomain` field (e.g., "company.com")
+- When users sign in, their email domain is matched to an organization
+- Matched users are automatically assigned to that organization's tenant
+
+**Environment Variables Required**:
+- `CLERK_SECRET_KEY`: Backend secret key from Clerk Dashboard
+- `VITE_CLERK_PUBLISHABLE_KEY`: Frontend publishable key from Clerk Dashboard
+
+### SAML SSO Configuration
+For enterprise clients requiring corporate login portals:
+
+**Supported Identity Providers**:
+- Microsoft Entra ID (Azure AD)
+- Google Workspace
+- Okta Workforce
+- Custom SAML providers
+
+**Setup Steps for Each Client**:
+1. Navigate to Clerk Dashboard → SSO Connections → Add Connection
+2. Select "For specific domains or organizations"
+3. Choose the Identity Provider
+4. Enter the client's email domain (e.g., "acme.com")
+5. Exchange metadata URLs with the client's IT team:
+   - Provide Clerk's **ACS URL** and **Entity ID** to the client
+   - Receive the client's **IdP Metadata URL** or manual SAML details
+6. Configure attribute mapping (email, firstName, lastName)
+7. Enable the connection and test with a test user
+
+**Per-Organization SSO**:
+Each client organization can have its own SAML connection configured in Clerk.
+When users authenticate via SSO, they are automatically assigned to the correct tenant based on:
+1. Their email domain (matched against `organizations.emailDomain`)
+2. Their Clerk Organization ID (matched against `organizations.clerkOrgId`)
+
+**Database Fields for SSO**:
+- `organizations.emailDomain`: Email domain for automatic user assignment
+- `organizations.clerkOrgId`: Clerk Organization ID for SSO-based assignment
