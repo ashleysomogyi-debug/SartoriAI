@@ -1,0 +1,384 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Link } from "wouter";
+import { 
+  ArrowLeft, 
+  Building2, 
+  Plus, 
+  Users, 
+  Link as LinkIcon, 
+  Copy, 
+  Check,
+  Loader2,
+  ExternalLink,
+  Trash2
+} from "lucide-react";
+import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import type { Organization } from "@shared/schema";
+
+export default function PartnerDashboard() {
+  const { toast } = useToast();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newClientName, setNewClientName] = useState("");
+  const [newClientLogo, setNewClientLogo] = useState("");
+  const [cloneFromMaster, setCloneFromMaster] = useState(true);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  const { data: organizations = [], isLoading } = useQuery<Organization[]>({
+    queryKey: ["/api/organizations"],
+  });
+
+  const { data: masterOrg } = useQuery<Organization | null>({
+    queryKey: ["/api/organizations/master"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: { name: string; logoUrl: string; cloneFromMaster: boolean }) => {
+      const res = await apiRequest("POST", "/api/organizations", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      setIsCreateOpen(false);
+      setNewClientName("");
+      setNewClientLogo("");
+      setCloneFromMaster(true);
+      toast({
+        title: "Client Created",
+        description: "New client organization has been created successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create client organization.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", `/api/organizations/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      toast({
+        title: "Client Deleted",
+        description: "Client organization has been deleted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete client organization.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCreateClient = () => {
+    if (!newClientName.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a client name.",
+        variant: "destructive",
+      });
+      return;
+    }
+    createMutation.mutate({
+      name: newClientName.trim(),
+      logoUrl: newClientLogo.trim(),
+      cloneFromMaster,
+    });
+  };
+
+  const copyInviteLink = async (org: Organization) => {
+    const inviteUrl = `${window.location.origin}/invite/${org.inviteCode}`;
+    await navigator.clipboard.writeText(inviteUrl);
+    setCopiedId(org.id);
+    setTimeout(() => setCopiedId(null), 2000);
+    toast({
+      title: "Link Copied",
+      description: "Invite link has been copied to clipboard.",
+    });
+  };
+
+  const clientOrgs = organizations.filter(org => !org.isMaster);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto p-6 space-y-8">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link href="/manager">
+              <Button variant="ghost" size="icon" data-testid="button-back">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Partner Admin</h1>
+              <p className="text-muted-foreground">Manage client organizations and invite links</p>
+            </div>
+          </div>
+
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-create-client">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Client
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Create New Client</DialogTitle>
+                <DialogDescription>
+                  Add a new client organization to your partner network.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="client-name">Client Name</Label>
+                  <Input
+                    id="client-name"
+                    placeholder="e.g., Acme Corporation"
+                    value={newClientName}
+                    onChange={(e) => setNewClientName(e.target.value)}
+                    data-testid="input-client-name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="logo-url">Logo URL (optional)</Label>
+                  <Input
+                    id="logo-url"
+                    placeholder="https://example.com/logo.png"
+                    value={newClientLogo}
+                    onChange={(e) => setNewClientLogo(e.target.value)}
+                    data-testid="input-logo-url"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="clone-master" className="text-base">Clone From Master</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Copy system prompts and lesson structures from the master organization
+                    </p>
+                  </div>
+                  <Switch
+                    id="clone-master"
+                    checked={cloneFromMaster}
+                    onCheckedChange={setCloneFromMaster}
+                    data-testid="switch-clone-master"
+                  />
+                </div>
+                {cloneFromMaster && masterOrg && (
+                  <div className="rounded-lg bg-muted p-3">
+                    <p className="text-sm text-muted-foreground">
+                      Cloning from: <span className="font-medium text-foreground">{masterOrg.name}</span>
+                    </p>
+                  </div>
+                )}
+                {cloneFromMaster && !masterOrg && (
+                  <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+                    <p className="text-sm text-amber-600 dark:text-amber-400">
+                      No master organization found. The client will be created with empty prompts and lessons.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={handleCreateClient} 
+                  disabled={createMutation.isPending}
+                  data-testid="button-confirm-create"
+                >
+                  {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  Create Client
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
+              <Building2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold" data-testid="text-total-clients">{clientOrgs.length}</div>
+              <p className="text-xs text-muted-foreground">Active organizations</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Master Organization</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold" data-testid="text-master-org">
+                {masterOrg?.name || "Not Set"}
+              </div>
+              <p className="text-xs text-muted-foreground">Template source</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Invite Links</CardTitle>
+              <LinkIcon className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold" data-testid="text-invite-links">{clientOrgs.length}</div>
+              <p className="text-xs text-muted-foreground">Active invite links</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Client Organizations</CardTitle>
+            <CardDescription>Manage your partner network clients and their invite links</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : clientOrgs.length === 0 ? (
+              <div className="text-center py-12">
+                <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-medium mb-2">No clients yet</h3>
+                <p className="text-muted-foreground mb-4">
+                  Create your first client organization to get started.
+                </p>
+                <Button onClick={() => setIsCreateOpen(true)} data-testid="button-create-first-client">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create New Client
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {clientOrgs.map((org) => (
+                  <div
+                    key={org.id}
+                    className="flex items-center justify-between p-4 rounded-lg border hover-elevate"
+                    data-testid={`card-client-${org.id}`}
+                  >
+                    <div className="flex items-center gap-4">
+                      {org.logoUrl ? (
+                        <img
+                          src={org.logoUrl}
+                          alt={`${org.name} logo`}
+                          className="h-10 w-10 rounded-md object-cover"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center">
+                          <Building2 className="h-5 w-5 text-primary" />
+                        </div>
+                      )}
+                      <div>
+                        <h4 className="font-medium" data-testid={`text-client-name-${org.id}`}>{org.name}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Created {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : "Recently"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-xs">
+                        {org.inviteCode}
+                      </Badge>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => copyInviteLink(org)}
+                        data-testid={`button-copy-link-${org.id}`}
+                      >
+                        {copiedId === org.id ? (
+                          <Check className="h-4 w-4 text-green-500" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => window.open(`/invite/${org.inviteCode}`, '_blank')}
+                        data-testid={`button-open-link-${org.id}`}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="text-destructive hover:text-destructive"
+                            data-testid={`button-delete-${org.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Client</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete {org.name}? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteMutation.mutate(org.id)}
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

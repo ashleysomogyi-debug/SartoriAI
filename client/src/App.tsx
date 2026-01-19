@@ -8,6 +8,7 @@ import Dashboard from "@/pages/dashboard";
 import RoleplayPage from "@/pages/roleplay";
 import DiagnosticPage from "@/pages/diagnostic";
 import ManagerDashboard from "@/pages/manager-dashboard";
+import PartnerDashboard from "@/pages/partner-dashboard";
 import LandingPage from "@/pages/landing";
 import LessonsPage from "@/pages/lessons";
 
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/lessons" component={LessonsPage} />
       <Route path="/diagnostic" component={DiagnosticPage} />
       <Route path="/manager" component={ManagerDashboard} />
+      <Route path="/partner/dashboard" component={PartnerDashboard} />
       <Route path="/roleplay/:id" component={RoleplayPage} />
       <Route component={NotFound} />
     </Switch>
