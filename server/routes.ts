@@ -77,8 +77,18 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
     if (mimeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ||
         mimeType === 'application/vnd.ms-powerpoint' ||
         ext === '.pptx' || ext === '.ppt') {
-      const text = await officeparser.parseOffice(filePath);
-      return text.slice(0, 15000);
+      // officeparser needs the file extension to detect type, so rename temporarily
+      const tempPathWithExt = filePath + ext;
+      fs.renameSync(filePath, tempPathWithExt);
+      try {
+        const text = await officeparser.parseOffice(tempPathWithExt);
+        return text.slice(0, 15000);
+      } finally {
+        // Restore original path for cleanup in outer finally block
+        if (fs.existsSync(tempPathWithExt)) {
+          fs.renameSync(tempPathWithExt, filePath);
+        }
+      }
     }
     
     // Image files - note as image
