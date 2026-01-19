@@ -56,6 +56,18 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - Blueprints can be managed (view, delete, toggle active) per client organization in the Content tab
 - Audit logging tracks blueprint creation and deletion events
 
+**Custom Content UI Adaptation:**
+- Organizations with active blueprints (hasCustomContent=true) see a framework-agnostic UI
+- K-12/Enterprise track selectors, MEDDIC/MEDDPIC headings, weekly tips, and skills graphs are hidden
+- Lessons page displays custom content in 4 sections:
+  - **Theory**: Executive summary with text-to-speech
+  - **Knowledge Check**: Interactive MCQs with correct/incorrect feedback
+  - **Discovery Questions**: Questions with purpose and timing context
+  - **Real-world Scenarios**: Buyer personas with pain points, motivations, and objections
+- Users can start AI roleplay sessions with custom buyer personas
+- Diagnostic page redirects custom content users to lessons page
+- API endpoint `/api/my-blueprint` returns active blueprint for authenticated user's organization
+
 ## External Dependencies
 
 ### AI Services
