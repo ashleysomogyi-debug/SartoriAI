@@ -16,6 +16,8 @@ import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
 import painMatrix from "../shared/pain_matrix.json";
 import { calculateLLMCost } from "./utils/cost-calculator";
+import { sanitizePII, sanitizeMessages, createSanitizedLog } from "./utils/pii-sanitizer";
+import { globalRateLimiter, chatRateLimiter, organizationRateLimiter } from "./middleware/rate-limiter";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -284,6 +286,9 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
+  // Apply global rate limiter to all API routes
+  app.use("/api", globalRateLimiter);
+
   app.post(api.roleplays.create.path, async (req, res) => {
     const track = req.body.track || "k12";
     // Filter personas by track, then pick randomly if none specified
@@ -381,7 +386,7 @@ export async function registerRoutes(
     res.json(docs.map(d => ({ filename: d.filename, contentLength: d.content.length })));
   });
 
-  app.post(api.roleplays.chat.path, async (req, res) => {
+  app.post(api.roleplays.chat.path, chatRateLimiter, async (req, res) => {
     const id = Number(req.params.id);
     const roleplay = await storage.getRoleplay(id);
     if (!roleplay) return res.status(404).json({ message: "Not found" });
@@ -624,7 +629,7 @@ export async function registerRoutes(
       });
 
     } catch (err: any) {
-      console.error("AI Error:", err);
+      console.error("AI Error:", createSanitizedLog({ error: err.message, stack: err.stack }));
       res.status(500).json({ message: "Failed to generate AI response" });
     }
   });
@@ -788,7 +793,7 @@ Generate a coaching tip that:
   // ============ ORGANIZATION / PARTNER ADMIN ROUTES ============
 
   // Get all organizations
-  app.get("/api/organizations", async (_req, res) => {
+  app.get("/api/organizations", organizationRateLimiter, async (_req, res) => {
     try {
       const orgs = await storage.getOrganizations();
       res.json(orgs);
@@ -828,7 +833,7 @@ Generate a coaching tip that:
     cloneFromMaster: z.boolean().optional().default(false),
   });
 
-  app.post("/api/organizations", async (req, res) => {
+  app.post("/api/organizations", organizationRateLimiter, async (req, res) => {
     try {
       const parseResult = createOrgSchema.safeParse(req.body);
       if (!parseResult.success) {
