@@ -167,3 +167,33 @@ Located at `/partner/dashboard`, the Partner Admin dashboard allows primary clie
 
 **Clone From Master Logic:**
 When creating a new client with `cloneFromMaster: true`, the API performs a deep copy of the master organization's `systemPrompts` and `lessonStructures` to ensure the new client has independent copies that can be customized later.
+
+## Enterprise Security Infrastructure
+
+### Row Level Security (RLS)
+PostgreSQL Row Level Security is enabled on all tables to enforce tenant isolation:
+- **organizations**: Policies allow access when org matches or is master
+- **roleplays**: Policies check organization_id against app.current_organization_id session variable
+- **users, review_question_attempts**: Permissive policies (no org_id column - requires future migration)
+
+**Note**: Full tenant isolation requires authenticated organization context. Current implementation supports gradual rollout via `x-organization-id` header.
+
+### PII Sanitization
+Located in `server/utils/pii-sanitizer.ts`:
+- **Chat Messages**: User messages and AI responses sanitized before database storage
+- **Error Logs**: Sensitive data removed from AI error logs
+- **Patterns Covered**: Email, phone, SSN, credit cards, IP addresses, IBAN, ZIP codes, dates, common names
+
+### Rate Limiting
+Located in `server/middleware/rate-limiter.ts`:
+- **Global**: 100 requests per 15 minutes on all /api routes
+- **Chat**: 20 requests per minute on chat and file upload endpoints
+- **Auth**: 10 requests per 15 minutes on user creation
+- **Organizations**: 30 requests per minute on organization endpoints
+
+### Organization Context Middleware
+Located in `server/middleware/org-context.ts`:
+- Sets `req.organizationId` from `x-organization-id` request header
+- Executes `SET app.current_organization_id` on database connection for RLS
+- Provides `requireOrganization` middleware for protected routes
+- New roleplays automatically assigned organization_id from request context
