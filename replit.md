@@ -20,10 +20,16 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 **Security features include:**
 - **Row Level Security (RLS)**: PostgreSQL RLS enforces tenant isolation on all tables.
 - **PII Sanitization**: Sensitive data is removed from chat messages, error logs, and other data before storage.
-- **Rate Limiting**: Implemented across various API endpoints to prevent abuse.
+- **Rate Limiting**: Implemented across various API endpoints including organization assignment (5 attempts/hour per IP).
 - **Organization Context Middleware**: Ensures requests are correctly scoped to the user's organization.
-- **Hybrid Authentication**: Leverages Clerk for both standard email/password and Enterprise SSO (SAML) authentication, with user-to-organization mapping based on Clerk Org ID, email domain, or a default organization.
+- **Hybrid Authentication**: Leverages Clerk for both standard email/password and Enterprise SSO (SAML) authentication.
 - **Audit Logging**: An immutable audit trail tracks administrative actions for compliance.
+
+**Organization Enrollment Model:**
+- **Domain-Restricted Orgs**: If `emailDomain` is set, only users with matching corporate email can join.
+- **Public Enrollment Orgs**: If `allowPublicEnrollment=true` (default) and no domain restriction, anyone with the invite link can join. Invite links contain org_id which is non-public (only shared by Partner Admin).
+- **Closed Orgs**: If `allowPublicEnrollment=false` and no domain, the org is closed to new signups.
+- Users cannot switch organizations once assigned (enforced server-side).
 
 ## External Dependencies
 

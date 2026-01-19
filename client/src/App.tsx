@@ -15,6 +15,7 @@ import CostDashboard from "@/pages/cost-dashboard";
 import LandingPage from "@/pages/landing";
 import LessonsPage from "@/pages/lessons";
 import SignInPage from "@/pages/sign-in";
+import SignupPage from "@/pages/signup";
 
 function ProtectedPartnerDashboard() {
   return (
@@ -29,6 +30,7 @@ function Router() {
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/sign-in" component={SignInPage} />
+      <Route path="/signup" component={SignupPage} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/lessons" component={LessonsPage} />
       <Route path="/diagnostic" component={DiagnosticPage} />

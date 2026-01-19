@@ -22,7 +22,11 @@ import {
   Clock,
   Activity,
   KeyRound,
-  Timer
+  Timer,
+  BarChart3,
+  TrendingUp,
+  MessageSquare,
+  ChevronRight
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -56,12 +60,63 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Organization, AuditLog } from "@shared/schema";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 interface AuditLogsResponse {
   logs: AuditLog[];
   total: number;
   limit: number;
   offset: number;
+}
+
+interface AnalyticsSummary {
+  totalOrganizations: number;
+  totalLearners: number;
+  totalSessions: number;
+  monthlyTokens: { input: number; output: number; total: number };
+  monthlyCost: number;
+}
+
+interface OrgWithStats {
+  id: number;
+  name: string;
+  slug: string | null;
+  brandColor: string | null;
+  logoUrl: string | null;
+  createdAt: string | null;
+  userCount: number;
+  sessionCount: number;
+  isActive: boolean;
+  monthlyTokens: number;
+  monthlyCost: number;
+}
+
+interface LearnerStats {
+  id: number;
+  name: string;
+  email: string | null;
+  track: string;
+  baselineLevel: string;
+  diagnosticCompleted: boolean;
+  diagnosticScore: number | null;
+  totalSessions: number;
+  completedSessions: number;
+  averageScore: number;
+  lastActivity: string | null;
+}
+
+interface OrgDetailResponse {
+  organization: {
+    id: number;
+    name: string;
+    slug: string | null;
+    brandColor: string | null;
+    logoUrl: string | null;
+    createdAt: string | null;
+  };
+  totalUsers: number;
+  totalSessions: number;
+  learners: LearnerStats[];
 }
 
 function formatAction(action: string): string {
@@ -89,7 +144,7 @@ export default function PartnerDashboard() {
   const [cloneFromMaster, setCloneFromMaster] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [copiedInviteLink, setCopiedInviteLink] = useState(false);
-  const [activeTab, setActiveTab] = useState("clients");
+  const [activeTab, setActiveTab] = useState("analytics");
   
   // Security settings state
   const [require2FA, setRequire2FA] = useState(false);
@@ -110,6 +165,38 @@ export default function PartnerDashboard() {
       if (!res.ok) throw new Error("Failed to fetch audit logs");
       return res.json();
     },
+  });
+
+  // Analytics queries
+  const { data: analyticsSummary, isLoading: isLoadingAnalytics } = useQuery<AnalyticsSummary>({
+    queryKey: ["/api/analytics/summary"],
+    queryFn: async () => {
+      const res = await fetch("/api/analytics/summary");
+      if (!res.ok) throw new Error("Failed to fetch analytics");
+      return res.json();
+    },
+  });
+
+  const { data: orgsWithStats = [], isLoading: isLoadingOrgStats } = useQuery<OrgWithStats[]>({
+    queryKey: ["/api/analytics/organizations"],
+    queryFn: async () => {
+      const res = await fetch("/api/analytics/organizations");
+      if (!res.ok) throw new Error("Failed to fetch organization analytics");
+      return res.json();
+    },
+  });
+
+  // State for viewing org details
+  const [selectedOrgId, setSelectedOrgId] = useState<number | null>(null);
+
+  const { data: orgDetails, isLoading: isLoadingOrgDetails } = useQuery<OrgDetailResponse>({
+    queryKey: ["/api/analytics/organizations", selectedOrgId],
+    queryFn: async () => {
+      const res = await fetch(`/api/analytics/organizations/${selectedOrgId}`);
+      if (!res.ok) throw new Error("Failed to fetch organization details");
+      return res.json();
+    },
+    enabled: selectedOrgId !== null,
   });
   
   // Sync security settings when master org loads
@@ -246,8 +333,8 @@ export default function PartnerDashboard() {
   };
 
   const getInviteLink = (org: Organization) => {
-    // Use the slug-based signup link as the primary format for new clients
-    return `${window.location.origin}/signup?org=${org.slug || org.inviteCode}`;
+    // Use the org_id-based signup link as the primary format for new clients
+    return `${window.location.origin}/signup?org_id=${org.id}`;
   };
 
   const copyCreatedInviteLink = async () => {
@@ -263,10 +350,8 @@ export default function PartnerDashboard() {
   };
 
   const copyInviteLink = async (org: Organization) => {
-    // Use the same format as the new signup links for consistency
-    const inviteUrl = org.slug 
-      ? `${window.location.origin}/signup?org=${org.slug}`
-      : `${window.location.origin}/invite/${org.inviteCode}`;
+    // Use the org_id-based format for consistency
+    const inviteUrl = `${window.location.origin}/signup?org_id=${org.id}`;
     await navigator.clipboard.writeText(inviteUrl);
     setCopiedId(org.id);
     setTimeout(() => setCopiedId(null), 2000);
@@ -517,7 +602,11 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsList className="grid w-full max-w-xl grid-cols-3">
+            <TabsTrigger value="analytics" className="flex items-center gap-2" data-testid="tab-analytics">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </TabsTrigger>
             <TabsTrigger value="clients" className="flex items-center gap-2" data-testid="tab-clients">
               <Building2 className="h-4 w-4" />
               Clients
@@ -527,6 +616,279 @@ export default function PartnerDashboard() {
               Security
             </TabsTrigger>
           </TabsList>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            {selectedOrgId && orgDetails ? (
+              /* Organization Detail View */
+              <div className="space-y-6">
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setSelectedOrgId(null)}
+                  className="mb-4"
+                  data-testid="button-back-to-analytics"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Analytics
+                </Button>
+
+                <div className="flex items-center gap-4 mb-6">
+                  {orgDetails.organization.logoUrl ? (
+                    <img
+                      src={orgDetails.organization.logoUrl}
+                      alt={`${orgDetails.organization.name} logo`}
+                      className="h-16 w-16 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <div 
+                      className="h-16 w-16 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: orgDetails.organization.brandColor || '#4900E7' }}
+                    >
+                      <Building2 className="h-8 w-8 text-white" />
+                    </div>
+                  )}
+                  <div>
+                    <h2 className="text-2xl font-bold">{orgDetails.organization.name}</h2>
+                    <p className="text-muted-foreground">
+                      {orgDetails.totalUsers} learners | {orgDetails.totalSessions} sessions
+                    </p>
+                  </div>
+                </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Learner Progress</CardTitle>
+                    <CardDescription>Track individual learner progress and performance</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isLoadingOrgDetails ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : orgDetails.learners.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        No learners have joined this organization yet.
+                      </div>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Track</TableHead>
+                            <TableHead>Level</TableHead>
+                            <TableHead>Sessions</TableHead>
+                            <TableHead>Avg Score</TableHead>
+                            <TableHead>Last Active</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {orgDetails.learners.map((learner) => (
+                            <TableRow key={learner.id} data-testid={`row-learner-${learner.id}`}>
+                              <TableCell>
+                                <div>
+                                  <div className="font-medium">{learner.name}</div>
+                                  <div className="text-sm text-muted-foreground">{learner.email || 'No email'}</div>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="outline">
+                                  {learner.track === 'k12' ? 'K-12' : 'Enterprise'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="capitalize">{learner.baselineLevel}</TableCell>
+                              <TableCell>{learner.totalSessions}</TableCell>
+                              <TableCell>
+                                {learner.completedSessions > 0 ? `${learner.averageScore}%` : '-'}
+                              </TableCell>
+                              <TableCell>
+                                {learner.lastActivity 
+                                  ? new Date(learner.lastActivity).toLocaleDateString() 
+                                  : 'Never'}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              /* Main Analytics View */
+              <div className="space-y-6">
+                {/* Key Metrics Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Active Organizations</CardTitle>
+                      <Building2 className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="text-active-orgs">
+                        {isLoadingAnalytics ? '-' : analyticsSummary?.totalOrganizations || 0}
+                      </div>
+                      <p className="text-xs text-muted-foreground">Client organizations</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Total Learners</CardTitle>
+                      <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="text-total-learners">
+                        {isLoadingAnalytics ? '-' : analyticsSummary?.totalLearners || 0}
+                      </div>
+                      <p className="text-xs text-muted-foreground">Across all organizations</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">AI Roleplay Sessions</CardTitle>
+                      <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="text-total-sessions">
+                        {isLoadingAnalytics ? '-' : analyticsSummary?.totalSessions || 0}
+                      </div>
+                      <p className="text-xs text-muted-foreground">Total completed</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Monthly AI Cost</CardTitle>
+                      <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="text-monthly-cost">
+                        ${isLoadingAnalytics ? '-' : (analyticsSummary?.monthlyCost || 0).toFixed(2)}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {((analyticsSummary?.monthlyTokens.total || 0) / 1000).toFixed(1)}K tokens
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Token Usage Bar Chart */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>AI Token Usage by Organization</CardTitle>
+                    <CardDescription>Monthly token usage for cost monitoring</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isLoadingOrgStats ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : orgsWithStats.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        No organizations with usage data yet.
+                      </div>
+                    ) : (
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={orgsWithStats.slice(0, 10)} layout="vertical" margin={{ left: 100 }}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                            <XAxis type="number" tickFormatter={(v) => `${(v / 1000).toFixed(0)}K`} />
+                            <YAxis dataKey="name" type="category" width={90} tick={{ fontSize: 12 }} />
+                            <Tooltip 
+                              formatter={(value: number) => [`${value.toLocaleString()} tokens`, 'Usage']}
+                              labelFormatter={(label) => `${label}`}
+                            />
+                            <Bar dataKey="monthlyTokens" radius={[0, 4, 4, 0]}>
+                              {orgsWithStats.slice(0, 10).map((entry, index) => (
+                                <Cell 
+                                  key={`cell-${index}`} 
+                                  fill={entry.brandColor || '#4900E7'} 
+                                  className="opacity-80 hover:opacity-100"
+                                />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Client List Table */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Client Organizations</CardTitle>
+                    <CardDescription>Click on a client to view detailed learner progress</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isLoadingOrgStats ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : orgsWithStats.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        No client organizations yet. Create your first client to get started.
+                      </div>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Organization</TableHead>
+                            <TableHead>Date Created</TableHead>
+                            <TableHead>Users</TableHead>
+                            <TableHead>Sessions</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead></TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {orgsWithStats.map((org) => (
+                            <TableRow 
+                              key={org.id} 
+                              className="cursor-pointer hover-elevate"
+                              onClick={() => setSelectedOrgId(org.id)}
+                              data-testid={`row-org-${org.id}`}
+                            >
+                              <TableCell>
+                                <div className="flex items-center gap-3">
+                                  <div 
+                                    className="h-8 w-8 rounded-md flex items-center justify-center"
+                                    style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                                  >
+                                    <Building2 className="h-4 w-4 text-white" />
+                                  </div>
+                                  <div>
+                                    <div className="font-medium">{org.name}</div>
+                                    {org.slug && (
+                                      <div className="text-xs text-muted-foreground font-mono">{org.slug}</div>
+                                    )}
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : '-'}
+                              </TableCell>
+                              <TableCell>{org.userCount}</TableCell>
+                              <TableCell>{org.sessionCount}</TableCell>
+                              <TableCell>
+                                <Badge variant={org.isActive ? "default" : "secondary"}>
+                                  {org.isActive ? 'Active' : 'Inactive'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </TabsContent>
 
           <TabsContent value="clients" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

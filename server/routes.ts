@@ -21,8 +21,8 @@ import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLi
 import { setOrganizationContext } from "./middleware/org-context";
 import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
 import { db } from "./db";
-import { organizations, lessons } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { organizations, lessons, users, roleplays } from "@shared/schema";
+import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 
 // Configure multer for file uploads
@@ -1208,6 +1208,338 @@ Generate a coaching tip that:
     } catch (error) {
       console.error("Error fetching audit logs:", error);
       res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // ============ GLOBAL ANALYTICS API (Partner Admin) ============
+
+  // Get global analytics summary
+  app.get("/api/analytics/summary", requireAuthentication, async (_req, res) => {
+    try {
+      // Count active organizations (non-master)
+      const orgsResult = await db.select({ count: count() }).from(organizations).where(eq(organizations.isMaster, false));
+      const totalOrganizations = orgsResult[0]?.count || 0;
+
+      // Count total learners (users with an organization)
+      const usersResult = await db.select({ count: count() }).from(users);
+      const totalLearners = usersResult[0]?.count || 0;
+
+      // Count total roleplay sessions
+      const sessionsResult = await db.select({ count: count() }).from(roleplays);
+      const totalSessions = sessionsResult[0]?.count || 0;
+
+      // Get total tokens used this month
+      const startOfMonth = new Date();
+      startOfMonth.setDate(1);
+      startOfMonth.setHours(0, 0, 0, 0);
+
+      const monthlyTokensResult = await db.select({
+        totalInputTokens: sum(roleplays.totalInputTokens),
+        totalOutputTokens: sum(roleplays.totalOutputTokens),
+        totalCost: sum(roleplays.estimatedCost),
+      }).from(roleplays).where(gte(roleplays.createdAt, startOfMonth));
+
+      const monthlyStats = monthlyTokensResult[0] || { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+
+      res.json({
+        totalOrganizations,
+        totalLearners,
+        totalSessions,
+        monthlyTokens: {
+          input: Number(monthlyStats.totalInputTokens) || 0,
+          output: Number(monthlyStats.totalOutputTokens) || 0,
+          total: (Number(monthlyStats.totalInputTokens) || 0) + (Number(monthlyStats.totalOutputTokens) || 0),
+        },
+        monthlyCost: Number(monthlyStats.totalCost) || 0,
+      });
+    } catch (error) {
+      console.error("Error fetching analytics summary:", error);
+      res.status(500).json({ message: "Failed to fetch analytics summary" });
+    }
+  });
+
+  // Get organizations list with stats for Partner Admin
+  app.get("/api/analytics/organizations", requireAuthentication, async (_req, res) => {
+    try {
+      const orgs = await db.select().from(organizations).where(eq(organizations.isMaster, false)).orderBy(desc(organizations.createdAt));
+      
+      // Get user counts and session counts per org
+      const orgsWithStats = await Promise.all(orgs.map(async (org) => {
+        const userCountResult = await db.select({ count: count() }).from(users).where(eq(users.organizationId, org.id));
+        const sessionCountResult = await db.select({ count: count() }).from(roleplays).where(eq(roleplays.organizationId, org.id));
+        
+        // Get monthly token usage for this org
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1);
+        startOfMonth.setHours(0, 0, 0, 0);
+
+        const monthlyUsageResult = await db.select({
+          totalInputTokens: sum(roleplays.totalInputTokens),
+          totalOutputTokens: sum(roleplays.totalOutputTokens),
+          totalCost: sum(roleplays.estimatedCost),
+        }).from(roleplays).where(and(
+          eq(roleplays.organizationId, org.id),
+          gte(roleplays.createdAt, startOfMonth)
+        ));
+
+        const monthlyUsage = monthlyUsageResult[0] || { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+
+        return {
+          id: org.id,
+          name: org.name,
+          slug: org.slug,
+          brandColor: org.brandColor,
+          logoUrl: org.logoUrl,
+          createdAt: org.createdAt,
+          userCount: userCountResult[0]?.count || 0,
+          sessionCount: sessionCountResult[0]?.count || 0,
+          isActive: (sessionCountResult[0]?.count || 0) > 0 || (userCountResult[0]?.count || 0) > 0,
+          monthlyTokens: (Number(monthlyUsage.totalInputTokens) || 0) + (Number(monthlyUsage.totalOutputTokens) || 0),
+          monthlyCost: Number(monthlyUsage.totalCost) || 0,
+        };
+      }));
+
+      res.json(orgsWithStats);
+    } catch (error) {
+      console.error("Error fetching organizations analytics:", error);
+      res.status(500).json({ message: "Failed to fetch organizations analytics" });
+    }
+  });
+
+  // Get detailed stats for a specific organization
+  app.get("/api/analytics/organizations/:id", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      const org = await storage.getOrganization(orgId);
+      if (!org) return res.status(404).json({ message: "Organization not found" });
+
+      // Get all users for this org
+      const orgUsers = await db.select().from(users).where(eq(users.organizationId, orgId));
+
+      // Get all roleplays for this org
+      const orgRoleplays = await db.select().from(roleplays).where(eq(roleplays.organizationId, orgId)).orderBy(desc(roleplays.createdAt));
+
+      // Calculate learner progress (completion rates, scores, etc.)
+      const learnerStats = orgUsers.map(user => {
+        const userRoleplays = orgRoleplays.filter(r => r.userId === user.id);
+        const completedSessions = userRoleplays.filter(r => r.score !== null).length;
+        const avgScore = userRoleplays.filter(r => r.score !== null).reduce((sum, r) => sum + (r.score || 0), 0) / (completedSessions || 1);
+        
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          track: user.preferredTrack,
+          baselineLevel: user.baselineLevel,
+          diagnosticCompleted: user.diagnosticCompleted,
+          diagnosticScore: user.diagnosticScore,
+          totalSessions: userRoleplays.length,
+          completedSessions,
+          averageScore: Math.round(avgScore * 10) / 10,
+          lastActivity: userRoleplays[0]?.createdAt || user.createdAt,
+        };
+      });
+
+      res.json({
+        organization: {
+          id: org.id,
+          name: org.name,
+          slug: org.slug,
+          brandColor: org.brandColor,
+          logoUrl: org.logoUrl,
+          createdAt: org.createdAt,
+        },
+        totalUsers: orgUsers.length,
+        totalSessions: orgRoleplays.length,
+        learners: learnerStats,
+      });
+    } catch (error) {
+      console.error("Error fetching organization analytics:", error);
+      res.status(500).json({ message: "Failed to fetch organization analytics" });
+    }
+  });
+
+  // Get organization by slug (for branded signup)
+  app.get("/api/organizations/by-slug/:slug", async (req, res) => {
+    try {
+      const result = await db.select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        brandColor: organizations.brandColor,
+        logoUrl: organizations.logoUrl,
+      }).from(organizations).where(eq(organizations.slug, req.params.slug)).limit(1);
+
+      if (result.length === 0) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      res.json(result[0]);
+    } catch (error) {
+      console.error("Error fetching organization by slug:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
+  // Get organization by ID for public branded signup (no auth required)
+  // Only returns non-sensitive branding info - NO invite codes or secrets
+  app.get("/api/organizations/public/:id", async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      if (isNaN(orgId)) {
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const result = await db.select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        brandColor: organizations.brandColor,
+        logoUrl: organizations.logoUrl,
+        // Whether org requires email domain (so UI can inform user)
+        requiresEmailDomain: organizations.emailDomain,
+      }).from(organizations).where(eq(organizations.id, orgId)).limit(1);
+
+      if (result.length === 0) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      // Transform to hide the actual domain value but indicate if restriction exists
+      const org = result[0];
+      res.json({
+        id: org.id,
+        name: org.name,
+        slug: org.slug,
+        brandColor: org.brandColor,
+        logoUrl: org.logoUrl,
+        requiresEmailDomain: !!org.requiresEmailDomain,
+      });
+    } catch (error) {
+      console.error("Error fetching organization for signup:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
+  // Rate limiting for org assignment to prevent enumeration attacks
+  const assignOrgAttempts = new Map<string, { count: number; resetAt: number }>();
+  const ASSIGN_ORG_LIMIT = 5; // Max attempts per hour
+  const ASSIGN_ORG_WINDOW = 60 * 60 * 1000; // 1 hour
+
+  // Assign user to organization after signup via invite link
+  // Security: Validates email domain OR allows open enrollment for orgs with allowPublicEnrollment=true
+  app.post("/api/auth/assign-organization", requireAuthentication, async (req, res) => {
+    // Rate limiting check
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const attempts = assignOrgAttempts.get(clientIp);
+    
+    if (attempts) {
+      if (now > attempts.resetAt) {
+        assignOrgAttempts.set(clientIp, { count: 1, resetAt: now + ASSIGN_ORG_WINDOW });
+      } else if (attempts.count >= ASSIGN_ORG_LIMIT) {
+        return res.status(429).json({ message: "Too many attempts. Please try again later." });
+      } else {
+        attempts.count++;
+      }
+    } else {
+      assignOrgAttempts.set(clientIp, { count: 1, resetAt: now + ASSIGN_ORG_WINDOW });
+    }
+    try {
+      const { organizationId } = req.body;
+      
+      if (!organizationId || isNaN(Number(organizationId))) {
+        return res.status(400).json({ message: "Valid organizationId is required" });
+      }
+
+      // Verify the organization exists
+      const org = await storage.getOrganization(Number(organizationId));
+      if (!org) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      // Get Clerk user info
+      const { getAuth, clerkClient } = await import("@clerk/express");
+      const auth = getAuth(req);
+      
+      if (!auth.userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const clerkUser = await clerkClient.users.getUser(auth.userId);
+      const primaryEmail = clerkUser.emailAddresses.find(e => e.id === clerkUser.primaryEmailAddressId);
+      const userEmail = primaryEmail?.emailAddress;
+
+      // Security validation with explicit enrollment rules:
+      // 1. If org has email domain restriction, user's email domain must match
+      // 2. If org allows public enrollment (default), anyone with invite link can join
+      // 3. If org disables public enrollment AND has no domain, no one can join via invite
+      let isAuthorized = false;
+      let errorMessage = "You are not authorized to join this organization.";
+      
+      if (org.emailDomain) {
+        // Org has domain restriction - user MUST have matching email domain
+        if (userEmail) {
+          const userDomain = userEmail.split('@')[1]?.toLowerCase();
+          if (userDomain === org.emailDomain.toLowerCase()) {
+            isAuthorized = true;
+          }
+        }
+        errorMessage = `This organization requires a ${org.emailDomain} email address to join. Please use your corporate email.`;
+      } else if (org.allowPublicEnrollment) {
+        // Org explicitly allows public enrollment via invite links
+        isAuthorized = true;
+      } else {
+        // Org has public enrollment disabled and no email domain - effectively closed
+        errorMessage = "This organization is not accepting new signups. Please contact your administrator.";
+      }
+      
+      if (!isAuthorized) {
+        return res.status(403).json({ message: errorMessage });
+      }
+
+      // Check if user already has an organization assigned
+      const existingUsers = await db.select().from(users).where(eq(users.clerkUserId, auth.userId)).limit(1);
+      
+      if (existingUsers.length > 0) {
+        const existingUser = existingUsers[0];
+        // Only allow org change if user has no org yet, or is joining the same org
+        if (existingUser.organizationId && existingUser.organizationId !== Number(organizationId)) {
+          return res.status(400).json({ 
+            message: "You are already assigned to an organization. Contact support to change organizations." 
+          });
+        }
+        // Update existing user's organization
+        await db.update(users).set({ organizationId: Number(organizationId) }).where(eq(users.clerkUserId, auth.userId));
+        res.json({ success: true, message: "Organization updated" });
+      } else {
+        // Create new user with organization assignment
+        const userName = clerkUser.firstName 
+          ? `${clerkUser.firstName} ${clerkUser.lastName || ''}`.trim()
+          : 'Sales Rep';
+        
+        await db.insert(users).values({
+          name: userName,
+          email: userEmail || null,
+          clerkUserId: auth.userId,
+          organizationId: Number(organizationId),
+        });
+        res.json({ success: true, message: "User created and assigned to organization" });
+      }
+
+      await createAuditLog({
+        req,
+        action: "user_assigned_to_organization",
+        resourceType: "user",
+        resourceId: auth.userId,
+        organizationId: Number(organizationId),
+        details: {
+          after: { organizationId, email: userEmail },
+          description: `User assigned to organization: ${org.name}`,
+        },
+      });
+    } catch (error) {
+      console.error("Error assigning organization:", error);
+      res.status(500).json({ message: "Failed to assign organization" });
     }
   });
 

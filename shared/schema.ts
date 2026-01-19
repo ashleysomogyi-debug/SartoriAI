@@ -7,6 +7,8 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().default("Sales Rep"),
   email: text("email"),
+  organizationId: integer("organization_id"), // Links user to their organization
+  clerkUserId: text("clerk_user_id"), // Clerk user ID for auth mapping
   baselineLevel: text("baseline_level").notNull().default("novice"), // novice, intermediate, advanced
   preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
   diagnosticScore: integer("diagnostic_score").default(0),
@@ -137,7 +139,8 @@ export const organizations = pgTable("organizations", {
   logoUrl: text("logo_url"),
   isMaster: boolean("is_master").notNull().default(false),
   inviteCode: text("invite_code").notNull().unique(),
-  emailDomain: text("email_domain"),
+  emailDomain: text("email_domain"), // If set, restricts signup to this email domain
+  allowPublicEnrollment: boolean("allow_public_enrollment").notNull().default(true), // If true, anyone with invite link can join
   clerkOrgId: text("clerk_org_id"),
   systemPrompts: jsonb("system_prompts").$type<{
     k12?: string;
