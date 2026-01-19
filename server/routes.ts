@@ -1510,6 +1510,120 @@ Generate a coaching tip that:
 
   // ============ CLIENT BLUEPRINTS API ============
 
+  // Simple upload endpoint for client IP documents (Partner Admin only)
+  app.post("/api/upload-ip", requireAuthentication, upload.single('document'), async (req, res) => {
+    const file = req.file;
+
+    try {
+      // Verify Partner Admin access
+      const callerOrgId = (req as any).organizationId;
+      if (!callerOrgId) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(403).json({ message: "Access denied: No organization context" });
+      }
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(403).json({ message: "Access denied: Partner Admin access required" });
+      }
+
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const { organizationId, name, track = 'k12' } = req.body;
+      const orgId = Number(organizationId);
+      
+      if (!organizationId || isNaN(orgId)) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(400).json({ message: "Organization ID is required" });
+      }
+      
+      if (!name) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(400).json({ message: "Blueprint name is required" });
+      }
+
+      // Verify org exists
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      // Extract text from document
+      const documentText = await extractTextFromDocument(file.path, file.mimetype, file.originalname);
+
+      if (!documentText || documentText.length < 50) {
+        return res.status(400).json({ message: "Could not extract sufficient text from document" });
+      }
+
+      // Use LLM to extract methodology structure
+      const extractionPrompt = `You are an expert sales methodology analyst. Extract the core sales methodology from the following document text. Organize your analysis into a structured JSON format.
+
+DOCUMENT TEXT:
+${documentText}
+
+Extract and return ONLY a valid JSON object with this exact structure:
+{
+  "theory": "A comprehensive summary of the core sales methodology theory and approach described in the document. Include key principles, frameworks, and philosophies. (2-4 paragraphs)",
+  "discoveryQuestions": ["List of 8-12 key discovery questions that salespeople should ask based on this methodology"],
+  "customerPainPoints": ["List of 6-10 typical customer pain points that this methodology addresses"],
+  "successMetrics": ["List of 5-8 success metrics or KPIs that would indicate successful implementation of this sales approach"]
+}
+
+Return ONLY the JSON object, no additional text or markdown formatting.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4.1",
+        messages: [
+          { role: "system", content: "You are a precise JSON extraction assistant. You always return valid JSON only." },
+          { role: "user", content: extractionPrompt }
+        ],
+        max_completion_tokens: 2000,
+      });
+
+      const responseText = completion.choices[0]?.message?.content || '';
+      let extractedData;
+      try {
+        const cleanedResponse = responseText.replace(/```json\n?|\n?```/g, '').trim();
+        extractedData = JSON.parse(cleanedResponse);
+      } catch (parseError) {
+        console.error("Failed to parse LLM response:", responseText);
+        return res.status(500).json({ message: "Failed to parse extracted methodology" });
+      }
+
+      // Store the blueprint in database
+      const [blueprint] = await db.insert(clientBlueprints).values({
+        organizationId: orgId,
+        name,
+        sourceFileName: file.originalname,
+        extractedData,
+        track,
+        isActive: true,
+      }).returning();
+
+      await createAuditLog({
+        req,
+        action: "blueprint_created",
+        resourceType: "blueprint",
+        resourceId: String(blueprint.id),
+        organizationId: orgId,
+        details: {
+          name,
+          sourceFileName: file.originalname,
+          description: `Created blueprint "${name}" from uploaded document`,
+        },
+      });
+
+      res.json({ success: true, blueprint });
+    } catch (error) {
+      console.error("Error processing IP upload:", error);
+      if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+      res.status(500).json({ message: "Failed to process document" });
+    }
+  });
+
   // Helper to check if user has master org (Partner Admin) access for blueprint operations
   async function requireBlueprintAccess(req: any, res: any): Promise<boolean> {
     const callerOrgId = req.organizationId;
