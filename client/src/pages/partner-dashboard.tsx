@@ -34,7 +34,9 @@ import {
   CheckCircle2,
   XCircle,
   Settings,
-  Palette
+  Palette,
+  Upload,
+  FileText
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -186,6 +188,12 @@ export default function PartnerDashboard() {
   const [contentSelectedOrg, setContentSelectedOrg] = useState<Organization | null>(null);
   const [contentK12Prompt, setContentK12Prompt] = useState("");
   const [contentEnterprisePrompt, setContentEnterprisePrompt] = useState("");
+
+  // Blueprint upload state
+  const [blueprintName, setBlueprintName] = useState("");
+  const [blueprintTrack, setBlueprintTrack] = useState<"k12" | "enterprise">("k12");
+  const [blueprintFile, setBlueprintFile] = useState<File | null>(null);
+  const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -450,6 +458,97 @@ export default function PartnerDashboard() {
     },
     enabled: !!contentSelectedOrg,
   });
+
+  // Fetch blueprints for selected org
+  const { data: orgBlueprints = [], isLoading: isLoadingBlueprints, refetch: refetchBlueprints } = useQuery({
+    queryKey: ["/api/organizations", contentSelectedOrg?.id, "blueprints"],
+    queryFn: async () => {
+      if (!contentSelectedOrg) return [];
+      const res = await apiRequest("GET", `/api/organizations/${contentSelectedOrg.id}/blueprints`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!contentSelectedOrg,
+  });
+
+  // Handle blueprint file upload
+  const handleBlueprintUpload = async () => {
+    if (!contentSelectedOrg || !blueprintFile || !blueprintName.trim()) {
+      toast({
+        title: "Error",
+        description: "Please provide a name and select a file.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploadingBlueprint(true);
+    try {
+      const formData = new FormData();
+      formData.append('document', blueprintFile);
+      formData.append('name', blueprintName.trim());
+      formData.append('track', blueprintTrack);
+
+      const res = await fetch(`/api/organizations/${contentSelectedOrg.id}/blueprints/upload`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to upload blueprint');
+      }
+
+      const data = await res.json();
+      
+      // Reset form
+      setBlueprintName("");
+      setBlueprintFile(null);
+      setBlueprintTrack("k12");
+      
+      // Refetch blueprints
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+
+      toast({
+        title: "Blueprint Created",
+        description: data.message || "Sales methodology extracted successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to process document.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingBlueprint(false);
+    }
+  };
+
+  // Delete blueprint
+  const handleDeleteBlueprint = async (blueprintId: number) => {
+    if (!contentSelectedOrg) return;
+    
+    try {
+      const res = await apiRequest("DELETE", `/api/organizations/${contentSelectedOrg.id}/blueprints/${blueprintId}`);
+      if (!res.ok) throw new Error("Failed to delete blueprint");
+      
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      
+      toast({
+        title: "Blueprint Deleted",
+        description: "The blueprint has been removed.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete blueprint.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Update content (system prompts) mutation
   const updateContentMutation = useMutation({
@@ -1507,6 +1606,134 @@ export default function PartnerDashboard() {
                           Use the Edit button on each client in the Clients tab to update the organization logo,
                           which appears as the main brand avatar across the platform.
                         </p>
+                      </div>
+                    </div>
+
+                    {/* Client IP Upload - Sales Methodology Extraction */}
+                    <div className="space-y-4 pt-4 border-t">
+                      <div className="flex items-center gap-2">
+                        <Upload className="h-5 w-5 text-primary" />
+                        <h3 className="font-semibold">Client IP Upload</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Upload sales playbooks, methodology documents, or training materials (PDF/Word). 
+                        The system will extract the core sales framework and apply it to this client's training.
+                      </p>
+                      
+                      {/* Upload Form */}
+                      <div className="rounded-lg border p-4 space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div className="space-y-2">
+                            <Label htmlFor="blueprint-name">Blueprint Name</Label>
+                            <Input
+                              id="blueprint-name"
+                              placeholder="e.g., Q1 2026 Sales Playbook"
+                              value={blueprintName}
+                              onChange={(e) => setBlueprintName(e.target.value)}
+                              data-testid="input-blueprint-name"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="blueprint-track">Track</Label>
+                            <select
+                              id="blueprint-track"
+                              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                              value={blueprintTrack}
+                              onChange={(e) => setBlueprintTrack(e.target.value as "k12" | "enterprise")}
+                              data-testid="select-blueprint-track"
+                            >
+                              <option value="k12">K-12 (MEDDIC)</option>
+                              <option value="enterprise">Enterprise (MEDDPIC)</option>
+                            </select>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="blueprint-file">Upload Document</Label>
+                          <div className="flex items-center gap-4">
+                            <Input
+                              id="blueprint-file"
+                              type="file"
+                              accept=".pdf,.doc,.docx"
+                              onChange={(e) => setBlueprintFile(e.target.files?.[0] || null)}
+                              className="flex-1"
+                              data-testid="input-blueprint-file"
+                            />
+                            <Button
+                              onClick={handleBlueprintUpload}
+                              disabled={isUploadingBlueprint || !blueprintFile || !blueprintName.trim()}
+                              data-testid="button-upload-blueprint"
+                            >
+                              {isUploadingBlueprint ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  Processing...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="h-4 w-4 mr-2" />
+                                  Extract Methodology
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Accepted formats: PDF, DOC, DOCX (max 10MB)
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Existing Blueprints List */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-medium">Existing Blueprints</Label>
+                          <Badge variant="outline">
+                            {orgBlueprints.length} blueprint{orgBlueprints.length !== 1 ? 's' : ''}
+                          </Badge>
+                        </div>
+                        
+                        {isLoadingBlueprints ? (
+                          <div className="flex items-center justify-center py-4">
+                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                          </div>
+                        ) : orgBlueprints.length > 0 ? (
+                          <div className="space-y-2 max-h-60 overflow-y-auto">
+                            {orgBlueprints.map((bp: any) => (
+                              <div
+                                key={bp.id}
+                                className="flex items-center justify-between p-3 rounded-lg border"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <FileText className="h-5 w-5 text-muted-foreground" />
+                                  <div>
+                                    <div className="font-medium text-sm">{bp.name}</div>
+                                    <div className="text-xs text-muted-foreground">
+                                      {bp.track === 'enterprise' ? 'Enterprise' : 'K-12'} | 
+                                      {bp.sourceFileName && ` From: ${bp.sourceFileName}`}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Badge variant={bp.isActive ? "default" : "secondary"}>
+                                    {bp.isActive ? 'Active' : 'Inactive'}
+                                  </Badge>
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    onClick={() => handleDeleteBlueprint(bp.id)}
+                                    data-testid={`button-delete-blueprint-${bp.id}`}
+                                  >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-4 text-muted-foreground text-sm">
+                            No blueprints uploaded yet. Upload a document above to get started.
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -21,7 +21,7 @@ import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLi
 import { setOrganizationContext } from "./middleware/org-context";
 import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
 import { db } from "./db";
-import { organizations, lessons, users, roleplays } from "@shared/schema";
+import { organizations, lessons, users, roleplays, clientBlueprints } from "@shared/schema";
 import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 
@@ -1357,7 +1357,24 @@ Generate a coaching tip that:
             await db.delete(lessons).where(eq(lessons.organizationId, targetId));
           }
 
+          // Check for active blueprints for this organization
+          const orgBlueprintRecords = await db.select().from(clientBlueprints)
+            .where(and(
+              eq(clientBlueprints.organizationId, targetId),
+              eq(clientBlueprints.isActive, true)
+            ));
+
+          // Group blueprints by track for easy lookup
+          const blueprintsByTrack: Record<string, typeof orgBlueprintRecords[0]> = {};
+          for (const bp of orgBlueprintRecords) {
+            if (!blueprintsByTrack[bp.track]) {
+              blueprintsByTrack[bp.track] = bp;
+            }
+          }
+
           let lessonsCreated = 0;
+          let blueprintApplied = false;
+
           for (const masterLesson of masterLessons) {
             // Check if lesson already exists (by lessonId)
             const existing = await db.select().from(lessons)
@@ -1367,16 +1384,41 @@ Generate a coaching tip that:
               ))
               .limit(1);
 
+            // Apply blueprint customizations if available for this track
+            const blueprint = blueprintsByTrack[masterLesson.track];
+            let customizedTheory = masterLesson.theory;
+            let customizedQuestions = masterLesson.discoveryQuestions;
+
+            if (blueprint && blueprint.extractedData) {
+              blueprintApplied = true;
+              const bpData = blueprint.extractedData;
+              
+              // Enhance theory with blueprint methodology
+              if (bpData.theory) {
+                customizedTheory = `${masterLesson.theory}\n\n---\n\n**Client-Specific Methodology:**\n${bpData.theory}`;
+              }
+              
+              // Merge discovery questions from blueprint
+              if (bpData.discoveryQuestions && bpData.discoveryQuestions.length > 0) {
+                const existingQuestions = Array.isArray(customizedQuestions) ? customizedQuestions : [];
+                // Add blueprint questions as additional context
+                const blueprintQuestions = bpData.discoveryQuestions.map((q: string) => 
+                  `[Client-Specific] ${q}`
+                );
+                customizedQuestions = [...existingQuestions, ...blueprintQuestions];
+              }
+            }
+
             if (existing.length === 0) {
-              // Insert new lesson
+              // Insert new lesson with potential blueprint customizations
               await db.insert(lessons).values({
                 lessonId: masterLesson.lessonId,
                 organizationId: targetId,
                 track: masterLesson.track,
                 letter: masterLesson.letter,
                 title: masterLesson.title,
-                theory: masterLesson.theory,
-                discoveryQuestions: masterLesson.discoveryQuestions,
+                theory: customizedTheory,
+                discoveryQuestions: customizedQuestions,
                 finalExam: masterLesson.finalExam,
                 courseKey: masterLesson.courseKey,
                 sortOrder: masterLesson.sortOrder,
@@ -1384,12 +1426,12 @@ Generate a coaching tip that:
               });
               lessonsCreated++;
             } else if (overwrite) {
-              // Update existing lesson
+              // Update existing lesson with potential blueprint customizations
               await db.update(lessons)
                 .set({
                   title: masterLesson.title,
-                  theory: masterLesson.theory,
-                  discoveryQuestions: masterLesson.discoveryQuestions,
+                  theory: customizedTheory,
+                  discoveryQuestions: customizedQuestions,
                   finalExam: masterLesson.finalExam,
                   sortOrder: masterLesson.sortOrder,
                   isActive: masterLesson.isActive,
@@ -1400,7 +1442,13 @@ Generate a coaching tip that:
             }
           }
 
-          results.push({ orgId: targetId, orgName: targetOrg.name, lessonsUpdated: lessonsCreated, status: 'success' });
+          results.push({ 
+            orgId: targetId, 
+            orgName: targetOrg.name, 
+            lessonsUpdated: lessonsCreated, 
+            status: 'success',
+            blueprintApplied 
+          } as any);
           
           // Audit log
           await createAuditLog({
@@ -1413,7 +1461,10 @@ Generate a coaching tip that:
               sourceOrg: master.name,
               lessonsCount: lessonsCreated,
               overwrite: !!overwrite,
-              description: `Pushed ${lessonsCreated} lessons from ${master.name} to ${targetOrg.name}`,
+              blueprintApplied,
+              description: blueprintApplied 
+                ? `Pushed ${lessonsCreated} lessons from ${master.name} to ${targetOrg.name} with client blueprint customizations`
+                : `Pushed ${lessonsCreated} lessons from ${master.name} to ${targetOrg.name}`,
             },
           });
         } catch (err) {
@@ -1454,6 +1505,258 @@ Generate a coaching tip that:
     } catch (error) {
       console.error("Error fetching lessons:", error);
       res.status(500).json({ message: "Failed to fetch lessons" });
+    }
+  });
+
+  // ============ CLIENT BLUEPRINTS API ============
+
+  // Helper to check if user has master org (Partner Admin) access for blueprint operations
+  async function requireBlueprintAccess(req: any, res: any): Promise<boolean> {
+    const callerOrgId = req.organizationId;
+    if (!callerOrgId) {
+      res.status(403).json({ message: "Access denied: No organization context" });
+      return false;
+    }
+    const callerOrg = await storage.getOrganization(callerOrgId);
+    if (!callerOrg?.isMaster) {
+      res.status(403).json({ message: "Access denied: Partner Admin access required" });
+      return false;
+    }
+    return true;
+  }
+
+  // Get all blueprints for an organization (Partner Admin only)
+  app.get("/api/organizations/:id/blueprints", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.id);
+      if (isNaN(orgId)) {
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const blueprints = await db.select().from(clientBlueprints)
+        .where(eq(clientBlueprints.organizationId, orgId))
+        .orderBy(desc(clientBlueprints.createdAt));
+
+      res.json(blueprints);
+    } catch (error) {
+      console.error("Error fetching blueprints:", error);
+      res.status(500).json({ message: "Failed to fetch blueprints" });
+    }
+  });
+
+  // Upload document and extract methodology using LLM (Partner Admin only)
+  app.post("/api/organizations/:id/blueprints/upload", requireAuthentication, upload.single('document'), async (req, res) => {
+    const file = req.file;
+
+    try {
+      // Verify Partner Admin access (file cleanup handled by extractTextFromDocument)
+      if (!await requireBlueprintAccess(req, res)) {
+        // Clean up file if authorization fails
+        if (file?.path) {
+          try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ }
+        }
+        return;
+      }
+
+      const orgId = Number(req.params.id);
+      if (isNaN(orgId)) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      // Verify org exists
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const { name, track = 'k12' } = req.body;
+      if (!name) {
+        if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
+        return res.status(400).json({ message: "Blueprint name is required" });
+      }
+
+      // Extract text from document (extractTextFromDocument handles file cleanup in its finally block)
+      const documentText = await extractTextFromDocument(file.path, file.mimetype, file.originalname);
+
+      if (!documentText || documentText.length < 50) {
+        return res.status(400).json({ message: "Could not extract sufficient text from document" });
+      }
+
+      // Use LLM to extract methodology structure
+      const openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const extractionPrompt = `You are an expert sales methodology analyst. Extract the core sales methodology from the following document text. Organize your analysis into a structured JSON format.
+
+DOCUMENT TEXT:
+${documentText}
+
+Extract and return ONLY a valid JSON object with this exact structure:
+{
+  "theory": "A comprehensive summary of the core sales methodology theory and approach described in the document. Include key principles, frameworks, and philosophies. (2-4 paragraphs)",
+  "discoveryQuestions": ["List of 8-12 key discovery questions that salespeople should ask based on this methodology"],
+  "customerPainPoints": ["List of 6-10 typical customer pain points that this methodology addresses"],
+  "successMetrics": ["List of 5-8 success metrics or KPIs that would indicate successful implementation of this sales approach"]
+}
+
+Return ONLY the JSON object, no additional text or markdown formatting.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4.1",
+        messages: [
+          { role: "system", content: "You are a precise JSON extraction assistant. You always return valid JSON only." },
+          { role: "user", content: extractionPrompt }
+        ],
+        max_completion_tokens: 2000,
+      });
+
+      const responseText = completion.choices[0]?.message?.content || '';
+      
+      // Parse the JSON response
+      let extractedData: {
+        theory: string;
+        discoveryQuestions: string[];
+        customerPainPoints: string[];
+        successMetrics: string[];
+      };
+
+      try {
+        // Try to extract JSON from the response (handle potential markdown wrapping)
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error("No JSON found in response");
+        }
+        extractedData = JSON.parse(jsonMatch[0]);
+        
+        // Validate structure
+        if (!extractedData.theory || !Array.isArray(extractedData.discoveryQuestions) || 
+            !Array.isArray(extractedData.customerPainPoints) || !Array.isArray(extractedData.successMetrics)) {
+          throw new Error("Invalid structure");
+        }
+      } catch (parseError) {
+        console.error("Failed to parse LLM response:", parseError, responseText);
+        return res.status(500).json({ message: "Failed to extract methodology from document. Please try a different document." });
+      }
+
+      // Save the blueprint to database
+      const [newBlueprint] = await db.insert(clientBlueprints).values({
+        organizationId: orgId,
+        name,
+        sourceFileName: file.originalname,
+        extractedData,
+        track,
+        isActive: true,
+      }).returning();
+
+      // Audit log
+      await createAuditLog({
+        req,
+        action: "blueprint_created",
+        resourceType: "blueprint",
+        resourceId: String(newBlueprint.id),
+        organizationId: orgId,
+        details: {
+          name,
+          sourceFile: file.originalname,
+          track,
+          description: `Created blueprint "${name}" from uploaded document "${file.originalname}"`,
+        },
+      });
+
+      res.json({ 
+        success: true, 
+        blueprint: newBlueprint,
+        message: `Successfully extracted methodology from "${file.originalname}"`
+      });
+    } catch (error) {
+      console.error("Error uploading blueprint:", error);
+      res.status(500).json({ message: "Failed to process document" });
+    }
+  });
+
+  // Delete a blueprint (Partner Admin only)
+  app.delete("/api/organizations/:orgId/blueprints/:blueprintId", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      const blueprintId = Number(req.params.blueprintId);
+      
+      if (isNaN(orgId) || isNaN(blueprintId)) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      // Get blueprint to verify ownership
+      const [blueprint] = await db.select().from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ));
+
+      if (!blueprint) {
+        return res.status(404).json({ message: "Blueprint not found" });
+      }
+
+      await db.delete(clientBlueprints).where(eq(clientBlueprints.id, blueprintId));
+
+      await createAuditLog({
+        req,
+        action: "blueprint_deleted",
+        resourceType: "blueprint",
+        resourceId: String(blueprintId),
+        organizationId: orgId,
+        details: {
+          name: blueprint.name,
+          description: `Deleted blueprint "${blueprint.name}"`,
+        },
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting blueprint:", error);
+      res.status(500).json({ message: "Failed to delete blueprint" });
+    }
+  });
+
+  // Toggle blueprint active status (Partner Admin only)
+  app.patch("/api/organizations/:orgId/blueprints/:blueprintId", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      const blueprintId = Number(req.params.blueprintId);
+      const { isActive } = req.body;
+      
+      if (isNaN(orgId) || isNaN(blueprintId)) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const [updated] = await db.update(clientBlueprints)
+        .set({ isActive, updatedAt: new Date() })
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ))
+        .returning();
+
+      if (!updated) {
+        return res.status(404).json({ message: "Blueprint not found" });
+      }
+
+      res.json({ success: true, blueprint: updated });
+    } catch (error) {
+      console.error("Error updating blueprint:", error);
+      res.status(500).json({ message: "Failed to update blueprint" });
     }
   });
   

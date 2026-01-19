@@ -23,7 +23,9 @@ export type AuditAction =
   | "demo_data_cleared"
   | "learner_preview_started"
   | "environment_reset"
-  | "user_assigned_to_organization";
+  | "user_assigned_to_organization"
+  | "blueprint_created"
+  | "blueprint_deleted";
 
 export type ResourceType = 
   | "lesson"
@@ -33,7 +35,8 @@ export type ResourceType =
   | "ai_vibe"
   | "security"
   | "system"
-  | "roleplay";
+  | "roleplay"
+  | "blueprint";
 
 interface AuditLogParams {
   req: Request;

@@ -39,6 +39,14 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
 - **Reset Environment**: Complete environment reset that deletes ALL organizations, users, and roleplays except the Master org and Admin accounts - ideal for post-presentation cleanup
 
+**Client IP Upload (Sales Methodology Extraction):**
+- Partner Admins can upload PDF/Word documents containing client-specific sales playbooks or methodology documents
+- Documents are processed by LLM to extract: Theory, Discovery Questions, Customer Pain Points, and Success Metrics
+- Extracted methodology is stored in `client_blueprints` table as structured JSON
+- When "Push Lessons" syncs content to clients, active blueprints automatically customize lesson theory and discovery questions
+- Blueprints can be managed (view, delete, toggle active) per client organization in the Content tab
+- Audit logging tracks blueprint creation and deletion events
+
 ## External Dependencies
 
 ### AI Services
