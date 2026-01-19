@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -73,6 +73,12 @@ export const roleplays = pgTable("roleplays", {
   track: text("track").notNull().default("k12"),
   userBaseline: text("user_baseline").notNull().default("intermediate"),
   userId: integer("user_id"),
+  
+  // AI Cost tracking
+  organizationId: integer("organization_id"),
+  totalInputTokens: integer("total_input_tokens").notNull().default(0),
+  totalOutputTokens: integer("total_output_tokens").notNull().default(0),
+  estimatedCost: real("estimated_cost").notNull().default(0),
 });
 
 export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 
@@ -83,7 +89,10 @@ export const insertRoleplaySchema = createInsertSchema(roleplays).omit({
   feedback: true,
   score: true,
   track: true,
-  userBaseline: true
+  userBaseline: true,
+  totalInputTokens: true,
+  totalOutputTokens: true,
+  estimatedCost: true,
 });
 
 export type Roleplay = typeof roleplays.$inferSelect;
