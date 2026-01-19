@@ -99,7 +99,12 @@ export default function PartnerDashboard() {
   });
   
   const { data: auditLogsData, isLoading: isLoadingAuditLogs } = useQuery<AuditLogsResponse>({
-    queryKey: ["/api/audit-logs", { limit: 50 }],
+    queryKey: ["/api/audit-logs"],
+    queryFn: async () => {
+      const res = await fetch("/api/audit-logs?limit=50");
+      if (!res.ok) throw new Error("Failed to fetch audit logs");
+      return res.json();
+    },
   });
   
   // Sync security settings when master org loads
@@ -210,9 +215,24 @@ export default function PartnerDashboard() {
   }, [masterOrg]);
   
   const handleSaveSecuritySettings = () => {
+    if (!masterOrg) {
+      toast({
+        title: "Error",
+        description: "No master organization available to update.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Validate session timeout
+    const validatedTimeout = Math.max(5, Math.min(480, sessionTimeout || 30));
+    if (validatedTimeout !== sessionTimeout) {
+      setSessionTimeout(validatedTimeout);
+    }
+    
     updateSecurityMutation.mutate({
       require2FA,
-      sessionTimeoutMinutes: sessionTimeout,
+      sessionTimeoutMinutes: validatedTimeout,
     });
   };
 
@@ -540,7 +560,7 @@ export default function PartnerDashboard() {
             <div className="flex justify-end">
               <Button 
                 onClick={handleSaveSecuritySettings}
-                disabled={updateSecurityMutation.isPending}
+                disabled={updateSecurityMutation.isPending || !masterOrg}
                 data-testid="button-save-security"
               >
                 {updateSecurityMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
