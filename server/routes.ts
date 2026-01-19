@@ -919,6 +919,65 @@ Generate a coaching tip that:
     }
   });
 
+  // Cost Dashboard API - Get aggregated costs per organization
+  app.get("/api/costs/by-organization", async (_req, res) => {
+    try {
+      const organizations = await storage.getOrganizations();
+      const roleplays = await storage.getRoleplays();
+      
+      // Aggregate costs by organization
+      const costsByOrg = organizations.map(org => {
+        const orgRoleplays = roleplays.filter(r => r.organizationId === org.id);
+        const totalInputTokens = orgRoleplays.reduce((sum, r) => sum + (r.totalInputTokens || 0), 0);
+        const totalOutputTokens = orgRoleplays.reduce((sum, r) => sum + (r.totalOutputTokens || 0), 0);
+        const totalCost = orgRoleplays.reduce((sum, r) => sum + (r.estimatedCost || 0), 0);
+        const sessionCount = orgRoleplays.length;
+        
+        return {
+          organizationId: org.id,
+          organizationName: org.name,
+          isMaster: org.isMaster,
+          totalInputTokens,
+          totalOutputTokens,
+          totalCost,
+          sessionCount,
+        };
+      });
+      
+      // Include unassigned roleplays (organizationId is null or undefined)
+      const unassignedRoleplays = roleplays.filter(r => r.organizationId == null);
+      if (unassignedRoleplays.length > 0) {
+        costsByOrg.push({
+          organizationId: null as any,
+          organizationName: "Unassigned",
+          isMaster: false,
+          totalInputTokens: unassignedRoleplays.reduce((sum, r) => sum + (r.totalInputTokens || 0), 0),
+          totalOutputTokens: unassignedRoleplays.reduce((sum, r) => sum + (r.totalOutputTokens || 0), 0),
+          totalCost: unassignedRoleplays.reduce((sum, r) => sum + (r.estimatedCost || 0), 0),
+          sessionCount: unassignedRoleplays.length,
+        });
+      }
+      
+      // Calculate totals
+      const grandTotalInputTokens = roleplays.reduce((sum, r) => sum + (r.totalInputTokens || 0), 0);
+      const grandTotalOutputTokens = roleplays.reduce((sum, r) => sum + (r.totalOutputTokens || 0), 0);
+      const grandTotalCost = roleplays.reduce((sum, r) => sum + (r.estimatedCost || 0), 0);
+      
+      res.json({
+        organizations: costsByOrg,
+        totals: {
+          totalInputTokens: grandTotalInputTokens,
+          totalOutputTokens: grandTotalOutputTokens,
+          totalCost: grandTotalCost,
+          totalSessions: roleplays.length,
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching cost data:", error);
+      res.status(500).json({ message: "Failed to fetch cost data" });
+    }
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {
