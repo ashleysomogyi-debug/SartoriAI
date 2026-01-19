@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useRoleplays, useCreateRoleplay } from "@/hooks/use-roleplays";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap, Target, Lightbulb } from "lucide-react";
+import { Plus, MessageSquare, Trophy, Calendar, ArrowRight, Loader2, User, Sparkles, ClipboardCheck, BarChart3, ArrowLeft, Building2, GraduationCap, Target, Lightbulb, BookOpen } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -26,6 +26,7 @@ interface MyOrganization {
   logoUrl: string | null;
   brandColor: string | null;
   defaultTrack: string | null;
+  hasCustomContent?: boolean;
 }
 
 type MarketKey = "k12" | "enterprise";
@@ -323,16 +324,48 @@ export default function Dashboard() {
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
-                {selectedMarket ? "Select Your Roleplay Partner" : "Choose Your Market"}
+                {myOrg?.hasCustomContent 
+                  ? "Start Training Session"
+                  : selectedMarket 
+                    ? "Select Your Roleplay Partner" 
+                    : "Choose Your Market"}
               </DialogTitle>
               <DialogDescription>
-                {selectedMarket 
-                  ? "Pick a buyer persona to practice your MEDDIC skills with."
-                  : "Select the market you want to train for."}
+                {myOrg?.hasCustomContent
+                  ? "Your organization has custom training content. Start a practice session to begin."
+                  : selectedMarket 
+                    ? "Pick a buyer persona to practice your skills with."
+                    : "Select the market you want to train for."}
               </DialogDescription>
             </DialogHeader>
 
-            {!selectedMarket ? (
+            {myOrg?.hasCustomContent ? (
+              <div className="mt-4 space-y-4">
+                <p className="text-muted-foreground">
+                  Your training is configured with your organization's custom methodology. 
+                  Visit the Lessons page to access your tailored training content.
+                </p>
+                <div className="flex gap-3">
+                  <Button 
+                    onClick={() => {
+                      setSelectorOpen(false);
+                      setLocation('/lessons');
+                    }}
+                    data-testid="button-go-to-lessons"
+                  >
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    Go to Lessons
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => setSelectorOpen(false)}
+                    data-testid="button-close-dialog"
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
+            ) : !selectedMarket ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 {(Object.entries(marketData) as [MarketKey, typeof marketData.k12][]).map(([key, data]) => {
                   const Icon = data.icon;
@@ -430,8 +463,8 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Weekly MEDDIC Tip */}
-        {(() => {
+        {/* Weekly MEDDIC Tip - hidden when organization has custom content */}
+        {!myOrg?.hasCustomContent && (() => {
           const tip = getWeeklyTip();
           return (
             <motion.div
@@ -464,8 +497,8 @@ export default function Dashboard() {
           );
         })()}
 
-        {/* Skills Spider Diagram */}
-        {(() => {
+        {/* Skills Spider Diagram - hidden when organization has custom content */}
+        {!myOrg?.hasCustomContent && (() => {
           const latestUser = users && users.length > 0 ? users[0] : null;
           const hasDiagnosticData = !!(latestUser?.diagnosticCategoryScores);
           const hasRoleplayData = totalSessions > 0;

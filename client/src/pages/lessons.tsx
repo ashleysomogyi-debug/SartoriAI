@@ -25,6 +25,17 @@ import personas from "@shared/personas.json";
 import reviewQuestionsData from "@shared/review-questions.json";
 import { useCreateRoleplay } from "@/hooks/use-roleplays";
 import ReviewQuestions, { type ReviewQuestion } from "@/components/review-questions";
+import { useQuery } from "@tanstack/react-query";
+
+interface MyOrganization {
+  id: number;
+  name: string;
+  slug: string | null;
+  logoUrl: string | null;
+  brandColor: string | null;
+  defaultTrack: string | null;
+  hasCustomContent?: boolean;
+}
 
 type TrackKey = "k12" | "enterprise";
 
@@ -153,6 +164,7 @@ export default function LessonsPage() {
   const [selectedLessonIndex, setSelectedLessonIndex] = useState<number | null>(null);
   const [, setLocation] = useLocation();
   const createMutation = useCreateRoleplay();
+  const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
   
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
@@ -623,36 +635,43 @@ export default function LessonsPage() {
       <div className="pt-20 px-6 pb-8 md:p-12 lg:p-16 space-y-8 max-w-5xl mx-auto">
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
-            {selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Curriculum
+            {myOrg?.hasCustomContent 
+              ? "Training Curriculum"
+              : `${selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Curriculum`}
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            Master the {selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} framework with our comprehensive {allLessons.length}-lesson curriculum designed for {selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.
+            {myOrg?.hasCustomContent 
+              ? `Master your organization's sales methodology with our comprehensive ${allLessons.length}-lesson curriculum.`
+              : `Master the ${selectedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} framework with our comprehensive ${allLessons.length}-lesson curriculum designed for ${selectedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"} sales.`}
           </p>
         </div>
 
-        <Tabs value={selectedTrack} onValueChange={(v) => {
-          setSelectedTrack(v as TrackKey);
-          setSelectedLessonIndex(null);
-          setSelectedCourseIndex(null);
-        }}>
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="k12" className="gap-2" data-testid="tab-k12">
-              <GraduationCap className="w-4 h-4" />
-              K-12 Track
-            </TabsTrigger>
-            <TabsTrigger value="enterprise" className="gap-2" data-testid="tab-enterprise">
-              <Building2 className="w-4 h-4" />
-              Enterprise Track
-            </TabsTrigger>
-          </TabsList>
+        {/* Track selector - hidden when organization has custom content */}
+        {!myOrg?.hasCustomContent && (
+          <Tabs value={selectedTrack} onValueChange={(v) => {
+            setSelectedTrack(v as TrackKey);
+            setSelectedLessonIndex(null);
+            setSelectedCourseIndex(null);
+          }}>
+            <TabsList className="grid w-full max-w-md grid-cols-2">
+              <TabsTrigger value="k12" className="gap-2" data-testid="tab-k12">
+                <GraduationCap className="w-4 h-4" />
+                K-12 Track
+              </TabsTrigger>
+              <TabsTrigger value="enterprise" className="gap-2" data-testid="tab-enterprise">
+                <Building2 className="w-4 h-4" />
+                Enterprise Track
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="k12" className="mt-6">
-            <p className="text-muted-foreground mb-6">{curriculum.k12.description}</p>
-          </TabsContent>
-          <TabsContent value="enterprise" className="mt-6">
-            <p className="text-muted-foreground mb-6">{curriculum.enterprise.description}</p>
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="k12" className="mt-6">
+              <p className="text-muted-foreground mb-6">{curriculum.k12.description}</p>
+            </TabsContent>
+            <TabsContent value="enterprise" className="mt-6">
+              <p className="text-muted-foreground mb-6">{curriculum.enterprise.description}</p>
+            </TabsContent>
+          </Tabs>
+        )}
 
         <AnimatePresence mode="wait">
           {renderContent()}

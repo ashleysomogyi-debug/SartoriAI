@@ -6,8 +6,19 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { GraduationCap, Building2, Target, AlertTriangle, Rocket, TrendingUp, Trophy } from "lucide-react";
+import { GraduationCap, Building2, Target, AlertTriangle, Rocket, TrendingUp, Trophy, BookOpen } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
+import { useQuery } from "@tanstack/react-query";
+
+interface MyOrganization {
+  id: number;
+  name: string;
+  slug: string | null;
+  logoUrl: string | null;
+  brandColor: string | null;
+  defaultTrack: string | null;
+  hasCustomContent?: boolean;
+}
 
 type MarketType = "k12" | "enterprise" | null;
 
@@ -576,6 +587,7 @@ export default function DiagnosticPage() {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [results, setResults] = useState<DiagnosticResults | null>(null);
+  const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
 
   const questions = selectedMarket === "k12" ? questionsK12 : questionsB2B;
   const totalQuestions = selectedMarket ? questions.length : 0;
@@ -701,6 +713,36 @@ export default function DiagnosticPage() {
 
   if (results) {
     return <DiagnosticResultsView results={results} onStartTraining={handleStartTraining} />;
+  }
+
+  // Show custom content message when organization has custom methodology
+  if (myOrg?.hasCustomContent) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl">
+          <CardHeader>
+            <CardTitle data-testid="text-diagnostic-title">Custom Training Program</CardTitle>
+            <CardDescription>
+              Your organization uses a custom sales methodology.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              The diagnostic assessment is designed for standard MEDDIC/MEDDPIC frameworks. 
+              Since your organization has custom training content, please proceed directly to the lessons page to begin your training.
+            </p>
+            <Button 
+              onClick={() => setLocation("/lessons")}
+              className="w-full gap-2"
+              data-testid="button-go-to-lessons"
+            >
+              <BookOpen className="w-4 h-4" />
+              Go to Training Lessons
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (!selectedMarket) {

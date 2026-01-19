@@ -1095,6 +1095,18 @@ export async function registerRoutes(
       if (!org) {
         return res.status(200).json(null);
       }
+      
+      // Check if organization has active custom content (blueprints)
+      const activeBlueprints = await db.select({ id: clientBlueprints.id })
+        .from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.organizationId, org.id),
+          eq(clientBlueprints.isActive, true)
+        ))
+        .limit(1);
+      
+      const hasCustomContent = activeBlueprints.length > 0;
+      
       // Return safe organization data for the frontend
       res.json({
         id: org.id,
@@ -1103,6 +1115,7 @@ export async function registerRoutes(
         logoUrl: org.logoUrl,
         brandColor: org.brandColor,
         defaultTrack: org.defaultTrack,
+        hasCustomContent,
       });
     } catch (error) {
       console.error("Error fetching user organization:", error);
