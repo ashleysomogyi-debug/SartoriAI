@@ -123,6 +123,13 @@ interface OrgDetailResponse {
   learners: LearnerStats[];
 }
 
+interface DemoStatus {
+  hasDemo: boolean;
+  organizations: number;
+  users: number;
+  roleplays: number;
+}
+
 function formatAction(action: string): string {
   return action
     .replace(/_/g, " ")
@@ -210,6 +217,68 @@ export default function PartnerDashboard() {
       return res.json();
     },
     enabled: selectedOrgId !== null,
+  });
+
+  // Demo data queries and mutations
+  const { data: demoStatus, isLoading: isLoadingDemoStatus, refetch: refetchDemoStatus } = useQuery<DemoStatus>({
+    queryKey: ["/api/demo/status"],
+    queryFn: async () => {
+      const res = await fetch("/api/demo/status");
+      if (!res.ok) throw new Error("Failed to fetch demo status");
+      return res.json();
+    },
+  });
+
+  const generateDemoMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/demo/generate", {});
+      if (!res.ok) throw new Error("Failed to generate demo data");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/demo/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/summary"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Demo Data Generated",
+        description: `Created ${data.organizations} organizations, ${data.users} users, and ${data.roleplays} roleplay sessions.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate demo data.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const clearDemoMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", "/api/demo/clear", {});
+      if (!res.ok) throw new Error("Failed to clear demo data");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/demo/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/summary"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Demo Data Cleared",
+        description: `Removed ${data.organizations} organizations, ${data.users} users, and ${data.roleplays} roleplay sessions.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to clear demo data.",
+        variant: "destructive",
+      });
+    },
   });
   
   // Sync security settings when master org loads
@@ -656,7 +725,7 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-4">
+          <TabsList className="grid w-full max-w-3xl grid-cols-5">
             <TabsTrigger value="analytics" className="flex items-center gap-2" data-testid="tab-analytics">
               <BarChart3 className="h-4 w-4" />
               Analytics
@@ -672,6 +741,10 @@ export default function PartnerDashboard() {
             <TabsTrigger value="security" className="flex items-center gap-2" data-testid="tab-security">
               <Shield className="h-4 w-4" />
               Security
+            </TabsTrigger>
+            <TabsTrigger value="demo" className="flex items-center gap-2" data-testid="tab-demo">
+              <Activity className="h-4 w-4" />
+              Demo
             </TabsTrigger>
           </TabsList>
 
@@ -1415,6 +1488,141 @@ export default function PartnerDashboard() {
                       </TableBody>
                     </Table>
                   </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Demo Data Tab */}
+          <TabsContent value="demo" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Activity className="h-5 w-5" />
+                  Demo Data Management
+                </CardTitle>
+                <CardDescription>
+                  Generate realistic demo data for testing and presentations. Demo data is marked with a special flag and can be cleared at any time.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {isLoadingDemoStatus ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : (
+                  <>
+                    {/* Status Overview */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Demo Organizations</p>
+                              <p className="text-2xl font-bold">{demoStatus?.organizations || 0}</p>
+                            </div>
+                            <Building2 className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Demo Users</p>
+                              <p className="text-2xl font-bold">{demoStatus?.users || 0}</p>
+                            </div>
+                            <Users className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Demo Roleplays</p>
+                              <p className="text-2xl font-bold">{demoStatus?.roleplays || 0}</p>
+                            </div>
+                            <MessageSquare className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      <Button
+                        onClick={() => generateDemoMutation.mutate()}
+                        disabled={generateDemoMutation.isPending || clearDemoMutation.isPending}
+                        className="flex-1"
+                        data-testid="button-generate-demo"
+                      >
+                        {generateDemoMutation.isPending ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Generate Demo Data
+                          </>
+                        )}
+                      </Button>
+
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="destructive"
+                            disabled={!demoStatus?.hasDemo || generateDemoMutation.isPending || clearDemoMutation.isPending}
+                            className="flex-1"
+                            data-testid="button-clear-demo"
+                          >
+                            {clearDemoMutation.isPending ? (
+                              <>
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                Clearing...
+                              </>
+                            ) : (
+                              <>
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Clear Demo Data
+                              </>
+                            )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Clear Demo Data?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete all demo organizations, users, and roleplay sessions. This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel data-testid="button-cancel-clear-demo">Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => clearDemoMutation.mutate()}
+                              data-testid="button-confirm-clear-demo"
+                            >
+                              Clear All Demo Data
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+
+                    {/* Info */}
+                    <div className="rounded-lg border p-4 bg-muted/50">
+                      <h4 className="font-medium mb-2">What gets generated?</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        <li>5 FTSE 500-style organizations with unique branding</li>
+                        <li>20-50 learners per organization with realistic profiles</li>
+                        <li>100+ roleplay sessions with MEDDIC/MEDDPIC progress</li>
+                        <li>Diagnostic scores and category breakdowns</li>
+                        <li>Token usage and cost data for analytics testing</li>
+                      </ul>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>

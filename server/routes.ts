@@ -1335,9 +1335,25 @@ Generate a coaching tip that:
   
   // ============ DEMO DATA API ============
 
-  // Generate demo data for testing
+  // Helper to check if user has master org (Partner Admin) access
+  async function requireMasterOrgAccess(req: any, res: any): Promise<boolean> {
+    if (!req.organizationId) {
+      res.status(403).json({ message: "Access denied: No organization context" });
+      return false;
+    }
+    const userOrg = await storage.getOrganization(req.organizationId);
+    if (!userOrg?.isMaster) {
+      res.status(403).json({ message: "Access denied: Partner Admin access required" });
+      return false;
+    }
+    return true;
+  }
+
+  // Generate demo data for testing (Partner Admin only)
   app.post("/api/demo/generate", requireAuthentication, async (req, res) => {
     try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
       const { seedDemoData } = await import("../scripts/seed-demo");
       const result = await seedDemoData();
       
@@ -1361,9 +1377,11 @@ Generate a coaching tip that:
     }
   });
 
-  // Clear all demo data
+  // Clear all demo data (Partner Admin only)
   app.delete("/api/demo/clear", requireAuthentication, async (req, res) => {
     try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
       const { clearDemoData } = await import("../scripts/seed-demo");
       const result = await clearDemoData();
       
@@ -1387,9 +1405,11 @@ Generate a coaching tip that:
     }
   });
 
-  // Check if demo data exists
-  app.get("/api/demo/status", requireAuthentication, async (_req, res) => {
+  // Check if demo data exists (Partner Admin only)
+  app.get("/api/demo/status", requireAuthentication, async (req, res) => {
     try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
       const demoOrgs = await db.select({ count: count() }).from(organizations).where(eq(organizations.isDemo, true));
       const demoUsers = await db.select({ count: count() }).from(users).where(eq(users.isDemo, true));
       const demoRoleplays = await db.select({ count: count() }).from(roleplays).where(eq(roleplays.isDemo, true));
