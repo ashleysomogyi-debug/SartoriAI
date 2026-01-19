@@ -145,6 +145,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     
     // Check cache first for performance
     const cachedOrgId = getCachedUserOrg(auth.userId);
+    console.log("[OrgContext] Cache lookup:", cachedOrgId);
     if (cachedOrgId) {
       organizationId = cachedOrgId;
     } else {
@@ -156,6 +157,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
         
         if (org) {
           organizationId = org.id;
+          console.log("[OrgContext] Found by Clerk orgId:", organizationId);
         }
       }
       
@@ -165,6 +167,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
           const { clerkClient } = await import("@clerk/express");
           const user = await clerkClient.users.getUser(auth.userId);
           const primaryEmail = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId);
+          console.log("[OrgContext] User email lookup:", primaryEmail?.emailAddress);
           
           if (primaryEmail?.emailAddress) {
             const emailDomain = primaryEmail.emailAddress.split("@")[1]?.toLowerCase();
@@ -175,6 +178,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
               
               if (domainOrg) {
                 organizationId = domainOrg.id;
+                console.log("[OrgContext] Found by email domain:", organizationId);
               }
             }
           }
@@ -185,12 +189,16 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
       
       // Third try: Fall back to master organization for authenticated users without org
       if (!organizationId) {
+        console.log("[OrgContext] Falling back to master org");
         const [masterOrg] = await db.select()
           .from(organizations)
           .where(eq(organizations.isMaster, true));
         
         if (masterOrg) {
           organizationId = masterOrg.id;
+          console.log("[OrgContext] Master org found:", organizationId);
+        } else {
+          console.log("[OrgContext] No master org found!");
         }
       }
       
@@ -201,6 +209,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     }
     
     // Set organization context for RLS
+    console.log("[OrgContext] Final organizationId:", organizationId);
     if (organizationId) {
       req.organizationId = organizationId;
       await db.execute(sql`SELECT set_config('app.current_organization_id', ${organizationId.toString()}, true)`);
