@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "wouter";
 import { 
@@ -180,6 +181,11 @@ export default function PartnerDashboard() {
   const [editLogoUrl, setEditLogoUrl] = useState("");
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
   const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise">("k12");
+
+  // Content customization state
+  const [contentSelectedOrg, setContentSelectedOrg] = useState<Organization | null>(null);
+  const [contentK12Prompt, setContentK12Prompt] = useState("");
+  const [contentEnterprisePrompt, setContentEnterprisePrompt] = useState("");
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -433,6 +439,46 @@ export default function PartnerDashboard() {
     setIsEditOpen(true);
   };
 
+  // Content customization - fetch lessons for selected org
+  const { data: contentOrgLessons, isLoading: isLoadingContentLessons } = useQuery({
+    queryKey: ["/api/organizations", contentSelectedOrg?.id, "lessons"],
+    queryFn: async () => {
+      if (!contentSelectedOrg) return [];
+      const res = await apiRequest("GET", `/api/organizations/${contentSelectedOrg.id}/lessons`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!contentSelectedOrg,
+  });
+
+  // Update content (system prompts) mutation
+  const updateContentMutation = useMutation({
+    mutationFn: async (data: { id: number; systemPrompts: { k12?: string; enterprise?: string } }) => {
+      const { id, ...updateData } = data;
+      const res = await apiRequest("PATCH", `/api/organizations/${id}`, updateData);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update content");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      toast({
+        title: "Content Updated",
+        description: "AI settings have been saved successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update content.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Push lessons mutation
   const pushLessonsMutation = useMutation({
     mutationFn: async () => {
@@ -561,7 +607,7 @@ export default function PartnerDashboard() {
     });
   };
 
-  const clientOrgs = organizations.filter(org => !org.isMaster);
+  const clientOrgs = organizations.filter(org => !org.isMaster && !org.isTemplate);
   
   // Sync security settings when master org loads
   useEffect(() => {
@@ -802,7 +848,7 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-3xl grid-cols-5">
+          <TabsList className="grid w-full max-w-4xl grid-cols-6">
             <TabsTrigger value="analytics" className="flex items-center gap-2" data-testid="tab-analytics">
               <BarChart3 className="h-4 w-4" />
               Analytics
@@ -810,6 +856,10 @@ export default function PartnerDashboard() {
             <TabsTrigger value="clients" className="flex items-center gap-2" data-testid="tab-clients">
               <Building2 className="h-4 w-4" />
               Clients
+            </TabsTrigger>
+            <TabsTrigger value="content" className="flex items-center gap-2" data-testid="tab-content">
+              <Palette className="h-4 w-4" />
+              Content
             </TabsTrigger>
             <TabsTrigger value="lessons" className="flex items-center gap-2" data-testid="tab-lessons">
               <BookOpen className="h-4 w-4" />
@@ -1263,6 +1313,211 @@ export default function PartnerDashboard() {
             )}
           </CardContent>
         </Card>
+          </TabsContent>
+
+          {/* Content Tab - AI Vibe, Lessons, and Persona Customization */}
+          <TabsContent value="content" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Palette className="h-5 w-5" />
+                  Content Customization
+                </CardTitle>
+                <CardDescription>
+                  Customize AI behavior, lesson content, and personas for each client organization.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Client Selector */}
+                <div className="space-y-2">
+                  <Label className="text-base">Select Client to Customize</Label>
+                  <div className="grid gap-2 max-h-60 overflow-y-auto">
+                    {clientOrgs.map((org) => (
+                      <div
+                        key={org.id}
+                        className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                          contentSelectedOrg?.id === org.id
+                            ? 'border-primary bg-primary/5'
+                            : 'hover:bg-muted/50'
+                        }`}
+                        onClick={() => {
+                          setContentSelectedOrg(org);
+                          setContentK12Prompt(org.systemPrompts?.k12 || '');
+                          setContentEnterprisePrompt(org.systemPrompts?.enterprise || '');
+                        }}
+                        data-testid={`content-org-${org.id}`}
+                      >
+                        {org.logoUrl ? (
+                          <img
+                            src={org.logoUrl}
+                            alt={org.name}
+                            className="h-8 w-8 rounded-md object-cover"
+                          />
+                        ) : (
+                          <div
+                            className="h-8 w-8 rounded-md flex items-center justify-center text-white font-medium"
+                            style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                          >
+                            {org.name.charAt(0)}
+                          </div>
+                        )}
+                        <div className="flex-1">
+                          <div className="font-medium">{org.name}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {org.defaultTrack === 'enterprise' ? 'Enterprise (MEDDPIC)' : 'K-12 (MEDDIC)'}
+                          </div>
+                        </div>
+                        {contentSelectedOrg?.id === org.id && (
+                          <Check className="h-5 w-5 text-primary" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {contentSelectedOrg ? (
+                  <div className="space-y-6 pt-4 border-t">
+                    {/* AI Vibe / System Prompts */}
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-2">
+                        <MessageSquare className="h-5 w-5 text-primary" />
+                        <h3 className="font-semibold">AI Persona "Vibe" Settings</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Customize how AI personas respond during roleplay sessions. These prompts influence 
+                        the personality, tone, and behavior of AI buyers.
+                      </p>
+                      
+                      <div className="grid gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="k12-prompt">K-12 Track System Prompt</Label>
+                          <Textarea
+                            id="k12-prompt"
+                            className="min-h-[120px] resize-y"
+                            placeholder="Example: Act as a skeptical school district administrator focused on student outcomes and budget constraints. Be professional but challenge ROI claims..."
+                            value={contentK12Prompt}
+                            onChange={(e) => setContentK12Prompt(e.target.value)}
+                            data-testid="textarea-k12-prompt"
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="enterprise-prompt">Enterprise Track System Prompt</Label>
+                          <Textarea
+                            id="enterprise-prompt"
+                            className="min-h-[120px] resize-y"
+                            placeholder="Example: Act as a demanding enterprise procurement executive. Focus on compliance, security, and measurable business impact..."
+                            value={contentEnterprisePrompt}
+                            onChange={(e) => setContentEnterprisePrompt(e.target.value)}
+                            data-testid="textarea-enterprise-prompt"
+                          />
+                        </div>
+                      </div>
+                      
+                      <Button
+                        onClick={() => {
+                          if (contentSelectedOrg) {
+                            updateContentMutation.mutate({
+                              id: contentSelectedOrg.id,
+                              systemPrompts: {
+                                k12: contentK12Prompt || undefined,
+                                enterprise: contentEnterprisePrompt || undefined,
+                              },
+                            });
+                          }
+                        }}
+                        disabled={updateContentMutation.isPending}
+                        data-testid="button-save-prompts"
+                      >
+                        {updateContentMutation.isPending ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          'Save AI Settings'
+                        )}
+                      </Button>
+                    </div>
+
+                    {/* Client Lessons */}
+                    <div className="space-y-4 pt-4 border-t">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="h-5 w-5 text-primary" />
+                          <h3 className="font-semibold">Client Lessons</h3>
+                        </div>
+                        <Badge variant="outline">
+                          {contentOrgLessons?.length || 0} lessons
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        View and manage lessons assigned to this client. Lessons are copied from the 
+                        Master template and can be customized per client.
+                      </p>
+                      
+                      {isLoadingContentLessons ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : contentOrgLessons && contentOrgLessons.length > 0 ? (
+                        <div className="space-y-2 max-h-80 overflow-y-auto">
+                          {contentOrgLessons.map((lesson: any) => (
+                            <div
+                              key={lesson.id}
+                              className="flex items-center justify-between p-3 rounded-lg border"
+                            >
+                              <div className="flex items-center gap-3">
+                                <Badge variant="secondary" className="font-mono">
+                                  {lesson.letter}
+                                </Badge>
+                                <div>
+                                  <div className="font-medium text-sm">{lesson.title}</div>
+                                  <div className="text-xs text-muted-foreground">
+                                    {lesson.track === 'enterprise' ? 'Enterprise' : 'K-12'} | {lesson.courseKey}
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge variant={lesson.isActive ? "default" : "secondary"}>
+                                {lesson.isActive ? 'Active' : 'Inactive'}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          No lessons found. Use "Push Lessons" in the Lessons tab to copy lessons from Master.
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Persona Avatar URLs */}
+                    <div className="space-y-4 pt-4 border-t">
+                      <div className="flex items-center gap-2">
+                        <Users className="h-5 w-5 text-primary" />
+                        <h3 className="font-semibold">Custom Persona Avatars</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Customize avatar images for AI personas. Enter URLs to images that will 
+                        represent each persona during roleplay sessions.
+                      </p>
+                      <div className="rounded-lg border p-4 bg-muted/50">
+                        <p className="text-sm">
+                          Avatar customization is managed through the organization's branding settings.
+                          Use the Edit button on each client in the Clients tab to update the organization logo,
+                          which appears as the main brand avatar across the platform.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Palette className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>Select a client organization above to customize their content.</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Lessons Tab - Push to Clients functionality */}
