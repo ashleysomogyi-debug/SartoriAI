@@ -81,7 +81,8 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       const tempPathWithExt = filePath + ext;
       fs.renameSync(filePath, tempPathWithExt);
       try {
-        const text = await officeparser.parseOffice(tempPathWithExt);
+        const ast = await officeparser.parseOffice(tempPathWithExt);
+        const text = ast.toText();
         return text.slice(0, 15000);
       } finally {
         // Restore original path for cleanup in outer finally block
