@@ -404,9 +404,9 @@ export default function PartnerDashboard() {
                 </div>
                 <div className="flex items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <Label htmlFor="clone-master" className="text-base">Include Curriculum Content</Label>
+                    <Label htmlFor="clone-master" className="text-base">Clone From Master</Label>
                     <p className="text-sm text-muted-foreground">
-                      Copy all standard lessons and system prompts to the new organization
+                      Copy lessons and system prompts from the master organization
                     </p>
                   </div>
                   <Switch
@@ -416,10 +416,17 @@ export default function PartnerDashboard() {
                     data-testid="switch-clone-master"
                   />
                 </div>
-                {cloneFromMaster && (
+                {cloneFromMaster && masterOrg && (
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-sm text-muted-foreground">
-                      All K-12 and Enterprise curriculum lessons will be included.
+                      Cloning from: <span className="font-medium text-foreground">{masterOrg.name}</span>
+                    </p>
+                  </div>
+                )}
+                {cloneFromMaster && !masterOrg && (
+                  <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+                    <p className="text-sm text-amber-600 dark:text-amber-400">
+                      No master organization found. Default curriculum will be used.
                     </p>
                   </div>
                 )}
@@ -448,7 +455,7 @@ export default function PartnerDashboard() {
                 </div>
                 <DialogTitle className="text-center">Client Created Successfully</DialogTitle>
                 <DialogDescription className="text-center">
-                  {createdOrg?.name} has been created with all curriculum lessons and system prompts configured.
+                  {createdOrg?.name} has been created with lessons and system prompts cloned from master.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">

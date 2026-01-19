@@ -1011,33 +1011,60 @@ Generate a coaching tip that:
         lessonStructures,
       });
 
-      // Clone lessons from master curriculum to the new organization
+      // Clone lessons from master organization to the new organization
       if (cloneFromMaster) {
-        const curriculumData = curriculum as any;
-        let sortOrder = 0;
+        const master = await storage.getMasterOrganization();
         
-        for (const track of ['k12', 'enterprise']) {
-          const trackData = curriculumData[track];
-          if (!trackData?.courses) continue;
+        if (master) {
+          // Fetch master lessons from the lessons table
+          const masterLessons = await db.select().from(lessons).where(eq(lessons.organizationId, master.id));
           
-          for (const [courseKey, courseData] of Object.entries(trackData.courses)) {
-            const course = courseData as any;
-            if (!course.lessons) continue;
-            
-            for (const lesson of course.lessons) {
+          if (masterLessons.length > 0) {
+            // Clone lessons from master org's lessons table
+            for (const lesson of masterLessons) {
               await db.insert(lessons).values({
-                lessonId: lesson.id,
+                lessonId: lesson.lessonId,
                 organizationId: org.id,
-                track,
+                track: lesson.track,
                 letter: lesson.letter,
                 title: lesson.title,
                 theory: lesson.theory,
-                discoveryQuestions: lesson.discovery_questions || [],
-                finalExam: lesson.final_exam || null,
-                courseKey,
-                sortOrder: sortOrder++,
-                isActive: true,
+                discoveryQuestions: lesson.discoveryQuestions || [],
+                finalExam: lesson.finalExam || null,
+                courseKey: lesson.courseKey,
+                sortOrder: lesson.sortOrder,
+                isActive: lesson.isActive,
               });
+            }
+          } else {
+            // Fallback: seed from curriculum.json if master has no lessons yet
+            const curriculumData = curriculum as any;
+            let sortOrder = 0;
+            
+            for (const track of ['k12', 'enterprise']) {
+              const trackData = curriculumData[track];
+              if (!trackData?.courses) continue;
+              
+              for (const [courseKey, courseData] of Object.entries(trackData.courses)) {
+                const course = courseData as any;
+                if (!course.lessons) continue;
+                
+                for (const lesson of course.lessons) {
+                  await db.insert(lessons).values({
+                    lessonId: lesson.id,
+                    organizationId: org.id,
+                    track,
+                    letter: lesson.letter,
+                    title: lesson.title,
+                    theory: lesson.theory,
+                    discoveryQuestions: lesson.discovery_questions || [],
+                    finalExam: lesson.final_exam || null,
+                    courseKey,
+                    sortOrder: sortOrder++,
+                    isActive: true,
+                  });
+                }
+              }
             }
           }
         }
