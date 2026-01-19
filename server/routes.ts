@@ -1154,12 +1154,13 @@ Generate a coaching tip that:
     }
   });
 
-  // Delete organization (cannot delete master)
+  // Delete organization (cannot delete master or template organizations)
   app.delete("/api/organizations/:id", requireAuthentication, async (req, res) => {
     try {
       const org = await storage.getOrganization(Number(req.params.id));
       if (!org) return res.status(404).json({ message: "Organization not found" });
       if (org.isMaster) return res.status(403).json({ message: "Cannot delete master organization" });
+      if (org.isTemplate) return res.status(403).json({ message: "Cannot delete template organization. Remove template status first." });
 
       await storage.deleteOrganization(Number(req.params.id));
       

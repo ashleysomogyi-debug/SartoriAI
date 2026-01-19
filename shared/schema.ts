@@ -138,6 +138,7 @@ export const organizations = pgTable("organizations", {
   brandColor: text("brand_color").default("#4900E7"), // Primary brand color for theming
   logoUrl: text("logo_url"),
   isMaster: boolean("is_master").notNull().default(false),
+  isTemplate: boolean("is_template").notNull().default(false), // Template orgs cannot be deleted and serve as lesson sources
   inviteCode: text("invite_code").notNull().unique(),
   emailDomain: text("email_domain"), // If set, restricts signup to this email domain
   allowPublicEnrollment: boolean("allow_public_enrollment").notNull().default(true), // If true, anyone with invite link can join
