@@ -156,6 +156,34 @@ export const insertOrganizationSchema = createInsertSchema(organizations).omit({
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
 
+// Audit Logs table for enterprise compliance
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  userId: text("user_id"), // Clerk user ID or internal user ID
+  userName: text("user_name"),
+  userEmail: text("user_email"),
+  organizationId: integer("organization_id"),
+  action: text("action").notNull(), // e.g., "lesson_updated", "user_deleted", "ai_vibe_changed"
+  resourceType: text("resource_type").notNull(), // e.g., "lesson", "user", "organization"
+  resourceId: text("resource_id"),
+  details: jsonb("details").$type<{
+    before?: Record<string, unknown>;
+    after?: Record<string, unknown>;
+    description?: string;
+  }>(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 

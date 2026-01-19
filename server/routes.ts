@@ -23,6 +23,7 @@ import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizati
 import { db } from "./db";
 import { organizations } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -735,6 +736,18 @@ export async function registerRoutes(
       diagnosticScore: diagnosticScore || 0,
       diagnosticCategoryScores: diagnosticCategoryScores || null,
     });
+    
+    await createAuditLog({
+      req,
+      action: "user_created",
+      resourceType: "user",
+      resourceId: user.id.toString(),
+      organizationId: req.organizationId || undefined,
+      details: {
+        after: { name: user.name, baselineLevel, preferredTrack },
+        description: `Created user: ${user.name}`,
+      },
+    });
     res.status(201).json(user);
   });
 
@@ -752,7 +765,22 @@ export async function registerRoutes(
 
   app.patch("/api/users/:id", async (req, res) => {
     const id = Number(req.params.id);
+    const existingUser = await storage.getUser(id);
     const user = await storage.updateUser(id, req.body);
+    
+    await createAuditLog({
+      req,
+      action: "user_updated",
+      resourceType: "user",
+      resourceId: id.toString(),
+      organizationId: req.organizationId || undefined,
+      details: {
+        before: existingUser ? { name: existingUser.name } : undefined,
+        after: req.body,
+        description: `Updated user: ${user.name}`,
+      },
+    });
+    
     res.json(user);
   });
 
@@ -947,6 +975,18 @@ Generate a coaching tip that:
         lessonStructures,
       });
 
+      await createAuditLog({
+        req,
+        action: "organization_created",
+        resourceType: "organization",
+        resourceId: org.id.toString(),
+        organizationId: org.id,
+        details: {
+          after: { name: org.name, inviteCode: org.inviteCode, cloneFromMaster },
+          description: `Created organization: ${org.name}`,
+        },
+      });
+
       res.status(201).json(org);
     } catch (error) {
       console.error("Error creating organization:", error);
@@ -981,6 +1021,32 @@ Generate a coaching tip that:
       }
 
       const updated = await storage.updateOrganization(Number(req.params.id), parseResult.data);
+      
+      // Determine specific action based on what was updated
+      let action: "ai_vibe_updated" | "lesson_structure_updated" | "system_prompt_updated" | "organization_updated" = "organization_updated";
+      let resourceType: "organization" | "ai_vibe" | "lesson" | "system_prompt" = "organization";
+      
+      if (parseResult.data.systemPrompts) {
+        action = "system_prompt_updated";
+        resourceType = "system_prompt";
+      } else if (parseResult.data.lessonStructures) {
+        action = "lesson_structure_updated";
+        resourceType = "lesson";
+      }
+      
+      await createAuditLog({
+        req,
+        action,
+        resourceType,
+        resourceId: req.params.id,
+        organizationId: org.id,
+        details: {
+          before: { name: org.name, systemPrompts: org.systemPrompts, lessonStructures: org.lessonStructures },
+          after: parseResult.data,
+          description: `Updated organization: ${org.name}`,
+        },
+      });
+      
       res.json(updated);
     } catch (error) {
       console.error("Error updating organization:", error);
@@ -996,10 +1062,52 @@ Generate a coaching tip that:
       if (org.isMaster) return res.status(403).json({ message: "Cannot delete master organization" });
 
       await storage.deleteOrganization(Number(req.params.id));
+      
+      await createAuditLog({
+        req,
+        action: "organization_deleted",
+        resourceType: "organization",
+        resourceId: req.params.id,
+        organizationId: org.id,
+        details: {
+          before: { name: org.name, inviteCode: org.inviteCode },
+          description: `Deleted organization: ${org.name}`,
+        },
+      });
+      
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting organization:", error);
       res.status(500).json({ message: "Failed to delete organization" });
+    }
+  });
+  
+  // Audit Logs API - requires authentication for enterprise compliance
+  app.get("/api/audit-logs", requireAuthentication, async (req, res) => {
+    try {
+      // Enforce tenant scoping: use the authenticated user's org context
+      let organizationId = req.organizationId || undefined;
+      
+      // Check if user has master org access for cross-org queries
+      if (req.query.organizationId && req.organizationId) {
+        const userOrg = await storage.getOrganization(req.organizationId);
+        if (userOrg?.isMaster) {
+          organizationId = Number(req.query.organizationId);
+        }
+      }
+      
+      const limit = req.query.limit ? Math.min(Number(req.query.limit), 100) : 50;
+      const offset = req.query.offset ? Number(req.query.offset) : 0;
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const logs = await getAuditLogs({ organizationId, limit, offset, startDate, endDate });
+      const total = await getAuditLogCount({ organizationId, startDate, endDate });
+      
+      res.json({ logs, total, limit, offset });
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
     }
   });
 

@@ -16,7 +16,10 @@ import {
   Check,
   Loader2,
   ExternalLink,
-  Trash2
+  Trash2,
+  Shield,
+  Clock,
+  Activity
 } from "lucide-react";
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -41,7 +44,35 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import type { Organization } from "@shared/schema";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { Organization, AuditLog } from "@shared/schema";
+
+interface AuditLogsResponse {
+  logs: AuditLog[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+function formatAction(action: string): string {
+  return action
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (l) => l.toUpperCase());
+}
+
+function getActionBadgeVariant(action: string): "default" | "secondary" | "destructive" | "outline" {
+  if (action.includes("deleted")) return "destructive";
+  if (action.includes("created")) return "default";
+  if (action.includes("updated")) return "secondary";
+  return "outline";
+}
 
 export default function PartnerDashboard() {
   const { toast } = useToast();
@@ -57,6 +88,10 @@ export default function PartnerDashboard() {
 
   const { data: masterOrg } = useQuery<Organization | null>({
     queryKey: ["/api/organizations/master"],
+  });
+  
+  const { data: auditLogsData, isLoading: isLoadingAuditLogs } = useQuery<AuditLogsResponse>({
+    queryKey: ["/api/audit-logs", { limit: 50 }],
   });
 
   const createMutation = useMutation({
@@ -374,6 +409,91 @@ export default function PartnerDashboard() {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Audit Logs Section */}
+        <Card data-testid="card-audit-logs">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5" />
+                Audit Logs
+              </CardTitle>
+              <CardDescription>
+                Complete audit trail for FTSE 500 compliance - tracks all admin actions
+              </CardDescription>
+            </div>
+            <Badge variant="outline" className="flex items-center gap-1">
+              <Activity className="h-3 w-3" />
+              {auditLogsData?.total || 0} entries
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            {isLoadingAuditLogs ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : !auditLogsData?.logs?.length ? (
+              <div className="text-center py-12">
+                <Shield className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-medium mb-2">No audit logs yet</h3>
+                <p className="text-muted-foreground">
+                  Admin actions will be recorded here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-md border overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[180px]">Timestamp</TableHead>
+                      <TableHead>Action</TableHead>
+                      <TableHead>Resource</TableHead>
+                      <TableHead>Details</TableHead>
+                      <TableHead className="w-[140px]">IP Address</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {auditLogsData.logs.map((log) => (
+                      <TableRow key={log.id} data-testid={`row-audit-${log.id}`}>
+                        <TableCell className="font-mono text-xs">
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-3 w-3 text-muted-foreground" />
+                            {log.timestamp 
+                              ? new Date(log.timestamp).toLocaleString() 
+                              : "Unknown"}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={getActionBadgeVariant(log.action)}>
+                            {formatAction(log.action)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <span className="text-sm">
+                            {log.resourceType}
+                            {log.resourceId && (
+                              <span className="text-muted-foreground ml-1">
+                                #{log.resourceId}
+                              </span>
+                            )}
+                          </span>
+                        </TableCell>
+                        <TableCell className="max-w-[200px]">
+                          <span className="text-sm text-muted-foreground truncate block">
+                            {(log.details as any)?.description || "-"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {log.ipAddress || "Unknown"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>
