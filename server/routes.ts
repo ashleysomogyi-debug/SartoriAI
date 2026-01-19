@@ -1426,6 +1426,113 @@ Generate a coaching tip that:
     }
   });
 
+  // ============ LEARNER PREVIEW API (Partner Admin) ============
+
+  // Get learner preview data for an organization
+  app.get("/api/learner-preview/:orgId", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const orgId = Number(req.params.orgId);
+      if (isNaN(orgId)) {
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      // Get lessons for this organization
+      const orgLessons = await db.select().from(lessons)
+        .where(eq(lessons.organizationId, orgId))
+        .orderBy(lessons.track, lessons.sortOrder);
+
+      // Get personas from the JSON file
+      const personaList = Object.entries(personas).map(([id, p]: [string, any]) => ({
+        id,
+        name: p.name,
+        title: p.title,
+        track: p.track,
+      }));
+
+      // Create a demo user representation (not persisted)
+      const demoUser = {
+        id: 0,
+        name: "Demo Learner",
+        email: `demo@${org.slug || 'preview'}.sartori.ai`,
+        track: "k12",
+        baselineLevel: "intermediate",
+      };
+
+      res.json({
+        organization: org,
+        demoUser,
+        lessons: orgLessons,
+        personas: personaList,
+      });
+    } catch (error) {
+      console.error("Error fetching learner preview:", error);
+      res.status(500).json({ message: "Failed to load learner preview" });
+    }
+  });
+
+  // Start a roleplay session for learner preview
+  app.post("/api/learner-preview/start-roleplay", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const { orgId, personaId, track } = req.body;
+      
+      if (!orgId || !personaId) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      const org = await storage.getOrganization(Number(orgId));
+      if (!org) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      const persona = (personas as any)[personaId];
+      if (!persona) {
+        return res.status(404).json({ message: "Persona not found" });
+      }
+
+      // Create a preview roleplay session
+      const roleplay = await storage.createRoleplay({
+        title: `Preview: ${persona.name}`,
+        persona: persona.name,
+        organizationId: Number(orgId),
+      });
+
+      // Update with track info
+      await db.update(roleplays)
+        .set({ 
+          track: track || "k12",
+          userBaseline: "intermediate",
+        })
+        .where(eq(roleplays.id, roleplay.id));
+
+      await createAuditLog({
+        req,
+        action: "learner_preview_started",
+        resourceType: "roleplay",
+        resourceId: String(roleplay.id),
+        organizationId: Number(orgId),
+        details: {
+          persona: persona.name,
+          track: track || "k12",
+          description: `Started learner preview roleplay for ${org.name}`,
+        },
+      });
+
+      res.json({ roleplayId: roleplay.id });
+    } catch (error) {
+      console.error("Error starting preview roleplay:", error);
+      res.status(500).json({ message: "Failed to start roleplay" });
+    }
+  });
+
   // Reset entire environment (Partner Admin only) - preserves Master org and Admin users
   app.delete("/api/demo/reset-environment", requireAuthentication, async (req, res) => {
     try {

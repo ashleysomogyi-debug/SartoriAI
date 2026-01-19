@@ -20,6 +20,7 @@ import {
   Trash2,
   Shield,
   Clock,
+  Eye,
   Activity,
   KeyRound,
   Timer,
@@ -1158,6 +1159,15 @@ export default function PartnerDashboard() {
                         data-testid={`button-open-link-${org.id}`}
                       >
                         <ExternalLink className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(`/learner-preview/${org.id}`, '_blank')}
+                        data-testid={`button-view-as-learner-${org.id}`}
+                      >
+                        <Eye className="h-4 w-4 mr-1" />
+                        View as Learner
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>

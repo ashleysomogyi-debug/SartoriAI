@@ -16,6 +16,7 @@ import LandingPage from "@/pages/landing";
 import LessonsPage from "@/pages/lessons";
 import SignInPage from "@/pages/sign-in";
 import SignupPage from "@/pages/signup";
+import LearnerPreviewPage from "@/pages/learner-preview";
 
 function ProtectedPartnerDashboard() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/partner-admin" component={ProtectedPartnerDashboard} />
       <Route path="/cost/dashboard" component={CostDashboard} />
       <Route path="/roleplay/:id" component={RoleplayPage} />
+      <Route path="/learner-preview/:orgId" component={LearnerPreviewPage} />
       <Route component={NotFound} />
     </Switch>
   );
