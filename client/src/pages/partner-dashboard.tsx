@@ -1679,7 +1679,7 @@ export default function PartnerDashboard() {
                             </Button>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Accepted formats: PDF, PPT, PPTX (max 10MB)
+                            Accepted formats: PDF, PPT, PPTX (max 20MB)
                           </p>
                         </div>
                       </div>

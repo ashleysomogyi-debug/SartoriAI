@@ -29,7 +29,7 @@ import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-lo
 // Configure multer for file uploads
 const upload = multer({
   dest: '/tmp/uploads/',
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB limit
   fileFilter: (_req, file, cb) => {
     const allowedTypes = [
       'application/pdf',
