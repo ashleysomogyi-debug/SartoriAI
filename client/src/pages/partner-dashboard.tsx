@@ -158,6 +158,7 @@ export default function PartnerDashboard() {
   const [newClientSlug, setNewClientSlug] = useState("");
   const [newClientBrandColor, setNewClientBrandColor] = useState("#4900E7");
   const [newClientLogo, setNewClientLogo] = useState("");
+  const [newClientTrack, setNewClientTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [cloneFromMaster, setCloneFromMaster] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [copiedInviteLink, setCopiedInviteLink] = useState(false);
@@ -182,7 +183,7 @@ export default function PartnerDashboard() {
   const [editName, setEditName] = useState("");
   const [editLogoUrl, setEditLogoUrl] = useState("");
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
-  const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise">("k12");
+  const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [logoLoadError, setLogoLoadError] = useState(false);
 
@@ -359,7 +360,7 @@ export default function PartnerDashboard() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; slug: string; brandColor: string; logoUrl: string; cloneFromMaster: boolean }) => {
+    mutationFn: async (data: { name: string; slug: string; brandColor: string; logoUrl: string; defaultTrack: "k12" | "enterprise" | "custom"; cloneFromMaster: boolean }) => {
       const res = await apiRequest("POST", "/api/organizations", data);
       if (!res.ok) {
         const errorData = await res.json();
@@ -411,7 +412,7 @@ export default function PartnerDashboard() {
 
   // Update client mutation
   const updateClientMutation = useMutation({
-    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" }) => {
+    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" | "custom" }) => {
       const { id, ...updateData } = data;
       const res = await apiRequest("PATCH", `/api/organizations/${id}`, updateData);
       if (!res.ok) {
@@ -446,7 +447,7 @@ export default function PartnerDashboard() {
     setEditLogoUrl(org.logoUrl || "");
     setLogoLoadError(false);
     setEditBrandColor(org.brandColor || "#4900E7");
-    setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise") || "k12");
+    setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise" | "custom") || "k12");
     setIsEditOpen(true);
   };
 
@@ -703,6 +704,7 @@ export default function PartnerDashboard() {
       slug: newClientSlug.trim(),
       brandColor: newClientBrandColor,
       logoUrl: newClientLogo.trim(),
+      defaultTrack: newClientTrack,
       cloneFromMaster,
     });
   };
@@ -861,6 +863,43 @@ export default function PartnerDashboard() {
                     onChange={(e) => setNewClientLogo(e.target.value)}
                     data-testid="input-logo-url"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label>Training Track</Label>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant={newClientTrack === "k12" ? "default" : "outline"}
+                      onClick={() => setNewClientTrack("k12")}
+                      className="flex-1"
+                      data-testid="button-track-k12"
+                    >
+                      K-12 (MEDDIC)
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={newClientTrack === "enterprise" ? "default" : "outline"}
+                      onClick={() => setNewClientTrack("enterprise")}
+                      className="flex-1"
+                      data-testid="button-track-enterprise"
+                    >
+                      Enterprise (MEDDPIC)
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={newClientTrack === "custom" ? "default" : "outline"}
+                      onClick={() => setNewClientTrack("custom")}
+                      className="flex-1"
+                      data-testid="button-track-custom"
+                    >
+                      Custom
+                    </Button>
+                  </div>
+                  {newClientTrack === "custom" && (
+                    <p className="text-xs text-muted-foreground">
+                      Custom track requires uploading client IP content after creation.
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
@@ -2501,7 +2540,21 @@ export default function PartnerDashboard() {
                 >
                   Enterprise (MEDDPIC)
                 </Button>
+                <Button
+                  type="button"
+                  variant={editDefaultTrack === "custom" ? "default" : "outline"}
+                  onClick={() => setEditDefaultTrack("custom")}
+                  className="flex-1"
+                  data-testid="button-edit-track-custom"
+                >
+                  Custom
+                </Button>
               </div>
+              {editDefaultTrack === "custom" && (
+                <p className="text-xs text-muted-foreground">
+                  Custom track requires uploading client IP content in the Content tab.
+                </p>
+              )}
             </div>
           </div>
 

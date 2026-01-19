@@ -1378,6 +1378,7 @@ Generate a coaching tip that:
     slug: z.string().min(1, "Slug is required").regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, and hyphens only"),
     brandColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Brand color must be a valid hex color").optional().default("#4900E7"),
     logoUrl: z.string().url().optional().nullable(),
+    defaultTrack: z.enum(["k12", "enterprise", "custom"]).optional().default("k12"),
     cloneFromMaster: z.boolean().optional().default(false),
   });
 
@@ -1399,7 +1400,7 @@ Generate a coaching tip that:
         });
       }
 
-      const { name, slug, brandColor, logoUrl, cloneFromMaster } = parseResult.data;
+      const { name, slug, brandColor, logoUrl, defaultTrack, cloneFromMaster } = parseResult.data;
 
       // Check if slug is already taken
       const existingOrg = await db.select().from(organizations).where(eq(organizations.slug, slug)).limit(1);
@@ -1427,6 +1428,7 @@ Generate a coaching tip that:
         slug,
         brandColor,
         logoUrl: logoUrl || null,
+        defaultTrack,
         isMaster: false,
         inviteCode,
         systemPrompts,
