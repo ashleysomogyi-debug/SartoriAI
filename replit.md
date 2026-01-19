@@ -31,6 +31,13 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - **Closed Orgs**: If `allowPublicEnrollment=false` and no domain, the org is closed to new signups.
 - Users cannot switch organizations once assigned (enforced server-side).
 
+**Demo Data Management:**
+- Partner Admins can generate realistic test data via the Demo tab in the Partner Dashboard
+- Demo data includes 5 FTSE 500-style organizations with 20-50 learners each and 100+ roleplay sessions
+- All demo records are marked with `isDemo=true` flag for easy identification and cleanup
+- Demo data generation/clearing is logged in the audit trail
+- API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
+
 ## External Dependencies
 
 ### AI Services
