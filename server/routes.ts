@@ -2381,6 +2381,114 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
   
+  // ============ LEARNER MANAGEMENT API ============
+
+  // Zod schema for bulk learner creation
+  const bulkLearnersSchema = z.object({
+    organizationId: z.number().int().positive(),
+    learners: z.array(z.object({
+      firstName: z.string().max(100).optional(),
+      lastName: z.string().max(100).optional(),
+      email: z.string().email().max(255),
+    })).min(1).max(500), // Cap at 500 learners per request
+  });
+
+  // Bulk create learners for an organization (Partner Admin only)
+  app.post("/api/learners/bulk", requireAuthentication, organizationRateLimiter, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      // Validate request body with Zod
+      const parseResult = bulkLearnersSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid request format", 
+          details: parseResult.error.issues.map(i => i.message).join(", ")
+        });
+      }
+      
+      const { organizationId, learners } = parseResult.data;
+
+      // Validate the target organization exists and is not master
+      const targetOrg = await storage.getOrganization(organizationId);
+      if (!targetOrg) {
+        return res.status(404).json({ error: "Organization not found" });
+      }
+      if (targetOrg.isMaster) {
+        return res.status(400).json({ error: "Cannot add learners to master organization" });
+      }
+
+      // Get existing users in the organization to check for duplicates
+      const existingUsers = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.organizationId, organizationId));
+      
+      const existingEmails = new Set(existingUsers.map(u => u.email?.toLowerCase()));
+      
+      let created = 0;
+      let skipped = 0;
+      const createdUsers = [];
+
+      for (const learner of learners) {
+        const { firstName, lastName, email } = learner;
+        const normalizedEmail = email.toLowerCase().trim();
+        
+        // Skip duplicates within org
+        if (existingEmails.has(normalizedEmail)) {
+          skipped++;
+          continue;
+        }
+
+        // Create user record (they will link via Clerk when they sign up)
+        const fullName = `${firstName || ""} ${lastName || ""}`.trim() || "Learner";
+        
+        const [newUser] = await db
+          .insert(users)
+          .values({
+            name: fullName,
+            email: normalizedEmail,
+            organizationId: organizationId,
+            preferredTrack: targetOrg.defaultTrack || "k12",
+            baselineLevel: "novice",
+          })
+          .returning();
+
+        if (newUser) {
+          created++;
+          createdUsers.push(newUser);
+          existingEmails.add(normalizedEmail);
+        }
+      }
+
+      // Log the action
+      await createAuditLog({
+        req,
+        action: "learners_bulk_created",
+        resourceType: "organization",
+        resourceId: String(organizationId),
+        details: {
+          organizationName: targetOrg.name,
+          totalProvided: learners.length,
+          created,
+          skipped,
+          description: `Added ${created} learners to ${targetOrg.name}`,
+        },
+      });
+
+      res.json({ 
+        success: true, 
+        created, 
+        skipped, 
+        total: learners.length,
+        message: `Successfully added ${created} learners${skipped > 0 ? ` (${skipped} duplicates skipped)` : ""}` 
+      });
+    } catch (error) {
+      console.error("Error creating bulk learners:", error);
+      res.status(500).json({ error: "Failed to create learners" });
+    }
+  });
+
   // ============ DEMO DATA API ============
 
   // Helper to check if user has master org (Partner Admin) access

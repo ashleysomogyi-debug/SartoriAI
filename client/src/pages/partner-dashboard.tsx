@@ -36,7 +36,10 @@ import {
   Settings,
   Palette,
   Upload,
-  FileText
+  FileText,
+  Mail,
+  AlertTriangle,
+  UserPlus
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -197,6 +200,16 @@ export default function PartnerDashboard() {
   const [blueprintTrack, setBlueprintTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [blueprintFile, setBlueprintFile] = useState<File | null>(null);
   const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
+
+  // Learner upload state
+  const [learnerSelectedOrg, setLearnerSelectedOrg] = useState<Organization | null>(null);
+  const [learnerFirstName, setLearnerFirstName] = useState("");
+  const [learnerLastName, setLearnerLastName] = useState("");
+  const [learnerEmail, setLearnerEmail] = useState("");
+  const [csvLearners, setCsvLearners] = useState<Array<{ firstName: string; lastName: string; email: string }>>([]);
+  const [isUploadingLearners, setIsUploadingLearners] = useState(false);
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [uploadMode, setUploadMode] = useState<"manual" | "csv">("manual");
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -1016,7 +1029,7 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-4xl grid-cols-6">
+          <TabsList className="grid w-full max-w-5xl grid-cols-7">
             <TabsTrigger value="analytics" className="flex items-center gap-2" data-testid="tab-analytics">
               <BarChart3 className="h-4 w-4" />
               Analytics
@@ -1024,6 +1037,10 @@ export default function PartnerDashboard() {
             <TabsTrigger value="clients" className="flex items-center gap-2" data-testid="tab-clients">
               <Building2 className="h-4 w-4" />
               Clients
+            </TabsTrigger>
+            <TabsTrigger value="learners" className="flex items-center gap-2" data-testid="tab-learners">
+              <Users className="h-4 w-4" />
+              Learners
             </TabsTrigger>
             <TabsTrigger value="content" className="flex items-center gap-2" data-testid="tab-content">
               <Palette className="h-4 w-4" />
@@ -1481,6 +1498,334 @@ export default function PartnerDashboard() {
             )}
           </CardContent>
         </Card>
+          </TabsContent>
+
+          {/* Learners Tab - Add learners to organizations */}
+          <TabsContent value="learners" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <UserPlus className="h-5 w-5" />
+                  Add Learners
+                </CardTitle>
+                <CardDescription>
+                  Add individual learners or upload a CSV file to bulk import users to a client organization.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Organization Selector */}
+                <div className="space-y-2">
+                  <Label className="text-base">Select Organization</Label>
+                  <div className="grid gap-2 max-h-60 overflow-y-auto">
+                    {clientOrgs.map((org) => (
+                      <div
+                        key={org.id}
+                        className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                          learnerSelectedOrg?.id === org.id
+                            ? 'border-primary bg-primary/5'
+                            : 'hover:bg-muted/50'
+                        }`}
+                        onClick={() => setLearnerSelectedOrg(org)}
+                        data-testid={`learner-org-${org.id}`}
+                      >
+                        {org.logoUrl ? (
+                          <img
+                            src={org.logoUrl}
+                            alt={`${org.name} logo`}
+                            className="h-8 w-8 rounded object-cover"
+                          />
+                        ) : (
+                          <div 
+                            className="h-8 w-8 rounded flex items-center justify-center"
+                            style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                          >
+                            <Building2 className="h-4 w-4 text-white" />
+                          </div>
+                        )}
+                        <span className="font-medium">{org.name}</span>
+                      </div>
+                    ))}
+                    {clientOrgs.length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <Building2 className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p>No client organizations yet</p>
+                        <p className="text-sm">Create a client in the Clients tab first</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {learnerSelectedOrg && (
+                  <>
+                    {/* Upload Mode Toggle */}
+                    <div className="flex items-center gap-4 border-b pb-4">
+                      <Button
+                        variant={uploadMode === "manual" ? "default" : "outline"}
+                        onClick={() => setUploadMode("manual")}
+                        data-testid="button-manual-mode"
+                      >
+                        <UserPlus className="h-4 w-4 mr-2" />
+                        Manual Entry
+                      </Button>
+                      <Button
+                        variant={uploadMode === "csv" ? "default" : "outline"}
+                        onClick={() => setUploadMode("csv")}
+                        data-testid="button-csv-mode"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        CSV Upload
+                      </Button>
+                    </div>
+
+                    {uploadMode === "manual" ? (
+                      /* Manual Entry Form */
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>First Name</Label>
+                            <Input
+                              value={learnerFirstName}
+                              onChange={(e) => setLearnerFirstName(e.target.value)}
+                              placeholder="John"
+                              data-testid="input-learner-firstname"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Last Name</Label>
+                            <Input
+                              value={learnerLastName}
+                              onChange={(e) => setLearnerLastName(e.target.value)}
+                              placeholder="Doe"
+                              data-testid="input-learner-lastname"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Email Address</Label>
+                          <Input
+                            type="email"
+                            value={learnerEmail}
+                            onChange={(e) => setLearnerEmail(e.target.value)}
+                            placeholder="john.doe@company.com"
+                            data-testid="input-learner-email"
+                          />
+                        </div>
+                        <Button
+                          onClick={async () => {
+                            if (!learnerFirstName || !learnerLastName || !learnerEmail) {
+                              toast({
+                                title: "Missing Information",
+                                description: "Please fill in all fields",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+                            setIsUploadingLearners(true);
+                            try {
+                              const response = await fetch("/api/learners/bulk", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                credentials: "include",
+                                body: JSON.stringify({
+                                  organizationId: learnerSelectedOrg.id,
+                                  learners: [{
+                                    firstName: learnerFirstName,
+                                    lastName: learnerLastName,
+                                    email: learnerEmail,
+                                  }],
+                                }),
+                              });
+                              const data = await response.json();
+                              if (!response.ok) {
+                                throw new Error(data.error || "Failed to add learner");
+                              }
+                              toast({
+                                title: "Learner Added",
+                                description: `${learnerFirstName} ${learnerLastName} has been added to ${learnerSelectedOrg.name}`,
+                              });
+                              setLearnerFirstName("");
+                              setLearnerLastName("");
+                              setLearnerEmail("");
+                              queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+                            } catch (error: any) {
+                              toast({
+                                title: "Error",
+                                description: error.message,
+                                variant: "destructive",
+                              });
+                            } finally {
+                              setIsUploadingLearners(false);
+                            }
+                          }}
+                          disabled={isUploadingLearners}
+                          data-testid="button-add-learner"
+                        >
+                          {isUploadingLearners ? (
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          ) : (
+                            <Plus className="h-4 w-4 mr-2" />
+                          )}
+                          Add Learner
+                        </Button>
+                      </div>
+                    ) : (
+                      /* CSV Upload Mode */
+                      <div className="space-y-4">
+                        <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                          <Input
+                            type="file"
+                            accept=".csv"
+                            className="hidden"
+                            id="csv-upload"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setCsvFile(file);
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  const text = event.target?.result as string;
+                                  const lines = text.split("\n").filter(line => line.trim());
+                                  const hasHeader = lines[0]?.toLowerCase().includes("first") || 
+                                                   lines[0]?.toLowerCase().includes("email");
+                                  const dataLines = hasHeader ? lines.slice(1) : lines;
+                                  
+                                  const parsed = dataLines.map(line => {
+                                    const parts = line.split(",").map(p => p.trim().replace(/^["']|["']$/g, ""));
+                                    return {
+                                      firstName: parts[0] || "",
+                                      lastName: parts[1] || "",
+                                      email: parts[2] || "",
+                                    };
+                                  }).filter(l => l.email && l.email.includes("@"));
+                                  
+                                  setCsvLearners(parsed);
+                                };
+                                reader.readAsText(file);
+                              }
+                            }}
+                            data-testid="input-csv-upload"
+                          />
+                          <Label htmlFor="csv-upload" className="cursor-pointer">
+                            <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+                            <p className="font-medium">
+                              {csvFile ? csvFile.name : "Click to upload CSV file"}
+                            </p>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Format: First Name, Last Name, Email
+                            </p>
+                          </Label>
+                        </div>
+
+                        {csvLearners.length > 0 && (
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <p className="font-medium">
+                                Preview ({csvLearners.length} learners)
+                              </p>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setCsvFile(null);
+                                  setCsvLearners([]);
+                                }}
+                                data-testid="button-clear-csv"
+                              >
+                                Clear
+                              </Button>
+                            </div>
+                            <div className="border rounded-lg max-h-60 overflow-y-auto">
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>First Name</TableHead>
+                                    <TableHead>Last Name</TableHead>
+                                    <TableHead>Email</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {csvLearners.slice(0, 10).map((learner, idx) => (
+                                    <TableRow key={idx}>
+                                      <TableCell>{learner.firstName}</TableCell>
+                                      <TableCell>{learner.lastName}</TableCell>
+                                      <TableCell>{learner.email}</TableCell>
+                                    </TableRow>
+                                  ))}
+                                  {csvLearners.length > 10 && (
+                                    <TableRow>
+                                      <TableCell colSpan={3} className="text-center text-muted-foreground">
+                                        ... and {csvLearners.length - 10} more
+                                      </TableCell>
+                                    </TableRow>
+                                  )}
+                                </TableBody>
+                              </Table>
+                            </div>
+                            <Button
+                              onClick={async () => {
+                                setIsUploadingLearners(true);
+                                try {
+                                  const response = await fetch("/api/learners/bulk", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    credentials: "include",
+                                    body: JSON.stringify({
+                                      organizationId: learnerSelectedOrg.id,
+                                      learners: csvLearners,
+                                    }),
+                                  });
+                                  const data = await response.json();
+                                  if (!response.ok) {
+                                    throw new Error(data.error || "Failed to import learners");
+                                  }
+                                  toast({
+                                    title: "Learners Imported",
+                                    description: `${data.created} learners added to ${learnerSelectedOrg.name}${data.skipped > 0 ? ` (${data.skipped} duplicates skipped)` : ""}`,
+                                  });
+                                  setCsvFile(null);
+                                  setCsvLearners([]);
+                                  queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+                                } catch (error: any) {
+                                  toast({
+                                    title: "Error",
+                                    description: error.message,
+                                    variant: "destructive",
+                                  });
+                                } finally {
+                                  setIsUploadingLearners(false);
+                                }
+                              }}
+                              disabled={isUploadingLearners}
+                              className="w-full"
+                              data-testid="button-import-csv"
+                            >
+                              {isUploadingLearners ? (
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              ) : (
+                                <Upload className="h-4 w-4 mr-2" />
+                              )}
+                              Import {csvLearners.length} Learners
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Email Notice */}
+                    <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                      <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                      <div className="text-sm">
+                        <p className="font-medium text-amber-800 dark:text-amber-200">Email Integration Required</p>
+                        <p className="text-amber-700 dark:text-amber-300 mt-1">
+                          To send welcome emails with login instructions, please configure an email integration 
+                          (SendGrid or Resend) in your account settings.
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Content Tab - AI Vibe, Lessons, and Persona Customization */}
