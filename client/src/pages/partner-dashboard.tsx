@@ -31,7 +31,9 @@ import {
   BookOpen,
   RefreshCw,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Settings,
+  Palette
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -170,6 +172,14 @@ export default function PartnerDashboard() {
     results: { orgId: number; orgName: string; lessonsUpdated: number; status: string }[];
     summary: { total: number; successful: number; failed: number; skipped: number };
   } | null>(null);
+
+  // Edit client state
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingOrg, setEditingOrg] = useState<Organization | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editLogoUrl, setEditLogoUrl] = useState("");
+  const [editBrandColor, setEditBrandColor] = useState("#4900E7");
+  const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise">("k12");
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -382,6 +392,46 @@ export default function PartnerDashboard() {
       });
     },
   });
+
+  // Update client mutation
+  const updateClientMutation = useMutation({
+    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" }) => {
+      const { id, ...updateData } = data;
+      const res = await apiRequest("PATCH", `/api/organizations/${id}`, updateData);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update organization");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+      setIsEditOpen(false);
+      setEditingOrg(null);
+      toast({
+        title: "Client Updated",
+        description: "Client organization has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update client organization.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Open edit dialog with org data
+  const openEditDialog = (org: Organization) => {
+    setEditingOrg(org);
+    setEditName(org.name);
+    setEditLogoUrl(org.logoUrl || "");
+    setEditBrandColor(org.brandColor || "#4900E7");
+    setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise") || "k12");
+    setIsEditOpen(true);
+  };
 
   // Push lessons mutation
   const pushLessonsMutation = useMutation({
@@ -1169,6 +1219,14 @@ export default function PartnerDashboard() {
                         <Eye className="h-4 w-4 mr-1" />
                         View as Learner
                       </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => openEditDialog(org)}
+                        data-testid={`button-edit-${org.id}`}
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
@@ -1719,6 +1777,146 @@ export default function PartnerDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Edit Client Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings className="h-5 w-5" />
+              Edit Client
+            </DialogTitle>
+            <DialogDescription>
+              Customize {editingOrg?.name}'s branding and settings.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name">Company Name</Label>
+              <Input
+                id="edit-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Company name"
+                data-testid="input-edit-name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-logo">Logo URL</Label>
+              <Input
+                id="edit-logo"
+                value={editLogoUrl}
+                onChange={(e) => setEditLogoUrl(e.target.value)}
+                placeholder="https://example.com/logo.png"
+                data-testid="input-edit-logo"
+              />
+              <p className="text-xs text-muted-foreground">
+                Enter a URL to your company logo image
+              </p>
+              {editLogoUrl && (
+                <div className="mt-2 flex items-center gap-3">
+                  <img 
+                    src={editLogoUrl} 
+                    alt="Logo preview" 
+                    className="h-12 w-12 rounded-md object-cover border"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                  <span className="text-sm text-muted-foreground">Preview</span>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-brand-color">Brand Color</Label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  id="edit-brand-color"
+                  value={editBrandColor}
+                  onChange={(e) => setEditBrandColor(e.target.value)}
+                  className="h-9 w-14 rounded-md border cursor-pointer"
+                  data-testid="input-edit-brand-color"
+                />
+                <Input
+                  value={editBrandColor}
+                  onChange={(e) => setEditBrandColor(e.target.value)}
+                  placeholder="#4900E7"
+                  className="flex-1"
+                  data-testid="input-edit-brand-color-text"
+                />
+              </div>
+              <div 
+                className="h-8 rounded-md mt-2 flex items-center justify-center text-white text-sm font-medium"
+                style={{ backgroundColor: editBrandColor }}
+              >
+                Brand Preview
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Default Track</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={editDefaultTrack === "k12" ? "default" : "outline"}
+                  onClick={() => setEditDefaultTrack("k12")}
+                  className="flex-1"
+                  data-testid="button-edit-track-k12"
+                >
+                  K-12 (MEDDIC)
+                </Button>
+                <Button
+                  type="button"
+                  variant={editDefaultTrack === "enterprise" ? "default" : "outline"}
+                  onClick={() => setEditDefaultTrack("enterprise")}
+                  className="flex-1"
+                  data-testid="button-edit-track-enterprise"
+                >
+                  Enterprise (MEDDPIC)
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsEditOpen(false)}
+              data-testid="button-cancel-edit"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (editingOrg) {
+                  updateClientMutation.mutate({
+                    id: editingOrg.id,
+                    name: editName,
+                    logoUrl: editLogoUrl || null,
+                    brandColor: editBrandColor || null,
+                    defaultTrack: editDefaultTrack,
+                  });
+                }
+              }}
+              disabled={updateClientMutation.isPending || !editName.trim()}
+              data-testid="button-save-edit"
+            >
+              {updateClientMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
