@@ -140,6 +140,7 @@ export const organizations = pgTable("organizations", {
   slug: text("slug"), // URL-friendly identifier (e.g., 'acme-corp') - nullable for backward compatibility
   brandColor: text("brand_color").default("#4900E7"), // Primary brand color for theming
   logoUrl: text("logo_url"),
+  defaultTrack: text("default_track").default("k12"), // Default training track: "k12" (MEDDIC) or "enterprise" (MEDDPIC)
   isMaster: boolean("is_master").notNull().default(false),
   isTemplate: boolean("is_template").notNull().default(false), // Template orgs cannot be deleted and serve as lesson sources
   isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing - can be cleared

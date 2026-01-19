@@ -870,6 +870,31 @@ export async function registerRoutes(
     res.json(list);
   });
 
+  // Get current user's organization data
+  app.get("/api/my-organization", requireAuthentication, async (req, res) => {
+    try {
+      if (!req.organizationId) {
+        return res.status(200).json(null);
+      }
+      const org = await storage.getOrganization(req.organizationId);
+      if (!org) {
+        return res.status(200).json(null);
+      }
+      // Return safe organization data for the frontend
+      res.json({
+        id: org.id,
+        name: org.name,
+        slug: org.slug,
+        logoUrl: org.logoUrl,
+        brandColor: org.brandColor,
+        defaultTrack: org.defaultTrack,
+      });
+    } catch (error) {
+      console.error("Error fetching user organization:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
   app.get("/api/users/:id", requireAuthentication, async (req, res) => {
     const id = Number(req.params.id);
     const user = await storage.getUser(id);

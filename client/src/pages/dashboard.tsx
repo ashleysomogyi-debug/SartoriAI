@@ -19,6 +19,15 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { useQuery } from "@tanstack/react-query";
 import type { User as UserType, ReviewProgress } from "@shared/schema";
 
+interface MyOrganization {
+  id: number;
+  name: string;
+  slug: string | null;
+  logoUrl: string | null;
+  brandColor: string | null;
+  defaultTrack: string | null;
+}
+
 type MarketKey = "k12" | "enterprise";
 
 const marketData = {
@@ -108,10 +117,14 @@ export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const { data: users } = useQuery<UserType[]>({ queryKey: ["/api/users"] });
   const { data: reviewProgress } = useQuery<ReviewProgress>({ queryKey: ["/api/review-progress"] });
+  const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [selectedMarket, setSelectedMarket] = useState<MarketKey | null>(null);
+  
+  // Use organization's brand color or default
+  const brandColor = myOrg?.brandColor || "#4900E7";
 
   const handleCreate = async (persona: string, market: MarketKey) => {
     try {
@@ -293,7 +306,8 @@ export default function Dashboard() {
             <Button 
               size="lg"
               onClick={() => setSelectorOpen(true)}
-              className="px-8 py-7 text-lg rounded-2xl shadow-lg transition-all duration-300 bg-[#4900E7] hover:bg-[#4900E7]/90 hover:shadow-xl hover:scale-[1.02] text-white font-semibold"
+              className="px-8 py-7 text-lg rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02] text-white font-semibold"
+              style={{ backgroundColor: brandColor }}
               data-testid="button-pick-persona"
             >
               <Sparkles className="w-6 h-6 mr-3" />
