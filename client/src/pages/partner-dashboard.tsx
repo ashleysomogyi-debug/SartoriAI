@@ -184,6 +184,7 @@ export default function PartnerDashboard() {
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
   const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise">("k12");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoLoadError, setLogoLoadError] = useState(false);
 
   // Content customization state
   const [contentSelectedOrg, setContentSelectedOrg] = useState<Organization | null>(null);
@@ -443,6 +444,7 @@ export default function PartnerDashboard() {
     setEditingOrg(org);
     setEditName(org.name);
     setEditLogoUrl(org.logoUrl || "");
+    setLogoLoadError(false);
     setEditBrandColor(org.brandColor || "#4900E7");
     setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise") || "k12");
     setIsEditOpen(true);
@@ -2359,7 +2361,10 @@ export default function PartnerDashboard() {
                 <Input
                   id="edit-logo"
                   value={editLogoUrl}
-                  onChange={(e) => setEditLogoUrl(e.target.value)}
+                  onChange={(e) => {
+                    setEditLogoUrl(e.target.value);
+                    setLogoLoadError(false);
+                  }}
                   placeholder="https://example.com/logo.png"
                   className="flex-1"
                   data-testid="input-edit-logo"
@@ -2425,15 +2430,24 @@ export default function PartnerDashboard() {
               </p>
               {editLogoUrl && (
                 <div className="mt-2 flex items-center gap-3">
-                  <img 
-                    src={editLogoUrl} 
-                    alt="Logo preview" 
-                    className="h-12 w-12 rounded-md object-cover border"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                  <span className="text-sm text-muted-foreground">Preview</span>
+                  {logoLoadError ? (
+                    <div className="h-12 w-12 rounded-md border bg-muted flex items-center justify-center">
+                      <XCircle className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <img 
+                      src={editLogoUrl} 
+                      alt="Logo preview" 
+                      className="h-12 w-12 rounded-md object-cover border"
+                      onError={() => setLogoLoadError(true)}
+                      onLoad={() => setLogoLoadError(false)}
+                    />
+                  )}
+                  <span className="text-sm text-muted-foreground">
+                    {logoLoadError 
+                      ? "Could not load image. Try uploading directly instead." 
+                      : "Preview"}
+                  </span>
                 </div>
               )}
             </div>
