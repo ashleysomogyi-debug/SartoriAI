@@ -1591,7 +1591,7 @@ Generate a coaching tip that:
     name: z.string().min(1).optional(),
     logoUrl: z.string().optional().nullable(),
     brandColor: z.string().optional().nullable(),
-    defaultTrack: z.enum(["k12", "enterprise"]).optional(),
+    defaultTrack: z.enum(["k12", "enterprise", "custom"]).optional(),
     systemPrompts: z.object({
       k12: z.string().optional(),
       enterprise: z.string().optional(),
