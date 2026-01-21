@@ -108,7 +108,7 @@ export default function InvitePage() {
           <div className="pt-4 space-y-3">
             <Button
               className="w-full gap-2"
-              onClick={() => setLocation(`/signup?org=${orgData.id}&invite=${inviteCode}`)}
+              onClick={() => setLocation(`/signup?org_id=${orgData.id}&invite=${inviteCode}`)}
               data-testid="button-join-org"
             >
               Join {orgData.name}
