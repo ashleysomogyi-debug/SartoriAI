@@ -231,7 +231,7 @@ export default function PartnerDashboard() {
   });
 
   // Query for learners in expanded organization
-  const { data: orgLearners = [], isLoading: isLoadingOrgLearners } = useQuery<Array<{ id: number; name: string; email: string; createdAt: string }>>({
+  const { data: orgLearners = [], isLoading: isLoadingOrgLearners } = useQuery<Array<{ id: number; name: string; email: string; createdAt: string; orgRoles?: string[] }>>({
     queryKey: ["/api/users", expandedOrgId],
     queryFn: async () => {
       if (!expandedOrgId) return [];
@@ -240,6 +240,37 @@ export default function PartnerDashboard() {
       return res.json();
     },
     enabled: !!expandedOrgId,
+  });
+  
+  // Mutation for updating user roles
+  const updateUserRolesMutation = useMutation({
+    mutationFn: async ({ userId, roles }: { userId: number; roles: string[] }) => {
+      const res = await fetch(`/api/users/${userId}/roles`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ roles }),
+      });
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update roles");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", expandedOrgId] });
+      toast({
+        title: "Role Updated",
+        description: "User role has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
   
   const { data: auditLogsData, isLoading: isLoadingAuditLogs } = useQuery<AuditLogsResponse>({
@@ -1630,7 +1661,12 @@ export default function PartnerDashboard() {
                                 No learners in this organization yet
                               </div>
                             ) : (
-                              orgLearners.map((learner) => (
+                              orgLearners.map((learner) => {
+                                const roles = learner.orgRoles || ["learner"];
+                                const isOrgAdmin = roles.includes("admin");
+                                const isLearner = roles.includes("learner");
+                                
+                                return (
                                 <div 
                                   key={learner.id}
                                   className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 text-sm group"
@@ -1638,7 +1674,42 @@ export default function PartnerDashboard() {
                                 >
                                   <Users className="h-3 w-3 text-muted-foreground" />
                                   <span className="font-medium">{learner.name || 'Unnamed'}</span>
-                                  <span className="text-muted-foreground flex-1">({learner.email})</span>
+                                  <span className="text-muted-foreground">({learner.email})</span>
+                                  
+                                  {/* Role badges */}
+                                  <div className="flex gap-1 flex-1">
+                                    {isLearner && (
+                                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                        Learner
+                                      </Badge>
+                                    )}
+                                    {isOrgAdmin && (
+                                      <Badge variant="default" className="text-[10px] px-1.5 py-0 bg-primary">
+                                        Admin
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  
+                                  {/* Role toggle for Admin */}
+                                  <div className="flex items-center gap-1 mr-2" title={isOrgAdmin ? "Remove Admin role" : "Make Admin"}>
+                                    <span className="text-[10px] text-muted-foreground">Admin:</span>
+                                    <Switch
+                                      checked={isOrgAdmin}
+                                      onCheckedChange={(checked) => {
+                                        const newRoles = checked 
+                                          ? [...roles.filter(r => r !== "admin"), "admin"]
+                                          : roles.filter(r => r !== "admin");
+                                        // Ensure at least learner role
+                                        if (newRoles.length === 0) newRoles.push("learner");
+                                        if (!newRoles.includes("learner")) newRoles.push("learner");
+                                        updateUserRolesMutation.mutate({ userId: learner.id, roles: newRoles });
+                                      }}
+                                      disabled={updateUserRolesMutation.isPending}
+                                      className="scale-75"
+                                      data-testid={`switch-admin-${learner.id}`}
+                                    />
+                                  </div>
+                                  
                                   <div className="invisible group-hover:visible flex gap-1">
                                     <Button
                                       size="icon"
@@ -1664,7 +1735,8 @@ export default function PartnerDashboard() {
                                     </Button>
                                   </div>
                                 </div>
-                              ))
+                              );
+                              })
                             )}
                           </div>
                         )}

@@ -3,6 +3,9 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Users table for tracking baseline and progress
+// Organization role type - users can have multiple roles
+export type OrgRole = "learner" | "admin";
+
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().default("Sales Rep"),
@@ -11,6 +14,10 @@ export const users = pgTable("users", {
   clerkUserId: text("clerk_user_id"), // Clerk user ID for auth mapping
   isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing
   isGuest: boolean("is_guest").notNull().default(false), // Guest login users
+  // Organization roles - users can be learner, admin, or both
+  // Learner: Can only see own learning data, take lessons, engage with AI
+  // Admin: Can see org-wide data and metrics for their organization
+  orgRoles: jsonb("org_roles").$type<OrgRole[]>().notNull().default(["learner"]),
   baselineLevel: text("baseline_level").notNull().default("novice"), // novice, intermediate, advanced
   preferredTrack: text("preferred_track").notNull().default("k12"), // k12 or enterprise
   diagnosticScore: integer("diagnostic_score").default(0),

@@ -114,11 +114,41 @@ const getWeeklyTip = () => {
   return weeklyMeddicTips[weekNumber % weeklyMeddicTips.length];
 };
 
+interface UserRoles {
+  roles: string[];
+  isOrgAdmin: boolean;
+  isLearner: boolean;
+}
+
+interface OrgAnalytics {
+  totalUsers: number;
+  totalRoleplays: number;
+  averageScore: number;
+  completedRoleplays: number;
+}
+
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const { data: users } = useQuery<UserType[]>({ queryKey: ["/api/users"] });
   const { data: reviewProgress } = useQuery<ReviewProgress>({ queryKey: ["/api/review-progress"] });
   const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
+  const { data: myRoles } = useQuery<UserRoles>({ 
+    queryKey: ["/api/my-roles"],
+    staleTime: 60000,
+  });
+  
+  // Fetch org analytics for org admins
+  const { data: orgAnalytics, isLoading: isLoadingOrgAnalytics } = useQuery<OrgAnalytics>({
+    queryKey: ["/api/org-analytics"],
+    queryFn: async () => {
+      const res = await fetch("/api/org-analytics", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: myRoles?.isOrgAdmin === true,
+    staleTime: 60000,
+  });
+  
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -316,6 +346,60 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
+
+        {/* Org Admin Analytics Section - Only visible to org admins */}
+        {myRoles?.isOrgAdmin && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Card className="border-2 border-primary/20">
+              <div className="p-6 space-y-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <Badge variant="default" className="bg-primary text-xs">Admin</Badge>
+                  <h2 className="text-lg font-semibold">Organization Overview</h2>
+                </div>
+                {isLoadingOrgAnalytics ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : orgAnalytics ? (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="bg-muted/50 rounded-lg p-4 text-center">
+                      <div className="text-2xl font-bold" style={{ color: brandColor }}>
+                        {orgAnalytics.totalUsers}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Team Members</div>
+                    </div>
+                    <div className="bg-muted/50 rounded-lg p-4 text-center">
+                      <div className="text-2xl font-bold" style={{ color: brandColor }}>
+                        {orgAnalytics.totalRoleplays}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Total Sessions</div>
+                    </div>
+                    <div className="bg-muted/50 rounded-lg p-4 text-center">
+                      <div className="text-2xl font-bold" style={{ color: brandColor }}>
+                        {orgAnalytics.completedRoleplays}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Completed</div>
+                    </div>
+                    <div className="bg-muted/50 rounded-lg p-4 text-center">
+                      <div className="text-2xl font-bold" style={{ color: brandColor }}>
+                        {orgAnalytics.averageScore}%
+                      </div>
+                      <div className="text-xs text-muted-foreground">Avg Score</div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground">
+                    No analytics data available yet
+                  </div>
+                )}
+              </div>
+            </Card>
+          </motion.div>
+        )}
 
         <Dialog open={selectorOpen} onOpenChange={(open) => {
           setSelectorOpen(open);

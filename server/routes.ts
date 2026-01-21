@@ -1158,6 +1158,7 @@ The session can only be successfully completed when the sales rep has demonstrat
   app.get("/api/users", requireAuthentication, async (req, res) => {
     try {
       const callerOrgId = (req as any).organizationId;
+      const clerkUserId = req.clerkUserId;
       
       // Require organization context for security
       if (!callerOrgId) {
@@ -1165,12 +1166,27 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
+      
+      // Check caller's org roles
+      let callerIsOrgAdmin = false;
+      if (clerkUserId) {
+        const [callerUser] = await db.select().from(users).where(eq(users.clerkUserId, clerkUserId));
+        callerIsOrgAdmin = callerUser && ((callerUser.orgRoles as string[]) || []).includes("admin");
+      }
+      
       let list = await storage.getUsers();
       
-      // Filter by organization unless caller is from master org
+      // Filter by organization and role-based access
       if (!callerOrg?.isMaster) {
-        // Client org users only see their organization's users
-        list = list.filter(user => user.organizationId === callerOrgId);
+        // For client orgs: only org admins can see full user list
+        // Learners only see themselves
+        if (!callerIsOrgAdmin) {
+          // Return only the current user for learners
+          list = list.filter(user => user.clerkUserId === clerkUserId);
+        } else {
+          // Org admins see their organization's users
+          list = list.filter(user => user.organizationId === callerOrgId);
+        }
       } else {
         // Master org can filter by organizationId query param
         const filterOrgId = req.query.organizationId;
@@ -1290,6 +1306,90 @@ The session can only be successfully completed when the sales rep has demonstrat
     }
   });
 
+  // Get current user's organization roles
+  app.get("/api/my-roles", requireAuthentication, async (req, res) => {
+    try {
+      const clerkUserId = req.clerkUserId;
+      if (!clerkUserId) {
+        return res.json({ roles: ["learner"] });
+      }
+      
+      const [user] = await db.select().from(users)
+        .where(eq(users.clerkUserId, clerkUserId));
+      
+      if (!user) {
+        return res.json({ roles: ["learner"] });
+      }
+      
+      res.json({ 
+        roles: user.orgRoles || ["learner"],
+        isOrgAdmin: (user.orgRoles as string[] || []).includes("admin"),
+        isLearner: (user.orgRoles as string[] || []).includes("learner"),
+      });
+    } catch (error) {
+      console.error("Error fetching user roles:", error);
+      res.status(500).json({ message: "Failed to fetch roles" });
+    }
+  });
+
+  // Update user's organization roles (Partner Admin or Org Admin only)
+  app.patch("/api/users/:id/roles", requireAuthentication, async (req, res) => {
+    try {
+      const callerOrgId = (req as any).organizationId;
+      const userId = parseInt(req.params.id);
+      const { roles } = req.body;
+      
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      // Validate roles array
+      const validRoles = ["learner", "admin"];
+      if (!Array.isArray(roles) || !roles.every(r => validRoles.includes(r))) {
+        return res.status(400).json({ message: "Invalid roles. Must be array of 'learner' and/or 'admin'" });
+      }
+      
+      // Ensure at least one role is assigned
+      if (roles.length === 0) {
+        return res.status(400).json({ message: "User must have at least one role" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      const existingUser = await storage.getUser(userId);
+      
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Only master org (Partner Admin) or same-org admin can update roles
+      const clerkUserId = req.clerkUserId;
+      const [callerUser] = await db.select().from(users)
+        .where(eq(users.clerkUserId, clerkUserId || ''));
+      
+      const callerIsOrgAdmin = callerUser && (callerUser.orgRoles as string[] || []).includes("admin");
+      const isSameOrg = existingUser.organizationId === callerOrgId;
+      
+      if (!callerOrg?.isMaster && (!callerIsOrgAdmin || !isSameOrg)) {
+        return res.status(403).json({ message: "Insufficient permissions to update user roles" });
+      }
+      
+      // Partner Admin can update any user, Org Admin can only update their org's users
+      if (!callerOrg?.isMaster && existingUser.organizationId !== callerOrgId) {
+        return res.status(403).json({ message: "Cannot update users from other organizations" });
+      }
+      
+      const [updatedUser] = await db.update(users)
+        .set({ orgRoles: roles })
+        .where(eq(users.id, userId))
+        .returning();
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user roles:", error);
+      res.status(500).json({ message: "Failed to update user roles" });
+    }
+  });
+
   // Get active blueprint content for the user's organization (for custom lessons)
   app.get("/api/my-blueprint", requireAuthentication, async (req, res) => {
     try {
@@ -1320,6 +1420,47 @@ The session can only be successfully completed when the sales rep has demonstrat
     } catch (error) {
       console.error("Error fetching user blueprint:", error);
       res.status(500).json({ message: "Failed to fetch blueprint" });
+    }
+  });
+
+  // Get organization analytics for org admins
+  app.get("/api/org-analytics", requireAuthentication, async (req, res) => {
+    try {
+      const clerkUserId = req.clerkUserId;
+      const orgId = req.organizationId;
+      
+      if (!clerkUserId || !orgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      // Check if user is an org admin
+      const [user] = await db.select().from(users).where(eq(users.clerkUserId, clerkUserId));
+      if (!user) {
+        return res.status(403).json({ message: "User not found" });
+      }
+      
+      const userRoles = (user.orgRoles as string[]) || ["learner"];
+      if (!userRoles.includes("admin")) {
+        return res.status(403).json({ message: "Organization admin access required" });
+      }
+      
+      // Get org-wide analytics
+      const orgUsers = await db.select().from(users).where(eq(users.organizationId, orgId));
+      const orgRoleplays = await db.select().from(roleplays).where(eq(roleplays.organizationId, orgId));
+      
+      const completedRoleplays = orgRoleplays.filter(rp => rp.feedback !== null);
+      const scores = completedRoleplays.map(rp => rp.score || 0).filter(s => s > 0);
+      const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      
+      res.json({
+        totalUsers: orgUsers.length,
+        totalRoleplays: orgRoleplays.length,
+        completedRoleplays: completedRoleplays.length,
+        averageScore,
+      });
+    } catch (error) {
+      console.error("Error fetching org analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 

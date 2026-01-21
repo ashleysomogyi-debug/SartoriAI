@@ -2,8 +2,8 @@ import { clerkMiddleware, getAuth, requireAuth } from "@clerk/express";
 import { createClerkClient, verifyToken } from "@clerk/backend";
 import type { Request, Response, NextFunction } from "express";
 import { db } from "../db";
-import { organizations } from "@shared/schema";
-import { eq, sql } from "drizzle-orm";
+import { organizations, users, type OrgRole } from "@shared/schema";
+import { eq, sql, and } from "drizzle-orm";
 
 // Create a Clerk client for backend operations
 const clerkBackend = createClerkClient({
@@ -302,4 +302,60 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
   }
   
   next();
+}
+
+// Helper function to check if a user has a specific org role
+export async function hasOrgRole(clerkUserId: string | null | undefined, role: OrgRole): Promise<boolean> {
+  if (!clerkUserId) return false;
+  
+  try {
+    const [user] = await db.select()
+      .from(users)
+      .where(eq(users.clerkUserId, clerkUserId));
+    
+    if (!user) return false;
+    
+    const roles = (user.orgRoles as OrgRole[]) || ["learner"];
+    return roles.includes(role);
+  } catch (error) {
+    console.error("[OrgRole] Error checking user role:", error);
+    return false;
+  }
+}
+
+// Helper function to get user's org roles
+export async function getUserOrgRoles(clerkUserId: string | null | undefined): Promise<OrgRole[]> {
+  if (!clerkUserId) return ["learner"];
+  
+  try {
+    const [user] = await db.select()
+      .from(users)
+      .where(eq(users.clerkUserId, clerkUserId));
+    
+    if (!user) return ["learner"];
+    
+    return (user.orgRoles as OrgRole[]) || ["learner"];
+  } catch (error) {
+    console.error("[OrgRole] Error getting user roles:", error);
+    return ["learner"];
+  }
+}
+
+// Middleware to require org admin role (for org-level data access)
+export function requireOrgAdmin(req: Request, res: Response, next: NextFunction) {
+  const clerkUserId = req.clerkUserId;
+  
+  if (!clerkUserId) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  
+  hasOrgRole(clerkUserId, "admin").then(isAdmin => {
+    if (!isAdmin) {
+      return res.status(403).json({ message: "Organization admin access required" });
+    }
+    next();
+  }).catch(error => {
+    console.error("[OrgRole] Middleware error:", error);
+    return res.status(500).json({ message: "Failed to check permissions" });
+  });
 }

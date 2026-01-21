@@ -31,6 +31,14 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - **Closed Orgs**: If `allowPublicEnrollment=false` and no domain, the org is closed to new signups.
 - Users cannot switch organizations once assigned (enforced server-side).
 
+**User Roles Within Organizations:**
+- **Learner Role**: Default role for all users. Can only see their own learning data and progress. Can take lessons, engage with AI personas, and complete diagnostics. Cannot upload content or modify platform settings.
+- **Admin Role**: Can view organization-wide data and metrics. Sees an "Organization Overview" section on their dashboard with team statistics (total members, sessions, completions, average score).
+- Users can have both roles simultaneously (stored in `orgRoles` JSONB array on users table).
+- Partner Admins can toggle the Admin role for any user via the Learners tab in Partner Dashboard.
+- API endpoints: `GET /api/my-roles` returns current user's roles, `PATCH /api/users/:id/roles` updates user roles (requires Partner Admin or Org Admin permissions).
+- Org Admins can access `GET /api/org-analytics` to view organization-wide statistics.
+
 **Demo Data Management:**
 - Partner Admins can generate realistic test data via the Demo tab in the Partner Dashboard
 - Demo data includes 5 FTSE 500-style organizations with 20-50 learners each and 100+ roleplay sessions
