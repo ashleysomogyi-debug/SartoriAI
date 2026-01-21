@@ -18,6 +18,15 @@ interface Stressors2026 {
   conversation_hooks: string[];
 }
 
+interface BlueprintPersona {
+  role: string;
+  industry: string;
+  painPoints: string[];
+  hiddenPain: string;
+  motivations: string;
+  objections: string[];
+}
+
 interface Persona {
   id: string;
   name: string;
@@ -32,6 +41,7 @@ interface Persona {
   fail_criteria: string;
   difficulty_multiplier: number;
   stressors_2026?: Stressors2026;
+  blueprintPersona?: BlueprintPersona;
 }
 
 interface ChatInterfaceProps {
@@ -79,8 +89,24 @@ function DifficultyRating({ multiplier }: { multiplier: number }) {
   );
 }
 
-function EnsoHUD({ status, track = "k12" }: { status: Record<string, boolean>; track?: string }) {
-  const letters = track === "enterprise" ? MEDDPIC_LETTERS : MEDDIC_LETTERS;
+interface CustomPillar {
+  key: string;
+  letter: string;
+  label: string;
+}
+
+function EnsoHUD({ 
+  status, 
+  track = "k12",
+  customPillars 
+}: { 
+  status: Record<string, boolean>; 
+  track?: string;
+  customPillars?: CustomPillar[];
+}) {
+  const letters = customPillars && customPillars.length > 0 
+    ? customPillars 
+    : (track === "enterprise" ? MEDDPIC_LETTERS : MEDDIC_LETTERS);
   const segmentAngle = 360 / letters.length;
   const segments = letters.map((item, idx) => {
     const startAngle = (idx * segmentAngle) - 90;
@@ -274,8 +300,12 @@ function PersonaDossier({
   persona: Persona; 
   onStartChat: () => void;
 }) {
-  const painSummary = persona.primary_pain.split('.')[0];
-  const hiddenOpportunity = persona.stressors_2026?.hidden_opportunity || "Discover through active questioning";
+  const bp = persona.blueprintPersona;
+  const painSummary = bp?.painPoints?.[0] || persona.primary_pain.split('.')[0];
+  const hiddenOpportunity = bp?.hiddenPain || persona.stressors_2026?.hidden_opportunity || "Discover through active questioning";
+  const frictionObjections = bp?.objections || [];
+  const motivations = bp?.motivations || "";
+  const industry = bp?.industry || "";
   
   return (
     <motion.div
@@ -374,6 +404,50 @@ function PersonaDossier({
                 {persona.how_to_play.split('.').slice(0, 2).join('.')}...
               </p>
             </div>
+
+            {bp && bp.painPoints && bp.painPoints.length > 1 && (
+              <div>
+                <h4 className="text-[10px] uppercase tracking-widest text-orange-500 font-bold mb-2 flex items-center gap-2">
+                  <AlertTriangle className="w-3 h-3" />
+                  Pain Points
+                </h4>
+                <ul className="space-y-1">
+                  {bp.painPoints.slice(0, 3).map((pain, idx) => (
+                    <li key={idx} className="text-sm text-muted-foreground leading-relaxed flex items-start gap-2">
+                      <span className="text-orange-500/70 mt-1">-</span>
+                      {pain}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {frictionObjections.length > 0 && (
+              <div className="bg-destructive/5 border border-destructive/20 rounded-md p-3">
+                <h4 className="text-[10px] uppercase tracking-widest text-destructive font-bold mb-2 flex items-center gap-2">
+                  <Shield className="w-3 h-3" />
+                  Friction Objections
+                  <Badge variant="destructive" className="text-[9px] ml-auto">HARD LOCK</Badge>
+                </h4>
+                <ul className="space-y-1">
+                  {frictionObjections.slice(0, 3).map((objection, idx) => (
+                    <li key={idx} className="text-xs text-foreground leading-relaxed flex items-start gap-2">
+                      <span className="text-destructive mt-0.5">!</span>
+                      {objection}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {industry && (
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Industry:</span>
+                <Badge variant="secondary" className="text-[10px] font-mono">
+                  {industry}
+                </Badge>
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-2">
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground mr-1">Focus:</span>

@@ -122,7 +122,7 @@ const openai = new OpenAI({
 });
 
 // System prompt for the Sales Trainer / Customer Persona
-const getSystemPrompt = (personaName: string, track: string = "k12") => {
+const getSystemPrompt = (personaName: string, track: string = "k12", blueprintInjection?: string) => {
   const persona = (personas as any[]).find(p => p.name === personaName) || 
     (personas as any[]).filter(p => p.track === track)[0] || 
     personas[0];
@@ -300,6 +300,10 @@ If they haven't asked or you haven't revealed it, keep it false (or whatever the
 Do not be easy. For "Economic Buyer", they must ask about budget authority or who signs the check. 
 For "Decision Process", they must ask about timelines or steps.
 ${track === 'enterprise' ? 'For "Paper Process", they must ask about contract terms, legal review, procurement timeline, or approval paperwork.' : ''}
+${blueprintInjection ? `
+=== CUSTOM CONTENT BLUEPRINT BEHAVIOR ===
+${blueprintInjection}
+` : ''}
 `;
 };
 
@@ -684,8 +688,9 @@ export async function registerRoutes(
     const track = roleplay.track || "k12";
     const userMessage = req.body.message;
 
-    // Get blueprint discovery questions for semantic validation
+    // Get blueprint discovery questions for semantic validation and AI prompt injection
     let blueprintDiscoveryQuestions: string[] = [];
+    let blueprintInjection = '';
     if (roleplay.organizationId) {
       const orgBlueprints = await db.select().from(clientBlueprints)
         .where(and(
@@ -694,15 +699,102 @@ export async function registerRoutes(
           eq(clientBlueprints.track, track)
         ));
       
+      const hiddenPains: string[] = [];
+      const frictionObjections: string[] = [];
+      const successIndicators: string[] = [];
+      
       for (const bp of orgBlueprints) {
         const bpData = bp.extractedData as any;
+        
+        // Extract discovery questions
         if (bpData?.discoveryQuestions && Array.isArray(bpData.discoveryQuestions)) {
           for (const dq of bpData.discoveryQuestions) {
             const question = typeof dq === 'string' ? dq : dq.question;
             if (question) blueprintDiscoveryQuestions.push(question);
           }
         }
+        
+        // Extract from new ContentBlueprint format
+        if (bpData?.contentBlueprint) {
+          const cb = bpData.contentBlueprint;
+          
+          // Extract discovery playbook
+          if (cb.discoveryPlaybook?.targetQuestions) {
+            for (const tq of cb.discoveryPlaybook.targetQuestions) {
+              if (tq.question && !blueprintDiscoveryQuestions.includes(tq.question)) {
+                blueprintDiscoveryQuestions.push(tq.question);
+              }
+            }
+          }
+          if (cb.discoveryPlaybook?.successIndicators) {
+            successIndicators.push(...cb.discoveryPlaybook.successIndicators);
+          }
+          
+          // Extract persona intelligence
+          if (cb.personaIntelligence?.personas) {
+            for (const p of cb.personaIntelligence.personas) {
+              if (p.hiddenPain && p.hiddenPain !== 'Draft: Needs Client Review') {
+                hiddenPains.push(p.hiddenPain);
+              }
+              if (p.objections) {
+                for (const obj of p.objections) {
+                  if (obj && obj !== 'Draft: Needs Client Review') {
+                    frictionObjections.push(obj);
+                  }
+                }
+              }
+            }
+          }
+        }
+        
+        // Also check legacy buyerPersonas format
+        if (bpData?.buyerPersonas && Array.isArray(bpData.buyerPersonas)) {
+          for (const persona of bpData.buyerPersonas) {
+            if (persona.objections) {
+              for (const obj of persona.objections) {
+                if (obj && !frictionObjections.includes(obj)) {
+                  frictionObjections.push(obj);
+                }
+              }
+            }
+          }
+        }
       }
+      
+      // Generate blueprint injection for AI system prompt
+      const injectionParts: string[] = [];
+      
+      if (hiddenPains.length > 0) {
+        injectionParts.push(`
+=== HIDDEN PAIN (Hard-Lock Behavior) ===
+You have deep-seated concerns that you will NOT openly discuss unless the sales rep demonstrates genuine understanding. These hidden pains drive your decisions but you will deflect or give surface-level answers if directly asked:
+${hiddenPains.map((hp, i) => `${i + 1}. ${hp}`).join('\n')}
+
+BEHAVIOR: Do NOT volunteer this information. Only reveal when the sales rep asks specific, insightful questions that demonstrate they understand your situation.`);
+      }
+      
+      if (frictionObjections.length > 0) {
+        injectionParts.push(`
+=== FRICTION OBJECTIONS (Hard-Lock Barriers) ===
+You have specific objections that will cause you to push back hard. These are non-negotiable concerns:
+${frictionObjections.slice(0, 5).map((obj, i) => `${i + 1}. ${obj}`).join('\n')}
+
+BEHAVIOR: Raise these objections naturally during the conversation. Do NOT be easily convinced.`);
+      }
+      
+      if (blueprintDiscoveryQuestions.length > 0) {
+        injectionParts.push(`
+=== DISCOVERY REQUIREMENTS ===
+Track whether the sales rep asks questions similar to:
+${blueprintDiscoveryQuestions.slice(0, 5).map((q) => `- ${q}`).join('\n')}
+${successIndicators.length > 0 ? `
+SUCCESS INDICATORS to look for:
+${successIndicators.slice(0, 3).map((si) => `- ${si}`).join('\n')}` : ''}
+
+The session can only be successfully completed when the sales rep has demonstrated at least 3 of these discovery behaviors.`);
+      }
+      
+      blueprintInjection = injectionParts.join('\n');
     }
 
     // Get any uploaded documents for this roleplay
