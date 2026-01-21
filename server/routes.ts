@@ -1079,6 +1079,12 @@ export async function registerRoutes(
       if (!callerOrg?.isMaster) {
         // Client org users only see their organization's users
         list = list.filter(user => user.organizationId === callerOrgId);
+      } else {
+        // Master org can filter by organizationId query param
+        const filterOrgId = req.query.organizationId;
+        if (filterOrgId) {
+          list = list.filter(user => user.organizationId === Number(filterOrgId));
+        }
       }
       
       res.json(list);

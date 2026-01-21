@@ -211,6 +211,7 @@ export default function PartnerDashboard() {
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploadMode, setUploadMode] = useState<"manual" | "csv">("manual");
   const [sendWelcomeEmails, setSendWelcomeEmails] = useState(true);
+  const [expandedOrgId, setExpandedOrgId] = useState<number | null>(null);
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -218,6 +219,18 @@ export default function PartnerDashboard() {
 
   const { data: masterOrg } = useQuery<Organization | null>({
     queryKey: ["/api/organizations/master"],
+  });
+
+  // Query for learners in expanded organization
+  const { data: orgLearners = [], isLoading: isLoadingOrgLearners } = useQuery<Array<{ id: number; name: string; email: string; createdAt: string }>>({
+    queryKey: ["/api/users", expandedOrgId],
+    queryFn: async () => {
+      if (!expandedOrgId) return [];
+      const res = await fetch(`/api/users?organizationId=${expandedOrgId}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch learners");
+      return res.json();
+    },
+    enabled: !!expandedOrgId,
   });
   
   const { data: auditLogsData, isLoading: isLoadingAuditLogs } = useQuery<AuditLogsResponse>({
@@ -1547,33 +1560,81 @@ export default function PartnerDashboard() {
                 {/* Organization Selector */}
                 <div className="space-y-2">
                   <Label className="text-base">Select Organization</Label>
-                  <div className="grid gap-2 max-h-60 overflow-y-auto">
+                  <div className="grid gap-2 max-h-96 overflow-y-auto">
                     {clientOrgs.map((org) => (
-                      <div
-                        key={org.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                          learnerSelectedOrg?.id === org.id
-                            ? 'border-primary bg-primary/5'
-                            : 'hover:bg-muted/50'
-                        }`}
-                        onClick={() => setLearnerSelectedOrg(org)}
-                        data-testid={`learner-org-${org.id}`}
-                      >
-                        {org.logoUrl ? (
-                          <img
-                            src={org.logoUrl}
-                            alt={`${org.name} logo`}
-                            className="h-8 w-8 rounded object-cover"
-                          />
-                        ) : (
-                          <div 
-                            className="h-8 w-8 rounded flex items-center justify-center"
-                            style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                      <div key={org.id} className="space-y-1">
+                        <div
+                          className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                            learnerSelectedOrg?.id === org.id
+                              ? 'border-primary bg-primary/5'
+                              : 'hover:bg-muted/50'
+                          }`}
+                          data-testid={`learner-org-${org.id}`}
+                        >
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedOrgId(expandedOrgId === org.id ? null : org.id);
+                            }}
+                            className="p-1 hover:bg-muted rounded transition-transform"
+                            data-testid={`toggle-learners-${org.id}`}
                           >
-                            <Building2 className="h-4 w-4 text-white" />
+                            <ChevronRight 
+                              className={`h-4 w-4 transition-transform ${expandedOrgId === org.id ? 'rotate-90' : ''}`} 
+                            />
+                          </button>
+                          <div 
+                            className="flex items-center gap-3 flex-1"
+                            onClick={() => setLearnerSelectedOrg(org)}
+                          >
+                            {org.logoUrl ? (
+                              <img
+                                src={org.logoUrl}
+                                alt={`${org.name} logo`}
+                                className="h-8 w-8 rounded object-cover"
+                              />
+                            ) : (
+                              <div 
+                                className="h-8 w-8 rounded flex items-center justify-center"
+                                style={{ backgroundColor: org.brandColor || '#4900E7' }}
+                              >
+                                <Building2 className="h-4 w-4 text-white" />
+                              </div>
+                            )}
+                            <span className="font-medium">{org.name}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-xs">
+                            {org.userCount || 0} learners
+                          </Badge>
+                        </div>
+                        
+                        {/* Learner dropdown */}
+                        {expandedOrgId === org.id && (
+                          <div className="ml-8 pl-4 border-l-2 border-muted space-y-1">
+                            {isLoadingOrgLearners ? (
+                              <div className="flex items-center gap-2 p-2 text-sm text-muted-foreground">
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                Loading learners...
+                              </div>
+                            ) : orgLearners.length === 0 ? (
+                              <div className="p-2 text-sm text-muted-foreground">
+                                No learners in this organization yet
+                              </div>
+                            ) : (
+                              orgLearners.map((learner) => (
+                                <div 
+                                  key={learner.id}
+                                  className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 text-sm"
+                                  data-testid={`learner-row-${learner.id}`}
+                                >
+                                  <Users className="h-3 w-3 text-muted-foreground" />
+                                  <span className="font-medium">{learner.name || 'Unnamed'}</span>
+                                  <span className="text-muted-foreground">({learner.email})</span>
+                                </div>
+                              ))
+                            )}
                           </div>
                         )}
-                        <span className="font-medium">{org.name}</span>
                       </div>
                     ))}
                     {clientOrgs.length === 0 && (
@@ -1696,6 +1757,7 @@ export default function PartnerDashboard() {
                               setLearnerLastName("");
                               setLearnerEmail("");
                               queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+                              queryClient.invalidateQueries({ queryKey: ["/api/users", learnerSelectedOrg.id] });
                             } catch (error: any) {
                               toast({
                                 title: "Error",
@@ -1852,6 +1914,7 @@ export default function PartnerDashboard() {
                                   setCsvFile(null);
                                   setCsvLearners([]);
                                   queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+                                  queryClient.invalidateQueries({ queryKey: ["/api/users", learnerSelectedOrg.id] });
                                 } catch (error: any) {
                                   toast({
                                     title: "Error",
