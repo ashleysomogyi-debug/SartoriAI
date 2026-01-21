@@ -1,56 +1,19 @@
 // Resend email integration for sending transactional emails
 import { Resend } from 'resend';
 
-let connectionSettings: any;
-
-async function getCredentials() {
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-    : null;
-
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
-  }
-
-  const response = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
-    {
-      headers: {
-        'Accept': 'application/json',
-        'X_REPLIT_TOKEN': xReplitToken
-      }
-    }
-  );
-  
-  const data = await response.json();
-  console.log('[Email] Connector response:', JSON.stringify(data, null, 2));
-  
-  connectionSettings = data.items?.[0];
-
-  if (!connectionSettings || (!connectionSettings.settings?.api_key)) {
-    console.error('[Email] No valid Resend connection found. Settings:', connectionSettings?.settings);
-    throw new Error('Resend not connected');
-  }
-  
-  const apiKey = connectionSettings.settings.api_key;
-  console.log('[Email] API key retrieved, length:', apiKey?.length, 'starts with:', apiKey?.substring(0, 10));
-  
-  return {
-    apiKey: apiKey, 
-    fromEmail: connectionSettings.settings.from_email
-  };
-}
-
-// WARNING: Never cache this client.
-// Access tokens expire, so a new client must be created each time.
+// Get Resend client - uses RESEND_API_KEY secret
 export async function getUncachableResendClient() {
-  const credentials = await getCredentials();
+  const apiKey = process.env.RESEND_API_KEY;
+  
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY environment variable not set');
+  }
+  
+  console.log('[Email] Using RESEND_API_KEY secret, length:', apiKey.length);
+  
   return {
-    client: new Resend(credentials.apiKey),
-    fromEmail: credentials.fromEmail || 'onboarding@resend.dev'
+    client: new Resend(apiKey),
+    fromEmail: 'onboarding@resend.dev'
   };
 }
 
