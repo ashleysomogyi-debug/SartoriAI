@@ -15,7 +15,7 @@ async function getCredentials() {
     throw new Error('X_REPLIT_TOKEN not found for repl/depl');
   }
 
-  connectionSettings = await fetch(
+  const response = await fetch(
     'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
     {
       headers: {
@@ -23,13 +23,23 @@ async function getCredentials() {
         'X_REPLIT_TOKEN': xReplitToken
       }
     }
-  ).then(res => res.json()).then(data => data.items?.[0]);
+  );
+  
+  const data = await response.json();
+  console.log('[Email] Connector response:', JSON.stringify(data, null, 2));
+  
+  connectionSettings = data.items?.[0];
 
-  if (!connectionSettings || (!connectionSettings.settings.api_key)) {
+  if (!connectionSettings || (!connectionSettings.settings?.api_key)) {
+    console.error('[Email] No valid Resend connection found. Settings:', connectionSettings?.settings);
     throw new Error('Resend not connected');
   }
+  
+  const apiKey = connectionSettings.settings.api_key;
+  console.log('[Email] API key retrieved, length:', apiKey?.length, 'starts with:', apiKey?.substring(0, 10));
+  
   return {
-    apiKey: connectionSettings.settings.api_key, 
+    apiKey: apiKey, 
     fromEmail: connectionSettings.settings.from_email
   };
 }
