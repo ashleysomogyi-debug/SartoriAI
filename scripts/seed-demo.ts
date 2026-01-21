@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker';
 import { db } from '../server/db';
 import { organizations, users, roleplays } from '../shared/schema';
 import { eq, ne, and } from 'drizzle-orm';
+import { fileURLToPath } from 'url';
 
 const FTSE_500_NAMES = [
   'Global Dynamics Corp',
@@ -240,7 +241,11 @@ export async function resetEnvironment() {
   };
 }
 
-if (require.main === module) {
+// ESM-compatible main module check
+const isMainModule = import.meta.url === `file://${process.argv[1]}` || 
+                      process.argv[1]?.endsWith('seed-demo.ts');
+
+if (isMainModule) {
   seedDemoData()
     .then((result) => {
       console.log('Demo data generation complete:', result);
