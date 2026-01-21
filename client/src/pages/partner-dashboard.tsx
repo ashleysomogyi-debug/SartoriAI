@@ -1604,7 +1604,7 @@ export default function PartnerDashboard() {
                             <span className="font-medium">{org.name}</span>
                           </div>
                           <Badge variant="secondary" className="text-xs">
-                            {org.userCount || 0} learners
+                            {orgsWithStats.find(s => s.id === org.id)?.userCount || 0} learners
                           </Badge>
                         </div>
                         
