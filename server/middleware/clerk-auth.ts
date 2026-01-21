@@ -22,19 +22,26 @@ export const clerkAuthMiddleware = () => {
   // Use VITE_CLERK_PUBLISHABLE_KEY if CLERK_PUBLISHABLE_KEY is not set
   const publishableKey = process.env.CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY;
   
-  // Log the middleware setup
+  // Log the middleware setup once
   console.log("[ClerkAuth] Setting up middleware with publishableKey:", publishableKey?.slice(0, 15) + "...");
+  console.log("[ClerkAuth] Secret key prefix:", process.env.CLERK_SECRET_KEY?.slice(0, 15) + "...");
   
   const middleware = clerkMiddleware({
     publishableKey,
     secretKey: process.env.CLERK_SECRET_KEY,
+    debug: true,
   });
   
   // Wrap to add debugging
   return (req: Request, res: Response, next: NextFunction) => {
     // Log incoming cookies for debugging
     const sessionCookie = req.headers.cookie?.split(';').find(c => c.trim().startsWith('__session'));
-    console.log("[ClerkAuth] Session cookie present:", !!sessionCookie);
+    const clientUat = req.headers.cookie?.split(';').find(c => c.trim().startsWith('__client_uat'));
+    console.log("[ClerkAuth] Session cookie present:", !!sessionCookie, "client_uat:", !!clientUat);
+    
+    // Also check Authorization header
+    const authHeader = req.headers.authorization;
+    console.log("[ClerkAuth] Authorization header present:", !!authHeader);
     
     middleware(req, res, (err?: any) => {
       if (err) {
@@ -47,7 +54,7 @@ export const clerkAuthMiddleware = () => {
         const auth = getAuth(req);
         console.log("[ClerkAuth] Post-middleware auth:", { userId: auth.userId, orgId: auth.orgId });
       } catch (e) {
-        console.log("[ClerkAuth] Could not get auth after middleware");
+        console.log("[ClerkAuth] Could not get auth after middleware:", e);
       }
       
       next();
