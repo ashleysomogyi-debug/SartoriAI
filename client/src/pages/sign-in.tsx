@@ -1,5 +1,5 @@
 import { SignIn, SignUp, useSignIn } from "@clerk/clerk-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import { UserCircle, Loader2 } from "lucide-react";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -72,6 +73,13 @@ function EnterpriseSSO() {
 
 export default function SignInPage() {
   const [, setLocation] = useLocation();
+  const [rememberMe, setRememberMe] = useState(() => {
+    return localStorage.getItem("sartori_remember_me") === "true";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("sartori_remember_me", rememberMe.toString());
+  }, [rememberMe]);
   
   const guestLoginMutation = useMutation({
     mutationFn: async () => {
@@ -116,7 +124,7 @@ export default function SignInPage() {
               <TabsTrigger value="standard" data-testid="tab-standard-signin">Standard</TabsTrigger>
               <TabsTrigger value="enterprise" data-testid="tab-enterprise-sso">Enterprise SSO</TabsTrigger>
             </TabsList>
-            <TabsContent value="standard" className="mt-4">
+            <TabsContent value="standard" className="mt-4 space-y-4">
               <SignIn 
                 appearance={{
                   elements: {
@@ -129,11 +137,39 @@ export default function SignInPage() {
                   }
                 }}
                 routing="hash"
-                afterSignInUrl="/dashboard"
+                fallbackRedirectUrl="/dashboard"
               />
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="remember-me" 
+                  checked={rememberMe}
+                  onCheckedChange={(checked) => setRememberMe(checked === true)}
+                  data-testid="checkbox-remember-me"
+                />
+                <label
+                  htmlFor="remember-me"
+                  className="text-sm text-muted-foreground cursor-pointer select-none"
+                >
+                  Keep me signed in for 30 days
+                </label>
+              </div>
             </TabsContent>
-            <TabsContent value="enterprise" className="mt-4">
+            <TabsContent value="enterprise" className="mt-4 space-y-4">
               <EnterpriseSSO />
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="remember-me-sso" 
+                  checked={rememberMe}
+                  onCheckedChange={(checked) => setRememberMe(checked === true)}
+                  data-testid="checkbox-remember-me-sso"
+                />
+                <label
+                  htmlFor="remember-me-sso"
+                  className="text-sm text-muted-foreground cursor-pointer select-none"
+                >
+                  Keep me signed in for 30 days
+                </label>
+              </div>
             </TabsContent>
           </Tabs>
           
