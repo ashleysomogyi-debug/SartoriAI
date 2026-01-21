@@ -25,6 +25,7 @@ import { db } from "./db";
 import { organizations, lessons, users, roleplays, clientBlueprints, auditLogs } from "@shared/schema";
 import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
+import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -2391,6 +2392,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       lastName: z.string().max(100).optional(),
       email: z.string().email().max(255),
     })).min(1).max(500), // Cap at 500 learners per request
+    sendWelcomeEmails: z.boolean().optional().default(false),
   });
 
   // Bulk create learners for an organization (Partner Admin only)
@@ -2407,7 +2409,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         });
       }
       
-      const { organizationId, learners } = parseResult.data;
+      const { organizationId, learners, sendWelcomeEmails: shouldSendEmails } = parseResult.data;
 
       // Validate the target organization exists and is not master
       const targetOrg = await storage.getOrganization(organizationId);
@@ -2461,6 +2463,27 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         }
       }
 
+      // Send welcome emails if requested
+      let emailsSent = 0;
+      let emailsFailed = 0;
+      const emailErrors: string[] = [];
+      
+      if (shouldSendEmails && createdUsers.length > 0) {
+        const loginUrl = `${req.protocol}://${req.get('host')}/auth`;
+        
+        const emailDataList: WelcomeEmailData[] = createdUsers.map(user => ({
+          toEmail: user.email!,
+          learnerName: user.name || 'Learner',
+          organizationName: targetOrg.name,
+          loginUrl,
+        }));
+        
+        const emailResults = await sendBulkWelcomeEmails(emailDataList);
+        emailsSent = emailResults.successful;
+        emailsFailed = emailResults.failed;
+        emailErrors.push(...emailResults.errors);
+      }
+
       // Log the action
       await createAuditLog({
         req,
@@ -2472,7 +2495,9 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           totalProvided: learners.length,
           created,
           skipped,
-          description: `Added ${created} learners to ${targetOrg.name}`,
+          emailsSent,
+          emailsFailed,
+          description: `Added ${created} learners to ${targetOrg.name}${shouldSendEmails ? `, sent ${emailsSent} welcome emails` : ''}`,
         },
       });
 
@@ -2481,7 +2506,9 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         created, 
         skipped, 
         total: learners.length,
-        message: `Successfully added ${created} learners${skipped > 0 ? ` (${skipped} duplicates skipped)` : ""}` 
+        emailsSent,
+        emailsFailed,
+        message: `Successfully added ${created} learners${skipped > 0 ? ` (${skipped} duplicates skipped)` : ""}${shouldSendEmails ? `. Sent ${emailsSent} welcome emails${emailsFailed > 0 ? ` (${emailsFailed} failed)` : ''}` : ''}` 
       });
     } catch (error) {
       console.error("Error creating bulk learners:", error);

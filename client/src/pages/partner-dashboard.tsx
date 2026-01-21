@@ -210,6 +210,7 @@ export default function PartnerDashboard() {
   const [isUploadingLearners, setIsUploadingLearners] = useState(false);
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploadMode, setUploadMode] = useState<"manual" | "csv">("manual");
+  const [sendWelcomeEmails, setSendWelcomeEmails] = useState(true);
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -1610,6 +1611,20 @@ export default function PartnerDashboard() {
                             data-testid="input-learner-email"
                           />
                         </div>
+                        <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
+                          <div className="flex items-center gap-3">
+                            <Mail className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                              <Label className="text-sm font-medium">Send Welcome Email</Label>
+                              <p className="text-xs text-muted-foreground">Send login instructions to the learner</p>
+                            </div>
+                          </div>
+                          <Switch
+                            checked={sendWelcomeEmails}
+                            onCheckedChange={setSendWelcomeEmails}
+                            data-testid="switch-send-welcome-email"
+                          />
+                        </div>
                         <Button
                           onClick={async () => {
                             if (!learnerFirstName || !learnerLastName || !learnerEmail) {
@@ -1633,15 +1648,19 @@ export default function PartnerDashboard() {
                                     lastName: learnerLastName,
                                     email: learnerEmail,
                                   }],
+                                  sendWelcomeEmails,
                                 }),
                               });
                               const data = await response.json();
                               if (!response.ok) {
                                 throw new Error(data.error || "Failed to add learner");
                               }
+                              const emailMsg = sendWelcomeEmails && data.emailsSent > 0 
+                                ? " Welcome email sent!" 
+                                : "";
                               toast({
                                 title: "Learner Added",
-                                description: `${learnerFirstName} ${learnerLastName} has been added to ${learnerSelectedOrg.name}`,
+                                description: `${learnerFirstName} ${learnerLastName} has been added to ${learnerSelectedOrg.name}.${emailMsg}`,
                               });
                               setLearnerFirstName("");
                               setLearnerLastName("");
@@ -1761,6 +1780,20 @@ export default function PartnerDashboard() {
                                 </TableBody>
                               </Table>
                             </div>
+                            <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
+                              <div className="flex items-center gap-3">
+                                <Mail className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                  <Label className="text-sm font-medium">Send Welcome Emails</Label>
+                                  <p className="text-xs text-muted-foreground">Send login instructions to all learners</p>
+                                </div>
+                              </div>
+                              <Switch
+                                checked={sendWelcomeEmails}
+                                onCheckedChange={setSendWelcomeEmails}
+                                data-testid="switch-send-welcome-emails-csv"
+                              />
+                            </div>
                             <Button
                               onClick={async () => {
                                 setIsUploadingLearners(true);
@@ -1772,15 +1805,19 @@ export default function PartnerDashboard() {
                                     body: JSON.stringify({
                                       organizationId: learnerSelectedOrg.id,
                                       learners: csvLearners,
+                                      sendWelcomeEmails,
                                     }),
                                   });
                                   const data = await response.json();
                                   if (!response.ok) {
                                     throw new Error(data.error || "Failed to import learners");
                                   }
+                                  const emailMsg = sendWelcomeEmails && data.emailsSent > 0 
+                                    ? `. ${data.emailsSent} welcome emails sent${data.emailsFailed > 0 ? ` (${data.emailsFailed} failed)` : ''}`
+                                    : '';
                                   toast({
                                     title: "Learners Imported",
-                                    description: `${data.created} learners added to ${learnerSelectedOrg.name}${data.skipped > 0 ? ` (${data.skipped} duplicates skipped)` : ""}`,
+                                    description: `${data.created} learners added to ${learnerSelectedOrg.name}${data.skipped > 0 ? ` (${data.skipped} duplicates skipped)` : ""}${emailMsg}`,
                                   });
                                   setCsvFile(null);
                                   setCsvLearners([]);
@@ -1811,14 +1848,13 @@ export default function PartnerDashboard() {
                       </div>
                     )}
 
-                    {/* Email Notice */}
-                    <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-                      <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                    {/* Email Status Notice */}
+                    <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg">
+                      <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                       <div className="text-sm">
-                        <p className="font-medium text-amber-800 dark:text-amber-200">Email Integration Required</p>
-                        <p className="text-amber-700 dark:text-amber-300 mt-1">
-                          To send welcome emails with login instructions, please configure an email integration 
-                          (SendGrid or Resend) in your account settings.
+                        <p className="font-medium text-green-800 dark:text-green-200">Email Integration Active</p>
+                        <p className="text-green-700 dark:text-green-300 mt-1">
+                          Welcome emails with login instructions will be sent to new learners when enabled.
                         </p>
                       </div>
                     </div>

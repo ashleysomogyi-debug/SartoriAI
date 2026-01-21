@@ -79,6 +79,9 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 ### Authentication
 - **Clerk**: For user authentication, authorization, and SSO capabilities.
 
+### Email
+- **Resend**: For sending transactional welcome emails to new learners with login instructions. Configured via Replit connector pattern for secure API key management.
+
 ### Key Libraries
 - `drizzle-orm` / `drizzle-kit`: Database ORM and migration tools.
 - `@tanstack/react-query`: Frontend data fetching and caching.
