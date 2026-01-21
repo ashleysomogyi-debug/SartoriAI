@@ -212,19 +212,22 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
   
   try {
     const auth = getAuth(req);
-    console.log("[OrgContext] Auth result:", { userId: auth.userId, orgId: auth.orgId });
-    if (!auth.userId) {
+    // Also check for manually verified userId from @clerk/backend verifyToken
+    const manualUserId = (req as any).manualClerkUserId;
+    const userId = auth.userId || manualUserId;
+    console.log("[OrgContext] Auth result:", { userId: auth.userId, manualUserId, orgId: auth.orgId });
+    if (!userId) {
       console.log("[OrgContext] No userId, skipping");
       return next();
     }
     
-    req.clerkUserId = auth.userId;
+    req.clerkUserId = userId;
     req.clerkOrgId = auth.orgId;
     
     let organizationId: number | null = null;
     
     // Check cache first for performance
-    const cachedOrgId = getCachedUserOrg(auth.userId);
+    const cachedOrgId = getCachedUserOrg(userId);
     console.log("[OrgContext] Cache lookup:", cachedOrgId);
     if (cachedOrgId) {
       organizationId = cachedOrgId;
@@ -245,7 +248,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
       if (!organizationId) {
         try {
           const { clerkClient } = await import("@clerk/express");
-          const user = await clerkClient.users.getUser(auth.userId);
+          const user = await clerkClient.users.getUser(userId);
           const primaryEmail = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId);
           console.log("[OrgContext] User email lookup:", primaryEmail?.emailAddress);
           
@@ -284,7 +287,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
       
       // Cache the result for future requests
       if (organizationId) {
-        setCachedUserOrg(auth.userId, organizationId);
+        setCachedUserOrg(userId, organizationId);
       }
     }
     
