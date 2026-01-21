@@ -39,7 +39,8 @@ import {
   FileText,
   Mail,
   AlertTriangle,
-  UserPlus
+  UserPlus,
+  Pencil
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -212,6 +213,14 @@ export default function PartnerDashboard() {
   const [uploadMode, setUploadMode] = useState<"manual" | "csv">("manual");
   const [sendWelcomeEmails, setSendWelcomeEmails] = useState(true);
   const [expandedOrgId, setExpandedOrgId] = useState<number | null>(null);
+  
+  // Learner edit/delete state
+  const [editingLearner, setEditingLearner] = useState<{ id: number; name: string; email: string } | null>(null);
+  const [editLearnerName, setEditLearnerName] = useState("");
+  const [editLearnerEmail, setEditLearnerEmail] = useState("");
+  const [isEditingLearner, setIsEditingLearner] = useState(false);
+  const [isDeletingLearner, setIsDeletingLearner] = useState(false);
+  const [learnerToDelete, setLearnerToDelete] = useState<{ id: number; name: string } | null>(null);
 
   const { data: organizations = [], isLoading: organizationsLoading } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -1624,12 +1633,36 @@ export default function PartnerDashboard() {
                               orgLearners.map((learner) => (
                                 <div 
                                   key={learner.id}
-                                  className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 text-sm"
+                                  className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 text-sm group"
                                   data-testid={`learner-row-${learner.id}`}
                                 >
                                   <Users className="h-3 w-3 text-muted-foreground" />
                                   <span className="font-medium">{learner.name || 'Unnamed'}</span>
-                                  <span className="text-muted-foreground">({learner.email})</span>
+                                  <span className="text-muted-foreground flex-1">({learner.email})</span>
+                                  <div className="invisible group-hover:visible flex gap-1">
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      className="h-6 w-6"
+                                      onClick={() => {
+                                        setEditingLearner({ id: learner.id, name: learner.name || '', email: learner.email });
+                                        setEditLearnerName(learner.name || '');
+                                        setEditLearnerEmail(learner.email);
+                                      }}
+                                      data-testid={`button-edit-learner-${learner.id}`}
+                                    >
+                                      <Pencil className="h-3 w-3" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      className="h-6 w-6 text-destructive hover:text-destructive"
+                                      onClick={() => setLearnerToDelete({ id: learner.id, name: learner.name || 'this learner' })}
+                                      data-testid={`button-delete-learner-${learner.id}`}
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                  </div>
                                 </div>
                               ))
                             )}
@@ -1955,6 +1988,138 @@ export default function PartnerDashboard() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Edit Learner Dialog */}
+            <Dialog open={!!editingLearner} onOpenChange={(open) => !open && setEditingLearner(null)}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit Learner</DialogTitle>
+                  <DialogDescription>
+                    Update the learner's name and email address.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-learner-name">Name</Label>
+                    <Input
+                      id="edit-learner-name"
+                      value={editLearnerName}
+                      onChange={(e) => setEditLearnerName(e.target.value)}
+                      placeholder="Enter learner name"
+                      data-testid="input-edit-learner-name"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-learner-email">Email</Label>
+                    <Input
+                      id="edit-learner-email"
+                      type="email"
+                      value={editLearnerEmail}
+                      onChange={(e) => setEditLearnerEmail(e.target.value)}
+                      placeholder="Enter learner email"
+                      data-testid="input-edit-learner-email"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setEditingLearner(null)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={async () => {
+                      if (!editingLearner) return;
+                      setIsEditingLearner(true);
+                      try {
+                        const response = await fetch(`/api/users/${editingLearner.id}`, {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          credentials: "include",
+                          body: JSON.stringify({
+                            name: editLearnerName,
+                            email: editLearnerEmail,
+                          }),
+                        });
+                        if (!response.ok) {
+                          const data = await response.json();
+                          throw new Error(data.message || "Failed to update learner");
+                        }
+                        toast({
+                          title: "Learner Updated",
+                          description: `${editLearnerName} has been updated successfully.`,
+                        });
+                        setEditingLearner(null);
+                        queryClient.invalidateQueries({ queryKey: ["/api/users", expandedOrgId] });
+                      } catch (error: any) {
+                        toast({
+                          title: "Error",
+                          description: error.message,
+                          variant: "destructive",
+                        });
+                      } finally {
+                        setIsEditingLearner(false);
+                      }
+                    }}
+                    disabled={isEditingLearner || !editLearnerName || !editLearnerEmail}
+                    data-testid="button-save-learner"
+                  >
+                    {isEditingLearner ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                    Save Changes
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            {/* Delete Learner Confirmation Dialog */}
+            <AlertDialog open={!!learnerToDelete} onOpenChange={(open) => !open && setLearnerToDelete(null)}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Learner</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete {learnerToDelete?.name}? This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel data-testid="button-cancel-delete-learner">Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={async () => {
+                      if (!learnerToDelete) return;
+                      setIsDeletingLearner(true);
+                      try {
+                        const response = await fetch(`/api/users/${learnerToDelete.id}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        });
+                        if (!response.ok) {
+                          const data = await response.json();
+                          throw new Error(data.message || "Failed to delete learner");
+                        }
+                        toast({
+                          title: "Learner Deleted",
+                          description: `${learnerToDelete.name} has been removed.`,
+                        });
+                        setLearnerToDelete(null);
+                        queryClient.invalidateQueries({ queryKey: ["/api/users", expandedOrgId] });
+                        queryClient.invalidateQueries({ queryKey: ["/api/analytics/organizations"] });
+                      } catch (error: any) {
+                        toast({
+                          title: "Error",
+                          description: error.message,
+                          variant: "destructive",
+                        });
+                      } finally {
+                        setIsDeletingLearner(false);
+                      }
+                    }}
+                    disabled={isDeletingLearner}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    data-testid="button-confirm-delete-learner"
+                  >
+                    {isDeletingLearner ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </TabsContent>
 
           {/* Content Tab - AI Vibe, Lessons, and Persona Customization */}

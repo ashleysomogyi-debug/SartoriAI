@@ -1094,6 +1094,72 @@ export async function registerRoutes(
     }
   });
 
+  // Update a user (learner)
+  app.patch("/api/users/:id", requireAuthentication, async (req, res) => {
+    try {
+      const callerOrgId = (req as any).organizationId;
+      const userId = parseInt(req.params.id);
+      
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Only master organization can update users" });
+      }
+      
+      const existingUser = await storage.getUser(userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const { name, email } = req.body;
+      
+      const updatedUser = await db.update(users)
+        .set({
+          name: name || existingUser.name,
+          email: email || existingUser.email,
+        })
+        .where(eq(users.id, userId))
+        .returning();
+      
+      res.json(updatedUser[0]);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  // Delete a user (learner)
+  app.delete("/api/users/:id", requireAuthentication, async (req, res) => {
+    try {
+      const callerOrgId = (req as any).organizationId;
+      const userId = parseInt(req.params.id);
+      
+      if (!callerOrgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const callerOrg = await storage.getOrganization(callerOrgId);
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Only master organization can delete users" });
+      }
+      
+      const existingUser = await storage.getUser(userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      await db.delete(users).where(eq(users.id, userId));
+      
+      res.json({ success: true, message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
   // Get current user's organization data
   app.get("/api/my-organization", requireAuthentication, async (req, res) => {
     try {
