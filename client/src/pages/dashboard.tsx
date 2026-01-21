@@ -410,16 +410,20 @@ export default function Dashboard() {
               <DialogTitle>
                 {myOrg?.hasCustomContent 
                   ? "Start Training Session"
-                  : selectedMarket 
-                    ? "Select Your Roleplay Partner" 
-                    : "Choose Your Market"}
+                  : myOrg?.defaultTrack === "custom"
+                    ? "Custom Training"
+                    : selectedMarket 
+                      ? "Select Your Roleplay Partner" 
+                      : "Choose Your Market"}
               </DialogTitle>
               <DialogDescription>
                 {myOrg?.hasCustomContent
                   ? "Your organization has custom training content. Start a practice session to begin."
-                  : selectedMarket 
-                    ? "Pick a buyer persona to practice your skills with."
-                    : "Select the market you want to train for."}
+                  : myOrg?.defaultTrack === "custom"
+                    ? "Your organization uses a custom sales methodology."
+                    : selectedMarket 
+                      ? "Pick a buyer persona to practice your skills with."
+                      : "Select the market you want to train for."}
               </DialogDescription>
             </DialogHeader>
 
@@ -448,6 +452,26 @@ export default function Dashboard() {
                     Close
                   </Button>
                 </div>
+              </div>
+            ) : myOrg?.defaultTrack === "custom" ? (
+              <div className="mt-4 space-y-4">
+                <div className="text-center py-6">
+                  <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                  <p className="text-muted-foreground">
+                    Your organization's custom training content is being prepared by your administrator.
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Please check back soon or contact your administrator for more information.
+                  </p>
+                </div>
+                <Button 
+                  variant="outline"
+                  onClick={() => setSelectorOpen(false)}
+                  className="w-full"
+                  data-testid="button-close-dialog"
+                >
+                  Close
+                </Button>
               </div>
             ) : !selectedMarket ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -547,8 +571,8 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Weekly MEDDIC Tip - hidden when organization has custom content */}
-        {!myOrg?.hasCustomContent && (() => {
+        {/* Weekly MEDDIC Tip - hidden when organization has custom content or custom track */}
+        {!myOrg?.hasCustomContent && myOrg?.defaultTrack !== "custom" && (() => {
           const tip = getWeeklyTip();
           return (
             <motion.div
@@ -581,8 +605,8 @@ export default function Dashboard() {
           );
         })()}
 
-        {/* Skills Spider Diagram - hidden when organization has custom content */}
-        {!myOrg?.hasCustomContent && (() => {
+        {/* Skills Spider Diagram - hidden when organization has custom content or custom track */}
+        {!myOrg?.hasCustomContent && myOrg?.defaultTrack !== "custom" && (() => {
           const latestUser = users && users.length > 0 ? users[0] : null;
           const hasDiagnosticData = !!(latestUser?.diagnosticCategoryScores);
           const hasRoleplayData = totalSessions > 0;

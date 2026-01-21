@@ -2448,11 +2448,6 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         .where(eq(clientBlueprints.organizationId, orgId))
         .orderBy(desc(clientBlueprints.createdAt));
 
-      console.log(`[Blueprints] Fetching for org ${orgId}, found ${blueprints.length} blueprints`);
-      if (blueprints.length > 0) {
-        console.log(`[Blueprints] First blueprint:`, JSON.stringify(blueprints[0], null, 2).substring(0, 500));
-      }
-      
       res.json(blueprints);
     } catch (error) {
       console.error("Error fetching blueprints:", error);

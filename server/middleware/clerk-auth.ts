@@ -244,7 +244,19 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
         }
       }
       
-      // Second try: Look up user's email domain from Clerk
+      // Second try: Look up user's organization_id from users table (for invite link signups)
+      if (!organizationId) {
+        const [userRecord] = await db.select({ organizationId: users.organizationId })
+          .from(users)
+          .where(eq(users.clerkUserId, userId));
+        
+        if (userRecord?.organizationId) {
+          organizationId = userRecord.organizationId;
+          console.log("[OrgContext] Found by user record:", organizationId);
+        }
+      }
+      
+      // Third try: Look up user's email domain from Clerk
       if (!organizationId) {
         try {
           const { clerkClient } = await import("@clerk/express");
@@ -270,7 +282,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
         }
       }
       
-      // Third try: Fall back to master organization for authenticated users without org
+      // Fourth: Fall back to master organization for authenticated users without org
       if (!organizationId) {
         console.log("[OrgContext] Falling back to master org");
         const [masterOrg] = await db.select()
