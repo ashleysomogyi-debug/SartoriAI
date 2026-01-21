@@ -805,7 +805,7 @@ The session can only be successfully completed when the sales rep has demonstrat
 
     // Construct messages for AI
     const messages = [
-      { role: "system" as const, content: getSystemPrompt(persona, track) + documentContext },
+      { role: "system" as const, content: getSystemPrompt(persona, track, blueprintInjection) + documentContext },
       // Previous history
       ...roleplay.messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
       // Current user message
