@@ -55,8 +55,19 @@ export interface WelcomeEmailData {
 export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<{ success: boolean; error?: string }> {
   try {
     console.log(`[Email] Sending welcome email to ${data.toEmail} for org ${data.organizationName}`);
-    const { client, fromEmail } = await getUncachableResendClient();
-    console.log(`[Email] Using from address: ${fromEmail}`);
+    
+    let client: Resend;
+    let fromEmail: string;
+    
+    try {
+      const resendClient = await getUncachableResendClient();
+      client = resendClient.client;
+      fromEmail = resendClient.fromEmail;
+      console.log(`[Email] Using from address: ${fromEmail}`);
+    } catch (credError: any) {
+      console.error(`[Email] Failed to get Resend credentials:`, credError.message);
+      return { success: false, error: `Resend configuration error: ${credError.message}` };
+    }
     
     const htmlContent = `
 <!DOCTYPE html>
@@ -123,6 +134,7 @@ ${data.tempPassword ? 'For security, please change your password after your firs
 If you have any questions, please contact your organization administrator.
     `;
 
+    console.log(`[Email] Calling Resend API to send to ${data.toEmail}...`);
     const result = await client.emails.send({
       from: fromEmail,
       to: data.toEmail,
@@ -131,12 +143,14 @@ If you have any questions, please contact your organization administrator.
       text: textContent
     });
 
+    console.log(`[Email] Resend API response:`, JSON.stringify(result, null, 2));
+
     if (result.error) {
       console.error('[Email] Resend error:', result.error);
       return { success: false, error: result.error.message };
     }
 
-    console.log(`[Email] Successfully sent welcome email to ${data.toEmail}`);
+    console.log(`[Email] Successfully sent welcome email to ${data.toEmail}, id: ${result.data?.id}`);
     return { success: true };
   } catch (error: any) {
     console.error('[Email] Failed to send welcome email:', error);
