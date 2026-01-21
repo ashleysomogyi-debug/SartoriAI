@@ -2468,8 +2468,11 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       let emailsFailed = 0;
       const emailErrors: string[] = [];
       
+      console.log(`[Bulk Learners] shouldSendEmails: ${shouldSendEmails}, createdUsers: ${createdUsers.length}`);
+      
       if (shouldSendEmails && createdUsers.length > 0) {
         const loginUrl = `${req.protocol}://${req.get('host')}/auth`;
+        console.log(`[Bulk Learners] Preparing to send ${createdUsers.length} emails with loginUrl: ${loginUrl}`);
         
         const emailDataList: WelcomeEmailData[] = createdUsers.map(user => ({
           toEmail: user.email!,
@@ -2478,10 +2481,22 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           loginUrl,
         }));
         
-        const emailResults = await sendBulkWelcomeEmails(emailDataList);
-        emailsSent = emailResults.successful;
-        emailsFailed = emailResults.failed;
-        emailErrors.push(...emailResults.errors);
+        console.log(`[Bulk Learners] Email data prepared:`, emailDataList.map(e => e.toEmail));
+        
+        try {
+          const emailResults = await sendBulkWelcomeEmails(emailDataList);
+          emailsSent = emailResults.successful;
+          emailsFailed = emailResults.failed;
+          emailErrors.push(...emailResults.errors);
+          console.log(`[Bulk Learners] Email results: sent=${emailsSent}, failed=${emailsFailed}`);
+          if (emailErrors.length > 0) {
+            console.log(`[Bulk Learners] Email errors:`, emailErrors);
+          }
+        } catch (emailError: any) {
+          console.error(`[Bulk Learners] Email exception:`, emailError.message);
+          emailsFailed = createdUsers.length;
+          emailErrors.push(emailError.message);
+        }
       }
 
       // Log the action
