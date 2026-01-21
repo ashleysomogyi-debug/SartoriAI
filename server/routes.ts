@@ -3208,6 +3208,38 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // Test email endpoint (Partner Admin only - for debugging)
+  app.post("/api/test-email", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: "Email address is required" });
+      }
+      
+      console.log(`[Test Email] Attempting to send test email to ${email}`);
+      
+      const result = await sendWelcomeEmail({
+        toEmail: email,
+        learnerName: "Test User",
+        organizationName: "Test Organization",
+        loginUrl: `${req.protocol}://${req.get('host')}/auth`,
+      });
+      
+      console.log(`[Test Email] Result:`, result);
+      
+      if (result.success) {
+        res.json({ success: true, message: "Test email sent successfully" });
+      } else {
+        res.status(500).json({ success: false, error: result.error || "Failed to send test email" });
+      }
+    } catch (error: any) {
+      console.error("[Test Email] Error:", error);
+      res.status(500).json({ success: false, error: error.message || "Failed to send test email" });
+    }
+  });
+
   // Seed Data
   const existing = await storage.getRoleplays();
   if (existing.length === 0) {

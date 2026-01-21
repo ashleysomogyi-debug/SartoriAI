@@ -1512,6 +1512,36 @@ export default function PartnerDashboard() {
                 <CardDescription>
                   Add individual learners or upload a CSV file to bulk import users to a client organization.
                 </CardDescription>
+                <div className="flex items-center gap-2 mt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      const testEmail = prompt("Enter an email address to send a test email to:");
+                      if (!testEmail) return;
+                      try {
+                        const response = await fetch("/api/test-email", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          credentials: "include",
+                          body: JSON.stringify({ email: testEmail }),
+                        });
+                        const data = await response.json();
+                        if (response.ok) {
+                          toast({ title: "Test email sent", description: `Email sent to ${testEmail}. Check your inbox (and spam folder).` });
+                        } else {
+                          toast({ title: "Email failed", description: data.error || "Failed to send test email", variant: "destructive" });
+                        }
+                      } catch (error: any) {
+                        toast({ title: "Email failed", description: error.message || "Failed to send test email", variant: "destructive" });
+                      }
+                    }}
+                    data-testid="button-test-email"
+                  >
+                    <Mail className="h-4 w-4 mr-2" />
+                    Test Email
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Organization Selector */}
