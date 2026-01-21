@@ -25,7 +25,8 @@ export type AuditAction =
   | "environment_reset"
   | "user_assigned_to_organization"
   | "blueprint_created"
-  | "blueprint_deleted";
+  | "blueprint_deleted"
+  | "learners_bulk_created";
 
 export type ResourceType = 
   | "lesson"
