@@ -1158,7 +1158,7 @@ export default function PartnerDashboard() {
                               </TableCell>
                               <TableCell>
                                 <Badge variant="outline">
-                                  {learner.track === 'k12' ? 'K-12' : 'Enterprise'}
+                                  {learner.track === 'k12' ? 'K-12' : learner.track === 'custom' ? 'Custom' : 'Enterprise'}
                                 </Badge>
                               </TableCell>
                               <TableCell className="capitalize">{learner.baselineLevel}</TableCell>
