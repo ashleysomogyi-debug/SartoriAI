@@ -1,8 +1,15 @@
 import { clerkMiddleware, getAuth, requireAuth } from "@clerk/express";
+import { createClerkClient, verifyToken } from "@clerk/backend";
 import type { Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import { organizations } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
+
+// Create a Clerk client for backend operations
+const clerkBackend = createClerkClient({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  publishableKey: process.env.CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY,
+});
 
 declare global {
   namespace Express {
@@ -54,15 +61,16 @@ export const clerkAuthMiddleware = () => {
         // If no userId from standard middleware, try verifying the session token manually
         if (!auth.userId && sessionToken) {
           try {
-            const { clerkClient } = await import("@clerk/express");
-            const verified = await clerkClient.verifyToken(sessionToken);
-            console.log("[ClerkAuth] Manual token verification:", { sub: verified?.sub });
+            const verified = await verifyToken(sessionToken, {
+              secretKey: process.env.CLERK_SECRET_KEY!,
+            });
+            console.log("[ClerkAuth] Manual token verification success:", { sub: verified?.sub });
             if (verified?.sub) {
               // Store the verified userId on the request
               (req as any).manualClerkUserId = verified.sub;
             }
-          } catch (verifyError) {
-            console.log("[ClerkAuth] Token verification failed:", verifyError);
+          } catch (verifyError: any) {
+            console.log("[ClerkAuth] Token verification failed:", verifyError?.message || verifyError);
           }
         }
       } catch (e) {
