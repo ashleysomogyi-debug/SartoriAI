@@ -37,10 +37,10 @@ async function getCredentials() {
 // WARNING: Never cache this client.
 // Access tokens expire, so a new client must be created each time.
 export async function getUncachableResendClient() {
-  const { apiKey, fromEmail } = await getCredentials();
+  const credentials = await getCredentials();
   return {
-    client: new Resend(apiKey),
-    fromEmail: fromEmail || 'noreply@sartoriai.com'
+    client: new Resend(credentials.apiKey),
+    fromEmail: credentials.fromEmail || 'onboarding@resend.dev'
   };
 }
 
@@ -54,7 +54,9 @@ export interface WelcomeEmailData {
 
 export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<{ success: boolean; error?: string }> {
   try {
+    console.log(`[Email] Sending welcome email to ${data.toEmail} for org ${data.organizationName}`);
     const { client, fromEmail } = await getUncachableResendClient();
+    console.log(`[Email] Using from address: ${fromEmail}`);
     
     const htmlContent = `
 <!DOCTYPE html>
@@ -130,13 +132,14 @@ If you have any questions, please contact your organization administrator.
     });
 
     if (result.error) {
-      console.error('Resend error:', result.error);
+      console.error('[Email] Resend error:', result.error);
       return { success: false, error: result.error.message };
     }
 
+    console.log(`[Email] Successfully sent welcome email to ${data.toEmail}`);
     return { success: true };
   } catch (error: any) {
-    console.error('Failed to send welcome email:', error);
+    console.error('[Email] Failed to send welcome email:', error);
     return { success: false, error: error.message || 'Failed to send email' };
   }
 }
