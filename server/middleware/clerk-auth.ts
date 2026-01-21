@@ -29,21 +29,18 @@ export const clerkAuthMiddleware = () => {
   const middleware = clerkMiddleware({
     publishableKey,
     secretKey: process.env.CLERK_SECRET_KEY,
-    debug: true,
   });
   
   // Wrap to add debugging
-  return (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     // Log incoming cookies for debugging
     const sessionCookie = req.headers.cookie?.split(';').find(c => c.trim().startsWith('__session'));
     const clientUat = req.headers.cookie?.split(';').find(c => c.trim().startsWith('__client_uat'));
-    console.log("[ClerkAuth] Session cookie present:", !!sessionCookie, "client_uat:", !!clientUat);
     
-    // Also check Authorization header
-    const authHeader = req.headers.authorization;
-    console.log("[ClerkAuth] Authorization header present:", !!authHeader);
+    // Try to extract the session token value
+    const sessionToken = sessionCookie?.split('=')[1]?.trim();
     
-    middleware(req, res, (err?: any) => {
+    middleware(req, res, async (err?: any) => {
       if (err) {
         console.error("[ClerkAuth] Middleware error:", err);
         return next(err);
@@ -53,6 +50,21 @@ export const clerkAuthMiddleware = () => {
       try {
         const auth = getAuth(req);
         console.log("[ClerkAuth] Post-middleware auth:", { userId: auth.userId, orgId: auth.orgId });
+        
+        // If no userId from standard middleware, try verifying the session token manually
+        if (!auth.userId && sessionToken) {
+          try {
+            const { clerkClient } = await import("@clerk/express");
+            const verified = await clerkClient.verifyToken(sessionToken);
+            console.log("[ClerkAuth] Manual token verification:", { sub: verified?.sub });
+            if (verified?.sub) {
+              // Store the verified userId on the request
+              (req as any).manualClerkUserId = verified.sub;
+            }
+          } catch (verifyError) {
+            console.log("[ClerkAuth] Token verification failed:", verifyError);
+          }
+        }
       } catch (e) {
         console.log("[ClerkAuth] Could not get auth after middleware:", e);
       }
@@ -88,6 +100,14 @@ export const requireAuthentication = async (req: Request, res: Response, next: N
   if (auth.userId) {
     req.clerkUserId = auth.userId;
     req.clerkOrgId = auth.orgId;
+    return next();
+  }
+  
+  // Check for manually verified userId (fallback when middleware fails)
+  const manualUserId = (req as any).manualClerkUserId;
+  if (manualUserId) {
+    console.log("[RequireAuth] Using manually verified userId:", manualUserId);
+    req.clerkUserId = manualUserId;
     return next();
   }
   
