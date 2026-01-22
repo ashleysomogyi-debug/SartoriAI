@@ -631,7 +631,7 @@ export default function LessonsPage() {
                 <div className="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/30">
                   <Video className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                 </div>
-                <CardTitle>Lesson Video</CardTitle>
+                <CardTitle>Video</CardTitle>
               </div>
               {isAdmin && lessonVideo && (
                 <Button
@@ -1011,7 +1011,7 @@ export default function LessonsPage() {
                 <div className="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/30">
                   <Video className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                 </div>
-                <CardTitle>Training Video</CardTitle>
+                <CardTitle>Video</CardTitle>
               </div>
               {isAdmin && customVideo && (
                 <Button
