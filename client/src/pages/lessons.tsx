@@ -24,7 +24,10 @@ import {
   XCircle,
   Target,
   Clock,
-  Users
+  Users,
+  Video,
+  Upload,
+  Trash2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import curriculum from "@shared/curriculum.json";
@@ -32,7 +35,10 @@ import personas from "@shared/personas.json";
 import reviewQuestionsData from "@shared/review-questions.json";
 import { useCreateRoleplay } from "@/hooks/use-roleplays";
 import ReviewQuestions, { type ReviewQuestion } from "@/components/review-questions";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 interface MyOrganization {
   id: number;
@@ -77,6 +83,23 @@ interface Blueprint {
   name: string;
   extractedData: BlueprintExtractedData | null;
   track: string | null;
+}
+
+interface LessonVideo {
+  id: number;
+  organizationId: number;
+  lessonId: string;
+  track: string;
+  videoUrl: string;
+  fileName: string;
+  fileSize: number | null;
+  mimeType: string | null;
+}
+
+interface UserRoles {
+  roles: string[];
+  isOrgAdmin: boolean;
+  isLearner: boolean;
 }
 
 type TrackKey = "k12" | "enterprise";
@@ -221,6 +244,14 @@ export default function LessonsPage() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
   const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+  
+  // Video upload state
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  
+  // Fetch user roles to check if admin
+  const { data: userRoles } = useQuery<UserRoles>({ queryKey: ["/api/my-roles"] });
 
   const handleListenToTheory = useCallback((text: string) => {
     if (!('speechSynthesis' in window)) {
@@ -285,6 +316,103 @@ export default function LessonsPage() {
   
   const selectedLesson = selectedLessonIndex !== null ? currentLessons[selectedLessonIndex] : null;
   const selectedCourse = selectedCourseIndex !== null ? courses[selectedCourseIndex] : null;
+  
+  // Determine if user is admin (for video upload)
+  const isAdmin = userRoles?.isOrgAdmin ?? false;
+  
+  // Fetch video for the currently selected lesson
+  const { data: lessonVideo, isLoading: isLoadingVideo } = useQuery<LessonVideo | null>({
+    queryKey: ["/api/lesson-videos", selectedLesson?.id, selectedTrack],
+    queryFn: async () => {
+      if (!selectedLesson?.id) return null;
+      try {
+        const response = await fetch(`/api/lesson-videos/${encodeURIComponent(selectedLesson.id)}?track=${selectedTrack}`, {
+          credentials: 'include'
+        });
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('Failed to fetch video');
+        return response.json();
+      } catch {
+        return null;
+      }
+    },
+    enabled: !!selectedLesson?.id,
+  });
+  
+  // Video upload handler
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedLesson) return;
+    
+    setIsUploadingVideo(true);
+    try {
+      const formData = new FormData();
+      formData.append('video', file);
+      formData.append('lessonId', selectedLesson.id);
+      formData.append('track', selectedTrack);
+      
+      const response = await fetch('/api/lesson-videos', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to upload video');
+      }
+      
+      toast({
+        title: "Video uploaded",
+        description: "The lesson video has been uploaded successfully.",
+      });
+      
+      // Invalidate the video query to refetch
+      queryClient.invalidateQueries({ queryKey: ["/api/lesson-videos", selectedLesson.id, selectedTrack] });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload video",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingVideo(false);
+      if (videoInputRef.current) {
+        videoInputRef.current.value = '';
+      }
+    }
+  };
+  
+  // Video delete handler
+  const handleVideoDelete = async () => {
+    if (!lessonVideo) return;
+    
+    try {
+      const response = await fetch(`/api/lesson-videos/${lessonVideo.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to delete video');
+      }
+      
+      toast({
+        title: "Video deleted",
+        description: "The lesson video has been removed.",
+      });
+      
+      // Invalidate the video query
+      queryClient.invalidateQueries({ queryKey: ["/api/lesson-videos", selectedLesson?.id, selectedTrack] });
+    } catch (error) {
+      toast({
+        title: "Delete failed",
+        description: error instanceof Error ? error.message : "Failed to delete video",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleNextLesson = () => {
     if (selectedLessonIndex !== null && selectedLessonIndex < currentLessons.length - 1) {
@@ -495,6 +623,85 @@ export default function LessonsPage() {
           </div>
         </div>
 
+        {/* Video Card - Shows first if video exists, or admin upload UI */}
+        {(lessonVideo || isAdmin) && (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/30">
+                  <Video className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+                </div>
+                <CardTitle>Lesson Video</CardTitle>
+              </div>
+              {isAdmin && lessonVideo && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleVideoDelete}
+                  className="gap-2 text-destructive hover:text-destructive"
+                  data-testid="button-delete-video"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Remove
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              {lessonVideo ? (
+                <div className="relative w-full">
+                  <video
+                    className="w-full rounded-lg"
+                    controls
+                    preload="metadata"
+                    data-testid="video-lesson"
+                  >
+                    <source
+                      src={`/api/lesson-videos/${lessonVideo.id}/stream`}
+                      type={lessonVideo.mimeType || 'video/mp4'}
+                    />
+                    Your browser does not support the video tag.
+                  </video>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {lessonVideo.fileName}
+                  </p>
+                </div>
+              ) : isAdmin ? (
+                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+                  <Video className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                  <p className="text-muted-foreground mb-4">
+                    No video uploaded for this lesson yet.
+                  </p>
+                  <input
+                    type="file"
+                    ref={videoInputRef}
+                    accept="video/*"
+                    onChange={handleVideoUpload}
+                    className="hidden"
+                    data-testid="input-video-upload"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => videoInputRef.current?.click()}
+                    disabled={isUploadingVideo}
+                    className="gap-2"
+                    data-testid="button-upload-video"
+                  >
+                    {isUploadingVideo ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    {isUploadingVideo ? "Uploading..." : "Upload Video"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Supported formats: MP4, WebM, MOV (max 500MB)
+                  </p>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -683,6 +890,97 @@ export default function LessonsPage() {
     }
   };
 
+  // Fetch video for custom content (using 'custom' as lessonId)
+  const { data: customVideo } = useQuery<LessonVideo | null>({
+    queryKey: ["/api/lesson-videos", "custom", "custom"],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/lesson-videos/custom?track=custom`, {
+          credentials: 'include'
+        });
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('Failed to fetch video');
+        return response.json();
+      } catch {
+        return null;
+      }
+    },
+    enabled: !!myOrg?.hasCustomContent,
+  });
+  
+  // Custom video upload handler
+  const handleCustomVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingVideo(true);
+    try {
+      const formData = new FormData();
+      formData.append('video', file);
+      formData.append('lessonId', 'custom');
+      formData.append('track', 'custom');
+      
+      const response = await fetch('/api/lesson-videos', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to upload video');
+      }
+      
+      toast({
+        title: "Video uploaded",
+        description: "The training video has been uploaded successfully.",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/lesson-videos", "custom", "custom"] });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload video",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingVideo(false);
+      if (videoInputRef.current) {
+        videoInputRef.current.value = '';
+      }
+    }
+  };
+  
+  // Custom video delete handler
+  const handleCustomVideoDelete = async () => {
+    if (!customVideo) return;
+    
+    try {
+      const response = await fetch(`/api/lesson-videos/${customVideo.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to delete video');
+      }
+      
+      toast({
+        title: "Video deleted",
+        description: "The training video has been removed.",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/lesson-videos", "custom", "custom"] });
+    } catch (error) {
+      toast({
+        title: "Delete failed",
+        description: error instanceof Error ? error.message : "Failed to delete video",
+        variant: "destructive",
+      });
+    }
+  };
+
   const renderCustomContent = () => {
     const extractedData = blueprint?.extractedData;
     if (!extractedData) {
@@ -705,6 +1003,85 @@ export default function LessonsPage() {
         exit={{ opacity: 0, y: -20 }}
         className="space-y-6"
       >
+        {/* Video Card for Custom Content - Shows first */}
+        {(customVideo || isAdmin) && (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/30">
+                  <Video className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+                </div>
+                <CardTitle>Training Video</CardTitle>
+              </div>
+              {isAdmin && customVideo && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCustomVideoDelete}
+                  className="gap-2 text-destructive hover:text-destructive"
+                  data-testid="button-delete-custom-video"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Remove
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              {customVideo ? (
+                <div className="relative w-full">
+                  <video
+                    className="w-full rounded-lg"
+                    controls
+                    preload="metadata"
+                    data-testid="video-custom"
+                  >
+                    <source
+                      src={`/api/lesson-videos/${customVideo.id}/stream`}
+                      type={customVideo.mimeType || 'video/mp4'}
+                    />
+                    Your browser does not support the video tag.
+                  </video>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {customVideo.fileName}
+                  </p>
+                </div>
+              ) : isAdmin ? (
+                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+                  <Video className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                  <p className="text-muted-foreground mb-4">
+                    No training video uploaded yet.
+                  </p>
+                  <input
+                    type="file"
+                    ref={videoInputRef}
+                    accept="video/*"
+                    onChange={handleCustomVideoUpload}
+                    className="hidden"
+                    data-testid="input-custom-video-upload"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => videoInputRef.current?.click()}
+                    disabled={isUploadingVideo}
+                    className="gap-2"
+                    data-testid="button-upload-custom-video"
+                  >
+                    {isUploadingVideo ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    {isUploadingVideo ? "Uploading..." : "Upload Video"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Supported formats: MP4, WebM, MOV (max 500MB)
+                  </p>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Section Navigation */}
         <div className="flex flex-wrap gap-2">
           <Button

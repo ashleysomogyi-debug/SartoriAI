@@ -76,6 +76,20 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - Diagnostic page redirects custom content users to lessons page
 - API endpoint `/api/my-blueprint` returns active blueprint for authenticated user's organization
 
+**Lesson Video Feature:**
+- Admins can upload video content for each lesson (appears as first card before Theory)
+- Video storage: `lesson_videos` table linked to organization_id, lessonId, and track
+- Supported formats: MP4, WebM, MOV, AVI, WMV (max 500MB)
+- API endpoints:
+  - `POST /api/lesson-videos` - Upload video (Admin only)
+  - `GET /api/lesson-videos/:lessonId` - Get video metadata
+  - `GET /api/lesson-videos/:id/stream` - Stream video with range request support
+  - `DELETE /api/lesson-videos/:id` - Delete video (Admin only)
+- Security: Organization scoping enforced on all video endpoints
+- Learners see video card only if a video exists; Admins see upload UI when no video
+- Custom content organizations can upload a single training video using lessonId "custom"
+- Audit logging tracks video upload and deletion events
+
 ## External Dependencies
 
 ### AI Services

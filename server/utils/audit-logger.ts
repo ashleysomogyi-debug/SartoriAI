@@ -26,7 +26,9 @@ export type AuditAction =
   | "user_assigned_to_organization"
   | "blueprint_created"
   | "blueprint_deleted"
-  | "learners_bulk_created";
+  | "learners_bulk_created"
+  | "lesson_video_uploaded"
+  | "lesson_video_deleted";
 
 export type ResourceType = 
   | "lesson"
@@ -37,7 +39,8 @@ export type ResourceType =
   | "security"
   | "system"
   | "roleplay"
-  | "blueprint";
+  | "blueprint"
+  | "lesson_video";
 
 interface AuditLogParams {
   req: Request;

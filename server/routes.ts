@@ -22,7 +22,7 @@ import { globalRateLimiter, chatRateLimiter, organizationRateLimiter, authRateLi
 import { setOrganizationContext } from "./middleware/org-context";
 import { clerkAuthMiddleware, optionalAuth, requireAuthentication, getOrganizationByEmailDomain, setAuthenticatedOrgContext } from "./middleware/clerk-auth";
 import { db } from "./db";
-import { organizations, lessons, users, roleplays, clientBlueprints, auditLogs } from "@shared/schema";
+import { organizations, lessons, users, roleplays, clientBlueprints, auditLogs, lessonVideos } from "@shared/schema";
 import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
@@ -54,6 +54,34 @@ const upload = multer({
       cb(null, true);
     } else {
       cb(new Error('Invalid file type. Allowed: PDF, DOC, DOCX, PPT, PPTX, PNG, JPG, GIF, WEBP'));
+    }
+  }
+});
+
+// Configure multer for video uploads
+const videoUploadDir = '/tmp/lesson-videos/';
+if (!fs.existsSync(videoUploadDir)) {
+  fs.mkdirSync(videoUploadDir, { recursive: true });
+}
+
+const videoUpload = multer({
+  dest: videoUploadDir,
+  limits: { fileSize: 500 * 1024 * 1024 }, // 500MB limit for videos
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = [
+      'video/mp4',
+      'video/webm',
+      'video/quicktime',
+      'video/x-msvideo',
+      'video/x-ms-wmv'
+    ];
+    const allowedExtensions = ['.mp4', '.webm', '.mov', '.avi', '.wmv'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    
+    if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Allowed: MP4, WebM, MOV, AVI, WMV'));
     }
   }
 });
@@ -1329,6 +1357,262 @@ The session can only be successfully completed when the sales rep has demonstrat
     } catch (error) {
       console.error("Error fetching user roles:", error);
       res.status(500).json({ message: "Failed to fetch roles" });
+    }
+  });
+
+  // ========================================
+  // LESSON VIDEO ENDPOINTS
+  // ========================================
+
+  // Upload video for a lesson (Admin only - Partner Admin or Org Admin)
+  app.post("/api/lesson-videos", requireAuthentication, videoUpload.single('video'), async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const clerkUserId = req.clerkUserId;
+      
+      if (!orgId || !clerkUserId) {
+        return res.status(403).json({ message: "Authentication required" });
+      }
+      
+      // Check if user is admin (org admin or partner admin)
+      const [user] = await db.select().from(users)
+        .where(eq(users.clerkUserId, clerkUserId));
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const userOrg = await storage.getOrganization(orgId);
+      const isOrgAdmin = (user.orgRoles as string[] || []).includes("admin");
+      const isPartnerAdmin = userOrg?.isMaster;
+      
+      if (!isOrgAdmin && !isPartnerAdmin) {
+        return res.status(403).json({ message: "Admin access required to upload videos" });
+      }
+      
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ message: "No video file provided" });
+      }
+      
+      const { lessonId, track, targetOrgId } = req.body;
+      
+      if (!lessonId || !track) {
+        // Clean up uploaded file
+        if (file.path && fs.existsSync(file.path)) {
+          fs.unlinkSync(file.path);
+        }
+        return res.status(400).json({ message: "lessonId and track are required" });
+      }
+      
+      // Partner Admin can upload to any org, Org Admin only to their own
+      const videoOrgId = isPartnerAdmin && targetOrgId ? parseInt(targetOrgId) : orgId;
+      
+      // Check for existing video for this lesson/org combo and delete it
+      const existingVideos = await db.select().from(lessonVideos)
+        .where(and(
+          eq(lessonVideos.organizationId, videoOrgId),
+          eq(lessonVideos.lessonId, lessonId),
+          eq(lessonVideos.track, track)
+        ));
+      
+      for (const existing of existingVideos) {
+        // Delete old file
+        if (existing.videoUrl && fs.existsSync(existing.videoUrl)) {
+          fs.unlinkSync(existing.videoUrl);
+        }
+        await db.delete(lessonVideos).where(eq(lessonVideos.id, existing.id));
+      }
+      
+      // Move file to permanent location with proper extension
+      const ext = path.extname(file.originalname).toLowerCase() || '.mp4';
+      const permanentPath = path.join(videoUploadDir, `${videoOrgId}_${lessonId}_${Date.now()}${ext}`);
+      fs.renameSync(file.path, permanentPath);
+      
+      // Insert new video record
+      const [video] = await db.insert(lessonVideos).values({
+        organizationId: videoOrgId,
+        lessonId,
+        track,
+        videoUrl: permanentPath,
+        fileName: file.originalname,
+        fileSize: file.size,
+        mimeType: file.mimetype,
+        uploadedBy: user.id,
+      }).returning();
+      
+      await createAuditLog({
+        req,
+        action: "lesson_video_uploaded",
+        resourceType: "lesson_video",
+        resourceId: String(video.id),
+        details: {
+          lessonId,
+          track,
+          fileName: file.originalname,
+          fileSize: file.size,
+          organizationId: videoOrgId,
+        },
+      });
+      
+      res.json(video);
+    } catch (error) {
+      console.error("Error uploading lesson video:", error);
+      res.status(500).json({ message: "Failed to upload video" });
+    }
+  });
+
+  // Get video for a specific lesson (authenticated users)
+  app.get("/api/lesson-videos/:lessonId", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const { lessonId } = req.params;
+      const { track } = req.query;
+      
+      if (!orgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const [video] = await db.select().from(lessonVideos)
+        .where(and(
+          eq(lessonVideos.organizationId, orgId),
+          eq(lessonVideos.lessonId, lessonId),
+          track ? eq(lessonVideos.track, track as string) : sql`true`
+        ))
+        .limit(1);
+      
+      if (!video) {
+        return res.status(404).json({ message: "No video found for this lesson" });
+      }
+      
+      res.json(video);
+    } catch (error) {
+      console.error("Error fetching lesson video:", error);
+      res.status(500).json({ message: "Failed to fetch video" });
+    }
+  });
+
+  // Stream video file (authenticated users)
+  app.get("/api/lesson-videos/:id/stream", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const videoId = parseInt(req.params.id);
+      
+      if (!orgId) {
+        return res.status(403).json({ message: "Organization context required" });
+      }
+      
+      const [video] = await db.select().from(lessonVideos)
+        .where(eq(lessonVideos.id, videoId));
+      
+      if (!video) {
+        return res.status(404).json({ message: "Video not found" });
+      }
+      
+      // Verify user has access (same org or partner admin)
+      const userOrg = await storage.getOrganization(orgId);
+      if (video.organizationId !== orgId && !userOrg?.isMaster) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      if (!fs.existsSync(video.videoUrl)) {
+        return res.status(404).json({ message: "Video file not found" });
+      }
+      
+      const stat = fs.statSync(video.videoUrl);
+      const fileSize = stat.size;
+      const range = req.headers.range;
+      
+      if (range) {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+        const chunksize = (end - start) + 1;
+        const file = fs.createReadStream(video.videoUrl, { start, end });
+        
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunksize,
+          'Content-Type': video.mimeType || 'video/mp4',
+        });
+        file.pipe(res);
+      } else {
+        res.writeHead(200, {
+          'Content-Length': fileSize,
+          'Content-Type': video.mimeType || 'video/mp4',
+        });
+        fs.createReadStream(video.videoUrl).pipe(res);
+      }
+    } catch (error) {
+      console.error("Error streaming video:", error);
+      res.status(500).json({ message: "Failed to stream video" });
+    }
+  });
+
+  // Delete video (Admin only)
+  app.delete("/api/lesson-videos/:id", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const clerkUserId = req.clerkUserId;
+      const videoId = parseInt(req.params.id);
+      
+      if (!orgId || !clerkUserId) {
+        return res.status(403).json({ message: "Authentication required" });
+      }
+      
+      // Check if user is admin
+      const [user] = await db.select().from(users)
+        .where(eq(users.clerkUserId, clerkUserId));
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const userOrg = await storage.getOrganization(orgId);
+      const isOrgAdmin = (user.orgRoles as string[] || []).includes("admin");
+      const isPartnerAdmin = userOrg?.isMaster;
+      
+      if (!isOrgAdmin && !isPartnerAdmin) {
+        return res.status(403).json({ message: "Admin access required to delete videos" });
+      }
+      
+      const [video] = await db.select().from(lessonVideos)
+        .where(eq(lessonVideos.id, videoId));
+      
+      if (!video) {
+        return res.status(404).json({ message: "Video not found" });
+      }
+      
+      // Verify access (same org or partner admin)
+      if (video.organizationId !== orgId && !isPartnerAdmin) {
+        return res.status(403).json({ message: "Cannot delete videos from other organizations" });
+      }
+      
+      // Delete file
+      if (video.videoUrl && fs.existsSync(video.videoUrl)) {
+        fs.unlinkSync(video.videoUrl);
+      }
+      
+      await db.delete(lessonVideos).where(eq(lessonVideos.id, videoId));
+      
+      await createAuditLog({
+        req,
+        action: "lesson_video_deleted",
+        resourceType: "lesson_video",
+        resourceId: String(videoId),
+        details: {
+          lessonId: video.lessonId,
+          track: video.track,
+          fileName: video.fileName,
+          organizationId: video.organizationId,
+        },
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting lesson video:", error);
+      res.status(500).json({ message: "Failed to delete video" });
     }
   });
 
