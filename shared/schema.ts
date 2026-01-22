@@ -280,6 +280,30 @@ export const insertClientBlueprintSchema = createInsertSchema(clientBlueprints).
 export type ClientBlueprint = typeof clientBlueprints.$inferSelect;
 export type InsertClientBlueprint = z.infer<typeof insertClientBlueprintSchema>;
 
+// Lesson Videos table for storing video content per organization/lesson
+export const lessonVideos = pgTable("lesson_videos", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  lessonId: text("lesson_id").notNull(), // e.g., 'k12-metrics-1' or 'custom' for custom track
+  track: text("track").notNull(), // 'k12', 'enterprise', or 'custom'
+  videoUrl: text("video_url").notNull(), // Stored video file path
+  fileName: text("file_name").notNull(), // Original file name
+  fileSize: integer("file_size"), // File size in bytes
+  mimeType: text("mime_type"), // e.g., 'video/mp4'
+  uploadedBy: integer("uploaded_by"), // User ID who uploaded
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertLessonVideoSchema = createInsertSchema(lessonVideos).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type LessonVideo = typeof lessonVideos.$inferSelect;
+export type InsertLessonVideo = z.infer<typeof insertLessonVideoSchema>;
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
