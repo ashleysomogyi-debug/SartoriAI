@@ -1338,21 +1338,33 @@ The session can only be successfully completed when the sales rep has demonstrat
   app.get("/api/my-roles", requireAuthentication, async (req, res) => {
     try {
       const clerkUserId = req.clerkUserId;
+      const orgId = (req as any).organizationId;
+      
       if (!clerkUserId) {
-        return res.json({ roles: ["learner"] });
+        return res.json({ roles: ["learner"], isOrgAdmin: false, isLearner: true, isPartnerAdmin: false });
       }
       
       const [user] = await db.select().from(users)
         .where(eq(users.clerkUserId, clerkUserId));
       
       if (!user) {
-        return res.json({ roles: ["learner"] });
+        return res.json({ roles: ["learner"], isOrgAdmin: false, isLearner: true, isPartnerAdmin: false });
       }
+      
+      // Check if user is in master org (Partner Admin)
+      let isPartnerAdmin = false;
+      if (orgId) {
+        const userOrg = await storage.getOrganization(orgId);
+        isPartnerAdmin = !!userOrg?.isMaster;
+      }
+      
+      const hasAdminRole = (user.orgRoles as string[] || []).includes("admin");
       
       res.json({ 
         roles: user.orgRoles || ["learner"],
-        isOrgAdmin: (user.orgRoles as string[] || []).includes("admin"),
+        isOrgAdmin: hasAdminRole || isPartnerAdmin,
         isLearner: (user.orgRoles as string[] || []).includes("learner"),
+        isPartnerAdmin,
       });
     } catch (error) {
       console.error("Error fetching user roles:", error);
