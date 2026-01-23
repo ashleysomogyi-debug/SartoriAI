@@ -367,167 +367,147 @@ export default function LandingPage() {
 
         <main className="relative z-10">
           {/* Hero Section - Split Layout */}
-          <section className="pt-16 pb-12 md:pt-24 md:pb-20 px-6 bg-[#F9FAFB] dark:bg-background relative overflow-hidden">
-            {/* Gradient Spotlight */}
-            <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-violet-500/20 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-            
-            <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-                {/* Left Column - Copy */}
-                <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="relative z-10"
+          <section className="relative bg-[#F9FAFB] dark:bg-[#0B0E14] overflow-hidden py-20 px-6 sm:px-12">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              
+              {/* Left Column: Copy & CTA */}
+              <div className="z-10">
+                <motion.h1 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-5xl lg:text-6xl font-bold text-[#1F2937] dark:text-white leading-tight"
+                  style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  <p className="heading-wide text-[#7C3AED] mb-4">AI-POWERED SALES TRAINING</p>
-                  <h1 
-                    className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] tracking-tight"
-                    style={{ fontFamily: "'Playfair Display', serif" }}
+                  Master Your Team's IP with <span className="text-[#7C3AED]">AI Powered</span> Coaching
+                </motion.h1>
+                <p className="mt-6 text-lg text-gray-600 dark:text-gray-400 max-w-lg">
+                  Our white-label platform transforms proprietary knowledge into interactive, 
+                  scalable learning experiences for SMEs and Fortune 500s.
+                </p>
+                <div className="mt-10 flex flex-wrap gap-4">
+                  <button 
+                    onClick={handleStartQuiz}
+                    className="bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-8 py-4 rounded-xl font-semibold transition-all shadow-lg hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
+                    data-testid="button-start-diagnostic"
                   >
-                    Master the Art of{" "}
-                    <span className="text-[#7C3AED]">Enterprise Sales</span>
-                  </h1>
-                  <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed max-w-lg">
-                    AI roleplay simulations that transform your team's qualification skills. Practice MEDDIC & MEDDPIC with realistic buyer personas.
-                  </p>
-                  
-                  {/* Dual CTAs */}
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <Button
-                      size="lg"
-                      onClick={handleStartQuiz}
-                      className="px-8 py-6 text-base rounded-xl transition-all duration-300 bg-[#7C3AED] hover:bg-[#7C3AED]/90 text-white shadow-lg hover:shadow-[0_0_30px_rgba(124,58,237,0.4)]"
-                      data-testid="button-start-diagnostic"
-                    >
-                      Start Free Diagnostic
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      onClick={() => setShowLoginModal(true)}
-                      className="px-8 py-6 text-base rounded-xl border-2"
-                      data-testid="button-watch-demo"
-                    >
-                      Watch Demo
-                    </Button>
-                  </div>
-                  
-                  <p className="text-sm text-muted-foreground mt-6">
-                    No credit card required • 2-minute assessment
-                  </p>
-                </motion.div>
+                    Request a Demo
+                  </button>
+                  <button 
+                    onClick={() => setShowLoginModal(true)}
+                    className="border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-gray-900 transition-all"
+                    data-testid="button-watch-demo"
+                  >
+                    Learn More
+                  </button>
+                </div>
+              </div>
 
-                {/* Right Column - 3D Dashboard Mockup */}
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                  className="relative"
-                  style={{ perspective: "1000px" }}
+              {/* Right Column: 3D Dashboard Mockup */}
+              <motion.div 
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                className="relative"
+                style={{ perspective: "1000px" }}
+              >
+                {/* Perspective Container */}
+                <div 
+                  className="relative transition-transform duration-700 hover:rotate-0"
+                  style={{ 
+                    transform: "rotateY(-15deg) rotateX(5deg) skewY(2deg)",
+                  }}
                 >
-                  {/* MacBook Frame */}
-                  <div 
-                    className="relative"
-                    style={{ transform: "rotateY(-15deg) rotateX(5deg)" }}
-                  >
-                    {/* MacBook Lid */}
-                    <div className="relative bg-gradient-to-b from-gray-800 to-gray-900 rounded-t-2xl p-2 shadow-2xl">
-                      {/* Camera Notch */}
-                      <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-gray-700 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+                  {/* The "Dashboard" Image Card */}
+                  <div className="bg-[#111827] rounded-3xl border border-gray-800 shadow-2xl p-4 overflow-hidden">
+                    {/* Mockup Header - Traffic Lights */}
+                    <div className="flex items-center gap-2 border-b border-gray-800 pb-3 mb-4">
+                      <div className="flex gap-1.5">
+                        <div className="w-3 h-3 rounded-full bg-red-500" />
+                        <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                        <div className="w-3 h-3 rounded-full bg-green-500" />
+                      </div>
+                      <div className="flex-1 flex justify-center">
+                        <div className="w-48 h-5 bg-gray-800 rounded-md" />
+                      </div>
+                    </div>
+                    
+                    {/* Mockup Body Content */}
+                    <div className="grid grid-cols-3 gap-3">
+                      {/* Radial Progress */}
+                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex flex-col items-center justify-center">
+                        <div className="relative w-20 h-20">
+                          <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#1f2937" strokeWidth="8" />
+                            <circle 
+                              cx="50" cy="50" r="40" 
+                              fill="none" 
+                              stroke="#7C3AED" 
+                              strokeWidth="8" 
+                              strokeLinecap="round"
+                              strokeDasharray="251.2"
+                              strokeDashoffset="233.6"
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-xl font-bold text-white">7%</span>
+                          </div>
+                        </div>
+                        <span className="text-xs text-gray-400 mt-2">Progress</span>
                       </div>
                       
-                      {/* Screen */}
-                      <div className="bg-[#0B0E14] rounded-xl p-4 mt-2 border border-gray-700/50">
-                        {/* Dashboard Content */}
-                        <div className="grid grid-cols-3 gap-3">
-                          {/* Radial Progress */}
-                          <div className="bg-gray-800/80 rounded-xl p-4 flex flex-col items-center justify-center">
-                            <div className="relative w-20 h-20">
-                              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                                <circle cx="50" cy="50" r="40" fill="none" stroke="#1f2937" strokeWidth="8" />
-                                <circle 
-                                  cx="50" cy="50" r="40" 
-                                  fill="none" 
-                                  stroke="#7C3AED" 
-                                  strokeWidth="8" 
-                                  strokeLinecap="round"
-                                  strokeDasharray="251.2"
-                                  strokeDashoffset="233.6"
-                                />
-                              </svg>
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-xl font-bold text-white">7%</span>
-                              </div>
+                      {/* Competency Map */}
+                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-3 col-span-2">
+                        <div className="text-xs text-gray-400 mb-2">Competency Map</div>
+                        <div className="flex gap-1">
+                          {[40, 65, 30, 85, 55, 70].map((val, i) => (
+                            <div key={i} className="flex-1 h-16 bg-gray-800/50 rounded-sm flex flex-col-reverse overflow-hidden">
+                              <div 
+                                className="bg-gradient-to-t from-[#7C3AED] to-[#a78bfa] rounded-t-sm transition-all"
+                                style={{ height: `${val}%` }}
+                              />
                             </div>
-                            <span className="text-xs text-gray-400 mt-2">Progress</span>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-6 gap-1 mt-1">
+                          {['M', 'E', 'D', 'D', 'I', 'C'].map((letter, i) => (
+                            <div key={i} className="text-center text-[10px] text-gray-500 font-medium">
+                              {letter}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* AI Coach Card */}
+                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4 col-span-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-sm font-semibold">
+                            SC
                           </div>
-                          
-                          {/* Competency Map */}
-                          <div className="bg-gray-800/80 rounded-xl p-3 col-span-2">
-                            <div className="text-xs text-gray-400 mb-2">Competency Map</div>
-                            <div className="grid grid-cols-3 gap-1">
-                              {['M', 'E', 'D', 'D', 'I', 'C'].map((letter, i) => (
-                                <div 
-                                  key={i} 
-                                  className="h-6 rounded flex items-center justify-center text-xs font-medium"
-                                  style={{ 
-                                    backgroundColor: `rgba(124, 58, 237, ${0.2 + (i * 0.12)})`,
-                                    color: '#a78bfa'
-                                  }}
-                                >
-                                  {letter}
-                                </div>
-                              ))}
-                            </div>
-                            <div className="mt-2 flex gap-1">
-                              {[40, 65, 30, 85, 55, 70].map((val, i) => (
-                                <div key={i} className="flex-1 h-12 bg-gray-700/50 rounded-sm flex flex-col-reverse overflow-hidden">
-                                  <div 
-                                    className="bg-gradient-to-t from-[#7C3AED] to-[#a78bfa] rounded-t-sm transition-all"
-                                    style={{ height: `${val}%` }}
-                                  />
-                                </div>
-                              ))}
-                            </div>
+                          <div className="flex-1">
+                            <div className="text-sm text-white font-medium">Sarah Chen</div>
+                            <div className="text-xs text-gray-400">VP of Procurement • AI Persona</div>
                           </div>
-                          
-                          {/* AI Coach Card */}
-                          <div className="bg-gray-800/80 rounded-xl p-3 col-span-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-sm font-medium">
-                                AI
-                              </div>
-                              <div className="flex-1">
-                                <div className="text-sm text-white font-medium">Sarah Chen</div>
-                                <div className="text-xs text-gray-400">VP of Procurement</div>
-                              </div>
-                              <div className="flex items-center gap-0.5">
-                                {[3, 5, 8, 4, 7, 3, 6, 4, 5, 3, 7, 5, 4, 6, 3].map((h, i) => (
-                                  <div 
-                                    key={i} 
-                                    className="w-0.5 bg-[#7C3AED] rounded-full"
-                                    style={{ height: `${h * 3}px` }}
-                                  />
-                                ))}
-                              </div>
-                            </div>
+                          <div className="flex items-center gap-0.5">
+                            {[3, 5, 8, 4, 7, 3, 6, 4, 5, 3, 7, 5, 4, 6, 3, 5, 7, 4].map((h, i) => (
+                              <motion.div 
+                                key={i} 
+                                className="w-1 bg-[#7C3AED] rounded-full"
+                                style={{ height: `${h * 3}px` }}
+                                animate={{ height: [`${h * 3}px`, `${(h + 2) * 3}px`, `${h * 3}px`] }}
+                                transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.05 }}
+                              />
+                            ))}
                           </div>
                         </div>
                       </div>
                     </div>
-                    
-                    {/* MacBook Base/Keyboard */}
-                    <div className="bg-gradient-to-b from-gray-700 to-gray-800 h-3 rounded-b-xl mx-4" />
-                    <div className="bg-gray-600 h-1 rounded-b-lg mx-8" />
                   </div>
-                  
-                  {/* Desk Line */}
-                  <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[120%] h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-600 to-transparent" />
-                </motion.div>
-              </div>
+
+                  {/* Subtle "Desk" Shadow */}
+                  <div className="absolute -bottom-10 -right-10 w-full h-20 bg-black/20 blur-3xl -z-10" />
+                </div>
+              </motion.div>
+
             </div>
           </section>
 

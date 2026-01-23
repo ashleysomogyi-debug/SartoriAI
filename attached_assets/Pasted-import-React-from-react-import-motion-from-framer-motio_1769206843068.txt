@@ -1,0 +1,116 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Layout, PlayCircle, Award, BarChart3, User, Settings } from 'lucide-react';
+
+const Dashboard = () => {
+  return (
+    <div className="flex h-screen bg-[#0B0E14] text-white font-sans">
+      
+      {/* 1. Sidebar (The Navigation Engine) */}
+      <aside className="w-64 border-r border-gray-800 flex flex-col p-6 gap-8">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-8 h-8 bg-[#7C3AED] rounded-lg flex items-center justify-center font-bold">IP</div>
+          <span className="font-semibold text-lg tracking-tight">ACADEMY</span>
+        </div>
+        
+        <nav className="flex flex-col gap-2">
+          <NavItem icon={<Layout size={20}/>} label="Overview" active />
+          <NavItem icon={<PlayCircle size={20}/>} label="My Lessons" />
+          <NavItem icon={<BarChart3 size={20}/>} label="Analytics" />
+          <NavItem icon={<Award size={20}/>} label="Certifications" />
+        </nav>
+
+        <div className="mt-auto pt-6 border-t border-gray-800">
+          <NavItem icon={<Settings size={20}/>} label="Settings" />
+          <div className="mt-4 flex items-center gap-3 px-2 py-3 bg-gray-900/50 rounded-xl border border-gray-800">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500" />
+            <div className="text-xs">
+              <p className="font-medium">Ashley Somogyi</p>
+              <p className="text-gray-500 uppercase text-[10px]">Premium Member</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* 2. Main Content Area */}
+      <main className="flex-1 overflow-y-auto p-8">
+        <header className="flex justify-between items-center mb-10">
+          <div>
+            <h2 className="text-3xl font-bold">Welcome back, Ashley</h2>
+            <p className="text-gray-400">Your progress in the **MEDDIC Sales Mastery** course.</p>
+          </div>
+          <button className="bg-white text-black px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-colors">
+            Resume Lesson
+          </button>
+        </header>
+
+        {/* 3. The "Bento" Grid (Modular & Client-Specific) */}
+        <div className="grid grid-cols-12 gap-6">
+          
+          {/* Progress Card */}
+          <Card className="col-span-4 flex flex-col items-center justify-center py-8">
+            <div className="relative w-32 h-32 flex items-center justify-center">
+              <svg className="w-full h-full transform -rotate-90">
+                <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-gray-800" />
+                <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" strokeDasharray="364.4" strokeDashoffset="260" className="text-[#7C3AED]" />
+              </svg>
+              <span className="absolute text-2xl font-bold">28%</span>
+            </div>
+            <p className="mt-4 font-medium text-gray-300">Course Completion</p>
+          </Card>
+
+          {/* Competency Radar (Placeholder for Data Vis) */}
+          <Card className="col-span-8 px-6 py-4">
+            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Competency Map</h3>
+            <div className="h-48 flex items-end gap-2 px-4">
+              {[60, 80, 45, 90, 70, 55].map((h, i) => (
+                <motion.div 
+                  key={i} 
+                  initial={{ height: 0 }} 
+                  animate={{ height: `${h}%` }} 
+                  className="flex-1 bg-gradient-to-t from-[#7C3AED]/20 to-[#7C3AED] rounded-t-sm"
+                />
+              ))}
+            </div>
+            <div className="flex justify-between mt-4 text-[10px] text-gray-500">
+              <span>METRICS</span><span>ECONOMIC BUYER</span><span>DECISION CRITERIA</span><span>PROCESS</span><span>PAIN</span><span>CHAMPION</span>
+            </div>
+          </Card>
+
+          {/* Active AI Coach Card */}
+          <Card className="col-span-12 p-6 flex items-center justify-between border-l-4 border-l-[#7C3AED]">
+            <div className="flex items-center gap-6">
+              <div className="w-16 h-16 bg-gray-800 rounded-2xl flex items-center justify-center">
+                 <User className="text-[#7C3AED]" size={32} />
+              </div>
+              <div>
+                <h4 className="text-xl font-bold">Current Coach: The Skeptical CFO</h4>
+                <p className="text-gray-400">Scenario: Justifying ROI for a 6-month implementation.</p>
+              </div>
+            </div>
+            <button className="bg-[#7C3AED] px-6 py-3 rounded-xl font-bold hover:scale-105 transition-transform">
+              Start Practice Session
+            </button>
+          </Card>
+
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// Reusable Sub-components for Cleanliness
+const NavItem = ({ icon, label, active = false }) => (
+  <div className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors ${active ? 'bg-gray-900 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-900'}`}>
+    {icon}
+    <span className="text-sm font-medium">{label}</span>
+  </div>
+);
+
+const Card = ({ children, className }) => (
+  <div className={`bg-[#111827] border border-gray-800 rounded-2xl shadow-xl ${className}`}>
+    {children}
+  </div>
+);
+
+export default Dashboard;
