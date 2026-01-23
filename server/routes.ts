@@ -1434,8 +1434,17 @@ The session can only be successfully completed when the sales rep has demonstrat
         if (existing.videoUrl) {
           try {
             const objectStorage = new ObjectStorageService();
-            const objectFile = await objectStorage.getObjectEntityFile(existing.videoUrl);
-            await objectFile.delete();
+            const privateDir = objectStorage.getPrivateObjectDir();
+            const bucketName = privateDir.split('/')[1];
+            const objectName = existing.videoUrl.startsWith('/objects/') 
+              ? existing.videoUrl.slice('/objects/'.length) 
+              : existing.videoUrl;
+            const bucket = objectStorageClient.bucket(bucketName);
+            const objectFile = bucket.file(objectName);
+            const [exists] = await objectFile.exists();
+            if (exists) {
+              await objectFile.delete();
+            }
           } catch (e) {
             console.warn("Could not delete old video from storage:", e);
           }
@@ -1557,9 +1566,24 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       // Stream from object storage
-      const objectStorage = new ObjectStorageService();
       try {
-        const objectFile = await objectStorage.getObjectEntityFile(video.videoUrl);
+        const objectStorage = new ObjectStorageService();
+        const privateDir = objectStorage.getPrivateObjectDir();
+        const bucketName = privateDir.split('/')[1];
+        
+        // Extract object name from stored path (e.g., /objects/lesson-videos/1/... -> lesson-videos/1/...)
+        const objectName = video.videoUrl.startsWith('/objects/') 
+          ? video.videoUrl.slice('/objects/'.length) 
+          : video.videoUrl;
+        
+        const bucket = objectStorageClient.bucket(bucketName);
+        const objectFile = bucket.file(objectName);
+        
+        const [exists] = await objectFile.exists();
+        if (!exists) {
+          return res.status(404).json({ message: "Video file not found in storage" });
+        }
+        
         const [metadata] = await objectFile.getMetadata();
         const fileSize = parseInt(metadata.size as string) || video.fileSize || 0;
         const range = req.headers.range;
@@ -1587,7 +1611,7 @@ The session can only be successfully completed when the sales rep has demonstrat
         }
       } catch (storageError) {
         console.error("Error accessing video from storage:", storageError);
-        return res.status(404).json({ message: "Video file not found in storage" });
+        return res.status(500).json({ message: "Failed to stream video" });
       }
     } catch (error) {
       console.error("Error streaming video:", error);
@@ -1638,8 +1662,17 @@ The session can only be successfully completed when the sales rep has demonstrat
       if (video.videoUrl) {
         try {
           const objectStorage = new ObjectStorageService();
-          const objectFile = await objectStorage.getObjectEntityFile(video.videoUrl);
-          await objectFile.delete();
+          const privateDir = objectStorage.getPrivateObjectDir();
+          const bucketName = privateDir.split('/')[1];
+          const objectName = video.videoUrl.startsWith('/objects/') 
+            ? video.videoUrl.slice('/objects/'.length) 
+            : video.videoUrl;
+          const bucket = objectStorageClient.bucket(bucketName);
+          const objectFile = bucket.file(objectName);
+          const [exists] = await objectFile.exists();
+          if (exists) {
+            await objectFile.delete();
+          }
         } catch (e) {
           console.warn("Could not delete video from storage:", e);
         }
