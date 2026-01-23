@@ -452,23 +452,51 @@ export default function LandingPage() {
                         <span className="text-xs text-gray-400 mt-3" data-testid="text-progress-label">Course Completion</span>
                       </div>
                       
-                      {/* Competency Map */}
+                      {/* Competency Map - Spider Diagram */}
                       <div className="col-span-8 bg-gray-900/50 rounded-xl border border-gray-800 p-4" data-testid="card-competency-map">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Competency Map</div>
-                        <div className="h-20 flex items-end gap-2 px-2" data-testid="competency-bars">
-                          {[60, 80, 45, 90, 70, 55].map((h, i) => (
-                            <motion.div 
-                              key={i}
-                              data-testid={`bar-competency-${i}`}
-                              initial={{ height: 0 }}
-                              animate={{ height: `${h}%` }}
-                              transition={{ duration: 0.8, delay: i * 0.1 }}
-                              className="flex-1 bg-gradient-to-t from-[#7C3AED]/30 to-[#7C3AED] rounded-t-sm"
+                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Competency Map</div>
+                        <div className="flex items-center justify-center" data-testid="spider-diagram">
+                          <svg viewBox="0 0 120 100" className="w-full h-24">
+                            {/* Grid lines */}
+                            <polygon points="60,10 100,30 100,70 60,90 20,70 20,30" fill="none" stroke="#374151" strokeWidth="0.5" />
+                            <polygon points="60,25 85,37.5 85,62.5 60,75 35,62.5 35,37.5" fill="none" stroke="#374151" strokeWidth="0.5" />
+                            <polygon points="60,40 70,45 70,55 60,60 50,55 50,45" fill="none" stroke="#374151" strokeWidth="0.5" />
+                            {/* Axis lines */}
+                            <line x1="60" y1="10" x2="60" y2="90" stroke="#374151" strokeWidth="0.5" />
+                            <line x1="20" y1="30" x2="100" y2="70" stroke="#374151" strokeWidth="0.5" />
+                            <line x1="20" y1="70" x2="100" y2="30" stroke="#374151" strokeWidth="0.5" />
+                            {/* Data polygon */}
+                            <motion.polygon
+                              initial={{ opacity: 0, scale: 0.5 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ duration: 0.8 }}
+                              style={{ transformOrigin: '60px 50px' }}
+                              points="60,18 92,35 88,68 60,82 28,62 32,32"
+                              fill="rgba(124, 58, 237, 0.3)"
+                              stroke="#7C3AED"
+                              strokeWidth="1.5"
                             />
-                          ))}
-                        </div>
-                        <div className="flex justify-between mt-2 text-[8px] text-gray-500 px-1" data-testid="competency-labels">
-                          <span>M</span><span>E</span><span>D</span><span>D</span><span>I</span><span>C</span>
+                            {/* Data points */}
+                            {[[60,18], [92,35], [88,68], [60,82], [28,62], [32,32]].map(([cx, cy], i) => (
+                              <motion.circle
+                                key={i}
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ duration: 0.3, delay: 0.8 + i * 0.1 }}
+                                cx={cx}
+                                cy={cy}
+                                r="3"
+                                fill="#7C3AED"
+                              />
+                            ))}
+                            {/* Labels */}
+                            <text x="60" y="6" textAnchor="middle" className="fill-gray-400 text-[7px]">M</text>
+                            <text x="106" y="32" textAnchor="start" className="fill-gray-400 text-[7px]">E</text>
+                            <text x="106" y="72" textAnchor="start" className="fill-gray-400 text-[7px]">D</text>
+                            <text x="60" y="98" textAnchor="middle" className="fill-gray-400 text-[7px]">D</text>
+                            <text x="14" y="72" textAnchor="end" className="fill-gray-400 text-[7px]">I</text>
+                            <text x="14" y="32" textAnchor="end" className="fill-gray-400 text-[7px]">C</text>
+                          </svg>
                         </div>
                       </div>
                       
