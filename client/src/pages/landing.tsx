@@ -702,14 +702,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  className="bg-[#7C3AED] rounded-2xl p-6"
                   data-testid="card-mission-1"
                 >
-                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
-                    <Rocket className="w-6 h-6 text-[#7C3AED]" />
+                  <div className="p-3 rounded-xl bg-white/20 w-fit mb-5">
+                    <Rocket className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>What We Do</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">
+                  <p className="text-white/80 text-sm leading-relaxed">
                     We build AI-powered sales training that transforms how EdTech teams master complex B2B selling through realistic roleplay simulations.
                   </p>
                 </motion.div>
@@ -719,14 +719,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  className="bg-[#7C3AED] rounded-2xl p-6"
                   data-testid="card-mission-2"
                 >
-                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
-                    <Building2 className="w-6 h-6 text-[#7C3AED]" />
+                  <div className="p-3 rounded-xl bg-white/20 w-fit mb-5">
+                    <Building2 className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>The Company We're Building</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">
+                  <p className="text-white/80 text-sm leading-relaxed">
                     The definitive sales training platform for education technology where AI meets proven methodology.
                   </p>
                 </motion.div>
@@ -736,14 +736,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  className="bg-[#7C3AED] rounded-2xl p-6"
                   data-testid="card-mission-3"
                 >
-                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
-                    <Heart className="w-6 h-6 text-[#7C3AED]" />
+                  <div className="p-3 rounded-xl bg-white/20 w-fit mb-5">
+                    <Heart className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>What We're Obsessed With</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">
+                  <p className="text-white/80 text-sm leading-relaxed">
                     Authentic practice that transfers to real conversations. Measurable skill development, not just completion rates.
                   </p>
                 </motion.div>
