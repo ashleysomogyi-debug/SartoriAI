@@ -385,20 +385,23 @@ export default function LandingPage() {
                   scalable learning experiences for SMEs and Fortune 500s.
                 </p>
                 <div className="mt-10 flex flex-wrap gap-4">
-                  <button 
+                  <Button 
+                    size="lg"
                     onClick={handleStartQuiz}
-                    className="bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-8 py-4 rounded-xl font-semibold transition-all shadow-lg hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
+                    className="bg-[#7C3AED] text-white"
                     data-testid="button-start-diagnostic"
                   >
                     Request a Demo
-                  </button>
-                  <button 
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    size="lg"
                     onClick={() => setShowLoginModal(true)}
-                    className="border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-gray-900 transition-all"
                     data-testid="button-watch-demo"
                   >
                     Learn More
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -407,21 +410,15 @@ export default function LandingPage() {
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="relative"
-                style={{ perspective: "1000px" }}
+                className="relative perspective-1000"
               >
                 {/* Perspective Container */}
-                <div 
-                  className="relative transition-transform duration-700 hover:rotate-0"
-                  style={{ 
-                    transform: "rotateY(-15deg) rotateX(5deg) skewY(2deg)",
-                  }}
-                >
+                <div className="relative transform-3d transition-transform duration-700 hover:!transform-none">
                   {/* The "Dashboard" Image Card */}
                   <div className="bg-[#111827] rounded-3xl border border-gray-800 shadow-2xl p-4 overflow-hidden">
                     {/* Mockup Header - Traffic Lights */}
-                    <div className="flex items-center gap-2 border-b border-gray-800 pb-3 mb-4">
-                      <div className="flex gap-1.5">
+                    <div className="flex items-center gap-2 border-b border-gray-800 pb-3 mb-4" data-testid="mockup-header">
+                      <div className="flex gap-1.5" data-testid="traffic-lights">
                         <div className="w-3 h-3 rounded-full bg-red-500" />
                         <div className="w-3 h-3 rounded-full bg-yellow-500" />
                         <div className="w-3 h-3 rounded-full bg-green-500" />
@@ -432,72 +429,73 @@ export default function LandingPage() {
                     </div>
                     
                     {/* Mockup Body Content */}
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-12 gap-3">
                       {/* Radial Progress */}
-                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex flex-col items-center justify-center">
-                        <div className="relative w-20 h-20">
+                      <div className="col-span-4 bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex flex-col items-center justify-center" data-testid="card-progress">
+                        <div className="relative w-24 h-24" data-testid="progress-ring">
                           <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#1f2937" strokeWidth="8" />
-                            <circle 
-                              cx="50" cy="50" r="40" 
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#1f2937" strokeWidth="8" />
+                            <motion.circle 
+                              cx="50" cy="50" r="42" 
                               fill="none" 
                               stroke="#7C3AED" 
                               strokeWidth="8" 
                               strokeLinecap="round"
-                              strokeDasharray="251.2"
-                              strokeDashoffset="233.6"
+                              strokeDasharray="264"
+                              initial={{ strokeDashoffset: 264 }}
+                              animate={{ strokeDashoffset: 190 }}
+                              transition={{ duration: 1.5, ease: "easeOut" }}
                             />
                           </svg>
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-xl font-bold text-white">7%</span>
+                            <span className="text-2xl font-bold text-white" data-testid="text-progress-percent">28%</span>
                           </div>
                         </div>
-                        <span className="text-xs text-gray-400 mt-2">Progress</span>
+                        <span className="text-xs text-gray-400 mt-3" data-testid="text-progress-label">Course Completion</span>
                       </div>
                       
                       {/* Competency Map */}
-                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-3 col-span-2">
-                        <div className="text-xs text-gray-400 mb-2">Competency Map</div>
-                        <div className="flex gap-1">
-                          {[40, 65, 30, 85, 55, 70].map((val, i) => (
-                            <div key={i} className="flex-1 h-16 bg-gray-800/50 rounded-sm flex flex-col-reverse overflow-hidden">
-                              <div 
-                                className="bg-gradient-to-t from-[#7C3AED] to-[#a78bfa] rounded-t-sm transition-all"
-                                style={{ height: `${val}%` }}
-                              />
-                            </div>
+                      <div className="col-span-8 bg-gray-900/50 rounded-xl border border-gray-800 p-4" data-testid="card-competency-map">
+                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Competency Map</div>
+                        <div className="h-20 flex items-end gap-2 px-2" data-testid="competency-bars">
+                          {[60, 80, 45, 90, 70, 55].map((h, i) => (
+                            <motion.div 
+                              key={i}
+                              data-testid={`bar-competency-${i}`}
+                              initial={{ height: 0 }}
+                              animate={{ height: `${h}%` }}
+                              transition={{ duration: 0.8, delay: i * 0.1 }}
+                              className="flex-1 bg-gradient-to-t from-[#7C3AED]/30 to-[#7C3AED] rounded-t-sm"
+                            />
                           ))}
                         </div>
-                        <div className="grid grid-cols-6 gap-1 mt-1">
-                          {['M', 'E', 'D', 'D', 'I', 'C'].map((letter, i) => (
-                            <div key={i} className="text-center text-[10px] text-gray-500 font-medium">
-                              {letter}
-                            </div>
-                          ))}
+                        <div className="flex justify-between mt-2 text-[8px] text-gray-500 px-1" data-testid="competency-labels">
+                          <span>M</span><span>E</span><span>D</span><span>D</span><span>I</span><span>C</span>
                         </div>
                       </div>
                       
                       {/* AI Coach Card */}
-                      <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4 col-span-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-sm font-semibold">
-                            SC
+                      <div className="col-span-12 bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex items-center justify-between" data-testid="card-ai-coach">
+                        <div className="flex items-center gap-4">
+                          <div className="w-2 h-12 rounded-full bg-[#7C3AED]" />
+                          <div className="w-12 h-12 rounded-2xl bg-gray-800 flex items-center justify-center">
+                            <Users className="w-6 h-6 text-[#7C3AED]" />
                           </div>
-                          <div className="flex-1">
-                            <div className="text-sm text-white font-medium">Sarah Chen</div>
-                            <div className="text-xs text-gray-400">VP of Procurement • AI Persona</div>
+                          <div>
+                            <div className="text-sm text-white font-bold">The Skeptical CFO</div>
+                            <div className="text-xs text-gray-400">Justifying ROI for implementation</div>
                           </div>
-                          <div className="flex items-center gap-0.5">
-                            {[3, 5, 8, 4, 7, 3, 6, 4, 5, 3, 7, 5, 4, 6, 3, 5, 7, 4].map((h, i) => (
-                              <motion.div 
-                                key={i} 
-                                className="w-1 bg-[#7C3AED] rounded-full"
-                                style={{ height: `${h * 3}px` }}
-                                animate={{ height: [`${h * 3}px`, `${(h + 2) * 3}px`, `${h * 3}px`] }}
-                                transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.05 }}
-                              />
-                            ))}
-                          </div>
+                        </div>
+                        <div className="flex items-center gap-1" data-testid="waveform-visualizer">
+                          {[...Array(16)].map((_, i) => (
+                            <motion.div 
+                              key={i}
+                              animate={{ height: [10, Math.random() * 20 + 8, 10] }}
+                              transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.05 }}
+                              className="w-1 bg-[#7C3AED] rounded-full"
+                              style={{ height: 10 }}
+                            />
+                          ))}
                         </div>
                       </div>
                     </div>

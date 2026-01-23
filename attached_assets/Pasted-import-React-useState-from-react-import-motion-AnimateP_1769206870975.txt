@@ -1,0 +1,125 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mic, Send, Info, CheckCircle2, AlertCircle, BarChart } from 'lucide-react';
+
+const AISimulator = () => {
+  const [mood, setMood] = useState('Skeptical'); // Dynamic mood state
+
+  return (
+    <div className="flex h-screen bg-[#0B0E14] text-white font-sans overflow-hidden">
+      
+      {/* 1. Main Interaction Area (Left/Center) */}
+      <div className="flex-1 flex flex-col relative border-r border-gray-800">
+        
+        {/* Header: Persona Stats */}
+        <header className="p-6 border-b border-gray-800 bg-[#111827]/50 flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 border border-gray-600 flex items-center justify-center">
+              <span className="text-xl">💼</span>
+            </div>
+            <div>
+              <h3 className="font-bold text-lg">Robert, Skeptical CFO</h3>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
+                <span className="text-gray-400">Current Mood: </span>
+                <span className="text-yellow-500 font-mono uppercase tracking-wider">{mood}</span>
+              </div>
+            </div>
+          </div>
+          <button className="text-sm text-gray-400 hover:text-white border border-gray-700 px-3 py-1 rounded-md transition-all">
+            View Briefing
+          </button>
+        </header>
+
+        {/* Chat History / Waveform Area */}
+        <div className="flex-1 overflow-y-auto p-8 space-y-6 flex flex-col items-center justify-center">
+             {/* AI Waveform Visualization */}
+             <div className="w-full max-w-md h-32 flex items-center justify-center gap-1">
+                {[...Array(20)].map((_, i) => (
+                    <motion.div 
+                        key={i}
+                        animate={{ height: [10, Math.random() * 60 + 20, 10] }}
+                        transition={{ repeat: Infinity, duration: 1, delay: i * 0.05 }}
+                        className="w-1 bg-[#7C3AED] rounded-full"
+                    />
+                ))}
+             </div>
+             <p className="text-center text-xl font-medium max-w-lg italic text-gray-300">
+               "I'm looking at these implementation costs and I'm just not seeing how this impacts our bottom line in Q3..."
+             </p>
+        </div>
+
+        {/* Input Dock */}
+        <footer className="p-8">
+          <div className="max-w-3xl mx-auto relative">
+            <input 
+              type="text" 
+              placeholder="Address Robert's concern about ROI..."
+              className="w-full bg-[#111827] border border-gray-700 rounded-2xl py-4 pl-6 pr-32 focus:outline-none focus:border-[#7C3AED] transition-all shadow-2xl"
+            />
+            <div className="absolute right-2 top-2 flex gap-2">
+              <button className="p-2 hover:bg-gray-800 rounded-xl text-gray-400 transition-colors">
+                <Mic size={24} />
+              </button>
+              <button className="bg-[#7C3AED] p-2 rounded-xl text-white hover:scale-105 transition-transform">
+                <Send size={24} />
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      {/* 2. Real-Time Feedback Sidebar (The "HUD") */}
+      <aside className="w-80 bg-[#0B0E14] p-6 overflow-y-auto">
+        <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-6">Live Evaluation</h4>
+        
+        <div className="space-y-8">
+          {/* Progress Indicators */}
+          <section>
+            <p className="text-sm font-medium mb-3 flex justify-between">
+              <span>Success Criteria</span>
+              <span className="text-[#7C3AED]">2/4</span>
+            </p>
+            <ul className="space-y-3">
+                <CriteriaItem text="Identified Decision Process" completed />
+                <CriteriaItem text="Quantified Pain Points" completed />
+                <CriteriaItem text="Confirmed Budget Access" />
+                <CriteriaItem text="Aligned with Metrics" />
+            </ul>
+          </section>
+
+          {/* AI Sentiment Feedback Card */}
+          <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4">
+             <div className="flex items-center gap-2 mb-3 text-indigo-400">
+                <BarChart size={16} />
+                <span className="text-xs font-bold uppercase">Coach's Insight</span>
+             </div>
+             <p className="text-sm text-gray-400 leading-relaxed">
+                You're handling the technical objections well, but Robert feels a bit pushed. Try asking a clarifying question about their internal procurement process.
+             </p>
+          </section>
+
+          {/* Key Terms Detected */}
+          <section>
+             <h5 className="text-[10px] font-bold text-gray-600 uppercase mb-3">IP Vocabulary Used</h5>
+             <div className="flex flex-wrap gap-2">
+                {['ROI', 'EBITDA', 'Champion', 'Metrics'].map(tag => (
+                    <span key={tag} className="px-2 py-1 bg-gray-800 rounded text-[10px] border border-gray-700">{tag}</span>
+                ))}
+             </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  );
+};
+
+// Sub-component
+const CriteriaItem = ({ text, completed = false }) => (
+  <li className={`flex items-center gap-3 text-sm transition-opacity ${completed ? 'opacity-100' : 'opacity-40'}`}>
+    {completed ? <CheckCircle2 size={16} className="text-green-500" /> : <AlertCircle size={16} />}
+    <span>{text}</span>
+  </li>
+);
+
+export default AISimulator;
