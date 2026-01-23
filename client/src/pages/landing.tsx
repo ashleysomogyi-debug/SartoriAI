@@ -567,32 +567,36 @@ export default function LandingPage() {
                     
                     {/* Right: Spider Diagram with Legend */}
                     <div className="p-4 flex flex-col" data-testid="metrics-panel">
-                      <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Your MEDDIC Progress</div>
+                      <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Your MEDDPIC Progress</div>
                       
-                      {/* Spider Diagram */}
+                      {/* Spider Diagram - 7 point heptagon for MEDDPIC */}
                       <div className="flex-1 flex items-center justify-center" data-testid="spider-diagram">
-                        <svg viewBox="0 0 140 120" className="w-full max-w-[200px]">
-                          {/* Grid lines */}
-                          <polygon points="70,15 110,35 110,75 70,95 30,75 30,35" fill="none" stroke="#374151" strokeWidth="0.5" />
-                          <polygon points="70,30 95,42.5 95,67.5 70,80 45,67.5 45,42.5" fill="none" stroke="#374151" strokeWidth="0.5" />
-                          <polygon points="70,45 80,50 80,60 70,65 60,60 60,50" fill="none" stroke="#374151" strokeWidth="0.5" />
-                          {/* Axis lines */}
-                          <line x1="70" y1="15" x2="70" y2="95" stroke="#374151" strokeWidth="0.5" />
-                          <line x1="30" y1="35" x2="110" y2="75" stroke="#374151" strokeWidth="0.5" />
-                          <line x1="30" y1="75" x2="110" y2="35" stroke="#374151" strokeWidth="0.5" />
+                        <svg viewBox="0 0 140 130" className="w-full max-w-[200px]">
+                          {/* Grid lines - heptagon */}
+                          <polygon points="70,15 105,32 114,70 89,101 51,101 26,70 35,32" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          <polygon points="70,35 92,46 98,70 82,90 58,90 42,70 48,46" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          <polygon points="70,50 80,55 83,68 76,78 64,78 57,68 60,55" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          {/* Axis lines from center to each vertex */}
+                          <line x1="70" y1="60" x2="70" y2="15" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="105" y2="32" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="114" y2="70" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="89" y2="101" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="51" y2="101" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="26" y2="70" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="70" y1="60" x2="35" y2="32" stroke="#374151" strokeWidth="0.5" />
                           {/* Data polygon */}
                           <motion.polygon
                             initial={{ opacity: 0, scale: 0.5 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.8 }}
-                            style={{ transformOrigin: '70px 55px' }}
-                            points="70,22 102,40 98,72 70,88 38,68 42,38"
+                            style={{ transformOrigin: '70px 60px' }}
+                            points="70,22 98,38 106,68 84,94 56,94 34,68 42,38"
                             fill="rgba(124, 58, 237, 0.3)"
                             stroke="#7C3AED"
                             strokeWidth="1.5"
                           />
                           {/* Data points */}
-                          {[[70,22], [102,40], [98,72], [70,88], [38,68], [42,38]].map(([cx, cy], i) => (
+                          {[[70,22], [98,38], [106,68], [84,94], [56,94], [34,68], [42,38]].map(([cx, cy], i) => (
                             <motion.circle
                               key={i}
                               initial={{ scale: 0 }}
@@ -604,13 +608,14 @@ export default function LandingPage() {
                               fill="#7C3AED"
                             />
                           ))}
-                          {/* Labels */}
+                          {/* Labels - MEDDPIC */}
                           <text x="70" y="10" textAnchor="middle" className="fill-gray-400 text-[8px]">M</text>
-                          <text x="116" y="38" textAnchor="start" className="fill-gray-400 text-[8px]">E</text>
-                          <text x="116" y="78" textAnchor="start" className="fill-gray-400 text-[8px]">D</text>
-                          <text x="70" y="105" textAnchor="middle" className="fill-gray-400 text-[8px]">D</text>
-                          <text x="24" y="78" textAnchor="end" className="fill-gray-400 text-[8px]">I</text>
-                          <text x="24" y="38" textAnchor="end" className="fill-gray-400 text-[8px]">C</text>
+                          <text x="110" y="32" textAnchor="start" className="fill-gray-400 text-[8px]">E</text>
+                          <text x="119" y="72" textAnchor="start" className="fill-gray-400 text-[8px]">D</text>
+                          <text x="92" y="110" textAnchor="middle" className="fill-gray-400 text-[8px]">D</text>
+                          <text x="48" y="110" textAnchor="middle" className="fill-gray-400 text-[8px]">P</text>
+                          <text x="21" y="72" textAnchor="end" className="fill-gray-400 text-[8px]">I</text>
+                          <text x="30" y="32" textAnchor="end" className="fill-gray-400 text-[8px]">C</text>
                         </svg>
                       </div>
                       
@@ -633,6 +638,10 @@ export default function LandingPage() {
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
                             <span className="text-gray-400">D - Decision Process</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">P - Paper Process</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
