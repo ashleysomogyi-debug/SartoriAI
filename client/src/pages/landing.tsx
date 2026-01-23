@@ -628,19 +628,19 @@ export default function LandingPage() {
                           <line x1="70" y1="60" x2="51" y2="101" stroke="#374151" strokeWidth="0.5" />
                           <line x1="70" y1="60" x2="26" y2="70" stroke="#374151" strokeWidth="0.5" />
                           <line x1="70" y1="60" x2="35" y2="32" stroke="#374151" strokeWidth="0.5" />
-                          {/* Data polygon */}
+                          {/* Data polygon - uneven skill levels */}
                           <motion.polygon
                             initial={{ opacity: 0, scale: 0.5 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.8 }}
                             style={{ transformOrigin: '70px 60px' }}
-                            points="70,22 98,38 106,68 84,94 56,94 34,68 42,38"
+                            points="70,18 88,46 85,64 85,93 65,70 41,66 46,40"
                             fill="rgba(124, 58, 237, 0.3)"
                             stroke="#7C3AED"
                             strokeWidth="1.5"
                           />
-                          {/* Data points */}
-                          {[[70,22], [98,38], [106,68], [84,94], [56,94], [34,68], [42,38]].map(([cx, cy], i) => (
+                          {/* Data points - varying skill strengths */}
+                          {[[70,18], [88,46], [85,64], [85,93], [65,70], [41,66], [46,40]].map(([cx, cy], i) => (
                             <motion.circle
                               key={i}
                               initial={{ scale: 0 }}
