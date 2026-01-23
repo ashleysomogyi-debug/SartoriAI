@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { SignIn, useSignIn } from "@clerk/clerk-react";
 import { useMutation } from "@tanstack/react-query";
@@ -18,6 +18,106 @@ import iphoneMockup from "@assets/generated_images/bright_sharp_iphone_flatlay.p
 import laptopMockup from "@assets/generated_images/laptop_with_realistic_shadows.png";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+const chatMessages = [
+  { type: 'cfo', text: "What's the expected ROI timeline for this implementation?" },
+  { type: 'user', text: "Based on similar deployments, clients see 15-20% productivity gains within 90 days." },
+  { type: 'cfo', text: "How does that compare to our current training costs?" },
+  { type: 'user', text: "You mentioned spending $2.4M annually. Our solution typically reduces that by 40% while improving outcomes." },
+  { type: 'cfo', text: "What about implementation disruption to our current workflows?" },
+  { type: 'user', text: "We use a phased rollout approach. Most teams are fully onboarded within 2 weeks with zero downtime." },
+  { type: 'cfo', text: "And the ongoing support costs?" },
+  { type: 'user', text: "Support is included in the subscription. Plus, the AI coach is available 24/7 for your team." },
+];
+
+function DynamicChatMessages() {
+  const [visibleMessages, setVisibleMessages] = useState<number[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const showNextMessage = () => {
+      if (currentIndex < chatMessages.length) {
+        setIsTyping(true);
+        setTimeout(() => {
+          setIsTyping(false);
+          setVisibleMessages(prev => [...prev, currentIndex]);
+          setCurrentIndex(prev => prev + 1);
+        }, 800);
+      } else {
+        setTimeout(() => {
+          setVisibleMessages([]);
+          setCurrentIndex(0);
+        }, 3000);
+      }
+    };
+
+    const timer = setTimeout(showNextMessage, currentIndex === 0 ? 500 : 1500);
+    return () => clearTimeout(timer);
+  }, [currentIndex]);
+
+  const displayMessages = chatMessages.slice(Math.max(0, visibleMessages.length - 4), visibleMessages.length);
+  const startIdx = Math.max(0, visibleMessages.length - 4);
+
+  return (
+    <div className="flex-1 space-y-3 overflow-hidden" data-testid="chat-messages">
+      <AnimatePresence mode="popLayout">
+        {displayMessages.map((msg, idx) => {
+          const actualIdx = startIdx + idx;
+          return msg.type === 'cfo' ? (
+            <motion.div 
+              key={actualIdx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="flex gap-2"
+            >
+              <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                <span className="text-[10px] text-gray-300">CFO</span>
+              </div>
+              <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
+                <p className="text-xs text-gray-300">{msg.text}</p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div 
+              key={actualIdx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="flex gap-2 justify-end"
+            >
+              <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
+                <p className="text-xs text-white">{msg.text}</p>
+              </div>
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+      
+      {isTyping && (
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex gap-2"
+        >
+          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+            <span className="text-[10px] text-gray-300">{chatMessages[currentIndex]?.type === 'cfo' ? 'CFO' : ''}</span>
+          </div>
+          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2">
+            <div className="flex gap-1">
+              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
 
 function EnterpriseSSO({ onClose }: { onClose: () => void }) {
   const { signIn, isLoaded } = useSignIn();
@@ -408,10 +508,15 @@ export default function LandingPage() {
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="relative"
+                className="relative group"
+                whileHover={{ scale: 1.02, rotateY: -2, rotateX: 2 }}
+                style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
               >
                 {/* Full Screen Computer Display */}
-                <div className="bg-[#111827] rounded-2xl border border-gray-800 shadow-2xl overflow-hidden" data-testid="hero-screen">
+                <motion.div 
+                  className="bg-[#111827] rounded-2xl border border-gray-800 shadow-2xl overflow-hidden transition-shadow duration-300 group-hover:shadow-[0_25px_50px_-12px_rgba(124,58,237,0.25)]" 
+                  data-testid="hero-screen"
+                >
                   {/* Screen Header - Browser Style */}
                   <div className="flex items-center gap-2 bg-gray-900 px-4 py-3 border-b border-gray-800" data-testid="screen-header">
                     <div className="flex gap-1.5" data-testid="traffic-lights">
@@ -439,62 +544,8 @@ export default function LandingPage() {
                         </div>
                       </div>
                       
-                      {/* Chat Messages */}
-                      <div className="flex-1 space-y-3 overflow-hidden" data-testid="chat-messages">
-                        {/* CFO Message */}
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                          className="flex gap-2"
-                        >
-                          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-                            <span className="text-[10px] text-gray-300">CFO</span>
-                          </div>
-                          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
-                            <p className="text-xs text-gray-300">What's the expected ROI timeline for this implementation?</p>
-                          </div>
-                        </motion.div>
-                        
-                        {/* User Message */}
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.6 }}
-                          className="flex gap-2 justify-end"
-                        >
-                          <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
-                            <p className="text-xs text-white">Based on similar deployments, clients see 15-20% productivity gains within 90 days.</p>
-                          </div>
-                        </motion.div>
-                        
-                        {/* CFO Message */}
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.9 }}
-                          className="flex gap-2"
-                        >
-                          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-                            <span className="text-[10px] text-gray-300">CFO</span>
-                          </div>
-                          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
-                            <p className="text-xs text-gray-300">How does that compare to our current training costs?</p>
-                          </div>
-                        </motion.div>
-                        
-                        {/* User Message */}
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 1.2 }}
-                          className="flex gap-2 justify-end"
-                        >
-                          <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
-                            <p className="text-xs text-white">You mentioned spending $2.4M annually. Our solution typically reduces that by 40% while improving outcomes.</p>
-                          </div>
-                        </motion.div>
-                      </div>
+                      {/* Animated Chat Messages */}
+                      <DynamicChatMessages />
                       
                       {/* Input Area */}
                       <div className="mt-3 pt-3 border-t border-gray-800">
@@ -588,7 +639,7 @@ export default function LandingPage() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
                 
                 {/* Subtle Shadow */}
                 <div className="absolute -bottom-6 left-4 right-4 h-12 bg-black/30 blur-2xl -z-10 rounded-full" />
