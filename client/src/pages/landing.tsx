@@ -376,7 +376,7 @@ export default function LandingPage() {
                   className="text-5xl lg:text-6xl font-bold text-[#1F2937] dark:text-white leading-tight"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  Master Your Team's IP with <span className="text-[#7C3AED]">AI Powered</span> Coaching
+                  Level Up Your Sales Team with <span className="text-[#7C3AED]">AI Powered</span> Coaching
                 </motion.h1>
                 <p className="mt-6 text-lg text-gray-600 dark:text-gray-400 max-w-lg">
                   Our white-label platform transforms proprietary knowledge into interactive, 
