@@ -403,133 +403,195 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Right Column: 3D Dashboard Mockup */}
+              {/* Right Column: Full Screen Dashboard */}
               <motion.div 
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="relative perspective-1000"
+                className="relative"
               >
-                {/* Perspective Container */}
-                <div className="relative transform-3d transition-transform duration-700 hover:!transform-none">
-                  {/* The "Dashboard" Image Card */}
-                  <div className="bg-[#111827] rounded-3xl border border-gray-800 shadow-2xl p-4 overflow-hidden">
-                    {/* Mockup Header - Traffic Lights */}
-                    <div className="flex items-center gap-2 border-b border-gray-800 pb-3 mb-4" data-testid="mockup-header">
-                      <div className="flex gap-1.5" data-testid="traffic-lights">
-                        <div className="w-3 h-3 rounded-full bg-red-500" />
-                        <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                        <div className="w-3 h-3 rounded-full bg-green-500" />
+                {/* Full Screen Computer Display */}
+                <div className="bg-[#111827] rounded-2xl border border-gray-800 shadow-2xl overflow-hidden" data-testid="hero-screen">
+                  {/* Screen Header - Browser Style */}
+                  <div className="flex items-center gap-2 bg-gray-900 px-4 py-3 border-b border-gray-800" data-testid="screen-header">
+                    <div className="flex gap-1.5" data-testid="traffic-lights">
+                      <div className="w-3 h-3 rounded-full bg-red-500" />
+                      <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                      <div className="w-3 h-3 rounded-full bg-green-500" />
+                    </div>
+                    <div className="flex-1 flex justify-center">
+                      <div className="bg-gray-800 rounded-md px-4 py-1 text-xs text-gray-400">sartori.ai/roleplay</div>
+                    </div>
+                  </div>
+                  
+                  {/* Screen Content - Two Column Layout */}
+                  <div className="grid grid-cols-2 gap-0 min-h-[360px]">
+                    {/* Left: Chat Conversation */}
+                    <div className="border-r border-gray-800 p-4 flex flex-col" data-testid="chat-panel">
+                      {/* Chat Header */}
+                      <div className="flex items-center gap-3 pb-3 border-b border-gray-800 mb-4">
+                        <div className="w-10 h-10 rounded-full bg-[#7C3AED]/20 flex items-center justify-center">
+                          <Users className="w-5 h-5 text-[#7C3AED]" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-semibold text-white">The Skeptical CFO</div>
+                          <div className="text-xs text-gray-500">Enterprise Roleplay</div>
+                        </div>
                       </div>
-                      <div className="flex-1 flex justify-center">
-                        <div className="w-48 h-5 bg-gray-800 rounded-md" />
+                      
+                      {/* Chat Messages */}
+                      <div className="flex-1 space-y-3 overflow-hidden" data-testid="chat-messages">
+                        {/* CFO Message */}
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.3 }}
+                          className="flex gap-2"
+                        >
+                          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                            <span className="text-[10px] text-gray-300">CFO</span>
+                          </div>
+                          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
+                            <p className="text-xs text-gray-300">What's the expected ROI timeline for this implementation?</p>
+                          </div>
+                        </motion.div>
+                        
+                        {/* User Message */}
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.6 }}
+                          className="flex gap-2 justify-end"
+                        >
+                          <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
+                            <p className="text-xs text-white">Based on similar deployments, clients see 15-20% productivity gains within 90 days.</p>
+                          </div>
+                        </motion.div>
+                        
+                        {/* CFO Message */}
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.9 }}
+                          className="flex gap-2"
+                        >
+                          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                            <span className="text-[10px] text-gray-300">CFO</span>
+                          </div>
+                          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
+                            <p className="text-xs text-gray-300">How does that compare to our current training costs?</p>
+                          </div>
+                        </motion.div>
+                        
+                        {/* User Message */}
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 1.2 }}
+                          className="flex gap-2 justify-end"
+                        >
+                          <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
+                            <p className="text-xs text-white">You mentioned spending $2.4M annually. Our solution typically reduces that by 40% while improving outcomes.</p>
+                          </div>
+                        </motion.div>
+                      </div>
+                      
+                      {/* Input Area */}
+                      <div className="mt-3 pt-3 border-t border-gray-800">
+                        <div className="bg-gray-800 rounded-lg px-3 py-2 flex items-center gap-2">
+                          <span className="text-xs text-gray-500 flex-1">Type your response...</span>
+                          <div className="w-6 h-6 rounded bg-[#7C3AED] flex items-center justify-center">
+                            <ArrowRight className="w-3 h-3 text-white" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                     
-                    {/* Mockup Body Content */}
-                    <div className="grid grid-cols-12 gap-3">
-                      {/* Radial Progress */}
-                      <div className="col-span-4 bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex flex-col items-center justify-center" data-testid="card-progress">
-                        <div className="relative w-24 h-24" data-testid="progress-ring">
-                          <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" fill="none" stroke="#1f2937" strokeWidth="8" />
-                            <motion.circle 
-                              cx="50" cy="50" r="42" 
-                              fill="none" 
-                              stroke="#7C3AED" 
-                              strokeWidth="8" 
-                              strokeLinecap="round"
-                              strokeDasharray="264"
-                              initial={{ strokeDashoffset: 264 }}
-                              animate={{ strokeDashoffset: 190 }}
-                              transition={{ duration: 1.5, ease: "easeOut" }}
-                            />
-                          </svg>
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-2xl font-bold text-white" data-testid="text-progress-percent">28%</span>
-                          </div>
-                        </div>
-                        <span className="text-xs text-gray-400 mt-3" data-testid="text-progress-label">Course Completion</span>
-                      </div>
+                    {/* Right: Spider Diagram with Legend */}
+                    <div className="p-4 flex flex-col" data-testid="metrics-panel">
+                      <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Your MEDDIC Progress</div>
                       
-                      {/* Competency Map - Spider Diagram */}
-                      <div className="col-span-8 bg-gray-900/50 rounded-xl border border-gray-800 p-4" data-testid="card-competency-map">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Competency Map</div>
-                        <div className="flex items-center justify-center" data-testid="spider-diagram">
-                          <svg viewBox="0 0 120 100" className="w-full h-24">
-                            {/* Grid lines */}
-                            <polygon points="60,10 100,30 100,70 60,90 20,70 20,30" fill="none" stroke="#374151" strokeWidth="0.5" />
-                            <polygon points="60,25 85,37.5 85,62.5 60,75 35,62.5 35,37.5" fill="none" stroke="#374151" strokeWidth="0.5" />
-                            <polygon points="60,40 70,45 70,55 60,60 50,55 50,45" fill="none" stroke="#374151" strokeWidth="0.5" />
-                            {/* Axis lines */}
-                            <line x1="60" y1="10" x2="60" y2="90" stroke="#374151" strokeWidth="0.5" />
-                            <line x1="20" y1="30" x2="100" y2="70" stroke="#374151" strokeWidth="0.5" />
-                            <line x1="20" y1="70" x2="100" y2="30" stroke="#374151" strokeWidth="0.5" />
-                            {/* Data polygon */}
-                            <motion.polygon
-                              initial={{ opacity: 0, scale: 0.5 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ duration: 0.8 }}
-                              style={{ transformOrigin: '60px 50px' }}
-                              points="60,18 92,35 88,68 60,82 28,62 32,32"
-                              fill="rgba(124, 58, 237, 0.3)"
-                              stroke="#7C3AED"
-                              strokeWidth="1.5"
-                            />
-                            {/* Data points */}
-                            {[[60,18], [92,35], [88,68], [60,82], [28,62], [32,32]].map(([cx, cy], i) => (
-                              <motion.circle
-                                key={i}
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ duration: 0.3, delay: 0.8 + i * 0.1 }}
-                                cx={cx}
-                                cy={cy}
-                                r="3"
-                                fill="#7C3AED"
-                              />
-                            ))}
-                            {/* Labels */}
-                            <text x="60" y="6" textAnchor="middle" className="fill-gray-400 text-[7px]">M</text>
-                            <text x="106" y="32" textAnchor="start" className="fill-gray-400 text-[7px]">E</text>
-                            <text x="106" y="72" textAnchor="start" className="fill-gray-400 text-[7px]">D</text>
-                            <text x="60" y="98" textAnchor="middle" className="fill-gray-400 text-[7px]">D</text>
-                            <text x="14" y="72" textAnchor="end" className="fill-gray-400 text-[7px]">I</text>
-                            <text x="14" y="32" textAnchor="end" className="fill-gray-400 text-[7px]">C</text>
-                          </svg>
-                        </div>
-                      </div>
-                      
-                      {/* AI Coach Card */}
-                      <div className="col-span-12 bg-gray-900/50 rounded-xl border border-gray-800 p-4 flex items-center justify-between" data-testid="card-ai-coach">
-                        <div className="flex items-center gap-4">
-                          <div className="w-2 h-12 rounded-full bg-[#7C3AED]" />
-                          <div className="w-12 h-12 rounded-2xl bg-gray-800 flex items-center justify-center">
-                            <Users className="w-6 h-6 text-[#7C3AED]" />
-                          </div>
-                          <div>
-                            <div className="text-sm text-white font-bold">The Skeptical CFO</div>
-                            <div className="text-xs text-gray-400">Justifying ROI for implementation</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1" data-testid="waveform-visualizer">
-                          {[...Array(16)].map((_, i) => (
-                            <motion.div 
+                      {/* Spider Diagram */}
+                      <div className="flex-1 flex items-center justify-center" data-testid="spider-diagram">
+                        <svg viewBox="0 0 140 120" className="w-full max-w-[200px]">
+                          {/* Grid lines */}
+                          <polygon points="70,15 110,35 110,75 70,95 30,75 30,35" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          <polygon points="70,30 95,42.5 95,67.5 70,80 45,67.5 45,42.5" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          <polygon points="70,45 80,50 80,60 70,65 60,60 60,50" fill="none" stroke="#374151" strokeWidth="0.5" />
+                          {/* Axis lines */}
+                          <line x1="70" y1="15" x2="70" y2="95" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="30" y1="35" x2="110" y2="75" stroke="#374151" strokeWidth="0.5" />
+                          <line x1="30" y1="75" x2="110" y2="35" stroke="#374151" strokeWidth="0.5" />
+                          {/* Data polygon */}
+                          <motion.polygon
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.8 }}
+                            style={{ transformOrigin: '70px 55px' }}
+                            points="70,22 102,40 98,72 70,88 38,68 42,38"
+                            fill="rgba(124, 58, 237, 0.3)"
+                            stroke="#7C3AED"
+                            strokeWidth="1.5"
+                          />
+                          {/* Data points */}
+                          {[[70,22], [102,40], [98,72], [70,88], [38,68], [42,38]].map(([cx, cy], i) => (
+                            <motion.circle
                               key={i}
-                              animate={{ height: [10, Math.random() * 20 + 8, 10] }}
-                              transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.05 }}
-                              className="w-1 bg-[#7C3AED] rounded-full"
-                              style={{ height: 10 }}
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ duration: 0.3, delay: 0.8 + i * 0.1 }}
+                              cx={cx}
+                              cy={cy}
+                              r="3"
+                              fill="#7C3AED"
                             />
                           ))}
+                          {/* Labels */}
+                          <text x="70" y="10" textAnchor="middle" className="fill-gray-400 text-[8px]">M</text>
+                          <text x="116" y="38" textAnchor="start" className="fill-gray-400 text-[8px]">E</text>
+                          <text x="116" y="78" textAnchor="start" className="fill-gray-400 text-[8px]">D</text>
+                          <text x="70" y="105" textAnchor="middle" className="fill-gray-400 text-[8px]">D</text>
+                          <text x="24" y="78" textAnchor="end" className="fill-gray-400 text-[8px]">I</text>
+                          <text x="24" y="38" textAnchor="end" className="fill-gray-400 text-[8px]">C</text>
+                        </svg>
+                      </div>
+                      
+                      {/* Legend */}
+                      <div className="mt-4 space-y-2" data-testid="spider-legend">
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Legend</div>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">M - Metrics</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">E - Economic Buyer</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">D - Decision Criteria</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">D - Decision Process</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">I - Identify Pain</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                            <span className="text-gray-400">C - Champion</span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-
-                  {/* Subtle "Desk" Shadow */}
-                  <div className="absolute -bottom-10 -right-10 w-full h-20 bg-black/20 blur-3xl -z-10" />
                 </div>
+                
+                {/* Subtle Shadow */}
+                <div className="absolute -bottom-6 left-4 right-4 h-12 bg-black/30 blur-2xl -z-10 rounded-full" />
               </motion.div>
 
             </div>
