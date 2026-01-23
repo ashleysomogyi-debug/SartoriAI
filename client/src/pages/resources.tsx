@@ -79,26 +79,20 @@ export default function ResourceLibrary() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
-  // Build query params
-  const queryParams = new URLSearchParams();
-  if (searchQuery) queryParams.set("search", searchQuery);
-  if (typeFilter !== "all") queryParams.set("type", typeFilter);
-  if (categoryFilter !== "all") queryParams.set("category", categoryFilter);
+  // Build API path with query parameters
+  const buildApiPath = () => {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("search", searchQuery);
+    if (typeFilter !== "all") params.set("type", typeFilter);
+    if (categoryFilter !== "all") params.set("category", categoryFilter);
+    const queryString = params.toString();
+    return queryString ? `/api/resources?${queryString}` : "/api/resources";
+  };
+  
+  const apiPath = buildApiPath();
 
   const { data: resources = [], isLoading } = useQuery<Resource[]>({
-    queryKey: ["/api/resources", searchQuery, typeFilter, categoryFilter],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (searchQuery) params.set("search", searchQuery);
-      if (typeFilter !== "all") params.set("type", typeFilter);
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      
-      const response = await fetch(`/api/resources?${params.toString()}`, {
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error("Failed to fetch resources");
-      return response.json();
-    },
+    queryKey: [apiPath],
   });
 
   const featuredResources = resources.filter((r) => r.isFeatured);
@@ -114,6 +108,7 @@ export default function ResourceLibrary() {
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -2 }}
         transition={{ duration: 0.2 }}
+        data-testid={`card-resource-${resource.id}`}
       >
         <Card className={`bg-[#111827] border-gray-800 overflow-hidden h-full ${featured ? 'ring-1 ring-primary/30' : ''}`}>
           {resource.thumbnailUrl && (
@@ -141,11 +136,17 @@ export default function ResourceLibrary() {
               )}
             </div>
             
-            <h3 className="text-lg font-semibold text-white mb-2 line-clamp-2">
+            <h3 
+              className="text-lg font-semibold text-white mb-2 line-clamp-2"
+              data-testid={`text-resource-title-${resource.id}`}
+            >
               {resource.title}
             </h3>
             
-            <p className="text-sm text-gray-400 mb-4 line-clamp-2">
+            <p 
+              className="text-sm text-gray-400 mb-4 line-clamp-2"
+              data-testid={`text-resource-description-${resource.id}`}
+            >
               {resource.description}
             </p>
             
@@ -172,8 +173,7 @@ export default function ResourceLibrary() {
               {resource.contentUrl && (
                 <Button 
                   size="sm" 
-                  variant="ghost" 
-                  className="text-primary hover:text-primary"
+                  variant="ghost"
                   onClick={() => window.open(resource.contentUrl!, '_blank')}
                   data-testid={`button-view-resource-${resource.id}`}
                 >
@@ -212,8 +212,8 @@ export default function ResourceLibrary() {
       <div className="max-w-7xl mx-auto p-6 space-y-8">
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-white">Resource Library</h1>
-          <p className="text-gray-400">
+          <h1 className="text-3xl font-bold text-white" data-testid="text-page-title">Resource Library</h1>
+          <p className="text-gray-400" data-testid="text-page-description">
             Curated articles, videos, and guides on advanced sales techniques
           </p>
         </div>
@@ -279,10 +279,10 @@ export default function ResourceLibrary() {
 
         {/* Empty State */}
         {!isLoading && resources.length === 0 && (
-          <div className="text-center py-16">
+          <div className="text-center py-16" data-testid="container-empty-state">
             <BookOpen className="w-16 h-16 mx-auto mb-4 text-gray-600" />
-            <h3 className="text-xl font-semibold text-white mb-2">No resources found</h3>
-            <p className="text-gray-400">
+            <h3 className="text-xl font-semibold text-white mb-2" data-testid="text-empty-title">No resources found</h3>
+            <p className="text-gray-400" data-testid="text-empty-message">
               {searchQuery || typeFilter !== "all" || categoryFilter !== "all"
                 ? "Try adjusting your filters or search terms"
                 : "Resources will appear here once they are added"}
