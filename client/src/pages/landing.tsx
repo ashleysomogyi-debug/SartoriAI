@@ -56,65 +56,72 @@ function DynamicChatMessages() {
     return () => clearTimeout(timer);
   }, [currentIndex]);
 
-  const displayMessages = chatMessages.slice(Math.max(0, visibleMessages.length - 4), visibleMessages.length);
-  const startIdx = Math.max(0, visibleMessages.length - 4);
-
   return (
-    <div className="flex-1 space-y-3 overflow-hidden" data-testid="chat-messages">
-      <AnimatePresence mode="popLayout">
-        {displayMessages.map((msg, idx) => {
-          const actualIdx = startIdx + idx;
-          return msg.type === 'cfo' ? (
-            <motion.div 
-              key={actualIdx}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="flex gap-2"
-            >
-              <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-                <span className="text-[10px] text-gray-300">CFO</span>
-              </div>
-              <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
-                <p className="text-xs text-gray-300">{msg.text}</p>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div 
-              key={actualIdx}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="flex gap-2 justify-end"
-            >
-              <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
-                <p className="text-xs text-white">{msg.text}</p>
-              </div>
-            </motion.div>
-          );
-        })}
-      </AnimatePresence>
-      
-      {isTyping && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex gap-2"
-        >
-          <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-            <span className="text-[10px] text-gray-300">{chatMessages[currentIndex]?.type === 'cfo' ? 'CFO' : ''}</span>
-          </div>
-          <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2">
-            <div className="flex gap-1">
-              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-              <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+    <div className="flex-1 h-[200px] overflow-hidden relative" data-testid="chat-messages">
+      <motion.div 
+        className="absolute bottom-0 left-0 right-0 space-y-3"
+        animate={{ y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <AnimatePresence initial={false}>
+          {visibleMessages.map((msgIdx) => {
+            const msg = chatMessages[msgIdx];
+            return msg.type === 'cfo' ? (
+              <motion.div 
+                key={msgIdx}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                transition={{ duration: 0.3 }}
+                className="flex gap-2"
+              >
+                <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                  <span className="text-[10px] text-gray-300">CFO</span>
+                </div>
+                <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
+                  <p className="text-xs text-gray-300">{msg.text}</p>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div 
+                key={msgIdx}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                transition={{ duration: 0.3 }}
+                className="flex gap-2 justify-end"
+              >
+                <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
+                  <p className="text-xs text-white">{msg.text}</p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+        
+        {isTyping && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex gap-2"
+          >
+            <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+              <span className="text-[10px] text-gray-300">{chatMessages[currentIndex]?.type === 'cfo' ? 'CFO' : ''}</span>
             </div>
-          </div>
-        </motion.div>
-      )}
+            <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2">
+              <div className="flex gap-1">
+                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+      
+      {/* Fade gradient at top */}
+      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#111827] to-transparent pointer-events-none z-10" />
     </div>
   );
 }
