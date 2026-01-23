@@ -112,11 +112,11 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
           transition={{ duration: 0.2 }}
           onClick={(e) => e.stopPropagation()}
         >
-          <Card className="w-full max-w-md relative">
+          <Card className="w-full max-w-md relative bg-[#111827] border-gray-800">
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-2 top-2 z-10"
+              className="absolute right-2 top-2 z-10 text-gray-400"
               onClick={onClose}
               data-testid="button-close-login"
             >
@@ -124,13 +124,13 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
             </Button>
             <CardHeader className="text-center pb-2">
               <div className="flex items-center justify-center gap-2 mb-2">
-                <div className="p-2 rounded-xl bg-primary/15">
-                  <Target className="w-5 h-5 text-primary" />
+                <div className="p-2 rounded-xl bg-[#7C3AED]/20">
+                  <Target className="w-5 h-5 text-[#7C3AED]" />
                 </div>
-                <span className="heading-display text-xl">SartoriAI</span>
+                <span className="text-xl font-bold text-white" style={{ fontFamily: "'Playfair Display', serif" }}>SartoriAI</span>
               </div>
-              <CardTitle className="text-xl">Welcome Back</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-xl text-white" style={{ fontFamily: "'Playfair Display', serif" }}>Welcome Back</CardTitle>
+              <CardDescription className="text-gray-400">
                 Choose your sign-in method
               </CardDescription>
             </CardHeader>
@@ -175,8 +175,8 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
                 </div>
               )}
               
-              <div className="mt-6 pt-4 border-t">
-                <p className="text-center text-sm text-muted-foreground mb-3">
+              <div className="mt-6 pt-4 border-t border-gray-700">
+                <p className="text-center text-sm text-gray-400 mb-3">
                   Just want to try it out?
                 </p>
                 <Button
@@ -193,7 +193,7 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
                   )}
                   Continue as Guest
                 </Button>
-                <p className="text-xs text-muted-foreground text-center mt-2">
+                <p className="text-xs text-gray-500 text-center mt-2">
                   No account needed - explore the platform instantly
                 </p>
               </div>
@@ -347,19 +347,17 @@ export default function LandingPage() {
 
   if (step === "hero") {
     return (
-      <div className="min-h-screen bg-background relative">
-        {/* Fluid Gradient Background */}
-        <div className="fluid-gradient-bg" />
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#0B0E14] relative">
         
-        <header className="glass-panel sticky top-0 z-50 mx-4 mt-4 rounded-2xl">
+        <header className="bg-[#111827]/90 backdrop-blur-md sticky top-0 z-50 mx-4 mt-4 rounded-2xl border border-gray-800" data-testid="header">
           <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-primary/15 glow-primary">
-                <Target className="w-5 h-5 text-primary" />
+              <div className="p-2.5 rounded-xl bg-[#7C3AED]/20">
+                <Target className="w-5 h-5 text-[#7C3AED]" />
               </div>
-              <span className="heading-display text-xl">SartoriAI</span>
+              <span className="text-xl font-bold text-white" style={{ fontFamily: "'Playfair Display', serif" }}>SartoriAI</span>
             </div>
-            <Button variant="outline" onClick={() => setShowLoginModal(true)} className="rounded-xl" data-testid="button-login">
+            <Button variant="outline" onClick={() => setShowLoginModal(true)} data-testid="button-login">
               Log In
             </Button>
           </div>
@@ -510,7 +508,7 @@ export default function LandingPage() {
           </section>
 
           {/* Bento Grid Section */}
-          <section className="pt-6 pb-16 px-6">
+          <section className="py-16 px-6 bg-[#F9FAFB] dark:bg-[#0B0E14]" data-testid="section-bento">
             <div className="max-w-6xl mx-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Product Showcase - Laptop */}
@@ -518,15 +516,16 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.1 }}
-                  className="glass-card p-6 overflow-hidden"
+                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6 overflow-hidden"
+                  data-testid="card-dashboard"
                 >
                   <div className="flex flex-col h-full">
-                    <div className="heading-wide text-primary mb-3">DASHBOARD</div>
-                    <h3 className="text-xl heading-display mb-3">Full Performance Analytics</h3>
-                    <p className="text-muted-foreground text-sm mb-4">
+                    <div className="text-xs font-semibold text-[#7C3AED] uppercase tracking-wider mb-3">DASHBOARD</div>
+                    <h3 className="text-xl font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>Full Performance Analytics</h3>
+                    <p className="text-gray-400 text-sm mb-4">
                       Track progress, review lessons, and analyze your MEDDIC/MEDDPIC performance in real-time.
                     </p>
-                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-muted/50">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-gray-900/50 border border-gray-800">
                       <img 
                         src={laptopMockup} 
                         alt="SartoriAI dashboard on laptop" 
@@ -542,15 +541,16 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.2 }}
-                  className="glass-card p-6 overflow-hidden"
+                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6 overflow-hidden"
+                  data-testid="card-mobile"
                 >
                   <div className="flex flex-col h-full">
-                    <div className="heading-wide text-accent mb-3">MOBILE</div>
-                    <h3 className="text-xl heading-display mb-3">Practice On-the-Go</h3>
-                    <p className="text-muted-foreground text-sm mb-4">
+                    <div className="text-xs font-semibold text-[#7C3AED] uppercase tracking-wider mb-3">MOBILE</div>
+                    <h3 className="text-xl font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>Practice On-the-Go</h3>
+                    <p className="text-gray-400 text-sm mb-4">
                       AI roleplay sessions that fit in your pocket.
                     </p>
-                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-muted/50 flex items-center justify-center">
+                    <div className="rounded-xl overflow-hidden mt-auto aspect-square bg-gray-900/50 border border-gray-800 flex items-center justify-center">
                       <img 
                         src={iphoneMockup} 
                         alt="SartoriAI roleplay on iPhone" 
@@ -571,17 +571,17 @@ export default function LandingPage() {
                 ].map((feature, i) => (
                   <motion.div
                     key={i}
+                    data-testid={`card-feature-${i}`}
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
-                    className="rounded-2xl p-6"
-                    style={{ backgroundColor: '#002CC9' }}
+                    className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
                   >
-                    <div className="p-3 rounded-xl bg-white/10 w-fit mb-4">
-                      <feature.icon className="w-6 h-6 text-white" />
+                    <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-4">
+                      <feature.icon className="w-6 h-6 text-[#7C3AED]" />
                     </div>
-                    <h3 className="text-lg heading-display mb-2 text-white">{feature.title}</h3>
-                    <p className="text-white/70 text-sm">{feature.description}</p>
+                    <h3 className="text-lg font-bold text-white mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>{feature.title}</h3>
+                    <p className="text-gray-400 text-sm">{feature.description}</p>
                   </motion.div>
                 ))}
               </div>
@@ -589,7 +589,7 @@ export default function LandingPage() {
           </section>
 
           {/* Our Mission Section - Bento Style */}
-          <section className="py-16 px-6">
+          <section className="py-16 px-6 bg-[#F9FAFB] dark:bg-[#0B0E14]" data-testid="section-mission">
             <div className="max-w-6xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -597,11 +597,11 @@ export default function LandingPage() {
                 transition={{ duration: 0.5 }}
                 className="text-center mb-12"
               >
-                <p className="heading-wide text-accent mb-4">WHY WE EXIST</p>
-                <h2 className="text-3xl md:text-4xl heading-display mb-4">
+                <p className="text-xs font-semibold text-[#7C3AED] uppercase tracking-wider mb-4">WHY WE EXIST</p>
+                <h2 className="text-3xl md:text-4xl font-bold text-[#1F2937] dark:text-white mb-4" style={{ fontFamily: "'Playfair Display', serif" }}>
                   Our Mission
                 </h2>
-                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
                   We believe every sales professional deserves world-class training.
                 </p>
               </motion.div>
@@ -612,13 +612,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="rounded-2xl p-6 bg-black"
+                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  data-testid="card-mission-1"
                 >
-                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
-                    <Rocket className="w-6 h-6 text-teal-400" />
+                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
+                    <Rocket className="w-6 h-6 text-[#7C3AED]" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3 text-white">What We Do</h3>
-                  <p className="text-white/70 text-sm leading-relaxed">
+                  <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>What We Do</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">
                     We build AI-powered sales training that transforms how EdTech teams master complex B2B selling through realistic roleplay simulations.
                   </p>
                 </motion.div>
@@ -628,13 +629,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="rounded-2xl p-6 bg-black"
+                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  data-testid="card-mission-2"
                 >
-                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
-                    <Building2 className="w-6 h-6 text-violet-400" />
+                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
+                    <Building2 className="w-6 h-6 text-[#7C3AED]" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3 text-white">The Company We're Building</h3>
-                  <p className="text-white/70 text-sm leading-relaxed">
+                  <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>The Company We're Building</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">
                     The definitive sales training platform for education technology where AI meets proven methodology.
                   </p>
                 </motion.div>
@@ -644,13 +646,14 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="rounded-2xl p-6 bg-black"
+                  className="bg-[#111827] rounded-2xl border border-gray-800 p-6"
+                  data-testid="card-mission-3"
                 >
-                  <div className="p-3 rounded-xl bg-white/10 w-fit mb-5">
-                    <Heart className="w-6 h-6 text-rose-400" />
+                  <div className="p-3 rounded-xl bg-[#7C3AED]/20 w-fit mb-5">
+                    <Heart className="w-6 h-6 text-[#7C3AED]" />
                   </div>
-                  <h3 className="text-lg heading-display mb-3 text-white">What We're Obsessed With</h3>
-                  <p className="text-white/70 text-sm leading-relaxed">
+                  <h3 className="text-lg font-bold text-white mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>What We're Obsessed With</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">
                     Authentic practice that transfers to real conversations. Measurable skill development, not just completion rates.
                   </p>
                 </motion.div>
@@ -659,26 +662,25 @@ export default function LandingPage() {
           </section>
 
           {/* CTA Section */}
-          <section className="py-20 px-6">
+          <section className="py-20 px-6 bg-[#F9FAFB] dark:bg-[#0B0E14]" data-testid="section-cta">
             <div className="max-w-3xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="rounded-2xl p-10 text-center"
-                style={{ backgroundColor: '#3D7B8D' }}
+                className="bg-[#111827] rounded-2xl border border-gray-800 p-10 text-center"
               >
-                <h2 className="text-2xl md:text-3xl heading-display mb-6 text-white">
+                <h2 className="text-2xl md:text-3xl font-bold text-white mb-6" style={{ fontFamily: "'Playfair Display', serif" }}>
                   Ready to Level Up Your Sales Game?
                 </h2>
-                <p className="text-lg text-white/80 mb-8">
+                <p className="text-lg text-gray-400 mb-8">
                   Join thousands of EdTech sales professionals who've improved their close rates with MEDDIC and MEDDPIC mastery.
                 </p>
                 <div className="flex justify-center">
                   <Button
                     size="lg"
                     onClick={handleStartQuiz}
-                    className="px-10 py-7 text-lg rounded-2xl bg-white text-[#3D7B8D] hover:bg-white/90"
+                    className="bg-[#7C3AED] text-white"
                     data-testid="button-start-diagnostic-2"
                   >
                     Take the Free Diagnostic
@@ -690,8 +692,8 @@ export default function LandingPage() {
           </section>
         </main>
 
-        <footer className="glass-panel mx-4 mb-4 rounded-2xl py-6 px-6">
-          <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
+        <footer className="bg-[#111827] mx-4 mb-4 rounded-2xl border border-gray-800 py-6 px-6" data-testid="footer">
+          <div className="max-w-6xl mx-auto text-center text-sm text-gray-400">
             SartoriAI - AI-Powered Sales Training Platform
           </div>
         </footer>
@@ -703,16 +705,16 @@ export default function LandingPage() {
 
   if (step === "quiz") {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl shadow-soft-lg">
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#0B0E14] flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl bg-[#111827] border-gray-800">
           <CardHeader className="space-y-4">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-xl">Sales IQ Diagnostic</CardTitle>
-              <span className="text-sm text-muted-foreground">
+              <CardTitle className="text-xl text-white" style={{ fontFamily: "'Playfair Display', serif" }}>Sales IQ Diagnostic</CardTitle>
+              <span className="text-sm text-gray-400">
                 {currentQuestion + 1} of {quizQuestions.length}
               </span>
             </div>
-            <Progress value={progress} className="h-2" />
+            <Progress value={progress} className="h-2 bg-gray-800" />
           </CardHeader>
           <CardContent>
             <AnimatePresence mode="wait">
@@ -724,7 +726,7 @@ export default function LandingPage() {
                 transition={{ duration: 0.2 }}
                 className="space-y-6"
               >
-                <h3 className="text-lg font-medium" data-testid={`text-question-${currentQ.id}`}>
+                <h3 className="text-lg font-medium text-white" data-testid={`text-question-${currentQ.id}`}>
                   {currentQ.question}
                 </h3>
                 <RadioGroup
@@ -737,8 +739,8 @@ export default function LandingPage() {
                       key={option.value}
                       className={`flex items-center space-x-3 p-4 rounded-xl border transition-all cursor-pointer ${
                         answers[currentQ.id] === option.value
-                          ? "border-primary bg-primary/5"
-                          : "border-border/50 hover:border-border"
+                          ? "border-[#7C3AED] bg-[#7C3AED]/10"
+                          : "border-gray-700 hover:border-gray-600"
                       }`}
                       onClick={() => handleAnswer(option.value)}
                     >
@@ -749,7 +751,7 @@ export default function LandingPage() {
                       />
                       <Label
                         htmlFor={`q${currentQ.id}-${option.value}`}
-                        className="flex-1 cursor-pointer text-base"
+                        className="flex-1 cursor-pointer text-base text-gray-300"
                       >
                         {option.label}
                       </Label>
@@ -785,21 +787,21 @@ export default function LandingPage() {
 
   if (step === "lead-capture") {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-soft-lg">
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#0B0E14] flex items-center justify-center p-4">
+        <Card className="w-full max-w-md bg-[#111827] border-gray-800">
           <CardHeader className="text-center">
-            <div className="inline-flex p-4 rounded-full bg-primary/10 mx-auto mb-4">
-              <CheckCircle2 className="w-8 h-8 text-primary" />
+            <div className="inline-flex p-4 rounded-full bg-[#7C3AED]/20 mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8 text-[#7C3AED]" />
             </div>
-            <CardTitle className="text-2xl">Almost There!</CardTitle>
-            <CardDescription className="text-base">
+            <CardTitle className="text-2xl text-white" style={{ fontFamily: "'Playfair Display', serif" }}>Almost There!</CardTitle>
+            <CardDescription className="text-base text-gray-400">
               Enter your details to unlock your personalized sales coaching report.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmitLead}>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Work Email</Label>
+                <Label htmlFor="email" className="text-gray-300">Work Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -807,17 +809,17 @@ export default function LandingPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="h-12"
+                  className="h-12 bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500"
                   data-testid="input-email"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="company-size">Company Size</Label>
+                <Label htmlFor="company-size" className="text-gray-300">Company Size</Label>
                 <Select value={companySize} onValueChange={setCompanySize} required>
-                  <SelectTrigger className="h-12" data-testid="select-company-size">
+                  <SelectTrigger className="h-12 bg-gray-900/50 border-gray-700 text-white" data-testid="select-company-size">
                     <SelectValue placeholder="Select company size" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-[#111827] border-gray-700">
                     <SelectItem value="1-10">1-10 employees</SelectItem>
                     <SelectItem value="11-50">11-50 employees</SelectItem>
                     <SelectItem value="51-200">51-200 employees</SelectItem>
@@ -830,7 +832,7 @@ export default function LandingPage() {
             <CardFooter>
               <Button
                 type="submit"
-                className="w-full h-12 text-base"
+                className="w-full bg-[#7C3AED] text-white"
                 disabled={!email || !companySize}
                 data-testid="button-unlock-results"
               >
@@ -839,7 +841,7 @@ export default function LandingPage() {
               </Button>
             </CardFooter>
           </form>
-          <p className="text-xs text-muted-foreground text-center pb-6 px-6">
+          <p className="text-xs text-gray-500 text-center pb-6 px-6">
             We respect your privacy. No spam, ever.
           </p>
         </Card>
@@ -859,15 +861,15 @@ export default function LandingPage() {
     );
 
     return (
-      <div className="min-h-screen bg-background p-4 py-12">
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#0B0E14] p-4 py-12">
         <div className="max-w-3xl mx-auto space-y-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center"
           >
-            <h1 className="text-3xl md:text-4xl font-semibold mb-2">Your Sales IQ Results</h1>
-            <p className="text-muted-foreground">Here's what we discovered about your {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} readiness</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-[#1F2937] dark:text-white mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>Your Sales IQ Results</h1>
+            <p className="text-gray-600 dark:text-gray-400">Here's what we discovered about your {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} readiness</p>
           </motion.div>
 
           <motion.div
@@ -875,30 +877,30 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <Card className="shadow-soft-lg">
+            <Card className="bg-[#111827] border-gray-800">
               <CardHeader className="text-center pb-0">
-                <CardTitle className="text-6xl font-bold text-primary">{overallScore}%</CardTitle>
-                <CardDescription className="text-lg">Overall {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Readiness</CardDescription>
+                <CardTitle className="text-6xl font-bold text-[#7C3AED]">{overallScore}%</CardTitle>
+                <CardDescription className="text-lg text-gray-400">Overall {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"} Readiness</CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={radarData} margin={{ top: 20, right: 40, bottom: 20, left: 40 }}>
-                      <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+                      <PolarGrid stroke="#374151" strokeDasharray="3 3" />
                       <PolarAngleAxis
                         dataKey="skill"
-                        tick={{ fill: "hsl(var(--foreground))", fontSize: 12 }}
+                        tick={{ fill: "#fff", fontSize: 12 }}
                       />
                       <PolarRadiusAxis
                         angle={30}
                         domain={[0, 100]}
-                        tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                        tick={{ fill: "#9CA3AF", fontSize: 10 }}
                       />
                       <Radar
                         name="Score"
                         dataKey="value"
-                        stroke="#2563eb"
-                        fill="#2563eb"
+                        stroke="#7C3AED"
+                        fill="#7C3AED"
                         fillOpacity={0.3}
                         strokeWidth={2}
                       />
@@ -908,9 +910,9 @@ export default function LandingPage() {
 
                 <div className="grid grid-cols-3 gap-4 mt-6">
                   {radarData.map((item) => (
-                    <div key={item.skill} className="text-center p-4 rounded-xl bg-muted/50">
-                      <p className="text-2xl font-semibold">{item.value}%</p>
-                      <p className="text-sm text-muted-foreground">{item.skill}</p>
+                    <div key={item.skill} className="text-center p-4 rounded-xl bg-gray-900/50 border border-gray-800">
+                      <p className="text-2xl font-semibold text-white">{item.value}%</p>
+                      <p className="text-sm text-gray-400">{item.skill}</p>
                     </div>
                   ))}
                 </div>
@@ -923,26 +925,26 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card className="shadow-soft-lg overflow-hidden">
-              <div className={`p-6 ${results.recommendedTrack === "k12" ? "bg-gradient-to-r from-emerald-500/10 to-teal-500/10" : "bg-gradient-to-r from-blue-500/10 to-indigo-500/10"}`}>
+            <Card className="bg-[#111827] border-gray-800 overflow-hidden">
+              <div className="p-6 bg-[#7C3AED]/10">
                 <div className="flex items-center gap-4">
-                  <div className={`p-4 rounded-2xl ${results.recommendedTrack === "k12" ? "bg-emerald-500/20" : "bg-blue-500/20"}`}>
+                  <div className="p-4 rounded-2xl bg-[#7C3AED]/20">
                     {results.recommendedTrack === "k12" ? (
-                      <GraduationCap className="w-8 h-8 text-emerald-600" />
+                      <GraduationCap className="w-8 h-8 text-[#7C3AED]" />
                     ) : (
-                      <Building2 className="w-8 h-8 text-blue-600" />
+                      <Building2 className="w-8 h-8 text-[#7C3AED]" />
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Recommended Track</p>
-                    <h3 className="text-2xl font-semibold">
+                    <p className="text-sm font-medium text-gray-400 uppercase tracking-wider">Recommended Track</p>
+                    <h3 className="text-2xl font-semibold text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
                       {results.recommendedTrack === "k12" ? "K-12 EdTech" : "Enterprise B2B"}
                     </h3>
                   </div>
                 </div>
               </div>
               <CardContent className="p-6">
-                <p className="text-muted-foreground">
+                <p className="text-gray-400">
                   {results.recommendedTrack === "k12"
                     ? "Your answers suggest you're best suited for K-12 education sales. Focus on district-level procurement, board presentations, and aligning with Title I funding cycles."
                     : "Your answers suggest you're best suited for Enterprise B2B sales. Focus on multi-stakeholder deals, ROI quantification, and navigating complex procurement processes."}
@@ -957,14 +959,14 @@ export default function LandingPage() {
             transition={{ delay: 0.3 }}
             className="text-center space-y-4"
           >
-            <h2 className="text-2xl font-semibold">Ready to Master {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"}?</h2>
-            <p className="text-muted-foreground max-w-lg mx-auto">
+            <h2 className="text-2xl font-bold text-[#1F2937] dark:text-white" style={{ fontFamily: "'Playfair Display', serif" }}>Ready to Master {results.recommendedTrack === "k12" ? "MEDDIC" : "MEDDPIC"}?</h2>
+            <p className="text-gray-600 dark:text-gray-400 max-w-lg mx-auto">
               Practice with AI-powered role-play scenarios tailored to your recommended track.
             </p>
             <Button
               size="lg"
               onClick={() => setLocation("/dashboard")}
-              className="px-10 py-7 text-lg rounded-xl shadow-lg shadow-primary/25"
+              className="bg-[#7C3AED] text-white"
               data-testid="button-start-trial"
             >
               Start Your 7-Day Free Trial of the AI Role-Play Coach
