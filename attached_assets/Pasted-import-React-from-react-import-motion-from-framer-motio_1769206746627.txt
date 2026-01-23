@@ -1,0 +1,75 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+
+const HeroSection = () => {
+  return (
+    <section className="relative bg-[#F9FAFB] dark:bg-[#0B0E14] overflow-hidden py-20 px-6 sm:px-12">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        
+        {/* Left Column: Copy & CTA */}
+        <div className="z-10">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-5xl lg:text-6xl font-bold text-[#1F2937] dark:text-white leading-tight"
+          >
+            Master Your Team’s IP with <span className="text-[#7C3AED]">AI Powered</span> Coaching
+          </motion.h1>
+          <p className="mt-6 text-lg text-gray-600 dark:text-gray-400 max-w-lg">
+            Our white-label platform transforms proprietary knowledge into interactive, 
+            scalable learning experiences for SMEs and Fortune 500s.
+          </p>
+          <div className="mt-10 flex gap-4">
+            <button className="bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-8 py-4 rounded-xl font-semibold transition-all shadow-lg hover:shadow-[#7C3AED]/30">
+              Request a Demo
+            </button>
+            <button className="border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-gray-900 transition-all">
+              Learn More
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column: 3D Dashboard Mockup */}
+        <motion.div 
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="relative perspective-1000"
+        >
+          {/* Perspective Container */}
+          <div className="relative transform rotate-y-[-15deg] rotate-x-[5deg] skew-y-[2deg] transition-transform duration-700 hover:rotate-y-0 hover:rotate-x-0 hover:skew-y-0">
+            {/* The "Dashboard" Image Card */}
+            <div className="bg-[#111827] rounded-2xl border border-gray-800 shadow-2xl p-4 overflow-hidden aspect-[4/3] flex flex-col gap-4">
+              {/* Mockup Header */}
+              <div className="flex items-center gap-2 border-b border-gray-800 pb-2">
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 rounded-full bg-red-500" />
+                  <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                  <div className="w-2 h-2 rounded-full bg-green-500" />
+                </div>
+                <div className="w-32 h-2 bg-gray-800 rounded mx-auto" />
+              </div>
+              
+              {/* Mockup Body Content */}
+              <div className="grid grid-cols-2 gap-4 h-full">
+                <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4">
+                  <div className="w-12 h-12 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin mb-2" />
+                  <div className="h-4 w-2/3 bg-gray-800 rounded" />
+                </div>
+                <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-4">
+                  <div className="h-full w-full bg-gradient-to-t from-indigo-500/20 to-transparent rounded-lg" />
+                </div>
+              </div>
+            </div>
+
+            {/* Subtle "Desk" Shadow */}
+            <div className="absolute -bottom-10 -right-10 w-full h-20 bg-black/20 blur-3xl -z-10" />
+          </div>
+        </motion.div>
+
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;
