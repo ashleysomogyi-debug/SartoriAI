@@ -861,7 +861,7 @@ The session can only be successfully completed when the sales rep has demonstrat
       const newMessages: { role: "user" | "assistant" | "system"; content: string }[] = [
         ...roleplay.messages,
         { role: "user" as const, content: sanitizePII(userMessage) },
-        { role: "assistant" as const, content: sanitizePII(parsed.reply) }
+        { role: "assistant" as const, content: parsed.reply }
       ];
 
       // Merge MEDDIC status (keep true if ever true)
