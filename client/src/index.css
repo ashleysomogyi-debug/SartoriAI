@@ -50,7 +50,7 @@
   --font-display: 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Sidebar colors - Vanta dark sidebar */
-  --sidebar-background: 222 47% 6%;
+  --sidebar: 222 47% 6%;
   --sidebar-foreground: 210 40% 96%;
   --sidebar-primary: 239 84% 67%;
   --sidebar-primary-foreground: 0 0% 100%;
@@ -114,7 +114,7 @@
   --ring: 239 84% 67%;
 
   /* Sidebar colors - dark mode */
-  --sidebar-background: 222 47% 4%;
+  --sidebar: 222 47% 4%;
   --sidebar-foreground: 210 40% 98%;
   --sidebar-primary: 239 84% 67%;
   --sidebar-primary-foreground: 0 0% 100%;
