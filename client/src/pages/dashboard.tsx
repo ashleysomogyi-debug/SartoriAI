@@ -644,7 +644,7 @@ export default function Dashboard() {
                       <PolarGrid stroke="hsl(var(--muted-foreground))" strokeOpacity={0.5} />
                       <PolarAngleAxis 
                         dataKey="skillShort" 
-                        tick={{ fill: "hsl(var(--foreground))", fontSize: 15, fontWeight: 700 }}
+                        tick={{ fill: "#ffffff", fontSize: 15, fontWeight: 700 }}
                         tickLine={false}
                       />
                       <PolarRadiusAxis 
