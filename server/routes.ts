@@ -3941,6 +3941,93 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     console.log("Seeded database with sample roleplay");
   }
 
+  // ==================== Resource Library API ====================
+  
+  // Get all resources with optional filtering
+  app.get("/api/resources", requireAuthentication, async (req, res) => {
+    try {
+      const { type, category, search, featured } = req.query;
+      
+      const filters: { type?: any; category?: any; search?: string; featured?: boolean } = {};
+      if (type && typeof type === 'string') filters.type = type;
+      if (category && typeof category === 'string') filters.category = category;
+      if (search && typeof search === 'string') filters.search = search;
+      if (featured === 'true') filters.featured = true;
+      
+      const resourceList = await storage.getResources(filters);
+      res.json(resourceList);
+    } catch (error) {
+      console.error("Error fetching resources:", error);
+      res.status(500).json({ error: "Failed to fetch resources" });
+    }
+  });
+  
+  // Get a single resource by ID
+  app.get("/api/resources/:id", requireAuthentication, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid resource ID" });
+      }
+      
+      const resource = await storage.getResource(id);
+      if (!resource) {
+        return res.status(404).json({ error: "Resource not found" });
+      }
+      
+      // Increment view count
+      await storage.incrementResourceViewCount(id);
+      
+      res.json(resource);
+    } catch (error) {
+      console.error("Error fetching resource:", error);
+      res.status(500).json({ error: "Failed to fetch resource" });
+    }
+  });
+  
+  // Create a new resource (admin only)
+  app.post("/api/resources", requireAuthentication, async (req, res) => {
+    try {
+      const resource = await storage.createResource(req.body);
+      res.status(201).json(resource);
+    } catch (error) {
+      console.error("Error creating resource:", error);
+      res.status(500).json({ error: "Failed to create resource" });
+    }
+  });
+  
+  // Update a resource (admin only)
+  app.patch("/api/resources/:id", requireAuthentication, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid resource ID" });
+      }
+      
+      const resource = await storage.updateResource(id, req.body);
+      res.json(resource);
+    } catch (error) {
+      console.error("Error updating resource:", error);
+      res.status(500).json({ error: "Failed to update resource" });
+    }
+  });
+  
+  // Delete a resource (admin only)
+  app.delete("/api/resources/:id", requireAuthentication, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid resource ID" });
+      }
+      
+      await storage.deleteResource(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting resource:", error);
+      res.status(500).json({ error: "Failed to delete resource" });
+    }
+  });
+
   // Seed Master Organization if none exists
   const masterOrg = await storage.getMasterOrganization();
   if (!masterOrg) {

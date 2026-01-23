@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { roleplays, users, reviewQuestionAttempts, organizations, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress, type Organization, type InsertOrganization } from "@shared/schema";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { roleplays, users, reviewQuestionAttempts, organizations, resources, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress, type Organization, type InsertOrganization, type Resource, type InsertResource, type ResourceType, type ResourceCategory } from "@shared/schema";
+import { eq, desc, sql, and, ilike, or } from "drizzle-orm";
 
 export interface IStorage {
   createRoleplay(roleplay: InsertRoleplay): Promise<Roleplay>;
@@ -26,6 +26,14 @@ export interface IStorage {
   getMasterOrganization(): Promise<Organization | undefined>;
   updateOrganization(id: number, updates: Partial<Organization>): Promise<Organization>;
   deleteOrganization(id: number): Promise<void>;
+  
+  // Resource Library methods
+  createResource(resource: InsertResource): Promise<Resource>;
+  getResources(filters?: { type?: ResourceType; category?: ResourceCategory; search?: string; featured?: boolean }): Promise<Resource[]>;
+  getResource(id: number): Promise<Resource | undefined>;
+  updateResource(id: number, updates: Partial<Resource>): Promise<Resource>;
+  deleteResource(id: number): Promise<void>;
+  incrementResourceViewCount(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -161,6 +169,63 @@ export class DatabaseStorage implements IStorage {
 
   async deleteOrganization(id: number): Promise<void> {
     await db.delete(organizations).where(eq(organizations.id, id));
+  }
+  
+  // Resource Library methods
+  async createResource(resource: InsertResource): Promise<Resource> {
+    const [created] = await db.insert(resources).values([resource as any]).returning();
+    return created;
+  }
+  
+  async getResources(filters?: { type?: ResourceType; category?: ResourceCategory; search?: string; featured?: boolean }): Promise<Resource[]> {
+    let query = db.select().from(resources).where(eq(resources.isPublished, true));
+    
+    const conditions: any[] = [eq(resources.isPublished, true)];
+    
+    if (filters?.type) {
+      conditions.push(eq(resources.type, filters.type));
+    }
+    if (filters?.category) {
+      conditions.push(eq(resources.category, filters.category));
+    }
+    if (filters?.featured) {
+      conditions.push(eq(resources.isFeatured, true));
+    }
+    if (filters?.search) {
+      conditions.push(
+        or(
+          ilike(resources.title, `%${filters.search}%`),
+          ilike(resources.description, `%${filters.search}%`)
+        )
+      );
+    }
+    
+    return await db.select().from(resources)
+      .where(and(...conditions))
+      .orderBy(desc(resources.isFeatured), desc(resources.createdAt));
+  }
+  
+  async getResource(id: number): Promise<Resource | undefined> {
+    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
+    return resource;
+  }
+  
+  async updateResource(id: number, updates: Partial<Resource>): Promise<Resource> {
+    const [updated] = await db.update(resources)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(resources.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async deleteResource(id: number): Promise<void> {
+    await db.delete(resources).where(eq(resources.id, id));
+  }
+  
+  async incrementResourceViewCount(id: number): Promise<void> {
+    await db.update(resources)
+      .set({ viewCount: sql`${resources.viewCount} + 1` })
+      .where(eq(resources.id, id));
   }
 }
 
