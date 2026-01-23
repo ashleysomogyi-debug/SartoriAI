@@ -620,21 +620,21 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-card p-8 rounded-2xl border border-border/50 shadow-soft"
+              className="bg-[#111827] p-8 rounded-2xl border border-gray-800 shadow-soft"
             >
               <div className="flex items-center gap-3 mb-8">
                 <div className="p-2.5 rounded-xl bg-primary/10">
                   <Target className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">Skills Graph</h2>
-                  <p className="text-sm text-muted-foreground">Based on your learnings</p>
+                  <h2 className="text-xl font-semibold text-white">Skills Graph</h2>
+                  <p className="text-sm text-gray-400">Based on your learnings</p>
                 </div>
               </div>
               
               {!hasData ? (
-                <div className="text-center py-16 text-muted-foreground">
-                  <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                <div className="text-center py-16 text-gray-400">
+                  <Target className="w-12 h-12 mx-auto mb-4 opacity-20 text-gray-500" />
                   <p>Complete lessons, roleplay sessions, or the diagnostic quiz to see your skills</p>
                 </div>
               ) : (
@@ -668,14 +668,14 @@ export default function Dashboard() {
               )}
               
               {hasData && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 mt-6 pt-6 border-t border-border/50">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 mt-6 pt-6 border-t border-gray-800">
                   {skillsData.map((skill) => (
                     <div key={skill.skill} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="text-muted-foreground">
-                        <span className="font-semibold text-foreground">{skill.skillShort}</span>
+                      <span className="text-gray-400">
+                        <span className="font-semibold text-white">{skill.skillShort}</span>
                         <span className="hidden sm:inline"> - {skill.skill}</span>
                       </span>
-                      <span className="font-medium">
+                      <span className="font-medium text-white">
                         {skill.value}%
                       </span>
                     </div>
