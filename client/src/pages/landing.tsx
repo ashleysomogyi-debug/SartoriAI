@@ -20,20 +20,51 @@ import laptopMockup from "@assets/generated_images/laptop_with_realistic_shadows
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 const chatMessages = [
-  { type: 'cfo', text: "What's the expected ROI timeline for this implementation?" },
-  { type: 'user', text: "Based on similar deployments, clients see 15-20% productivity gains within 90 days." },
-  { type: 'cfo', text: "How does that compare to our current training costs?" },
-  { type: 'user', text: "You mentioned spending $2.4M annually. Our solution typically reduces that by 40% while improving outcomes." },
-  { type: 'cfo', text: "What about implementation disruption to our current workflows?" },
-  { type: 'user', text: "We use a phased rollout approach. Most teams are fully onboarded within 2 weeks with zero downtime." },
-  { type: 'cfo', text: "And the ongoing support costs?" },
-  { type: 'user', text: "Support is included in the subscription. Plus, the AI coach is available 24/7 for your team." },
+  { type: 'cfo', text: "What's the expected ROI timeline for this implementation?", stage: 0 },
+  { type: 'user', text: "Based on similar deployments, clients see 15-20% productivity gains within 90 days.", stage: 1 },
+  { type: 'cfo', text: "How does that compare to our current training costs?", stage: 1 },
+  { type: 'user', text: "You mentioned spending $2.4M annually. Our solution typically reduces that by 40% while improving outcomes.", stage: 2 },
+  { type: 'cfo', text: "What about implementation disruption to our current workflows?", stage: 2 },
+  { type: 'user', text: "We use a phased rollout approach. Most teams are fully onboarded within 2 weeks with zero downtime.", stage: 3 },
+  { type: 'cfo', text: "And the ongoing support costs?", stage: 3 },
+  { type: 'user', text: "Support is included in the subscription. Plus, the AI coach is available 24/7 for your team.", stage: 4 },
 ];
 
-function DynamicChatMessages() {
+const meddpicLabels = ['M', 'E', 'D', 'D', 'P', 'I', 'C'];
+
+function MeddpicProgress({ completed }: { completed: number }) {
+  return (
+    <div className="flex items-center gap-3" data-testid="meddpic-progress">
+      <div className="flex items-center gap-1">
+        {meddpicLabels.map((label, i) => (
+          <motion.div
+            key={i}
+            initial={{ scale: 1, backgroundColor: '#374151' }}
+            animate={{ 
+              scale: i < completed ? [1, 1.2, 1] : 1,
+              backgroundColor: i < completed ? '#7C3AED' : '#374151'
+            }}
+            transition={{ duration: 0.3 }}
+            className="w-5 h-5 rounded-full flex items-center justify-center"
+          >
+            <span className={`text-[9px] font-semibold ${i < completed ? 'text-white' : 'text-gray-500'}`}>
+              {label}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+      <div className="text-xs text-gray-400">
+        <span className="text-[#7C3AED] font-semibold">{completed}</span>/7
+      </div>
+    </div>
+  );
+}
+
+function DynamicChatPanel() {
   const [visibleMessages, setVisibleMessages] = useState<number[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [meddpicProgress, setMeddpicProgress] = useState(0);
 
   useEffect(() => {
     const showNextMessage = () => {
@@ -42,12 +73,17 @@ function DynamicChatMessages() {
         setTimeout(() => {
           setIsTyping(false);
           setVisibleMessages(prev => [...prev, currentIndex]);
+          const msg = chatMessages[currentIndex];
+          if (msg.type === 'user') {
+            setMeddpicProgress(msg.stage);
+          }
           setCurrentIndex(prev => prev + 1);
         }, 800);
       } else {
         setTimeout(() => {
           setVisibleMessages([]);
           setCurrentIndex(0);
+          setMeddpicProgress(0);
         }, 3000);
       }
     };
@@ -57,71 +93,103 @@ function DynamicChatMessages() {
   }, [currentIndex]);
 
   return (
-    <div className="flex-1 h-[200px] overflow-hidden relative" data-testid="chat-messages">
-      <motion.div 
-        className="absolute bottom-0 left-0 right-0 space-y-3"
-        animate={{ y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <AnimatePresence initial={false}>
-          {visibleMessages.map((msgIdx) => {
-            const msg = chatMessages[msgIdx];
-            return msg.type === 'cfo' ? (
-              <motion.div 
-                key={msgIdx}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex gap-2"
-              >
-                <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-                  <span className="text-[10px] text-gray-300">CFO</span>
-                </div>
-                <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
-                  <p className="text-xs text-gray-300">{msg.text}</p>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div 
-                key={msgIdx}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex gap-2 justify-end"
-              >
-                <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
-                  <p className="text-xs text-white">{msg.text}</p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-        
-        {isTyping && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="flex gap-2"
-          >
-            <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
-              <span className="text-[10px] text-gray-300">{chatMessages[currentIndex]?.type === 'cfo' ? 'CFO' : ''}</span>
-            </div>
-            <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2">
-              <div className="flex gap-1">
-                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-                <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </motion.div>
+    <div className="border-r border-gray-800 p-4 flex flex-col" data-testid="chat-panel">
+      {/* MEDDPIC Progress Header */}
+      <div className="pb-3 border-b border-gray-800 mb-3">
+        <MeddpicProgress completed={meddpicProgress} />
+      </div>
       
-      {/* Fade gradient at top */}
-      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#111827] to-transparent pointer-events-none z-10" />
+      {/* Persona Header */}
+      <div className="flex items-center gap-3 pb-3 border-b border-gray-800 mb-3">
+        <div className="w-10 h-10 rounded-full bg-[#7C3AED]/20 flex items-center justify-center">
+          <Users className="w-5 h-5 text-[#7C3AED]" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+            <span className="text-sm font-semibold text-white">Heidi Brockmeyer</span>
+          </div>
+          <div className="text-xs text-gray-500">Head of Procurement</div>
+        </div>
+      </div>
+      
+      {/* Animated Chat Messages */}
+      <div className="flex-1 h-[160px] overflow-hidden relative" data-testid="chat-messages">
+        <motion.div 
+          className="absolute bottom-0 left-0 right-0 space-y-3"
+          animate={{ y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <AnimatePresence initial={false}>
+            {visibleMessages.map((msgIdx) => {
+              const msg = chatMessages[msgIdx];
+              return msg.type === 'cfo' ? (
+                <motion.div 
+                  key={msgIdx}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex gap-2"
+                >
+                  <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                    <span className="text-[10px] text-gray-300">HB</span>
+                  </div>
+                  <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[85%]">
+                    <p className="text-xs text-gray-300">{msg.text}</p>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div 
+                  key={msgIdx}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex gap-2 justify-end"
+                >
+                  <div className="bg-[#7C3AED] rounded-lg rounded-tr-none px-3 py-2 max-w-[85%]">
+                    <p className="text-xs text-white">{msg.text}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+          
+          {isTyping && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="flex gap-2"
+            >
+              <div className="w-6 h-6 rounded-full bg-gray-700 flex-shrink-0 flex items-center justify-center">
+                <span className="text-[10px] text-gray-300">{chatMessages[currentIndex]?.type === 'cfo' ? 'HB' : ''}</span>
+              </div>
+              <div className="bg-gray-800 rounded-lg rounded-tl-none px-3 py-2">
+                <div className="flex gap-1">
+                  <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                  <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                  <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </motion.div>
+        
+        {/* Fade gradient at top */}
+        <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#111827] to-transparent pointer-events-none z-10" />
+      </div>
+      
+      {/* Input Area */}
+      <div className="mt-3 pt-3 border-t border-gray-800">
+        <div className="bg-gray-800 rounded-lg px-3 py-2 flex items-center gap-2">
+          <span className="text-xs text-gray-500 flex-1">Type your response...</span>
+          <div className="w-6 h-6 rounded bg-[#7C3AED] flex items-center justify-center">
+            <ArrowRight className="w-3 h-3 text-white" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -538,32 +606,8 @@ export default function LandingPage() {
                   
                   {/* Screen Content - Two Column Layout */}
                   <div className="grid grid-cols-2 gap-0 min-h-[360px]">
-                    {/* Left: Chat Conversation */}
-                    <div className="border-r border-gray-800 p-4 flex flex-col" data-testid="chat-panel">
-                      {/* Chat Header */}
-                      <div className="flex items-center gap-3 pb-3 border-b border-gray-800 mb-4">
-                        <div className="w-10 h-10 rounded-full bg-[#7C3AED]/20 flex items-center justify-center">
-                          <Users className="w-5 h-5 text-[#7C3AED]" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-semibold text-white">The Skeptical CFO</div>
-                          <div className="text-xs text-gray-500">Enterprise Roleplay</div>
-                        </div>
-                      </div>
-                      
-                      {/* Animated Chat Messages */}
-                      <DynamicChatMessages />
-                      
-                      {/* Input Area */}
-                      <div className="mt-3 pt-3 border-t border-gray-800">
-                        <div className="bg-gray-800 rounded-lg px-3 py-2 flex items-center gap-2">
-                          <span className="text-xs text-gray-500 flex-1">Type your response...</span>
-                          <div className="w-6 h-6 rounded bg-[#7C3AED] flex items-center justify-center">
-                            <ArrowRight className="w-3 h-3 text-white" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    {/* Left: Chat Conversation with MEDDPIC Progress */}
+                    <DynamicChatPanel />
                     
                     {/* Right: Spider Diagram with Legend */}
                     <div className="p-4 flex flex-col" data-testid="metrics-panel">
