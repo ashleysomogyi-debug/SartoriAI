@@ -5,11 +5,6 @@ export default {
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
-      fontFamily: {
-        sans: ["'DM Sans'", "sans-serif"],
-        display: ["'Outfit'", "sans-serif"],
-        mono: ["'JetBrains Mono'", "monospace"],
-      },
       borderRadius: {
         lg: ".5625rem", /* 9px */
         md: ".375rem", /* 6px */

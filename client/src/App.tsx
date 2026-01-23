@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OptionalAuthProvider } from "@/components/auth/clerk-provider";
 import { AdminProtectedRoute } from "@/components/auth/admin-protected-route";
+import { ThemeProvider } from "@/hooks/use-theme";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import RoleplayPage from "@/pages/roleplay";
@@ -49,14 +50,16 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <OptionalAuthProvider>
-          <Toaster />
-          <Router />
-        </OptionalAuthProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider defaultTheme="light" storageKey="sartori-ui-theme">
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <OptionalAuthProvider>
+            <Toaster />
+            <Router />
+          </OptionalAuthProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
