@@ -4048,5 +4048,134 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     console.log("Seeded database with master organization");
   }
 
+  // Seed Resource Library with curated sales content
+  const existingResources = await storage.getResources();
+  if (existingResources.length === 0) {
+    const seedResources = [
+      // Featured Articles
+      {
+        title: "The MEDDPIC Framework: A Complete Guide",
+        description: "Master the most effective enterprise sales qualification methodology used by top-performing B2B sales teams worldwide.",
+        type: "guide" as const,
+        category: "qualification" as const,
+        tags: ["MEDDPIC", "qualification", "enterprise sales", "methodology"],
+        readTime: 15,
+        isFeatured: true,
+        author: "SartoriAI Team",
+        content: "Comprehensive guide to MEDDPIC qualification framework...",
+      },
+      {
+        title: "Discovery Questions That Close Deals",
+        description: "Learn the art of asking powerful discovery questions that uncover pain points, build trust, and accelerate your sales cycle.",
+        type: "article" as const,
+        category: "discovery" as const,
+        tags: ["discovery", "questions", "pain points", "qualification"],
+        readTime: 8,
+        isFeatured: true,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Mastering Objection Handling in Enterprise Sales",
+        description: "Turn objections into opportunities with proven techniques for handling the most common enterprise sales objections.",
+        type: "video" as const,
+        category: "objection_handling" as const,
+        tags: ["objections", "enterprise", "negotiation", "closing"],
+        duration: 25,
+        isFeatured: true,
+        author: "SartoriAI Team",
+        contentUrl: "https://www.youtube.com/watch?v=example",
+      },
+      // Regular Articles
+      {
+        title: "Building Champion Relationships",
+        description: "How to identify, nurture, and leverage internal champions to accelerate complex B2B sales cycles.",
+        type: "article" as const,
+        category: "qualification" as const,
+        tags: ["champion", "relationships", "B2B", "stakeholders"],
+        readTime: 10,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Identifying the Economic Buyer",
+        description: "Strategies for finding and engaging the real decision-maker who controls budget and final purchasing authority.",
+        type: "article" as const,
+        category: "qualification" as const,
+        tags: ["economic buyer", "decision maker", "budget", "authority"],
+        readTime: 7,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Effective Sales Presentations",
+        description: "Create compelling presentations that resonate with your audience and drive action toward closing deals.",
+        type: "guide" as const,
+        category: "presentation" as const,
+        tags: ["presentation", "demo", "storytelling", "engagement"],
+        readTime: 12,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Negotiation Tactics for Complex Deals",
+        description: "Advanced negotiation strategies for high-value enterprise deals with multiple stakeholders.",
+        type: "article" as const,
+        category: "negotiation" as const,
+        tags: ["negotiation", "pricing", "contracts", "value"],
+        readTime: 9,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "The Art of Prospecting in 2025",
+        description: "Modern prospecting techniques that cut through the noise and generate qualified pipeline.",
+        type: "video" as const,
+        category: "prospecting" as const,
+        tags: ["prospecting", "outreach", "pipeline", "cold calling"],
+        duration: 18,
+        author: "SartoriAI Team",
+        contentUrl: "https://www.youtube.com/watch?v=example2",
+      },
+      {
+        title: "Closing Techniques That Actually Work",
+        description: "Move beyond outdated closing tricks to authentic techniques that create win-win outcomes.",
+        type: "guide" as const,
+        category: "closing" as const,
+        tags: ["closing", "techniques", "deals", "revenue"],
+        readTime: 14,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Understanding Decision Criteria",
+        description: "How to uncover and influence the formal and informal criteria buyers use to evaluate solutions.",
+        type: "article" as const,
+        category: "qualification" as const,
+        tags: ["decision criteria", "evaluation", "requirements", "RFP"],
+        readTime: 8,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Mapping the Decision Process",
+        description: "Navigate complex buying committees and understand how decisions really get made in enterprise organizations.",
+        type: "article" as const,
+        category: "qualification" as const,
+        tags: ["decision process", "buying committee", "stakeholders", "timeline"],
+        readTime: 11,
+        author: "SartoriAI Team",
+      },
+      {
+        title: "Paper Process: Navigating Procurement",
+        description: "Master the often-overlooked paper process to prevent deals from stalling in legal and procurement.",
+        type: "guide" as const,
+        category: "closing" as const,
+        tags: ["paper process", "procurement", "legal", "contracts", "MEDDPIC"],
+        readTime: 13,
+        isFeatured: false,
+        author: "SartoriAI Team",
+      },
+    ];
+
+    for (const resource of seedResources) {
+      await storage.createResource(resource);
+    }
+    console.log("Seeded database with curated resources");
+  }
+
   return httpServer;
 }
