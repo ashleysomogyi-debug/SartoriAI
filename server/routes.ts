@@ -26,6 +26,7 @@ import { organizations, lessons, users, roleplays, clientBlueprints, auditLogs, 
 import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
+import { ObjectStorageService, objectStorageClient } from "./replit_integrations/object_storage";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -1429,24 +1430,52 @@ The session can only be successfully completed when the sales rep has demonstrat
         ));
       
       for (const existing of existingVideos) {
-        // Delete old file
-        if (existing.videoUrl && fs.existsSync(existing.videoUrl)) {
-          fs.unlinkSync(existing.videoUrl);
+        // Delete old file from object storage if it exists
+        if (existing.videoUrl) {
+          try {
+            const objectStorage = new ObjectStorageService();
+            const objectFile = await objectStorage.getObjectEntityFile(existing.videoUrl);
+            await objectFile.delete();
+          } catch (e) {
+            console.warn("Could not delete old video from storage:", e);
+          }
         }
         await db.delete(lessonVideos).where(eq(lessonVideos.id, existing.id));
       }
       
-      // Move file to permanent location with proper extension
+      // Upload file to object storage
+      const objectStorage = new ObjectStorageService();
       const ext = path.extname(file.originalname).toLowerCase() || '.mp4';
-      const permanentPath = path.join(videoUploadDir, `${videoOrgId}_${lessonId}_${Date.now()}${ext}`);
-      fs.renameSync(file.path, permanentPath);
+      const objectName = `lesson-videos/${videoOrgId}/${lessonId}_${Date.now()}${ext}`;
+      
+      // Get bucket from private object dir
+      const privateDir = objectStorage.getPrivateObjectDir();
+      const bucketName = privateDir.split('/')[1];
+      const bucket = objectStorageClient.bucket(bucketName);
+      const objectFile = bucket.file(objectName);
+      
+      // Read temp file and upload to object storage
+      const fileBuffer = fs.readFileSync(file.path);
+      await objectFile.save(fileBuffer, {
+        metadata: {
+          contentType: file.mimetype,
+        },
+      });
+      
+      // Clean up temp file
+      if (fs.existsSync(file.path)) {
+        fs.unlinkSync(file.path);
+      }
+      
+      // Store the object path (normalized format)
+      const objectPath = `/objects/${objectName}`;
       
       // Insert new video record
       const [video] = await db.insert(lessonVideos).values({
         organizationId: videoOrgId,
         lessonId,
         track,
-        videoUrl: permanentPath,
+        videoUrl: objectPath,
         fileName: file.originalname,
         fileSize: file.size,
         mimeType: file.mimetype,
@@ -1527,34 +1556,38 @@ The session can only be successfully completed when the sales rep has demonstrat
         return res.status(403).json({ message: "Access denied" });
       }
       
-      if (!fs.existsSync(video.videoUrl)) {
-        return res.status(404).json({ message: "Video file not found" });
-      }
-      
-      const stat = fs.statSync(video.videoUrl);
-      const fileSize = stat.size;
-      const range = req.headers.range;
-      
-      if (range) {
-        const parts = range.replace(/bytes=/, "").split("-");
-        const start = parseInt(parts[0], 10);
-        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-        const chunksize = (end - start) + 1;
-        const file = fs.createReadStream(video.videoUrl, { start, end });
+      // Stream from object storage
+      const objectStorage = new ObjectStorageService();
+      try {
+        const objectFile = await objectStorage.getObjectEntityFile(video.videoUrl);
+        const [metadata] = await objectFile.getMetadata();
+        const fileSize = parseInt(metadata.size as string) || video.fileSize || 0;
+        const range = req.headers.range;
         
-        res.writeHead(206, {
-          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
-          'Accept-Ranges': 'bytes',
-          'Content-Length': chunksize,
-          'Content-Type': video.mimeType || 'video/mp4',
-        });
-        file.pipe(res);
-      } else {
-        res.writeHead(200, {
-          'Content-Length': fileSize,
-          'Content-Type': video.mimeType || 'video/mp4',
-        });
-        fs.createReadStream(video.videoUrl).pipe(res);
+        if (range) {
+          const parts = range.replace(/bytes=/, "").split("-");
+          const start = parseInt(parts[0], 10);
+          const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+          const chunksize = (end - start) + 1;
+          
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': chunksize,
+            'Content-Type': video.mimeType || 'video/mp4',
+          });
+          
+          objectFile.createReadStream({ start, end }).pipe(res);
+        } else {
+          res.writeHead(200, {
+            'Content-Length': fileSize,
+            'Content-Type': video.mimeType || 'video/mp4',
+          });
+          objectFile.createReadStream().pipe(res);
+        }
+      } catch (storageError) {
+        console.error("Error accessing video from storage:", storageError);
+        return res.status(404).json({ message: "Video file not found in storage" });
       }
     } catch (error) {
       console.error("Error streaming video:", error);
@@ -1601,9 +1634,15 @@ The session can only be successfully completed when the sales rep has demonstrat
         return res.status(403).json({ message: "Cannot delete videos from other organizations" });
       }
       
-      // Delete file
-      if (video.videoUrl && fs.existsSync(video.videoUrl)) {
-        fs.unlinkSync(video.videoUrl);
+      // Delete file from object storage
+      if (video.videoUrl) {
+        try {
+          const objectStorage = new ObjectStorageService();
+          const objectFile = await objectStorage.getObjectEntityFile(video.videoUrl);
+          await objectFile.delete();
+        } catch (e) {
+          console.warn("Could not delete video from storage:", e);
+        }
       }
       
       await db.delete(lessonVideos).where(eq(lessonVideos.id, videoId));
