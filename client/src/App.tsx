@@ -19,7 +19,6 @@ import SignInPage from "@/pages/sign-in";
 import SignupPage from "@/pages/signup";
 import LearnerPreviewPage from "@/pages/learner-preview";
 import InvitePage from "@/pages/invite";
-import ResourceLibrary from "@/pages/resources";
 
 function ProtectedPartnerDashboard() {
   return (
@@ -37,7 +36,6 @@ function Router() {
       <Route path="/signup" component={SignupPage} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/lessons" component={LessonsPage} />
-      <Route path="/resources" component={ResourceLibrary} />
       <Route path="/diagnostic" component={DiagnosticPage} />
       <Route path="/manager" component={ManagerDashboard} />
       <Route path="/partner-admin" component={ProtectedPartnerDashboard} />

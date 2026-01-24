@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3, Building2, Library } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3, Building2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -87,13 +87,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           label="Lessons" 
           onClick={onNavigate}
           testId="link-lessons"
-        />
-        <NavItem 
-          href="/resources" 
-          icon={Library} 
-          label="Resources" 
-          onClick={onNavigate}
-          testId="link-resources-nav"
         />
         <NavItem 
           href="/diagnostic" 

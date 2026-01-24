@@ -304,40 +304,6 @@ export const insertLessonVideoSchema = createInsertSchema(lessonVideos).omit({
 export type LessonVideo = typeof lessonVideos.$inferSelect;
 export type InsertLessonVideo = z.infer<typeof insertLessonVideoSchema>;
 
-// Resource Library - curated articles, videos, and guides
-export type ResourceType = "article" | "video" | "guide";
-export type ResourceCategory = "prospecting" | "qualification" | "negotiation" | "closing" | "objection_handling" | "discovery" | "presentation";
-
-export const resources = pgTable("resources", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  type: text("type").notNull().$type<ResourceType>(), // article, video, guide
-  category: text("category").notNull().$type<ResourceCategory>(),
-  tags: jsonb("tags").$type<string[]>().default([]),
-  thumbnailUrl: text("thumbnail_url"),
-  contentUrl: text("content_url"), // External URL for articles/videos
-  content: text("content"), // Rich text content for guides
-  duration: integer("duration"), // Duration in minutes (for videos)
-  readTime: integer("read_time"), // Estimated read time in minutes (for articles/guides)
-  author: text("author"),
-  isFeatured: boolean("is_featured").notNull().default(false),
-  isPublished: boolean("is_published").notNull().default(true),
-  viewCount: integer("view_count").notNull().default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const insertResourceSchema = createInsertSchema(resources).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  viewCount: true,
-});
-
-export type Resource = typeof resources.$inferSelect;
-export type InsertResource = z.infer<typeof insertResourceSchema>;
-
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
