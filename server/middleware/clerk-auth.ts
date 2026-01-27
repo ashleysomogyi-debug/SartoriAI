@@ -223,8 +223,30 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     const auth = getAuth(req);
     // Also check for manually verified userId from @clerk/backend verifyToken
     const manualUserId = (req as any).manualClerkUserId;
-    const userId = auth.userId || manualUserId;
-    console.log("[OrgContext] Auth result:", { userId: auth.userId, manualUserId, orgId: auth.orgId });
+    let userId = auth.userId || manualUserId;
+    let guestUserId: number | null = null;
+    
+    // Check for guest session token in Authorization header
+    if (!userId) {
+      const authHeader = req.headers.authorization;
+      if (authHeader?.startsWith('Bearer ')) {
+        try {
+          const token = authHeader.substring(7);
+          const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
+          
+          if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
+            // Set special guest user ID format
+            userId = `guest_${decoded.guestId}`;
+            guestUserId = decoded.guestId;
+            console.log("[OrgContext] Guest token detected, guestId:", decoded.guestId);
+          }
+        } catch (e) {
+          // Invalid token format, continue without guest auth
+        }
+      }
+    }
+    
+    console.log("[OrgContext] Auth result:", { userId: auth.userId, manualUserId, orgId: auth.orgId, guestUserId });
     if (!userId) {
       console.log("[OrgContext] No userId, skipping");
       return next();
@@ -241,8 +263,20 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     if (cachedOrgId) {
       organizationId = cachedOrgId;
     } else {
-      // First try: Clerk org ID mapping
-      if (auth.orgId) {
+      // Special handling for guest users - look up by user ID directly
+      if (guestUserId) {
+        const [guestRecord] = await db.select({ organizationId: users.organizationId })
+          .from(users)
+          .where(eq(users.id, guestUserId));
+        
+        if (guestRecord?.organizationId) {
+          organizationId = guestRecord.organizationId;
+          console.log("[OrgContext] Found by guest user record:", organizationId);
+        }
+      }
+      
+      // First try: Clerk org ID mapping (for non-guest users)
+      if (!organizationId && auth.orgId) {
         const [org] = await db.select()
           .from(organizations)
           .where(eq(organizations.clerkOrgId, auth.orgId));
@@ -254,7 +288,7 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
       }
       
       // Second try: Look up user's organization_id from users table (for invite link signups)
-      if (!organizationId) {
+      if (!organizationId && !guestUserId) {
         const [userRecord] = await db.select({ organizationId: users.organizationId })
           .from(users)
           .where(eq(users.clerkUserId, userId));
@@ -265,8 +299,8 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
         }
       }
       
-      // Third try: Look up user's email domain from Clerk
-      if (!organizationId) {
+      // Third try: Look up user's email domain from Clerk (for non-guest users)
+      if (!organizationId && !guestUserId) {
         try {
           const { clerkClient } = await import("@clerk/express");
           const user = await clerkClient.users.getUser(userId);
