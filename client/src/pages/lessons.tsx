@@ -812,8 +812,12 @@ export default function LessonsPage() {
                   Ready to apply what you've learned? Practice this {selectedLesson.letter} concept with an AI roleplay partner.
                 </p>
                 <div className="flex items-center gap-4 p-4 bg-background rounded-lg">
-                  <div className="p-2 rounded-full bg-muted">
-                    <User className="w-6 h-6 text-muted-foreground" />
+                  <div className="w-10 h-10 rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                    {(persona as any).avatar ? (
+                      <img src={(persona as any).avatar} alt={persona.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-6 h-6 text-muted-foreground" />
+                    )}
                   </div>
                   <div className="flex-1">
                     <p className="font-medium">{persona.name}</p>

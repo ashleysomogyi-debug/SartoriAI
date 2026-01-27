@@ -32,6 +32,7 @@ interface Persona {
   name: string;
   title: string;
   track: string;
+  avatar?: string;
   role_in_meddic: string;
   vibe: string;
   primary_pain: string;
@@ -886,7 +887,16 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
           <div className="flex items-center gap-3 md:gap-4">
             <EnsoHUD status={currentMeddic} track={roleplay?.track} />
-            <div className="ml-2 md:ml-4">
+            <div className="w-10 h-10 rounded-full bg-muted overflow-hidden flex-shrink-0 ml-2">
+              {persona?.avatar ? (
+                <img src={persona.avatar} alt={persona.name} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+            <div>
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />
               {persona?.name || roleplay?.persona || "Roleplay Session"}
@@ -940,12 +950,18 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                     : "bg-card text-foreground border border-border/50"}
                 `}>
                   <div className={`
-                    absolute -bottom-5 w-7 h-7 rounded-full flex items-center justify-center text-xs border-2 border-background
+                    absolute -bottom-5 w-7 h-7 rounded-full flex items-center justify-center text-xs border-2 border-background overflow-hidden
                     ${msg.role === "user" 
                       ? "right-0 bg-primary text-primary-foreground" 
                       : "left-0 bg-card text-foreground border-border"}
                   `}>
-                    {msg.role === "user" ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+                    {msg.role === "user" ? (
+                      <User className="w-3.5 h-3.5" />
+                    ) : persona?.avatar ? (
+                      <img src={persona.avatar} alt={persona.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <Bot className="w-3.5 h-3.5" />
+                    )}
                   </div>
 
                   <div className="text-sm leading-relaxed whitespace-pre-wrap">
