@@ -257,15 +257,30 @@ function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   
   const guestLoginMutation = useMutation({
     mutationFn: async () => {
+      console.log("[GuestLogin] Starting guest login...");
       const res = await apiRequest("POST", "/api/auth/guest-login", { track: "k12" });
-      if (!res.ok) throw new Error("Failed to create guest session");
-      return res.json();
+      if (!res.ok) {
+        console.log("[GuestLogin] Failed, status:", res.status);
+        throw new Error("Failed to create guest session");
+      }
+      const data = await res.json();
+      console.log("[GuestLogin] Success, received token:", !!data.sessionToken);
+      return data;
     },
     onSuccess: (data) => {
-      localStorage.setItem("guestSession", JSON.stringify(data));
-      localStorage.setItem("guestToken", data.sessionToken);
+      console.log("[GuestLogin] Storing session data...");
+      try {
+        localStorage.setItem("guestSession", JSON.stringify(data));
+        localStorage.setItem("guestToken", data.sessionToken);
+        console.log("[GuestLogin] Session stored, verifying:", !!localStorage.getItem("guestToken"));
+      } catch (e) {
+        console.error("[GuestLogin] localStorage error:", e);
+      }
       onClose();
       setLocation("/dashboard");
+    },
+    onError: (error) => {
+      console.error("[GuestLogin] Mutation error:", error);
     },
   });
 
