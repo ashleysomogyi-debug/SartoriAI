@@ -7,7 +7,7 @@ export function useRoleplays() {
   return useQuery({
     queryKey: [api.roleplays.list.path],
     queryFn: async () => {
-      const res = await fetch(api.roleplays.list.path);
+      const res = await fetch(api.roleplays.list.path, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch roleplays");
       return api.roleplays.list.responses[200].parse(await res.json());
     },
@@ -21,7 +21,7 @@ export function useRoleplay(id: number | null) {
     queryFn: async () => {
       if (!id) return null;
       const url = buildUrl(api.roleplays.get.path, { id });
-      const res = await fetch(url);
+      const res = await fetch(url, { credentials: "include" });
       if (res.status === 404) throw new Error("Roleplay not found");
       if (!res.ok) throw new Error("Failed to fetch roleplay");
       return api.roleplays.get.responses[200].parse(await res.json());
@@ -38,9 +38,13 @@ export function useCreateRoleplay() {
       const res = await fetch(api.roleplays.create.path, {
         method: api.roleplays.create.method,
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ title, persona, track }),
       });
-      if (!res.ok) throw new Error("Failed to create roleplay");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to create roleplay");
+      }
       return api.roleplays.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
@@ -66,6 +70,7 @@ export function useChat() {
       const res = await fetch(url, {
         method: api.roleplays.chat.method,
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ message }),
       });
       

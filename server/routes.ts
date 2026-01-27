@@ -532,30 +532,35 @@ export async function registerRoutes(
 
   // Protected roleplay routes - require authentication
   app.post(api.roleplays.create.path, requireAuthentication, async (req, res) => {
-    const track = req.body.track || "k12";
-    // Filter personas by track, then pick randomly if none specified
-    const trackPersonas = personas.filter((p: any) => p.track === track);
-    const fallbackPersonas = trackPersonas.length > 0 ? trackPersonas : personas;
-    const selectedPersona = req.body.persona || fallbackPersonas[Math.floor(Math.random() * fallbackPersonas.length)].name;
-    const userBaseline = req.body.userBaseline || "intermediate";
-    
-    // Get or create default user for session tracking
-    const users = await storage.getUsers();
-    let userId = users.length > 0 ? users[0].id : null;
-    if (!userId) {
-      const newUser = await storage.createUser({ name: "Sales Rep" });
-      userId = newUser.id;
+    try {
+      const track = req.body.track || "k12";
+      // Filter personas by track, then pick randomly if none specified
+      const trackPersonas = personas.filter((p: any) => p.track === track);
+      const fallbackPersonas = trackPersonas.length > 0 ? trackPersonas : personas;
+      const selectedPersona = req.body.persona || fallbackPersonas[Math.floor(Math.random() * fallbackPersonas.length)].name;
+      const userBaseline = req.body.userBaseline || "intermediate";
+      
+      // Get or create default user for session tracking
+      const users = await storage.getUsers();
+      let userId = users.length > 0 ? users[0].id : null;
+      if (!userId) {
+        const newUser = await storage.createUser({ name: "Sales Rep" });
+        userId = newUser.id;
+      }
+      
+      const roleplay = await storage.createRoleplay({
+        title: req.body.title || `Session with ${selectedPersona}`,
+        persona: selectedPersona,
+        track: track,
+        userBaseline: userBaseline,
+        organizationId: req.organizationId || null,
+        userId: userId,
+      });
+      res.status(201).json(roleplay);
+    } catch (error) {
+      console.error("Error creating roleplay:", error);
+      res.status(500).json({ message: "Failed to create roleplay", error: String(error) });
     }
-    
-    const roleplay = await storage.createRoleplay({
-      title: req.body.title || `Session with ${selectedPersona}`,
-      persona: selectedPersona,
-      track: track,
-      userBaseline: userBaseline,
-      organizationId: req.organizationId || null,
-      userId: userId,
-    });
-    res.status(201).json(roleplay);
   });
 
   app.get(api.roleplays.list.path, requireAuthentication, async (req, res) => {
