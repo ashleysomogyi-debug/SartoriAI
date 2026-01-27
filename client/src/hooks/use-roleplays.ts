@@ -6,8 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
   const guestToken = localStorage.getItem("guestToken");
+  console.log("[getAuthHeaders] guestToken present:", !!guestToken);
   if (guestToken) {
     headers["Authorization"] = `Bearer ${guestToken}`;
+    console.log("[getAuthHeaders] Added Authorization header");
   }
   return headers;
 }
@@ -50,17 +52,25 @@ export function useCreateRoleplay() {
 
   return useMutation({
     mutationFn: async ({ title, persona, track }: { title?: string; persona?: string; track?: 'k12' | 'enterprise' }) => {
+      console.log("[useCreateRoleplay] Creating roleplay...");
+      const authHeaders = getAuthHeaders();
+      console.log("[useCreateRoleplay] Auth headers:", authHeaders);
+      
       const res = await fetch(api.roleplays.create.path, {
         method: api.roleplays.create.method,
         headers: { 
           "Content-Type": "application/json",
-          ...getAuthHeaders(),
+          ...authHeaders,
         },
         credentials: "include",
         body: JSON.stringify({ title, persona, track }),
       });
+      
+      console.log("[useCreateRoleplay] Response status:", res.status);
+      
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
+        console.log("[useCreateRoleplay] Error response:", errorData);
         throw new Error(errorData.message || "Failed to create roleplay");
       }
       return api.roleplays.create.responses[201].parse(await res.json());
