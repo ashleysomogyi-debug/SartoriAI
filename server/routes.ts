@@ -508,16 +508,70 @@ export async function registerRoutes(
     }
   });
 
+  // Debug endpoint to check auth state (no auth required)
+  app.get("/api/auth/debug", (req, res) => {
+    const authHeader = req.headers.authorization;
+    const guestCookie = req.cookies?.guestToken;
+    const allCookies = Object.keys(req.cookies || {});
+    
+    console.log("[AuthDebug] Request from:", req.ip);
+    console.log("[AuthDebug] Authorization header:", authHeader ? authHeader.substring(0, 30) + "..." : "none");
+    console.log("[AuthDebug] Guest cookie:", guestCookie);
+    console.log("[AuthDebug] All cookies:", allCookies);
+    
+    res.json({
+      hasAuthHeader: !!authHeader,
+      authHeaderPrefix: authHeader?.substring(0, 15) || null,
+      hasGuestCookie: !!guestCookie,
+      guestCookieValue: guestCookie || null,
+      allCookieNames: allCookies,
+      timestamp: Date.now(),
+    });
+  });
+
   // Get guest session info
   app.get("/api/auth/guest-session", async (req, res) => {
     try {
+      let guestToken: string | null = null;
+      
+      // Check Authorization header first
       const authHeader = req.headers.authorization;
-      if (!authHeader?.startsWith('Bearer ')) {
+      if (authHeader?.startsWith('Bearer ')) {
+        guestToken = authHeader.substring(7);
+      }
+      
+      // Fall back to cookie
+      if (!guestToken && req.cookies?.guestToken) {
+        guestToken = req.cookies.guestToken;
+      }
+      
+      if (!guestToken) {
         return res.status(401).json({ message: "No guest session" });
       }
       
-      const token = authHeader.substring(7);
-      const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
+      // Try simple format first: guest_{userId}
+      if (guestToken.startsWith('guest_')) {
+        const guestIdStr = guestToken.replace('guest_', '');
+        const parsedId = parseInt(guestIdStr, 10);
+        if (!isNaN(parsedId)) {
+          const guestUser = await storage.getUser(parsedId);
+          if (guestUser && guestUser.isGuest) {
+            return res.json({
+              user: {
+                id: guestUser.id,
+                name: guestUser.name,
+                email: guestUser.email,
+                isGuest: true,
+                track: guestUser.preferredTrack,
+                baselineLevel: guestUser.baselineLevel,
+              },
+            });
+          }
+        }
+      }
+      
+      // Try legacy base64 JSON format
+      const decoded = JSON.parse(Buffer.from(guestToken, 'base64').toString('utf-8'));
       
       if (!decoded.isGuest || decoded.expiresAt < Date.now()) {
         return res.status(401).json({ message: "Invalid or expired guest session" });
