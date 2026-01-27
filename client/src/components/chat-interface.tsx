@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Stressors2026 {
   headline: string;
@@ -33,6 +34,7 @@ interface Persona {
   title: string;
   track: string;
   avatar?: string;
+  voice?: string;
   role_in_meddic: string;
   vibe: string;
   primary_pain: string;
@@ -500,8 +502,11 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [frictionTooltip, setFrictionTooltip] = useState<string | null>(null);
   const [uploadedDocs, setUploadedDocs] = useState<Array<{ filename: string; contentLength: number }>>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [playingMessageIndex, setPlayingMessageIndex] = useState<number | null>(null);
+  const [loadingTTSIndex, setLoadingTTSIndex] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const starterTimerRef = useRef<NodeJS.Timeout | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -737,6 +742,103 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     }
   }, [isListening, input]);
 
+  const playTTS = useCallback(async (text: string, messageIndex: number) => {
+    if (playingMessageIndex === messageIndex) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setPlayingMessageIndex(null);
+      return;
+    }
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlayingMessageIndex(null);
+
+    setLoadingTTSIndex(messageIndex);
+    
+    try {
+      const response = await apiRequest('/api/tts', {
+        method: 'POST',
+        body: JSON.stringify({
+          text: text.substring(0, 4000),
+          voice: persona?.voice || 'alloy',
+          personaId: persona?.id
+        }),
+      });
+      
+      if (!response.ok) {
+        setLoadingTTSIndex(null);
+        toast({
+          title: "Voice unavailable",
+          description: "Unable to generate voice response. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const data = await response.json();
+      
+      if (!data.audio) {
+        setLoadingTTSIndex(null);
+        toast({
+          title: "Voice unavailable",
+          description: "No audio data received. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const audioBlob = new Blob(
+        [Uint8Array.from(atob(data.audio), c => c.charCodeAt(0))],
+        { type: 'audio/mp3' }
+      );
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      
+      audio.onended = () => {
+        setPlayingMessageIndex(null);
+        URL.revokeObjectURL(audioUrl);
+      };
+      
+      audio.onerror = () => {
+        setPlayingMessageIndex(null);
+        URL.revokeObjectURL(audioUrl);
+        toast({
+          title: "Audio playback error",
+          description: "Failed to play the audio response.",
+          variant: "destructive"
+        });
+      };
+      
+      setLoadingTTSIndex(null);
+      setPlayingMessageIndex(messageIndex);
+      audio.play();
+    } catch (error) {
+      console.error('TTS error:', error);
+      setLoadingTTSIndex(null);
+      toast({
+        title: "Voice unavailable",
+        description: "Unable to generate voice response. Please try again.",
+        variant: "destructive"
+      });
+    }
+  }, [playingMessageIndex, persona?.voice, persona?.id, toast]);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (roleplay?.score !== null && roleplay?.score > 0 && roleplay?.feedback && roleplay.feedback.length > 10) {
       setIsFinished(true);
@@ -935,6 +1037,9 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               }
             } catch (e) {}
 
+            const isPlaying = playingMessageIndex === idx;
+            const isLoadingTTS = loadingTTSIndex === idx;
+
             return (
               <motion.div
                 key={idx}
@@ -967,6 +1072,34 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                   <div className="text-sm leading-relaxed whitespace-pre-wrap">
                     {content}
                   </div>
+                  
+                  {msg.role === "assistant" && content && (
+                    <div className="mt-3 pt-2 border-t border-border/30 flex items-center justify-end">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() => playTTS(content, idx)}
+                            disabled={isLoadingTTS}
+                            data-testid={`button-play-tts-${idx}`}
+                          >
+                            {isLoadingTTS ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : isPlaying ? (
+                              <Pause className="w-4 h-4" />
+                            ) : (
+                              <Volume2 className="w-4 h-4" />
+                            )}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {isPlaying ? "Stop playback" : "Listen to response"}
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             );

@@ -1219,6 +1219,78 @@ The session can only be successfully completed when the sales rep has demonstrat
     }
   });
 
+  // Text-to-Speech API endpoint for persona voice responses
+  // Uses optionalAuth to support both authenticated and guest users
+  app.post("/api/tts", optionalAuth, chatRateLimiter, async (req, res) => {
+    const { text, voice, personaId } = req.body;
+    
+    if (!text || typeof text !== "string") {
+      return res.status(400).json({ message: "Text is required" });
+    }
+    
+    // Get voice from request or look up from persona
+    let selectedVoice = voice || "alloy";
+    if (personaId && !voice) {
+      const persona = personas.find((p: any) => p.id === personaId);
+      if (persona && persona.voice) {
+        selectedVoice = persona.voice;
+      }
+    }
+    
+    // Validate voice option
+    const validVoices = ["alloy", "echo", "fable", "nova", "onyx", "shimmer"];
+    if (!validVoices.includes(selectedVoice)) {
+      selectedVoice = "alloy";
+    }
+    
+    try {
+      const openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+      
+      // Use gpt-audio-mini for text-to-speech
+      const response = await openai.chat.completions.create({
+        model: "gpt-audio-mini",
+        modalities: ["text", "audio"],
+        audio: {
+          voice: selectedVoice as "alloy" | "echo" | "fable" | "nova" | "onyx" | "shimmer",
+          format: "mp3"
+        },
+        messages: [
+          {
+            role: "system",
+            content: "You are a voice synthesis assistant. Read the following text exactly as written, without adding any commentary or changes. Speak naturally and clearly."
+          },
+          {
+            role: "user",
+            content: `Please read this text aloud: "${text}"`
+          }
+        ],
+        max_completion_tokens: 4096
+      });
+      
+      // Extract audio data from response
+      const audioData = (response.choices[0]?.message as any)?.audio?.data;
+      
+      if (!audioData) {
+        console.error("TTS Error: No audio data in response", response);
+        return res.status(500).json({ message: "Failed to generate audio" });
+      }
+      
+      // Return base64 audio data
+      res.json({
+        audio: audioData,
+        format: "mp3",
+        voice: selectedVoice
+      });
+      
+    } catch (err: any) {
+      console.error("TTS Error:", createSanitizedLog({ error: err.message, stack: err.stack }));
+      res.status(500).json({ message: "Failed to generate audio" });
+    }
+  });
+
   // User API routes (protected)
   app.post("/api/users", requireAuthentication, authRateLimiter, async (req, res) => {
     const { name, baselineLevel, preferredTrack, diagnosticScore, diagnosticCategoryScores } = req.body;
