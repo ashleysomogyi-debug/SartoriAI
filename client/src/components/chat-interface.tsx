@@ -761,13 +761,10 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     setLoadingTTSIndex(messageIndex);
     
     try {
-      const response = await apiRequest('/api/tts', {
-        method: 'POST',
-        body: JSON.stringify({
-          text: text.substring(0, 4000),
-          voice: persona?.voice || 'alloy',
-          personaId: persona?.id
-        }),
+      const response = await apiRequest('POST', '/api/tts', {
+        text: text.substring(0, 4000),
+        voice: persona?.voice || 'alloy',
+        personaId: persona?.id
       });
       
       if (!response.ok) {
