@@ -243,7 +243,7 @@ export default function LessonsPage() {
   
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
-  const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   
   // Video upload state
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
@@ -253,60 +253,91 @@ export default function LessonsPage() {
   // Fetch user roles to check if admin
   const { data: userRoles } = useQuery<UserRoles>({ queryKey: ["/api/my-roles"] });
 
-  const handleListenToTheory = useCallback((text: string) => {
-    if (!('speechSynthesis' in window)) {
-      alert('Sorry, your browser does not support text-to-speech.');
+  const handleListenToTheory = useCallback(async (text: string) => {
+    if (isSpeaking) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setIsSpeaking(false);
       return;
     }
 
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
     }
 
     setIsLoadingSpeech(true);
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
     
-    const voices = window.speechSynthesis.getVoices();
-    const englishVoices = voices.filter(v => v.lang.startsWith('en'));
-    
-    // Priority order for natural-sounding voices:
-    // 1. Microsoft Neural voices (Natural, Neural, Online)
-    // 2. Samantha (high-quality macOS voice)
-    // 3. Google UK voices (more natural than US)
-    // 4. Any premium/enhanced voice
-    // 5. Fallback to any English voice
-    const preferredVoice = 
-      englishVoices.find(v => v.name.includes('Natural') || v.name.includes('Neural')) ||
-      englishVoices.find(v => v.name.includes('Samantha')) ||
-      englishVoices.find(v => v.name.includes('Jenny') || v.name.includes('Aria')) ||
-      englishVoices.find(v => v.name.includes('Google UK')) ||
-      englishVoices.find(v => v.name.includes('Premium') || v.name.includes('Enhanced')) ||
-      englishVoices.find(v => v.name.includes('Google')) ||
-      englishVoices[0];
-    
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-    }
-
-    utterance.onstart = () => {
+    try {
+      const response = await apiRequest('/api/tts', {
+        method: 'POST',
+        body: JSON.stringify({
+          text: text.substring(0, 4000),
+          voice: 'nova'
+        }),
+      });
+      
+      if (!response.ok) {
+        setIsLoadingSpeech(false);
+        toast({
+          title: "Voice unavailable",
+          description: "Unable to generate voice. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const data = await response.json();
+      
+      if (!data.audio) {
+        setIsLoadingSpeech(false);
+        toast({
+          title: "Voice unavailable",
+          description: "No audio data received. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const audioBlob = new Blob(
+        [Uint8Array.from(atob(data.audio), c => c.charCodeAt(0))],
+        { type: 'audio/mp3' }
+      );
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      
+      audio.onended = () => {
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+      
+      audio.onerror = () => {
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        toast({
+          title: "Audio playback error",
+          description: "Failed to play the audio.",
+          variant: "destructive"
+        });
+      };
+      
       setIsLoadingSpeech(false);
       setIsSpeaking(true);
-    };
-    utterance.onend = () => {
-      setIsSpeaking(false);
-    };
-    utterance.onerror = () => {
-      setIsSpeaking(false);
+      audio.play();
+    } catch (error) {
+      console.error('TTS error:', error);
       setIsLoadingSpeech(false);
-    };
-
-    speechSynthRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
-  }, [isSpeaking]);
+      toast({
+        title: "Voice unavailable",
+        description: "Unable to generate voice. Please try again.",
+        variant: "destructive"
+      });
+    }
+  }, [isSpeaking, toast]);
   
   const courses = getCoursesArray(selectedTrack);
   const allLessons = getAllLessons(selectedTrack);
@@ -429,10 +460,11 @@ export default function LessonsPage() {
   };
 
   const stopSpeech = useCallback(() => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
     }
+    setIsSpeaking(false);
   }, []);
 
   useEffect(() => {
