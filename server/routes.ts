@@ -976,12 +976,17 @@ The session can only be successfully completed when the sales rep has demonstrat
       const completedCount = Object.values(newMeddic).filter(Boolean).length;
 
       // Dynamic Scoring: Bonus points for curriculum-specific keywords
-      const trackKeywords = (curriculum as any)[track] || curriculum.k12;
       const allText = (roleplay.messages.map(m => m.content).join(" ") + " " + userMessage).toLowerCase();
       
       let bonusScore = 0;
-      const keywords = trackKeywords.metrics.split(", ").concat(trackKeywords.identify_pain.split(", "));
-      keywords.forEach((kw: string) => {
+      // Extract keywords from discovery questions in curriculum
+      const trackCurriculum = (curriculum as any)[track] || curriculum.k12;
+      const salesKeywords = [
+        "metrics", "roi", "budget", "timeline", "decision", "pain", "champion", 
+        "stakeholder", "funding", "attendance", "learning", "outcomes", "impact",
+        "criteria", "process", "authority", "approval", "evaluation"
+      ];
+      salesKeywords.forEach((kw: string) => {
         if (allText.includes(kw.toLowerCase())) bonusScore += 5;
       });
 
