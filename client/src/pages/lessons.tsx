@@ -271,12 +271,9 @@ export default function LessonsPage() {
     setIsLoadingSpeech(true);
     
     try {
-      const response = await apiRequest('/api/tts', {
-        method: 'POST',
-        body: JSON.stringify({
-          text: text.substring(0, 4000),
-          voice: 'nova'
-        }),
+      const response = await apiRequest('POST', '/api/tts', {
+        text: text.substring(0, 4000),
+        voice: 'nova'
       });
       
       if (!response.ok) {
