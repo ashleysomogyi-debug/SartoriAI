@@ -1074,9 +1074,9 @@ The session can only be successfully completed when the sales rep has demonstrat
         const personaName = persona || "";
         
         // K-12 PERSONAS
-        if (personaName.includes("Bob") || personaName.includes("Sterling")) {
+        if (personaName.includes("Alesandro") || personaName.includes("Flores")) {
           if (!newMeddic.metrics) {
-            advice.push("CRITICAL: You were talking to the CFO but never mentioned ROI, cost savings, or how this replaces existing tools. Bob sees you as a 'nice-to-have' luxury.");
+            advice.push("CRITICAL: You were talking to the CFO but never mentioned ROI, cost savings, or how this replaces existing tools. Alesandro sees you as a 'nice-to-have' luxury.");
           }
           if (!newMeddic.economic_buyer) {
             advice.push("You didn't establish budget authority or discuss funding sources like Title I or ESSER grants.");
