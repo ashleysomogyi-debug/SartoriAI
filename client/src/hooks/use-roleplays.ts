@@ -107,7 +107,9 @@ export function useChat() {
       
       if (!res.ok) {
         if (res.status === 404) throw new Error("Roleplay not found");
-        throw new Error("Failed to send message");
+        const errorData = await res.json().catch(() => ({}));
+        console.error("[useChat] Error response:", res.status, errorData);
+        throw new Error(errorData.message || "Failed to send message");
       }
       
       return api.roleplays.chat.responses[200].parse(await res.json());
