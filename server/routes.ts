@@ -1132,9 +1132,9 @@ The session can only be successfully completed when the sales rep has demonstrat
           if (!newMeddic.decision_process) {
             advice.push("You didn't map out the IT security review process or discuss API documentation availability.");
           }
-        } else if (personaName.includes("Amanda") || personaName.includes("Foster")) {
+        } else if (personaName.includes("Valeria") || personaName.includes("Cruz")) {
           if (!newMeddic.decision_process) {
-            advice.push("CRITICAL: Amanda is the compliance gatekeeper. Without SOC2 Type II reports and GDPR documentation ready, your deal will stall indefinitely in legal review.");
+            advice.push("CRITICAL: Valeria is the compliance gatekeeper. Without SOC2 Type II reports and GDPR documentation ready, your deal will stall indefinitely in legal review.");
           }
           if (!newMeddic.decision_criteria) {
             advice.push("You didn't address GDPR, CCPA, or data residency requirements. Enterprise compliance is non-negotiable.");

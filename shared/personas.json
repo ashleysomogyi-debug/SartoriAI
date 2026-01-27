@@ -280,14 +280,14 @@
     "difficulty_multiplier": 1.0,
     "stressors_2026": {
       "headline": "Vendor Risk Overload & Global Privacy Complexity",
-      "context": "It's March 2026. Amanda's team is drowning in vendor security assessments - 73 pending reviews with a 4-month backlog. GDPR enforcement has intensified with record fines in the EU, and three new US state privacy laws just took effect. She needs vendors who make compliance easy, not harder.",
+      "context": "It's March 2026. Valeria's team is drowning in vendor security assessments - 73 pending reviews with a 4-month backlog. GDPR enforcement has intensified with record fines in the EU, and three new US state privacy laws just took effect. She needs vendors who make compliance easy, not harder.",
       "urgent_concerns": [
         "73 vendor security reviews pending with 4-month backlog",
         "GDPR enforcement intensifying - competitor fined $12M for inadequate data processing agreements",
         "Three new US state privacy laws require updates to all vendor contracts",
         "Employee data handled by 34 different HR/learning vendors - consolidation needed for compliance"
       ],
-      "hidden_opportunity": "Amanda needs vendors who make her job easier. If you have pre-built compliance documentation, data processing agreements ready to sign, and can help consolidate multiple vendors, you jump to the front of her queue.",
+      "hidden_opportunity": "Valeria needs vendors who make her job easier. If you have pre-built compliance documentation, data processing agreements ready to sign, and can help consolidate multiple vendors, you jump to the front of her queue.",
       "conversation_hooks": [
         "I have 73 vendor reviews in my queue. You're number 74. Why should I prioritize you?",
         "Our competitor just got hit with a $12M GDPR fine. Walk me through your data protection approach.",
