@@ -121,17 +121,26 @@ export const requireAuthentication = async (req: Request, res: Response, next: N
   
   // Check for guest session token in Authorization header
   const authHeader = req.headers.authorization;
+  console.log("[RequireAuth] Authorization header present:", !!authHeader);
+  
   if (authHeader?.startsWith('Bearer ')) {
     try {
       const token = authHeader.substring(7);
       const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
+      console.log("[RequireAuth] Decoded guest token:", { 
+        isGuest: decoded.isGuest, 
+        hasGuestId: !!decoded.guestId,
+        expired: decoded.expiresAt <= Date.now()
+      });
       
       if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
         // Set a special guest user ID format so org-context can identify it
         req.clerkUserId = `guest_${decoded.guestId}`;
+        console.log("[RequireAuth] Guest auth successful:", req.clerkUserId);
         return next();
       }
     } catch (e) {
+      console.log("[RequireAuth] Guest token decode error:", e);
       // Invalid token format, fall through to 401
     }
   }
