@@ -3,11 +3,23 @@ import { api, buildUrl } from "@shared/routes";
 import { type Roleplay, type ChatRequest, type ChatResponse } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
+function getAuthHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const guestToken = localStorage.getItem("guestToken");
+  if (guestToken) {
+    headers["Authorization"] = `Bearer ${guestToken}`;
+  }
+  return headers;
+}
+
 export function useRoleplays() {
   return useQuery({
     queryKey: [api.roleplays.list.path],
     queryFn: async () => {
-      const res = await fetch(api.roleplays.list.path, { credentials: "include" });
+      const res = await fetch(api.roleplays.list.path, { 
+        credentials: "include",
+        headers: getAuthHeaders(),
+      });
       if (!res.ok) throw new Error("Failed to fetch roleplays");
       return api.roleplays.list.responses[200].parse(await res.json());
     },
@@ -21,7 +33,10 @@ export function useRoleplay(id: number | null) {
     queryFn: async () => {
       if (!id) return null;
       const url = buildUrl(api.roleplays.get.path, { id });
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(url, { 
+        credentials: "include",
+        headers: getAuthHeaders(),
+      });
       if (res.status === 404) throw new Error("Roleplay not found");
       if (!res.ok) throw new Error("Failed to fetch roleplay");
       return api.roleplays.get.responses[200].parse(await res.json());
@@ -37,7 +52,10 @@ export function useCreateRoleplay() {
     mutationFn: async ({ title, persona, track }: { title?: string; persona?: string; track?: 'k12' | 'enterprise' }) => {
       const res = await fetch(api.roleplays.create.path, {
         method: api.roleplays.create.method,
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         credentials: "include",
         body: JSON.stringify({ title, persona, track }),
       });
@@ -69,7 +87,10 @@ export function useChat() {
       const url = buildUrl(api.roleplays.chat.path, { id });
       const res = await fetch(url, {
         method: api.roleplays.chat.method,
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         credentials: "include",
         body: JSON.stringify({ message }),
       });
