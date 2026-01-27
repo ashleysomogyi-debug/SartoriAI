@@ -226,22 +226,48 @@ export async function setAuthenticatedOrgContext(req: Request, res: Response, ne
     let userId = auth.userId || manualUserId;
     let guestUserId: number | null = null;
     
-    // Check for guest session token in Authorization header
+    // Check for guest session token in Authorization header or cookie
     if (!userId) {
+      let guestToken: string | null = null;
+      
+      // Check Authorization header first
       const authHeader = req.headers.authorization;
       if (authHeader?.startsWith('Bearer ')) {
-        try {
-          const token = authHeader.substring(7);
-          const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
-          
-          if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
-            // Set special guest user ID format
-            userId = `guest_${decoded.guestId}`;
-            guestUserId = decoded.guestId;
-            console.log("[OrgContext] Guest token detected, guestId:", decoded.guestId);
+        guestToken = authHeader.substring(7);
+      }
+      
+      // Fall back to cookie (more reliable on mobile)
+      if (!guestToken) {
+        guestToken = req.cookies?.guestToken;
+        if (guestToken) {
+          console.log("[OrgContext] Found guest token in cookie:", guestToken);
+        }
+      }
+      
+      if (guestToken) {
+        // Try simple format first: guest_{userId}
+        if (guestToken.startsWith('guest_')) {
+          const guestIdStr = guestToken.replace('guest_', '');
+          const parsedId = parseInt(guestIdStr, 10);
+          if (!isNaN(parsedId)) {
+            userId = guestToken;
+            guestUserId = parsedId;
+            console.log("[OrgContext] Simple guest token detected, guestId:", parsedId);
           }
-        } catch (e) {
-          // Invalid token format, continue without guest auth
+        } else {
+          // Try legacy base64 JSON format
+          try {
+            const decoded = JSON.parse(Buffer.from(guestToken, 'base64').toString('utf-8'));
+            
+            if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
+              userId = `guest_${decoded.guestId}`;
+              guestUserId = decoded.guestId;
+              console.log("[OrgContext] Legacy guest token detected, guestId:", decoded.guestId);
+            }
+          } catch (e) {
+            // Invalid token format, continue without guest auth
+            console.log("[OrgContext] Could not parse guest token:", guestToken?.substring(0, 20));
+          }
         }
       }
     }

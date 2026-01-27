@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -16,6 +17,9 @@ declare module "http" {
     rawBody: unknown;
   }
 }
+
+// Cookie parser - must be before other middleware that reads cookies
+app.use(cookieParser());
 
 app.use(
   express.json({

@@ -476,6 +476,19 @@ export async function registerRoutes(
         },
       });
       
+      // Set cookie for mobile browser compatibility (localStorage can be unreliable on mobile)
+      // Use simpler token format: guest_{userId} for easier parsing
+      const cookieToken = `guest_${guestUser.id}`;
+      res.cookie('guestToken', cookieToken, {
+        httpOnly: false, // Allow JavaScript access for auth header
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        path: '/',
+      });
+      
+      console.log("[GuestLogin] Created guest user:", guestUser.id, "with cookie token:", cookieToken);
+      
       res.json({
         success: true,
         user: {
@@ -486,7 +499,7 @@ export async function registerRoutes(
           track: guestUser.preferredTrack,
           baselineLevel: guestUser.baselineLevel,
         },
-        sessionToken,
+        sessionToken: cookieToken, // Use simpler token format
         organizationId: masterOrg?.id || null,
       });
     } catch (error) {

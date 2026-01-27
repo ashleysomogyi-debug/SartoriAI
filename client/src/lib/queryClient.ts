@@ -7,9 +7,44 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+function getCookie(name: string): string | null {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) {
+    return parts.pop()?.split(';').shift() || null;
+  }
+  return null;
+}
+
+function getGuestToken(): string | null {
+  // Try localStorage first
+  let token = localStorage.getItem("guestToken");
+  if (token) {
+    console.log("[getGuestToken] Found in localStorage:", token.substring(0, 20) + "...");
+    return token;
+  }
+  
+  // Fall back to cookie (more reliable on mobile)
+  token = getCookie("guestToken");
+  if (token) {
+    console.log("[getGuestToken] Found in cookie:", token);
+    // Sync to localStorage for consistency
+    try {
+      localStorage.setItem("guestToken", token);
+    } catch (e) {
+      console.warn("[getGuestToken] Could not sync to localStorage:", e);
+    }
+    return token;
+  }
+  
+  console.log("[getGuestToken] No guest token found");
+  return null;
+}
+
 function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
-  const guestToken = localStorage.getItem("guestToken");
+  const guestToken = getGuestToken();
+  console.log("[getAuthHeaders] guestToken present:", !!guestToken);
   if (guestToken) {
     headers["Authorization"] = `Bearer ${guestToken}`;
   }
