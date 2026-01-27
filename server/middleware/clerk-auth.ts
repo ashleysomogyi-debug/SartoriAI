@@ -119,29 +119,50 @@ export const requireAuthentication = async (req: Request, res: Response, next: N
     return next();
   }
   
-  // Check for guest session token in Authorization header
+  // Check for guest session token in Authorization header OR cookie
+  let guestToken: string | null = null;
+  
   const authHeader = req.headers.authorization;
   console.log("[RequireAuth] Authorization header present:", !!authHeader);
   
   if (authHeader?.startsWith('Bearer ')) {
+    guestToken = authHeader.substring(7);
+  }
+  
+  // Fall back to cookie (more reliable on mobile browsers)
+  if (!guestToken && req.cookies?.guestToken) {
+    guestToken = req.cookies.guestToken;
+    console.log("[RequireAuth] Found guest token in cookie:", guestToken);
+  }
+  
+  if (guestToken) {
+    // Try simple format first: guest_{userId}
+    if (guestToken.startsWith('guest_')) {
+      const guestIdStr = guestToken.replace('guest_', '');
+      const parsedId = parseInt(guestIdStr, 10);
+      if (!isNaN(parsedId)) {
+        req.clerkUserId = guestToken;
+        console.log("[RequireAuth] Simple guest auth successful:", req.clerkUserId);
+        return next();
+      }
+    }
+    
+    // Try legacy base64 JSON format
     try {
-      const token = authHeader.substring(7);
-      const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
-      console.log("[RequireAuth] Decoded guest token:", { 
+      const decoded = JSON.parse(Buffer.from(guestToken, 'base64').toString('utf-8'));
+      console.log("[RequireAuth] Decoded legacy guest token:", { 
         isGuest: decoded.isGuest, 
         hasGuestId: !!decoded.guestId,
         expired: decoded.expiresAt <= Date.now()
       });
       
       if (decoded.isGuest && decoded.expiresAt > Date.now() && decoded.guestId) {
-        // Set a special guest user ID format so org-context can identify it
         req.clerkUserId = `guest_${decoded.guestId}`;
-        console.log("[RequireAuth] Guest auth successful:", req.clerkUserId);
+        console.log("[RequireAuth] Legacy guest auth successful:", req.clerkUserId);
         return next();
       }
     } catch (e) {
       console.log("[RequireAuth] Guest token decode error:", e);
-      // Invalid token format, fall through to 401
     }
   }
   
