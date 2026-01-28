@@ -3961,8 +3961,9 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       
       if (existingUsers.length > 0) {
         const existingUser = existingUsers[0];
-        // Only allow org change if user has no org yet, or is joining the same org
-        if (existingUser.organizationId && existingUser.organizationId !== Number(organizationId)) {
+        // Only allow org change if user has no org yet, is joining the same org, or is a super admin
+        const isSuperAdmin = isSuperAdminUser(auth.userId);
+        if (existingUser.organizationId && existingUser.organizationId !== Number(organizationId) && !isSuperAdmin) {
           return res.status(400).json({ 
             message: "You are already assigned to an organization. Contact support to change organizations." 
           });
