@@ -87,6 +87,18 @@ const videoUpload = multer({
   }
 });
 
+// Check if a user is a super admin (universal admin across all orgs)
+function isSuperAdminUser(clerkUserId: string | null | undefined): boolean {
+  if (!clerkUserId) return false;
+  const superAdminIds = (process.env.SUPER_ADMIN_IDS || "").split(",").map(id => id.trim()).filter(Boolean);
+  return superAdminIds.includes(clerkUserId);
+}
+
+// Check if caller has partner admin access (master org OR super admin)
+function hasPartnerAdminAccess(callerOrg: { isMaster?: boolean } | null | undefined, clerkUserId: string | null | undefined): boolean {
+  return !!callerOrg?.isMaster || isSuperAdminUser(clerkUserId);
+}
+
 // Extract text from uploaded documents
 async function extractTextFromDocument(filePath: string, mimeType: string, originalName: string): Promise<string> {
   const ext = path.extname(originalName).toLowerCase();
@@ -640,10 +652,11 @@ export async function registerRoutes(
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
+      const clerkUserId = req.clerkUserId;
       let list = await storage.getRoleplays();
       
-      // Filter by organization unless caller is from master org
-      if (!callerOrg?.isMaster) {
+      // Filter by organization unless caller is from master org or is super admin
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         // Client org users only see their organization's roleplays
         list = list.filter(rp => rp.organizationId === callerOrgId);
       }
@@ -667,7 +680,8 @@ export async function registerRoutes(
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster && roleplay.organizationId && roleplay.organizationId !== callerOrgId) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId) && roleplay.organizationId && roleplay.organizationId !== callerOrgId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -777,10 +791,11 @@ export async function registerRoutes(
 
     // Authorization: verify user has access to this roleplay's organization
     const callerOrgId = (req as any).organizationId;
+    const clerkUserId = req.clerkUserId;
     if (roleplay.organizationId && callerOrgId && roleplay.organizationId !== callerOrgId) {
-      // Allow master org users to access all roleplays (Partner Admin/preview mode)
+      // Allow master org users or super admins to access all roleplays (Partner Admin/preview mode)
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         return res.status(403).json({ message: "Access denied: Roleplay belongs to different organization" });
       }
     }
@@ -1355,7 +1370,7 @@ The session can only be successfully completed when the sales rep has demonstrat
       let list = await storage.getUsers();
       
       // Filter by organization and role-based access
-      if (!callerOrg?.isMaster) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         // For client orgs: only org admins can see full user list
         // Learners only see themselves
         if (!callerIsOrgAdmin) {
@@ -1391,7 +1406,8 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         return res.status(403).json({ message: "Only master organization can update users" });
       }
       
@@ -1428,7 +1444,8 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         return res.status(403).json({ message: "Only master organization can delete users" });
       }
       
@@ -1490,6 +1507,10 @@ The session can only be successfully completed when the sales rep has demonstrat
       const clerkUserId = req.clerkUserId;
       const orgId = (req as any).organizationId;
       
+      // Check if user is a super admin (universal admin across all orgs)
+      const superAdminIds = (process.env.SUPER_ADMIN_IDS || "").split(",").map(id => id.trim()).filter(Boolean);
+      const isSuperAdmin = clerkUserId ? superAdminIds.includes(clerkUserId) : false;
+      
       if (!clerkUserId) {
         return res.json({ roles: ["learner"], isOrgAdmin: false, isLearner: true, isPartnerAdmin: false });
       }
@@ -1498,12 +1519,12 @@ The session can only be successfully completed when the sales rep has demonstrat
         .where(eq(users.clerkUserId, clerkUserId));
       
       if (!user) {
-        return res.json({ roles: ["learner"], isOrgAdmin: false, isLearner: true, isPartnerAdmin: false });
+        return res.json({ roles: ["learner"], isOrgAdmin: isSuperAdmin, isLearner: true, isPartnerAdmin: isSuperAdmin });
       }
       
-      // Check if user is in master org (Partner Admin)
-      let isPartnerAdmin = false;
-      if (orgId) {
+      // Check if user is in master org (Partner Admin) OR is a super admin
+      let isPartnerAdmin = isSuperAdmin;
+      if (orgId && !isPartnerAdmin) {
         const userOrg = await storage.getOrganization(orgId);
         isPartnerAdmin = !!userOrg?.isMaster;
       }
@@ -1546,7 +1567,9 @@ The session can only be successfully completed when the sales rep has demonstrat
       
       const userOrg = await storage.getOrganization(orgId);
       const isOrgAdmin = (user.orgRoles as string[] || []).includes("admin");
-      const isPartnerAdmin = userOrg?.isMaster;
+      const superAdminIds = (process.env.SUPER_ADMIN_IDS || "").split(",").map(id => id.trim()).filter(Boolean);
+      const isSuperAdmin = superAdminIds.includes(clerkUserId);
+      const isPartnerAdmin = userOrg?.isMaster || isSuperAdmin;
       
       if (!isOrgAdmin && !isPartnerAdmin) {
         return res.status(403).json({ message: "Admin access required to upload videos" });
@@ -1789,7 +1812,9 @@ The session can only be successfully completed when the sales rep has demonstrat
       
       const userOrg = await storage.getOrganization(orgId);
       const isOrgAdmin = (user.orgRoles as string[] || []).includes("admin");
-      const isPartnerAdmin = userOrg?.isMaster;
+      const superAdminIds = (process.env.SUPER_ADMIN_IDS || "").split(",").map(id => id.trim()).filter(Boolean);
+      const isSuperAdmin = superAdminIds.includes(clerkUserId);
+      const isPartnerAdmin = userOrg?.isMaster || isSuperAdmin;
       
       if (!isOrgAdmin && !isPartnerAdmin) {
         return res.status(403).json({ message: "Admin access required to delete videos" });
@@ -1886,12 +1911,12 @@ The session can only be successfully completed when the sales rep has demonstrat
       const callerIsOrgAdmin = callerUser && (callerUser.orgRoles as string[] || []).includes("admin");
       const isSameOrg = existingUser.organizationId === callerOrgId;
       
-      if (!callerOrg?.isMaster && (!callerIsOrgAdmin || !isSameOrg)) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId) && (!callerIsOrgAdmin || !isSameOrg)) {
         return res.status(403).json({ message: "Insufficient permissions to update user roles" });
       }
       
       // Partner Admin can update any user, Org Admin can only update their org's users
-      if (!callerOrg?.isMaster && existingUser.organizationId !== callerOrgId) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId) && existingUser.organizationId !== callerOrgId) {
         return res.status(403).json({ message: "Cannot update users from other organizations" });
       }
       
@@ -1994,7 +2019,8 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster && user.organizationId && user.organizationId !== callerOrgId) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId) && user.organizationId && user.organizationId !== callerOrgId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -2020,7 +2046,8 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster && existingUser.organizationId && existingUser.organizationId !== callerOrgId) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId) && existingUser.organizationId && existingUser.organizationId !== callerOrgId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -2412,10 +2439,11 @@ Generate a coaching tip that:
         return res.status(404).json({ message: "Organization not found" });
       }
 
-      // Verify caller has access (must be master org user)
+      // Verify caller has access (must be master org user or super admin)
       const callerOrgId = (req as any).organizationId;
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      const clerkUserId = req.clerkUserId;
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         return res.status(403).json({ message: "Only Partner Admins can upload logos" });
       }
 
@@ -2748,11 +2776,12 @@ Generate a coaching tip that:
 
       // Verify Partner Admin access
       const callerOrgId = (req as any).organizationId;
+      const clerkUserId = req.clerkUserId;
       if (!callerOrgId) {
         return res.status(403).json({ message: "Access denied: No organization context" });
       }
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         return res.status(403).json({ message: "Access denied: Partner Admin access required" });
       }
 
@@ -2801,12 +2830,13 @@ Generate a coaching tip that:
     try {
       // Verify Partner Admin access
       const callerOrgId = (req as any).organizationId;
+      const clerkUserId = req.clerkUserId;
       if (!callerOrgId) {
         if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
         return res.status(403).json({ message: "Access denied: No organization context" });
       }
       const callerOrg = await storage.getOrganization(callerOrgId);
-      if (!callerOrg?.isMaster) {
+      if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
         if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
         return res.status(403).json({ message: "Access denied: Partner Admin access required" });
       }
@@ -2939,12 +2969,13 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
   // Helper to check if user has master org (Partner Admin) access for blueprint operations
   async function requireBlueprintAccess(req: any, res: any): Promise<boolean> {
     const callerOrgId = req.organizationId;
+    const clerkUserId = req.clerkUserId;
     if (!callerOrgId) {
       res.status(403).json({ message: "Access denied: No organization context" });
       return false;
     }
     const callerOrg = await storage.getOrganization(callerOrgId);
-    if (!callerOrg?.isMaster) {
+    if (!hasPartnerAdminAccess(callerOrg, clerkUserId)) {
       res.status(403).json({ message: "Access denied: Partner Admin access required" });
       return false;
     }

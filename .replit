@@ -45,3 +45,4 @@ integrations = ["javascript_openai_ai_integrations:2.0.0", "resend:1.0.0", "java
 
 [userenv.shared]
 CLERK_SECRET_KEY = "sk_test_M629ZPesMZjzmrQOuB7s1CsLamn3vShTx9G6jtMGPk"
+SUPER_ADMIN_IDS = "user_38SfvofgNgiET0XBuWvq0zAS6FM"
