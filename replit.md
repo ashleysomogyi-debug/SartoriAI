@@ -47,7 +47,30 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
 - **Reset Environment**: Complete environment reset that deletes ALL organizations, users, and roleplays except the Master org and Admin accounts - ideal for post-presentation cleanup
 
-**Client IP Ingestion System:**
+**Universal Lesson Factory:**
+The platform supports creating custom lessons following a consistent scaffold: Theory → Quiz → Discovery → AI Scenario.
+
+**CustomLesson Structure:**
+- `subjectName`: High-level subject area (e.g., "Sales Training")
+- `trackName`: Track identifier (e.g., "Enterprise", "K-12", or custom)
+- `courseTitle`: Parent course name (e.g., "Enterprise Sales Fundamentals")
+- `lessonTitle`: Specific lesson name
+- `theory`: Core methodology, principles, and terminology
+- `knowledgeCheck`: Array of MCQs with question, 4 options, correct answer
+- `discoveryMastery`: Array of high-value discovery questions
+- `scenarioContext`: AI roleplay scenario context with buyer persona details
+- `videoUrl`: Optional training video URL
+
+**Creation Methods:**
+1. **AI-Powered Extraction**: Upload PDF/Word documents via `/api/upload-ip?useCustomFormat=true`
+   - Uses `extractCustomLesson()` function with GPT-4o
+   - Automatically extracts all CustomLesson fields from document
+2. **Manual Lesson Builder**: In-app form in Partner Dashboard Content tab
+   - Full control over all lesson fields
+   - Support for multiple MCQs and discovery questions
+   - API endpoint: `POST /api/organizations/:orgId/custom-lessons`
+
+**Client IP Ingestion System (Legacy):**
 - **File Ingestion**: Partner Admins can upload PDF/Word documents via `/api/upload-ip` endpoint using pdf-parse and mammoth libraries
 - **AI Extraction**: LLM (GPT-4) extracts structured methodology including:
   - Executive Summary (Theory) - Core sales methodology and terminology
