@@ -202,6 +202,23 @@ export default function PartnerDashboard() {
   const [blueprintFile, setBlueprintFile] = useState<File | null>(null);
   const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
 
+  // Lesson Builder state
+  const [showLessonBuilder, setShowLessonBuilder] = useState(false);
+  const [lessonBuilderData, setLessonBuilderData] = useState({
+    name: "",
+    subjectName: "Sales Training",
+    trackName: "Enterprise",
+    courseTitle: "",
+    lessonTitle: "",
+    videoUrl: "",
+    theory: "",
+    knowledgeCheck: [{ question: "", options: ["", "", "", ""], answer: "" }],
+    discoveryMastery: ["", "", ""],
+    scenarioContext: "",
+    track: "k12" as "k12" | "enterprise" | "custom",
+  });
+  const [isCreatingLesson, setIsCreatingLesson] = useState(false);
+
   // Learner upload state
   const [learnerSelectedOrg, setLearnerSelectedOrg] = useState<Organization | null>(null);
   const [learnerFirstName, setLearnerFirstName] = useState("");
@@ -619,6 +636,101 @@ export default function PartnerDashboard() {
         variant: "destructive",
       });
     }
+  };
+
+  // Create custom lesson manually
+  const handleCreateLesson = async () => {
+    if (!contentSelectedOrg) return;
+    
+    if (!lessonBuilderData.name.trim() || !lessonBuilderData.lessonTitle.trim()) {
+      toast({
+        title: "Error",
+        description: "Please provide a lesson name and title.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsCreatingLesson(true);
+    try {
+      const res = await apiRequest("POST", `/api/organizations/${contentSelectedOrg.id}/custom-lessons`, {
+        ...lessonBuilderData,
+        knowledgeCheck: lessonBuilderData.knowledgeCheck.filter(q => q.question.trim()),
+        discoveryMastery: lessonBuilderData.discoveryMastery.filter(q => q.trim()),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to create lesson');
+      }
+
+      // Reset form
+      setLessonBuilderData({
+        name: "",
+        subjectName: "Sales Training",
+        trackName: "Enterprise",
+        courseTitle: "",
+        lessonTitle: "",
+        videoUrl: "",
+        theory: "",
+        knowledgeCheck: [{ question: "", options: ["", "", "", ""], answer: "" }],
+        discoveryMastery: ["", "", ""],
+        scenarioContext: "",
+        track: "k12",
+      });
+      setShowLessonBuilder(false);
+      
+      // Refetch blueprints
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+
+      toast({
+        title: "Lesson Created",
+        description: "Custom lesson has been created successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create lesson.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreatingLesson(false);
+    }
+  };
+
+  // Add knowledge check question
+  const addKnowledgeCheckQuestion = () => {
+    setLessonBuilderData(prev => ({
+      ...prev,
+      knowledgeCheck: [...prev.knowledgeCheck, { question: "", options: ["", "", "", ""], answer: "" }],
+    }));
+  };
+
+  // Update knowledge check question
+  const updateKnowledgeCheck = (index: number, field: string, value: string | string[]) => {
+    setLessonBuilderData(prev => ({
+      ...prev,
+      knowledgeCheck: prev.knowledgeCheck.map((q, i) => 
+        i === index ? { ...q, [field]: value } : q
+      ),
+    }));
+  };
+
+  // Add discovery question
+  const addDiscoveryQuestion = () => {
+    setLessonBuilderData(prev => ({
+      ...prev,
+      discoveryMastery: [...prev.discoveryMastery, ""],
+    }));
+  };
+
+  // Update discovery question
+  const updateDiscoveryQuestion = (index: number, value: string) => {
+    setLessonBuilderData(prev => ({
+      ...prev,
+      discoveryMastery: prev.discoveryMastery.map((q, i) => i === index ? value : q),
+    }));
   };
 
   // Update content (system prompts) mutation
@@ -2500,6 +2612,251 @@ export default function PartnerDashboard() {
                           <p className="text-xs text-muted-foreground">
                             Accepted formats: PDF, DOC, DOCX, PPT, PPTX (max 20MB)
                           </p>
+                        </div>
+                      </div>
+
+                      {/* Manual Lesson Builder */}
+                      <div className="rounded-lg border p-4 space-y-4 bg-muted/30">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-medium">Create Lesson Manually</h4>
+                            <p className="text-sm text-muted-foreground">
+                              Build a custom lesson with theory, quiz, discovery questions, and AI scenario context.
+                            </p>
+                          </div>
+                          <Dialog open={showLessonBuilder} onOpenChange={setShowLessonBuilder}>
+                            <DialogTrigger asChild>
+                              <Button variant="outline" data-testid="button-open-lesson-builder">
+                                <Plus className="h-4 w-4 mr-2" />
+                                Build Lesson
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                              <DialogHeader>
+                                <DialogTitle>Lesson Builder</DialogTitle>
+                                <DialogDescription>
+                                  Create a custom lesson following the scaffold: Theory → Quiz → Discovery → AI Scenario
+                                </DialogDescription>
+                              </DialogHeader>
+                              
+                              <div className="space-y-6 py-4">
+                                {/* Basic Info */}
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div className="space-y-2">
+                                    <Label>Lesson Name *</Label>
+                                    <Input
+                                      placeholder="e.g., MEDDPIC Mastery"
+                                      value={lessonBuilderData.name}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, name: e.target.value }))}
+                                      data-testid="input-lesson-name"
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label>Lesson Title *</Label>
+                                    <Input
+                                      placeholder="e.g., Advanced Qualification Techniques"
+                                      value={lessonBuilderData.lessonTitle}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, lessonTitle: e.target.value }))}
+                                      data-testid="input-lesson-title"
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label>Subject Name</Label>
+                                    <Input
+                                      placeholder="e.g., Sales Training"
+                                      value={lessonBuilderData.subjectName}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, subjectName: e.target.value }))}
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label>Course Title</Label>
+                                    <Input
+                                      placeholder="e.g., Enterprise Sales Fundamentals"
+                                      value={lessonBuilderData.courseTitle}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, courseTitle: e.target.value }))}
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label>Track</Label>
+                                    <select
+                                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                      value={lessonBuilderData.track}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, track: e.target.value as any }))}
+                                      data-testid="select-lesson-track"
+                                    >
+                                      <option value="k12">K-12 (MEDDIC)</option>
+                                      <option value="enterprise">Enterprise (MEDDPIC)</option>
+                                      <option value="custom">Custom</option>
+                                    </select>
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label>Video URL (optional)</Label>
+                                    <Input
+                                      placeholder="https://..."
+                                      value={lessonBuilderData.videoUrl}
+                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, videoUrl: e.target.value }))}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Theory Section */}
+                                <div className="space-y-2">
+                                  <Label className="text-base font-semibold">Theory</Label>
+                                  <p className="text-sm text-muted-foreground">
+                                    The core methodology, principles, and terminology for this lesson.
+                                  </p>
+                                  <Textarea
+                                    placeholder="Enter the theory content..."
+                                    value={lessonBuilderData.theory}
+                                    onChange={(e) => setLessonBuilderData(prev => ({ ...prev, theory: e.target.value }))}
+                                    className="min-h-[150px]"
+                                    data-testid="textarea-lesson-theory"
+                                  />
+                                </div>
+
+                                {/* Knowledge Check Section */}
+                                <div className="space-y-4">
+                                  <div className="flex items-center justify-between">
+                                    <div>
+                                      <Label className="text-base font-semibold">Knowledge Check</Label>
+                                      <p className="text-sm text-muted-foreground">Multiple choice questions to test understanding.</p>
+                                    </div>
+                                    <Button type="button" variant="outline" size="sm" onClick={addKnowledgeCheckQuestion} data-testid="button-add-quiz-question">
+                                      <Plus className="h-4 w-4 mr-1" />
+                                      Add Question
+                                    </Button>
+                                  </div>
+                                  {lessonBuilderData.knowledgeCheck.map((q, idx) => (
+                                    <div key={idx} className="rounded-lg border p-4 space-y-3">
+                                      <div className="flex items-center justify-between">
+                                        <Label>Question {idx + 1}</Label>
+                                        {idx > 0 && (
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setLessonBuilderData(prev => ({
+                                              ...prev,
+                                              knowledgeCheck: prev.knowledgeCheck.filter((_, i) => i !== idx)
+                                            }))}
+                                          >
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                          </Button>
+                                        )}
+                                      </div>
+                                      <Input
+                                        placeholder="Enter question..."
+                                        value={q.question}
+                                        onChange={(e) => updateKnowledgeCheck(idx, 'question', e.target.value)}
+                                      />
+                                      <div className="grid gap-2 sm:grid-cols-2">
+                                        {q.options.map((opt, optIdx) => (
+                                          <Input
+                                            key={optIdx}
+                                            placeholder={`Option ${String.fromCharCode(65 + optIdx)}`}
+                                            value={opt}
+                                            onChange={(e) => {
+                                              const newOptions = [...q.options];
+                                              newOptions[optIdx] = e.target.value;
+                                              updateKnowledgeCheck(idx, 'options', newOptions);
+                                            }}
+                                          />
+                                        ))}
+                                      </div>
+                                      <div className="space-y-2">
+                                        <Label>Correct Answer</Label>
+                                        <select
+                                          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                          value={q.answer}
+                                          onChange={(e) => updateKnowledgeCheck(idx, 'answer', e.target.value)}
+                                        >
+                                          <option value="">Select correct answer...</option>
+                                          {q.options.filter(o => o.trim()).map((opt, i) => (
+                                            <option key={i} value={opt}>{opt}</option>
+                                          ))}
+                                        </select>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Discovery Mastery Section */}
+                                <div className="space-y-4">
+                                  <div className="flex items-center justify-between">
+                                    <div>
+                                      <Label className="text-base font-semibold">Discovery Mastery</Label>
+                                      <p className="text-sm text-muted-foreground">High-value discovery questions to master.</p>
+                                    </div>
+                                    <Button type="button" variant="outline" size="sm" onClick={addDiscoveryQuestion} data-testid="button-add-discovery-question">
+                                      <Plus className="h-4 w-4 mr-1" />
+                                      Add Question
+                                    </Button>
+                                  </div>
+                                  {lessonBuilderData.discoveryMastery.map((q, idx) => (
+                                    <div key={idx} className="flex gap-2">
+                                      <Input
+                                        placeholder={`Discovery question ${idx + 1}...`}
+                                        value={q}
+                                        onChange={(e) => updateDiscoveryQuestion(idx, e.target.value)}
+                                        className="flex-1"
+                                      />
+                                      {idx > 2 && (
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon"
+                                          onClick={() => setLessonBuilderData(prev => ({
+                                            ...prev,
+                                            discoveryMastery: prev.discoveryMastery.filter((_, i) => i !== idx)
+                                          }))}
+                                        >
+                                          <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* AI Scenario Context */}
+                                <div className="space-y-2">
+                                  <Label className="text-base font-semibold">AI Scenario Context</Label>
+                                  <p className="text-sm text-muted-foreground">
+                                    Context for AI roleplay scenarios. Describe a realistic sales situation.
+                                  </p>
+                                  <Textarea
+                                    placeholder="Describe the buyer's role, industry, current challenges, and what success looks like..."
+                                    value={lessonBuilderData.scenarioContext}
+                                    onChange={(e) => setLessonBuilderData(prev => ({ ...prev, scenarioContext: e.target.value }))}
+                                    className="min-h-[100px]"
+                                    data-testid="textarea-scenario-context"
+                                  />
+                                </div>
+                              </div>
+
+                              <DialogFooter>
+                                <Button variant="outline" onClick={() => setShowLessonBuilder(false)}>
+                                  Cancel
+                                </Button>
+                                <Button 
+                                  onClick={handleCreateLesson} 
+                                  disabled={isCreatingLesson}
+                                  data-testid="button-create-lesson"
+                                >
+                                  {isCreatingLesson ? (
+                                    <>
+                                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                      Creating...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="h-4 w-4 mr-2" />
+                                      Create Lesson
+                                    </>
+                                  )}
+                                </Button>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
                         </div>
                       </div>
 

@@ -2845,8 +2845,9 @@ Generate a coaching tip that:
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const { organizationId, name, track = 'k12' } = req.body;
+      const { organizationId, name, track = 'k12', useCustomFormat = 'false' } = req.body;
       const orgId = Number(organizationId);
+      const useNewFormat = useCustomFormat === 'true' || useCustomFormat === true;
       
       if (!organizationId || isNaN(orgId)) {
         if (file?.path) { try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ } }
@@ -2872,7 +2873,49 @@ Generate a coaching tip that:
         return res.status(400).json({ message: "Could not extract sufficient text from document" });
       }
 
-      // Use LLM to extract methodology structure with MCQs, Discovery Questions, and Buyer Personas
+      // Import and use CustomLesson extraction if requested
+      if (useNewFormat) {
+        const { extractCustomLesson, customLessonToExtractedData } = await import('./services/blueprint-extractor');
+        const result = await extractCustomLesson(documentText);
+        
+        if (!result.success || !result.lesson) {
+          return res.status(500).json({ message: result.error || "Failed to extract lesson content" });
+        }
+
+        const extractedData = customLessonToExtractedData(result.lesson);
+        
+        // Store the blueprint in database with new CustomLesson structure
+        const [blueprint] = await db.insert(clientBlueprints).values({
+          organizationId: orgId,
+          name,
+          sourceFileName: file.originalname,
+          subjectName: result.lesson.subjectName,
+          trackName: result.lesson.trackName,
+          courseTitle: result.lesson.courseTitle,
+          lessonTitle: result.lesson.lessonTitle,
+          extractedData,
+          track,
+          isActive: true,
+        }).returning();
+
+        await createAuditLog({
+          req,
+          action: "blueprint_created",
+          resourceType: "blueprint",
+          resourceId: String(blueprint.id),
+          organizationId: orgId,
+          details: {
+            name,
+            sourceFileName: file.originalname,
+            format: "CustomLesson",
+            description: `Created custom lesson "${name}" from uploaded document`,
+          },
+        });
+
+        return res.json({ success: true, blueprint, lesson: result.lesson });
+      }
+
+      // Legacy format: Use LLM to extract methodology structure with MCQs, Discovery Questions, and Buyer Personas
       const extractionPrompt = `You are an expert sales methodology analyst. Identify the core sales methodology and terminology within this document. Structure the output into a comprehensive JSON format for a sales training platform.
 
 DOCUMENT TEXT:
@@ -3232,6 +3275,157 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     } catch (error) {
       console.error("Error updating blueprint:", error);
       res.status(500).json({ message: "Failed to update blueprint" });
+    }
+  });
+
+  // ============ MANUAL LESSON BUILDER API ============
+  
+  // Create a custom lesson manually (Partner Admin only)
+  app.post("/api/organizations/:orgId/custom-lessons", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      if (isNaN(orgId)) {
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      const {
+        name,
+        subjectName,
+        trackName,
+        courseTitle,
+        lessonTitle,
+        videoUrl,
+        theory,
+        knowledgeCheck,
+        discoveryMastery,
+        scenarioContext,
+        track = 'k12',
+      } = req.body;
+
+      if (!name || !lessonTitle) {
+        return res.status(400).json({ message: "Lesson name and title are required" });
+      }
+
+      // Build extractedData in CustomLesson format
+      const extractedData = {
+        theory: theory || "",
+        knowledgeCheck: knowledgeCheck || [],
+        discoveryMastery: discoveryMastery || [],
+        scenarioContext: scenarioContext || "",
+      };
+
+      const [blueprint] = await db.insert(clientBlueprints).values({
+        organizationId: orgId,
+        name,
+        subjectName: subjectName || "Sales Training",
+        trackName: trackName || "Custom",
+        courseTitle: courseTitle || "Custom Course",
+        lessonTitle,
+        videoUrl: videoUrl || null,
+        extractedData,
+        track,
+        isActive: true,
+      }).returning();
+
+      await createAuditLog({
+        req,
+        action: "custom_lesson_created",
+        resourceType: "blueprint",
+        resourceId: String(blueprint.id),
+        organizationId: orgId,
+        details: {
+          name,
+          lessonTitle,
+          description: `Manually created custom lesson "${lessonTitle}"`,
+        },
+      });
+
+      res.json({ success: true, blueprint });
+    } catch (error) {
+      console.error("Error creating custom lesson:", error);
+      res.status(500).json({ message: "Failed to create custom lesson" });
+    }
+  });
+
+  // Update a custom lesson (Partner Admin only)
+  app.patch("/api/organizations/:orgId/custom-lessons/:lessonId", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      const lessonId = Number(req.params.lessonId);
+      
+      if (isNaN(orgId) || isNaN(lessonId)) {
+        return res.status(400).json({ message: "Invalid organization or lesson ID" });
+      }
+
+      const [existingBlueprint] = await db.select().from(clientBlueprints)
+        .where(and(eq(clientBlueprints.id, lessonId), eq(clientBlueprints.organizationId, orgId)));
+      
+      if (!existingBlueprint) {
+        return res.status(404).json({ message: "Lesson not found" });
+      }
+
+      const {
+        name,
+        subjectName,
+        trackName,
+        courseTitle,
+        lessonTitle,
+        videoUrl,
+        theory,
+        knowledgeCheck,
+        discoveryMastery,
+        scenarioContext,
+        track,
+      } = req.body;
+
+      // Build updated extractedData
+      const extractedData = {
+        ...(existingBlueprint.extractedData || {}),
+        ...(theory !== undefined && { theory }),
+        ...(knowledgeCheck !== undefined && { knowledgeCheck }),
+        ...(discoveryMastery !== undefined && { discoveryMastery }),
+        ...(scenarioContext !== undefined && { scenarioContext }),
+      };
+
+      const updateData: any = { updatedAt: new Date() };
+      if (name !== undefined) updateData.name = name;
+      if (subjectName !== undefined) updateData.subjectName = subjectName;
+      if (trackName !== undefined) updateData.trackName = trackName;
+      if (courseTitle !== undefined) updateData.courseTitle = courseTitle;
+      if (lessonTitle !== undefined) updateData.lessonTitle = lessonTitle;
+      if (videoUrl !== undefined) updateData.videoUrl = videoUrl;
+      if (track !== undefined) updateData.track = track;
+      updateData.extractedData = extractedData;
+
+      const [updated] = await db.update(clientBlueprints)
+        .set(updateData)
+        .where(eq(clientBlueprints.id, lessonId))
+        .returning();
+
+      await createAuditLog({
+        req,
+        action: "custom_lesson_updated",
+        resourceType: "blueprint",
+        resourceId: String(lessonId),
+        organizationId: orgId,
+        details: {
+          description: `Updated custom lesson "${updated.lessonTitle || updated.name}"`,
+        },
+      });
+
+      res.json({ success: true, blueprint: updated });
+    } catch (error) {
+      console.error("Error updating custom lesson:", error);
+      res.status(500).json({ message: "Failed to update custom lesson" });
     }
   });
   

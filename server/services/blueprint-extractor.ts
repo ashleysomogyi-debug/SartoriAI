@@ -2,6 +2,25 @@ import OpenAI from "openai";
 
 const openai = new OpenAI();
 
+// New CustomLesson structure following Universal Lesson Factory
+// Scaffold: Theory -> Quiz -> Discovery -> AI Scenario
+export interface CustomLesson {
+  subjectName: string;
+  trackName: string;
+  courseTitle: string;
+  lessonTitle: string;
+  videoUrl?: string;
+  theory: string;
+  knowledgeCheck: Array<{
+    question: string;
+    options: string[];
+    answer: string;
+  }>;
+  discoveryMastery: string[];
+  scenarioContext: string;
+}
+
+// Legacy interface for backward compatibility
 export interface ContentBlueprint {
   theory: {
     coreMethodology: string;
@@ -279,5 +298,135 @@ export function convertToLegacyFormat(blueprint: ContentBlueprint): {
       objections: p.objections,
     })),
     contentBlueprint: blueprint,
+  };
+}
+
+// New CustomLesson extraction prompt following Universal Lesson Factory
+const CUSTOM_LESSON_PROMPT = `You are an expert curriculum architect. Analyze this document and extract a structured CustomLesson for a sales training platform.
+
+DOCUMENT TEXT:
+{DOCUMENT_TEXT}
+
+Extract and return ONLY a valid JSON object with this exact structure:
+{
+  "subjectName": "The main subject area (e.g., 'Sales Training', 'Customer Success')",
+  "trackName": "The learning track (e.g., 'Enterprise', 'SMB', 'K-12')",
+  "courseTitle": "A descriptive course title based on the content",
+  "lessonTitle": "A specific lesson title for this content",
+  "theory": "A comprehensive 3-5 paragraph summary of the core methodology, key principles, frameworks, and terminology from the document. This forms the Theory section of the lesson.",
+  "knowledgeCheck": [
+    {
+      "question": "Multiple choice question testing understanding of the material",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "The exact text of the correct option"
+    }
+  ],
+  "discoveryMastery": [
+    "High-value discovery question 1 that helps uncover buyer needs",
+    "High-value discovery question 2 that reveals pain points",
+    "High-value discovery question 3 that qualifies opportunities"
+  ],
+  "scenarioContext": "A detailed context paragraph for AI roleplay scenarios. Describe a realistic sales situation where the learner must use these techniques. Include: the buyer's role, industry, current challenges, and what outcome would constitute success."
+}
+
+REQUIREMENTS:
+- subjectName: Identify the main subject from the document content
+- trackName: Determine appropriate track based on content complexity and audience
+- courseTitle: Create a descriptive course title
+- lessonTitle: Create a specific, actionable lesson title
+- theory: Extract 3-5 paragraphs covering methodology, principles, and key terminology
+- knowledgeCheck: Generate exactly 3 multiple choice questions with 4 options each
+- discoveryMastery: Generate exactly 3 high-value discovery questions
+- scenarioContext: Create a rich, realistic scenario for AI roleplay practice
+
+Return ONLY the JSON object, no additional text or markdown formatting.`;
+
+export interface CustomLessonResult {
+  success: boolean;
+  lesson?: CustomLesson;
+  error?: string;
+}
+
+export async function extractCustomLesson(documentText: string): Promise<CustomLessonResult> {
+  if (!documentText || documentText.length < 50) {
+    return {
+      success: false,
+      error: "Insufficient document text for extraction",
+    };
+  }
+
+  try {
+    const prompt = CUSTOM_LESSON_PROMPT.replace("{DOCUMENT_TEXT}", documentText);
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4.1",
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise curriculum architect specializing in sales training. You always return valid JSON only. Never include markdown formatting or code blocks.",
+        },
+        { role: "user", content: prompt },
+      ],
+      max_completion_tokens: 4000,
+    });
+
+    const responseText = completion.choices[0]?.message?.content || "";
+    const cleanedResponse = responseText.replace(/```json\n?|\n?```/g, "").trim();
+    const lesson = JSON.parse(cleanedResponse) as CustomLesson;
+
+    // Validate and enrich the lesson
+    const validatedLesson = validateCustomLesson(lesson);
+
+    return {
+      success: true,
+      lesson: validatedLesson,
+    };
+  } catch (error) {
+    console.error("CustomLesson extraction failed:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown extraction error",
+    };
+  }
+}
+
+function validateCustomLesson(data: Partial<CustomLesson>): CustomLesson {
+  return {
+    subjectName: data.subjectName || "Sales Training",
+    trackName: data.trackName || "Enterprise",
+    courseTitle: data.courseTitle || "Custom Training Course",
+    lessonTitle: data.lessonTitle || "Custom Lesson",
+    videoUrl: data.videoUrl,
+    theory: data.theory || "Draft: Needs Client Review",
+    knowledgeCheck: data.knowledgeCheck?.length ? data.knowledgeCheck.slice(0, 5).map(q => ({
+      question: q.question || "Draft: Needs Client Review",
+      options: q.options?.length === 4 ? q.options : ["Option A", "Option B", "Option C", "Option D"],
+      answer: q.answer || q.options?.[0] || "Option A",
+    })) : [
+      { question: "Draft: Needs Client Review", options: ["Option A", "Option B", "Option C", "Option D"], answer: "Option A" },
+      { question: "Draft: Needs Client Review", options: ["Option A", "Option B", "Option C", "Option D"], answer: "Option A" },
+      { question: "Draft: Needs Client Review", options: ["Option A", "Option B", "Option C", "Option D"], answer: "Option A" },
+    ],
+    discoveryMastery: data.discoveryMastery?.length ? data.discoveryMastery.slice(0, 5) : [
+      "Draft: Needs Client Review",
+      "Draft: Needs Client Review", 
+      "Draft: Needs Client Review",
+    ],
+    scenarioContext: data.scenarioContext || "Draft: Needs Client Review - Create a realistic sales scenario for roleplay practice.",
+  };
+}
+
+// Convert CustomLesson to database format
+export function customLessonToExtractedData(lesson: CustomLesson): {
+  theory?: string;
+  knowledgeCheck?: Array<{ question: string; options: string[]; answer: string }>;
+  discoveryMastery?: string[];
+  scenarioContext?: string;
+} {
+  return {
+    theory: lesson.theory,
+    knowledgeCheck: lesson.knowledgeCheck,
+    discoveryMastery: lesson.discoveryMastery,
+    scenarioContext: lesson.scenarioContext,
   };
 }

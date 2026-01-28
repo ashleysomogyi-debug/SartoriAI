@@ -26,6 +26,8 @@ export type AuditAction =
   | "user_assigned_to_organization"
   | "blueprint_created"
   | "blueprint_deleted"
+  | "custom_lesson_created"
+  | "custom_lesson_updated"
   | "learners_bulk_created"
   | "lesson_video_uploaded"
   | "lesson_video_deleted";

@@ -235,24 +235,30 @@ export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 
 // Client Blueprints table for storing extracted sales methodology from uploaded documents
+// Follows the Universal Lesson Factory structure: Theory -> Quiz -> Discovery -> AI Scenario
 export const clientBlueprints = pgTable("client_blueprints", {
   id: serial("id").primaryKey(),
   organizationId: integer("organization_id").notNull(),
   name: text("name").notNull(), // e.g., "Q1 2026 Sales Playbook"
   sourceFileName: text("source_file_name"), // Original uploaded file name
+  // New CustomLesson structure fields
+  subjectName: text("subject_name"), // e.g., "Sales Training"
+  trackName: text("track_name"), // e.g., "Enterprise"
+  courseTitle: text("course_title"), // e.g., "Advanced Qualification"
+  lessonTitle: text("lesson_title"), // e.g., "MEDDPIC Mastery"
+  videoUrl: text("video_url"), // Optional lesson video URL
   extractedData: jsonb("extracted_data").$type<{
-    executiveSummary?: string;
+    // New CustomLesson format
+    theory?: string; // Core methodology summary
     knowledgeCheck?: Array<{
       question: string;
       options: string[];
-      correctIndex: number;
-      explanation: string;
+      answer: string; // The correct answer text
     }>;
-    discoveryQuestions?: Array<{
-      question: string;
-      purpose?: string;
-      timing?: string;
-    } | string>;
+    discoveryMastery?: string[]; // List of discovery questions
+    scenarioContext?: string; // Context for AI roleplay scenario
+    // Legacy fields for backward compatibility
+    executiveSummary?: string;
     buyerPersonas?: Array<{
       title: string;
       description: string;
@@ -260,8 +266,6 @@ export const clientBlueprints = pgTable("client_blueprints", {
       motivations: string;
       objections: string[];
     }>;
-    // Legacy fields for backward compatibility
-    theory?: string;
     customerPainPoints?: string[];
     successMetrics?: string[];
   }>().notNull(),
