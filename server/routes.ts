@@ -627,6 +627,11 @@ export async function registerRoutes(
         userId = newUser.id;
       }
       
+      // Extract custom lesson context if provided
+      const blueprintId = req.body.blueprintId || null;
+      const scenarioContext = req.body.scenarioContext || null;
+      const discoveryQuestions = req.body.discoveryQuestions || [];
+      
       const roleplay = await storage.createRoleplay({
         title: req.body.title || `Session with ${selectedPersona}`,
         persona: selectedPersona,
@@ -634,6 +639,9 @@ export async function registerRoutes(
         userBaseline: userBaseline,
         organizationId: req.organizationId || null,
         userId: userId,
+        blueprintId: blueprintId,
+        scenarioContext: scenarioContext,
+        discoveryQuestions: discoveryQuestions,
       });
       res.status(201).json(roleplay);
     } catch (error) {
@@ -911,6 +919,38 @@ The session can only be successfully completed when the sales rep has demonstrat
       }
       
       blueprintInjection = injectionParts.join('\n');
+    }
+
+    // Add roleplay-specific scenario context and discovery questions (from custom lesson)
+    if (roleplay.scenarioContext || (roleplay.discoveryQuestions && roleplay.discoveryQuestions.length > 0)) {
+      const roleplayContextParts: string[] = [];
+      
+      if (roleplay.scenarioContext) {
+        roleplayContextParts.push(`
+=== CLIENT-SPECIFIC SCENARIO CONTEXT ===
+You are operating in the following specific business context. Use this information to make your responses highly relevant and realistic:
+${roleplay.scenarioContext}
+
+BEHAVIOR: Reference specific industry terms, challenges, and opportunities from this context throughout the conversation.`);
+      }
+      
+      if (roleplay.discoveryQuestions && roleplay.discoveryQuestions.length > 0) {
+        roleplayContextParts.push(`
+=== DISCOVERY QUESTIONS TO TRACK ===
+The sales rep should ask questions similar to these during the conversation:
+${roleplay.discoveryQuestions.slice(0, 5).map((q: string, i: number) => `${i + 1}. ${q}`).join('\n')}
+
+When the rep asks a question that semantically matches one of these, internally note it. The session is successful when at least 3 discovery questions have been asked effectively.`);
+        
+        // Merge with blueprintDiscoveryQuestions if not already present
+        for (const dq of roleplay.discoveryQuestions) {
+          if (!blueprintDiscoveryQuestions.includes(dq)) {
+            blueprintDiscoveryQuestions.push(dq);
+          }
+        }
+      }
+      
+      blueprintInjection = blueprintInjection + roleplayContextParts.join('\n');
     }
 
     // Get any uploaded documents for this roleplay

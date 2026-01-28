@@ -46,12 +46,21 @@ export function useRoleplay(id: number | null) {
   });
 }
 
+interface CreateRoleplayParams {
+  title?: string;
+  persona?: string;
+  track?: string;
+  blueprintId?: number;
+  scenarioContext?: string;
+  discoveryQuestions?: string[];
+}
+
 export function useCreateRoleplay() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ title, persona, track }: { title?: string; persona?: string; track?: 'k12' | 'enterprise' }) => {
+    mutationFn: async ({ title, persona, track, blueprintId, scenarioContext, discoveryQuestions }: CreateRoleplayParams) => {
       console.log("[useCreateRoleplay] Creating roleplay...");
       const authHeaders = getAuthHeaders();
       console.log("[useCreateRoleplay] Auth headers:", authHeaders);
@@ -63,7 +72,7 @@ export function useCreateRoleplay() {
           ...authHeaders,
         },
         credentials: "include",
-        body: JSON.stringify({ title, persona, track }),
+        body: JSON.stringify({ title, persona, track, blueprintId, scenarioContext, discoveryQuestions }),
       });
       
       console.log("[useCreateRoleplay] Response status:", res.status);

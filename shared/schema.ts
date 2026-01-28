@@ -94,6 +94,11 @@ export const roleplays = pgTable("roleplays", {
   
   // Discovery question tracking for semantic validation
   matchedDiscoveryQuestions: jsonb("matched_discovery_questions").$type<string[]>().default([]),
+  
+  // Custom lesson context for AI roleplay
+  blueprintId: integer("blueprint_id"),
+  scenarioContext: text("scenario_context"),
+  discoveryQuestions: jsonb("discovery_questions").$type<string[]>().default([]),
 });
 
 export const insertRoleplaySchema = createInsertSchema(roleplays).omit({ 
