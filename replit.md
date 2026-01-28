@@ -87,6 +87,22 @@ The platform supports creating custom lessons following a consistent scaffold: T
 - Blueprints can be managed (view, delete, toggle active) per client organization in the Content tab
 - Audit logging tracks blueprint creation and deletion events
 
+**AI Persona Generator:**
+- Generates 5 high-fidelity buyer personas per track using GPT-4
+- Integrates uploaded IP, regional context, and industry vertical
+- 5 distinct archetypes: The Skeptic, The Visionary, The Budget-Watchdog, The Time-Pressed Executive, The Risk-Averse Traditionalist
+- Each persona includes:
+  - Industry-specific pain points and hidden pain
+  - Regional business etiquette and communication style
+  - Decision-making process and key objections
+  - Current 2026 industry challenges
+  - Characteristic key phrases
+- API endpoint: `POST /api/organizations/:orgId/blueprints/:blueprintId/generate-personas`
+- Settings endpoint: `PATCH /api/organizations/:orgId/blueprints/:blueprintId/settings` (update region/vertical)
+- Blueprints now include `region` and `vertical` fields for industry context
+- Generated personas are saved to the blueprint's `extractedData.buyerPersonas` field
+- Audit logging tracks persona generation events
+
 **Custom Content UI Adaptation:**
 - Organizations with active blueprints (hasCustomContent=true) see a framework-agnostic UI
 - K-12/Enterprise track selectors, MEDDIC/MEDDPIC headings, weekly tips, and skills graphs are hidden

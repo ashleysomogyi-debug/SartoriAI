@@ -3318,6 +3318,153 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // Generate AI personas for a blueprint (Partner Admin only)
+  app.post("/api/organizations/:orgId/blueprints/:blueprintId/generate-personas", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      const blueprintId = Number(req.params.blueprintId);
+      
+      if (isNaN(orgId) || isNaN(blueprintId)) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const { personaGenerationInputSchema, generateAndSavePersonas } = await import("./services/persona-generator");
+      
+      const parseResult = personaGenerationInputSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: parseResult.error.flatten().fieldErrors 
+        });
+      }
+      
+      const { trackName, region, vertical } = parseResult.data;
+
+      const [blueprint] = await db.select()
+        .from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ))
+        .limit(1);
+
+      if (!blueprint) {
+        return res.status(404).json({ message: "Blueprint not found" });
+      }
+
+      if (region || vertical) {
+        await db.update(clientBlueprints)
+          .set({ 
+            region: region || blueprint.region,
+            vertical: vertical || blueprint.vertical,
+            updatedAt: new Date()
+          })
+          .where(eq(clientBlueprints.id, blueprintId));
+      }
+
+      const result = await generateAndSavePersonas(blueprintId, trackName);
+
+      if (!result.success) {
+        return res.status(500).json({ message: result.error || "Failed to generate personas" });
+      }
+
+      await logAuditEvent({
+        userId: (req as any).clerkUserId,
+        action: "personas_generated",
+        resourceType: "blueprint",
+        resourceId: String(blueprintId),
+        organizationId: orgId,
+        details: {
+          personaCount: result.personas?.length || 0,
+          region: region || blueprint.region,
+          vertical: vertical || blueprint.vertical
+        },
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"]
+      });
+
+      res.json({ 
+        success: true, 
+        personas: result.personas,
+        message: `Generated ${result.personas?.length || 0} personas successfully`
+      });
+    } catch (error) {
+      console.error("Error generating personas:", error);
+      res.status(500).json({ message: "Failed to generate personas" });
+    }
+  });
+
+  // Update blueprint region/vertical settings (Partner Admin only)
+  app.patch("/api/organizations/:orgId/blueprints/:blueprintId/settings", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireBlueprintAccess(req, res)) return;
+
+      const orgId = Number(req.params.orgId);
+      const blueprintId = Number(req.params.blueprintId);
+      
+      if (isNaN(orgId) || isNaN(blueprintId)) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const { blueprintSettingsSchema } = await import("./services/persona-generator");
+      
+      const parseResult = blueprintSettingsSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: parseResult.error.flatten().fieldErrors 
+        });
+      }
+      
+      const { region, vertical } = parseResult.data;
+
+      const [existingBlueprint] = await db.select()
+        .from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ))
+        .limit(1);
+
+      if (!existingBlueprint) {
+        return res.status(404).json({ message: "Blueprint not found" });
+      }
+
+      const [updated] = await db.update(clientBlueprints)
+        .set({ 
+          region,
+          vertical,
+          updatedAt: new Date()
+        })
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ))
+        .returning();
+
+      await logAuditEvent({
+        userId: (req as any).clerkUserId,
+        action: "blueprint_settings_updated",
+        resourceType: "blueprint",
+        resourceId: String(blueprintId),
+        organizationId: orgId,
+        details: {
+          before: { region: existingBlueprint.region, vertical: existingBlueprint.vertical },
+          after: { region, vertical }
+        },
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"]
+      });
+
+      res.json({ success: true, blueprint: updated });
+    } catch (error) {
+      console.error("Error updating blueprint settings:", error);
+      res.status(500).json({ message: "Failed to update blueprint settings" });
+    }
+  });
+
   // ============ MANUAL LESSON BUILDER API ============
   
   // Create a custom lesson manually (Partner Admin only)

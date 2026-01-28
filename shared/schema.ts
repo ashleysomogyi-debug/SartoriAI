@@ -246,6 +246,9 @@ export const clientBlueprints = pgTable("client_blueprints", {
   organizationId: integer("organization_id").notNull(),
   name: text("name").notNull(), // e.g., "Q1 2026 Sales Playbook"
   sourceFileName: text("source_file_name"), // Original uploaded file name
+  // Industry context for persona generation
+  region: text("region"), // e.g., "UK", "US", "APAC" - for regional business etiquette
+  vertical: text("vertical"), // e.g., "EdTech", "FinTech", "Healthcare" - industry vertical
   // New CustomLesson structure fields
   subjectName: text("subject_name"), // e.g., "Sales Training"
   trackName: text("track_name"), // e.g., "Enterprise"
