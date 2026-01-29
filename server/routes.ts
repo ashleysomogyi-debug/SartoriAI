@@ -132,7 +132,10 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       fs.renameSync(filePath, tempPathWithExt);
       try {
         const text = await officeparser.parseOffice(tempPathWithExt);
-        return (typeof text === 'string' ? text : String(text)).slice(0, 15000);
+        const extractedText = typeof text === 'string' ? text : String(text);
+        console.log(`[PDF Parse] Extracted ${extractedText.length} chars from ${originalName}`);
+        console.log(`[PDF Parse] First 200 chars: ${extractedText.slice(0, 200)}`);
+        return extractedText.slice(0, 15000);
       } finally {
         if (fs.existsSync(tempPathWithExt)) {
           fs.renameSync(tempPathWithExt, filePath);
