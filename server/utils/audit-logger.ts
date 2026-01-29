@@ -30,7 +30,10 @@ export type AuditAction =
   | "custom_lesson_updated"
   | "learners_bulk_created"
   | "lesson_video_uploaded"
-  | "lesson_video_deleted";
+  | "lesson_video_deleted"
+  | "personas_generated"
+  | "blueprint_settings_updated"
+  | "batch_content_processed";
 
 export type ResourceType = 
   | "lesson"

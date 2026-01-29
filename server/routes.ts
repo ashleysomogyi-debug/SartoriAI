@@ -3431,8 +3431,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(500).json({ message: result.error || "Failed to generate personas" });
       }
 
-      await logAuditEvent({
-        userId: (req as any).clerkUserId,
+      await createAuditLog({
+        req,
         action: "personas_generated",
         resourceType: "blueprint",
         resourceId: String(blueprintId),
@@ -3442,8 +3442,6 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           region: region || blueprint.region,
           vertical: vertical || blueprint.vertical
         },
-        ipAddress: req.ip,
-        userAgent: req.headers["user-agent"]
       });
 
       res.json({ 
@@ -3505,8 +3503,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         ))
         .returning();
 
-      await logAuditEvent({
-        userId: (req as any).clerkUserId,
+      await createAuditLog({
+        req,
         action: "blueprint_settings_updated",
         resourceType: "blueprint",
         resourceId: String(blueprintId),
@@ -3515,8 +3513,6 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           before: { region: existingBlueprint.region, vertical: existingBlueprint.vertical },
           after: { region, vertical }
         },
-        ipAddress: req.ip,
-        userAgent: req.headers["user-agent"]
       });
 
       res.json({ success: true, blueprint: updated });
@@ -3612,8 +3608,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         autoGeneratePersonas: options.autoGeneratePersonas ?? true,
       });
 
-      await logAuditEvent({
-        userId: (req as any).clerkUserId,
+      await createAuditLog({
+        req,
         action: "batch_content_processed",
         resourceType: "organization",
         resourceId: String(orgId),
@@ -3625,8 +3621,6 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           region: options.region,
           vertical: options.vertical,
         },
-        ipAddress: req.ip,
-        userAgent: req.headers["user-agent"],
       });
 
       const totalFailed = result.failed + parseFailures.length;
