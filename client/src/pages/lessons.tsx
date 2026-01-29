@@ -84,6 +84,10 @@ interface Blueprint {
   name: string;
   extractedData: BlueprintExtractedData | null;
   track: string | null;
+  courseTitle?: string;
+  lessonTitle?: string;
+  subjectName?: string;
+  trackName?: string;
 }
 
 interface LessonVideo {
@@ -231,10 +235,14 @@ export default function LessonsPage() {
   const [, setLocation] = useLocation();
   const createMutation = useCreateRoleplay();
   const { data: myOrg } = useQuery<MyOrganization | null>({ queryKey: ["/api/my-organization"] });
-  const { data: blueprint } = useQuery<Blueprint | null>({ 
-    queryKey: ["/api/my-blueprint"],
+  const { data: blueprints } = useQuery<Blueprint[]>({ 
+    queryKey: ["/api/my-blueprints"],
     enabled: !!myOrg?.hasCustomContent,
   });
+  
+  // State for custom content navigation
+  const [selectedBlueprintIndex, setSelectedBlueprintIndex] = useState<number | null>(null);
+  const selectedBlueprint = selectedBlueprintIndex !== null ? blueprints?.[selectedBlueprintIndex] : null;
   
   // Custom content state
   const [customSection, setCustomSection] = useState<"overview" | "knowledge" | "discovery" | "personas">("overview");
@@ -916,7 +924,7 @@ export default function LessonsPage() {
       const newRoleplay = await createMutation.mutateAsync({
         title: `Practice: ${persona.title}`,
         persona: persona.title,
-        track: (blueprint?.track as TrackKey) || "enterprise"
+        track: (selectedBlueprint?.track as TrackKey) || "enterprise"
       });
       setLocation(`/roleplay/${newRoleplay.id}`);
     } catch (e) {
@@ -1016,7 +1024,7 @@ export default function LessonsPage() {
   };
 
   const renderCustomContent = () => {
-    if (!blueprint) {
+    if (!blueprints) {
       return (
         <div className="text-center py-12">
           <p className="text-muted-foreground">Loading custom training content...</p>
@@ -1024,10 +1032,119 @@ export default function LessonsPage() {
       );
     }
 
+    if (blueprints.length === 0) {
+      return (
+        <motion.div
+          key="no-content"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="space-y-6"
+        >
+          <Card className="border-dashed">
+            <CardContent className="p-12 text-center space-y-4">
+              <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <h3 className="text-xl font-semibold">No Training Content Yet</h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Your organization's custom training content is being prepared by your admin.
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      );
+    }
+
+    // If a blueprint is selected, show its lesson content
+    if (selectedBlueprint) {
+      return (
+        <motion.div
+          key={`blueprint-${selectedBlueprint.id}`}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          className="space-y-6"
+        >
+          <Button 
+            variant="ghost" 
+            onClick={() => setSelectedBlueprintIndex(null)}
+            className="gap-2"
+            data-testid="button-back-to-courses"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Courses
+          </Button>
+          
+          <CustomLessonRenderer 
+            blueprint={selectedBlueprint as any}
+          />
+        </motion.div>
+      );
+    }
+
+    // Show course list (each blueprint is a course)
     return (
-      <CustomLessonRenderer 
-        blueprint={blueprint as any}
-      />
+      <motion.div
+        key="custom-course-list"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        className="space-y-6"
+      >
+        <div className="bg-muted/50 rounded-lg p-4 mb-6">
+          <p className="text-sm text-muted-foreground">
+            Your organization has {blueprints.length} training course{blueprints.length !== 1 ? 's' : ''} available.
+            Select a course to begin your learning journey.
+          </p>
+        </div>
+        <div className="grid gap-4">
+          {blueprints.map((bp, index) => {
+            const courseTitle = bp.courseTitle || bp.name;
+            const lessonTitle = bp.lessonTitle;
+            const subjectName = bp.subjectName;
+            const colors = getLetterColors(courseTitle.charAt(0).toUpperCase());
+            
+            return (
+              <div
+                key={bp.id}
+                className={`hover-elevate transition-all rounded-xl border-l-4 ${colors.accent} ${colors.bg} bg-card border border-border/50 overflow-hidden cursor-pointer`}
+                onClick={() => setSelectedBlueprintIndex(index)}
+                data-testid={`card-custom-course-${index}`}
+              >
+                <div className="p-6">
+                  <div className="flex items-center justify-between gap-8">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-12 h-12 rounded-xl ${colors.icon} flex items-center justify-center`}>
+                        <BookOpen className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold heading-display">{courseTitle}</h3>
+                        {lessonTitle && (
+                          <p className="text-sm text-muted-foreground">
+                            {lessonTitle}
+                          </p>
+                        )}
+                        {subjectName && !lessonTitle && (
+                          <p className="text-sm text-muted-foreground">
+                            {subjectName}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant="secondary" className="text-xs">
+                            4 sections
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-6 h-6 text-[#4900E7]" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </motion.div>
     );
   };
 

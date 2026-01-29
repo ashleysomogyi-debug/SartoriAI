@@ -2066,6 +2066,40 @@ When the rep asks a question that semantically matches one of these, internally 
     }
   });
 
+  // Get ALL active blueprints for the user's organization (as courses)
+  app.get("/api/my-blueprints", requireAuthentication, async (req, res) => {
+    try {
+      if (!req.organizationId) {
+        return res.status(200).json([]);
+      }
+      
+      // Get all active blueprints for this organization
+      const activeBlueprints = await db.select().from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.organizationId, req.organizationId),
+          eq(clientBlueprints.isActive, true)
+        ))
+        .orderBy(desc(clientBlueprints.updatedAt));
+      
+      // Return blueprints with extracted content for course/lesson rendering
+      const courses = activeBlueprints.map(bp => ({
+        id: bp.id,
+        name: bp.name,
+        extractedData: bp.extractedData,
+        track: bp.track,
+        courseTitle: (bp.extractedData as any)?.courseTitle || bp.name,
+        lessonTitle: (bp.extractedData as any)?.lessonTitle,
+        subjectName: (bp.extractedData as any)?.subjectName,
+        trackName: (bp.extractedData as any)?.trackName,
+      }));
+      
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching user blueprints:", error);
+      res.status(500).json({ message: "Failed to fetch blueprints" });
+    }
+  });
+
   // Get organization analytics for org admins
   app.get("/api/org-analytics", requireAuthentication, async (req, res) => {
     try {
