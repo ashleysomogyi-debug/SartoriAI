@@ -9,20 +9,11 @@ import mammoth from "mammoth";
 import officeparser from "officeparser";
 import * as fs from "fs";
 import * as path from "path";
+import { createRequire } from "module";
 
-// Dynamic import for pdf-parse to handle CommonJS module
-let pdfParse: any = null;
-async function initPdfParse() {
-  if (!pdfParse) {
-    try {
-      const module = await import("pdf-parse");
-      pdfParse = module.default || module;
-    } catch (e) {
-      console.error("Failed to load pdf-parse:", e);
-    }
-  }
-  return pdfParse;
-}
+// Use createRequire for CommonJS module compatibility
+const require = createRequire(import.meta.url);
+const pdfParse = require("pdf-parse");
 
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
@@ -116,12 +107,8 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
   
   try {
     if (mimeType === 'application/pdf' || ext === '.pdf') {
-      const parser = await initPdfParse();
-      if (!parser) {
-        throw new Error("PDF parser not available");
-      }
       const dataBuffer = fs.readFileSync(filePath);
-      const data = await parser(dataBuffer);
+      const data = await pdfParse(dataBuffer);
       return data.text.slice(0, 15000); // Limit to ~15k chars
     }
     
