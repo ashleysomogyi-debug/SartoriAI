@@ -5,7 +5,7 @@ import Layout from "@/components/layout";
 import { ChatInterface } from "@/components/chat-interface";
 import { Loader2, AlertCircle, Trophy, Lightbulb, Target } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { type ChatMessage } from "@shared/schema";
+import { type ChatMessage, type DiscoveryProgress } from "@shared/schema";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import personas from "@shared/personas.json";
@@ -32,14 +32,6 @@ interface Persona {
   fail_criteria: string;
   difficulty_multiplier: number;
   stressors_2026?: Stressors2026;
-}
-
-interface DiscoveryProgress {
-  matched: number;
-  required: number;
-  total: number;
-  canFinish: boolean;
-  matchedQuestions: string[];
 }
 
 export default function RoleplayPage() {
