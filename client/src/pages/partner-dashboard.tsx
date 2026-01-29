@@ -41,7 +41,8 @@ import {
   AlertTriangle,
   UserPlus,
   Pencil,
-  Sparkles
+  Sparkles,
+  Layers
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -208,6 +209,13 @@ export default function PartnerDashboard() {
   const [personaSettingsBlueprint, setPersonaSettingsBlueprint] = useState<any | null>(null);
   const [personaRegion, setPersonaRegion] = useState("");
   const [personaVertical, setPersonaVertical] = useState("");
+
+  // Batch upload state
+  const [batchFiles, setBatchFiles] = useState<File[]>([]);
+  const [batchRegion, setBatchRegion] = useState("");
+  const [batchVertical, setBatchVertical] = useState("");
+  const [batchAutoPersonas, setBatchAutoPersonas] = useState(true);
+  const [isBatchProcessing, setIsBatchProcessing] = useState(false);
 
   // Lesson Builder state
   const [showLessonBuilder, setShowLessonBuilder] = useState(false);
@@ -642,6 +650,77 @@ export default function PartnerDashboard() {
         description: error.message || "Failed to delete blueprint.",
         variant: "destructive",
       });
+    }
+  };
+
+  // Handle batch upload with framework alignment and auto-persona generation
+  const handleBatchUpload = async () => {
+    if (!contentSelectedOrg || batchFiles.length === 0) {
+      toast({
+        title: "Error",
+        description: "Please select at least one file to process.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (batchFiles.length > 10) {
+      toast({
+        title: "Error",
+        description: "Maximum 10 files allowed per batch.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsBatchProcessing(true);
+    try {
+      const formData = new FormData();
+      for (const file of batchFiles) {
+        formData.append('documents', file);
+      }
+      if (batchRegion.trim()) {
+        formData.append('region', batchRegion.trim());
+      }
+      if (batchVertical.trim()) {
+        formData.append('vertical', batchVertical.trim());
+      }
+      formData.append('autoGeneratePersonas', String(batchAutoPersonas));
+
+      const res = await fetch(`/api/organizations/${contentSelectedOrg.id}/blueprints/batch-upload`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to process batch upload');
+      }
+
+      const data = await res.json();
+      
+      // Reset form
+      setBatchFiles([]);
+      setBatchRegion("");
+      setBatchVertical("");
+      
+      // Refetch blueprints
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+
+      toast({
+        title: "Batch Processing Complete",
+        description: `Processed ${data.processed} of ${batchFiles.length} files. ${batchAutoPersonas ? 'Personas auto-generated.' : ''}`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to process batch upload.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsBatchProcessing(false);
     }
   };
 
@@ -2665,6 +2744,88 @@ export default function PartnerDashboard() {
                           </div>
                           <p className="text-xs text-muted-foreground">
                             Accepted formats: PDF, DOC, DOCX, PPT, PPTX (max 20MB)
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Batch Content Processing */}
+                      <div className="rounded-lg border p-4 space-y-4 bg-gradient-to-r from-primary/5 to-primary/10">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Layers className="h-5 w-5 text-primary" />
+                            <div>
+                              <h4 className="font-medium">Batch Content Processing</h4>
+                              <p className="text-sm text-muted-foreground">
+                                Upload multiple documents at once. AI will extract, align to the Sartori framework, and auto-generate personas.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div className="space-y-2">
+                            <Label>Region Context</Label>
+                            <Input
+                              placeholder="e.g., North America, EMEA, APAC"
+                              value={batchRegion}
+                              onChange={(e) => setBatchRegion(e.target.value)}
+                              data-testid="input-batch-region"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Industry Vertical</Label>
+                            <Input
+                              placeholder="e.g., Healthcare, FinTech, EdTech"
+                              value={batchVertical}
+                              onChange={(e) => setBatchVertical(e.target.value)}
+                              data-testid="input-batch-vertical"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="batch-files">Upload Documents (up to 10)</Label>
+                          <div className="flex items-center gap-4">
+                            <Input
+                              id="batch-files"
+                              type="file"
+                              multiple
+                              accept=".pdf,.doc,.docx,.ppt,.pptx"
+                              onChange={(e) => setBatchFiles(Array.from(e.target.files || []))}
+                              className="flex-1"
+                              data-testid="input-batch-files"
+                            />
+                            <Button
+                              onClick={handleBatchUpload}
+                              disabled={isBatchProcessing || batchFiles.length === 0}
+                              data-testid="button-batch-upload"
+                            >
+                              {isBatchProcessing ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  Processing {batchFiles.length} files...
+                                </>
+                              ) : (
+                                <>
+                                  <Layers className="h-4 w-4 mr-2" />
+                                  Batch Process ({batchFiles.length})
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-2 mt-2">
+                            <input
+                              type="checkbox"
+                              id="auto-personas"
+                              checked={batchAutoPersonas}
+                              onChange={(e) => setBatchAutoPersonas(e.target.checked)}
+                              className="rounded border-input"
+                              data-testid="checkbox-auto-personas"
+                            />
+                            <Label htmlFor="auto-personas" className="text-sm font-normal cursor-pointer">
+                              Auto-generate 5 AI personas per document
+                            </Label>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Each document will be: parsed → aligned to Custom Flow → enriched with industry context → personas generated
                           </p>
                         </div>
                       </div>

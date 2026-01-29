@@ -3465,6 +3465,133 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // ============ BATCH CONTENT PROCESSING API ============
+
+  // Batch upload and process multiple documents (Partner Admin only)
+  app.post("/api/organizations/:id/blueprints/batch-upload", requireAuthentication, upload.array('documents', 10), async (req, res) => {
+    const files = req.files as Express.Multer.File[] | undefined;
+
+    const cleanupFiles = () => {
+      if (files) {
+        for (const file of files) {
+          try { if (file.path) fs.unlinkSync(file.path); } catch (e) { /* ignore */ }
+        }
+      }
+    };
+
+    try {
+      if (!await requireBlueprintAccess(req, res)) {
+        cleanupFiles();
+        return;
+      }
+
+      const orgId = Number(req.params.id);
+      if (isNaN(orgId)) {
+        cleanupFiles();
+        return res.status(400).json({ message: "Invalid organization ID" });
+      }
+
+      const org = await storage.getOrganization(orgId);
+      if (!org) {
+        cleanupFiles();
+        return res.status(404).json({ message: "Organization not found" });
+      }
+
+      if (!files || files.length === 0) {
+        return res.status(400).json({ message: "No files uploaded" });
+      }
+
+      const { batchProcessInputSchema, batchProcessContent } = await import("./services/batch-content-processor");
+
+      const parseResult = batchProcessInputSchema.safeParse(req.body);
+      const options = parseResult.success ? parseResult.data : { 
+        region: "", 
+        vertical: "", 
+        autoGeneratePersonas: true 
+      };
+
+      const parsedFiles: Array<{ fileName: string; text: string }> = [];
+      const parseFailures: Array<{ fileName: string; error: string }> = [];
+
+      for (const file of files) {
+        try {
+          const documentText = await extractTextFromDocument(file.path, file.mimetype, file.originalname);
+          if (documentText && documentText.length >= 50) {
+            parsedFiles.push({
+              fileName: file.originalname,
+              text: documentText,
+            });
+          } else {
+            parseFailures.push({
+              fileName: file.originalname,
+              error: "Insufficient text extracted from document",
+            });
+          }
+        } catch (err) {
+          console.error(`Failed to parse ${file.originalname}:`, err);
+          parseFailures.push({
+            fileName: file.originalname,
+            error: err instanceof Error ? err.message : "Failed to parse document",
+          });
+        }
+      }
+
+      cleanupFiles();
+
+      if (parsedFiles.length === 0) {
+        return res.status(400).json({ 
+          message: "Could not extract text from any uploaded documents",
+          parseFailures,
+        });
+      }
+
+      const result = await batchProcessContent(parsedFiles, orgId, {
+        region: options.region || "",
+        vertical: options.vertical || "",
+        autoGeneratePersonas: options.autoGeneratePersonas ?? true,
+      });
+
+      await logAuditEvent({
+        userId: (req as any).clerkUserId,
+        action: "batch_content_processed",
+        resourceType: "organization",
+        resourceId: String(orgId),
+        organizationId: orgId,
+        details: {
+          filesUploaded: files.length,
+          filesProcessed: result.processed,
+          filesFailed: result.failed,
+          region: options.region,
+          vertical: options.vertical,
+        },
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"],
+      });
+
+      const totalFailed = result.failed + parseFailures.length;
+      const allResults = [
+        ...parseFailures.map(pf => ({ 
+          fileName: pf.fileName, 
+          success: false, 
+          error: pf.error 
+        })),
+        ...result.results,
+      ];
+
+      res.json({
+        success: result.success && parseFailures.length === 0,
+        message: `Processed ${result.processed} of ${files.length} files${parseFailures.length > 0 ? ` (${parseFailures.length} failed to parse)` : ''}`,
+        processed: result.processed,
+        failed: totalFailed,
+        results: allResults,
+      });
+    } catch (error) {
+      cleanupFiles();
+      console.error("Error in batch upload:", error);
+      res.status(500).json({ message: "Failed to process batch upload" });
+    }
+  });
+
   // ============ MANUAL LESSON BUILDER API ============
   
   // Create a custom lesson manually (Partner Admin only)
