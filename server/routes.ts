@@ -131,8 +131,9 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       const tempPathWithExt = filePath + ext;
       fs.renameSync(filePath, tempPathWithExt);
       try {
-        const text = await officeparser.parseOffice(tempPathWithExt);
-        const extractedText = typeof text === 'string' ? text : String(text);
+        const ast = await officeparser.parseOffice(tempPathWithExt);
+        // officeparser v6+ returns an AST object with toText() method
+        const extractedText = typeof ast === 'string' ? ast : (ast && typeof ast.toText === 'function' ? ast.toText() : String(ast));
         console.log(`[PDF Parse] Extracted ${extractedText.length} chars from ${originalName}`);
         console.log(`[PDF Parse] First 200 chars: ${extractedText.slice(0, 200)}`);
         return extractedText.slice(0, 15000);
@@ -158,8 +159,10 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       const tempPathWithExt = filePath + ext;
       fs.renameSync(filePath, tempPathWithExt);
       try {
-        const text = await officeparser.parseOffice(tempPathWithExt);
-        return (typeof text === 'string' ? text : String(text)).slice(0, 15000);
+        const ast = await officeparser.parseOffice(tempPathWithExt);
+        // officeparser v6+ returns an AST object with toText() method
+        const extractedText = typeof ast === 'string' ? ast : (ast && typeof ast.toText === 'function' ? ast.toText() : String(ast));
+        return extractedText.slice(0, 15000);
       } finally {
         // Restore original path for cleanup in outer finally block
         if (fs.existsSync(tempPathWithExt)) {
