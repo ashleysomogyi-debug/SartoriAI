@@ -233,6 +233,7 @@ export default function PartnerDashboard() {
     track: "k12" as "k12" | "enterprise" | "custom",
   });
   const [isCreatingLesson, setIsCreatingLesson] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
 
   // Learner upload state
   const [learnerSelectedOrg, setLearnerSelectedOrg] = useState<Organization | null>(null);
@@ -864,6 +865,65 @@ export default function PartnerDashboard() {
       ...prev,
       discoveryMastery: prev.discoveryMastery.map((q, i) => i === index ? value : q),
     }));
+  };
+
+  // Handle video upload for lesson builder
+  const handleLessonVideoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !selectedOrgId) return;
+
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a video file (MP4, WebM, MOV, AVI, or WMV)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 500 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Video must be under 500MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploadingVideo(true);
+    try {
+      const formData = new FormData();
+      formData.append('video', file);
+      formData.append('lessonId', 'lesson-builder-temp');
+      formData.append('track', lessonBuilderData.track);
+
+      const response = await fetch('/api/lesson-videos', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload video');
+      }
+
+      const result = await response.json();
+      setLessonBuilderData(prev => ({ ...prev, videoUrl: result.streamUrl || result.url }));
+      toast({
+        title: "Video uploaded",
+        description: "Video has been uploaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload video",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingVideo(false);
+      event.target.value = '';
+    }
   };
 
   // Update content (system prompts) mutation
@@ -2905,12 +2965,36 @@ export default function PartnerDashboard() {
                                     </select>
                                   </div>
                                   <div className="space-y-2">
-                                    <Label>Video URL (optional)</Label>
-                                    <Input
-                                      placeholder="https://..."
-                                      value={lessonBuilderData.videoUrl}
-                                      onChange={(e) => setLessonBuilderData(prev => ({ ...prev, videoUrl: e.target.value }))}
-                                    />
+                                    <Label>Training Video (optional)</Label>
+                                    <div className="flex gap-2">
+                                      <Input
+                                        placeholder="Enter URL or upload a file..."
+                                        value={lessonBuilderData.videoUrl}
+                                        onChange={(e) => setLessonBuilderData(prev => ({ ...prev, videoUrl: e.target.value }))}
+                                        className="flex-1"
+                                      />
+                                      <input
+                                        type="file"
+                                        id="lesson-video-upload"
+                                        accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/x-ms-wmv"
+                                        onChange={handleLessonVideoUpload}
+                                        className="hidden"
+                                      />
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => document.getElementById('lesson-video-upload')?.click()}
+                                        disabled={isUploadingVideo}
+                                        data-testid="button-upload-lesson-video"
+                                      >
+                                        {isUploadingVideo ? (
+                                          <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                          <Upload className="h-4 w-4" />
+                                        )}
+                                      </Button>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">Enter a URL or upload a video file (MP4, WebM, MOV - max 500MB)</p>
                                   </div>
                                 </div>
 
