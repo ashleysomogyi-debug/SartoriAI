@@ -40,7 +40,8 @@ import {
   Mail,
   AlertTriangle,
   UserPlus,
-  Pencil
+  Pencil,
+  Sparkles
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -201,6 +202,12 @@ export default function PartnerDashboard() {
   const [blueprintTrack, setBlueprintTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [blueprintFile, setBlueprintFile] = useState<File | null>(null);
   const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
+  
+  // Persona generation state
+  const [isGeneratingPersonas, setIsGeneratingPersonas] = useState<number | null>(null);
+  const [personaSettingsBlueprint, setPersonaSettingsBlueprint] = useState<any | null>(null);
+  const [personaRegion, setPersonaRegion] = useState("");
+  const [personaVertical, setPersonaVertical] = useState("");
 
   // Lesson Builder state
   const [showLessonBuilder, setShowLessonBuilder] = useState(false);
@@ -636,6 +643,53 @@ export default function PartnerDashboard() {
         variant: "destructive",
       });
     }
+  };
+
+  // Generate AI personas for a blueprint
+  const handleGeneratePersonas = async (blueprint: any) => {
+    if (!contentSelectedOrg) return;
+    
+    setIsGeneratingPersonas(blueprint.id);
+    try {
+      const res = await apiRequest("POST", `/api/organizations/${contentSelectedOrg.id}/blueprints/${blueprint.id}/generate-personas`, {
+        region: personaRegion || blueprint.region || undefined,
+        vertical: personaVertical || blueprint.vertical || undefined,
+        trackName: blueprint.trackName || blueprint.track
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to generate personas');
+      }
+
+      const result = await res.json();
+      
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      setPersonaSettingsBlueprint(null);
+      setPersonaRegion("");
+      setPersonaVertical("");
+      
+      toast({
+        title: "Personas Generated",
+        description: `Successfully generated ${result.personas?.length || 5} buyer personas.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate personas.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingPersonas(null);
+    }
+  };
+
+  // Open persona settings dialog
+  const openPersonaSettings = (blueprint: any) => {
+    setPersonaSettingsBlueprint(blueprint);
+    setPersonaRegion(blueprint.region || "");
+    setPersonaVertical(blueprint.vertical || "");
   };
 
   // Create custom lesson manually
@@ -2878,30 +2932,63 @@ export default function PartnerDashboard() {
                             {orgBlueprints.map((bp: any) => (
                               <div
                                 key={bp.id}
-                                className="flex items-center justify-between p-3 rounded-lg border"
+                                className="p-3 rounded-lg border space-y-3"
                               >
-                                <div className="flex items-center gap-3">
-                                  <FileText className="h-5 w-5 text-muted-foreground" />
-                                  <div>
-                                    <div className="font-medium text-sm">{bp.name}</div>
-                                    <div className="text-xs text-muted-foreground">
-                                      {bp.track === 'enterprise' ? 'Enterprise' : bp.track === 'custom' ? 'Custom' : 'K-12'} | 
-                                      {bp.sourceFileName && ` From: ${bp.sourceFileName}`}
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <FileText className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                      <div className="font-medium text-sm">{bp.name}</div>
+                                      <div className="text-xs text-muted-foreground">
+                                        {bp.track === 'enterprise' ? 'Enterprise' : bp.track === 'custom' ? 'Custom' : 'K-12'} | 
+                                        {bp.sourceFileName && ` From: ${bp.sourceFileName}`}
+                                        {bp.region && ` | ${bp.region}`}
+                                        {bp.vertical && ` | ${bp.vertical}`}
+                                      </div>
                                     </div>
                                   </div>
+                                  <div className="flex items-center gap-2">
+                                    <Badge variant={bp.isActive ? "default" : "secondary"}>
+                                      {bp.isActive ? 'Active' : 'Inactive'}
+                                    </Badge>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => handleDeleteBlueprint(bp.id)}
+                                      data-testid={`button-delete-blueprint-${bp.id}`}
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge variant={bp.isActive ? "default" : "secondary"}>
-                                    {bp.isActive ? 'Active' : 'Inactive'}
-                                  </Badge>
+                                
+                                <div className="flex items-center gap-2 pt-2 border-t">
                                   <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    onClick={() => handleDeleteBlueprint(bp.id)}
-                                    data-testid={`button-delete-blueprint-${bp.id}`}
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => openPersonaSettings(bp)}
+                                    disabled={isGeneratingPersonas === bp.id}
+                                    className="gap-2"
+                                    data-testid={`button-generate-personas-${bp.id}`}
                                   >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                    {isGeneratingPersonas === bp.id ? (
+                                      <>
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        Generating...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Sparkles className="h-4 w-4" />
+                                        Generate AI Personas
+                                      </>
+                                    )}
                                   </Button>
+                                  {bp.extractedData?.buyerPersonas?.length > 0 && (
+                                    <Badge variant="secondary" className="gap-1">
+                                      <Users className="h-3 w-3" />
+                                      {bp.extractedData.buyerPersonas.length} personas
+                                    </Badge>
+                                  )}
                                 </div>
                               </div>
                             ))}
@@ -3656,6 +3743,90 @@ export default function PartnerDashboard() {
                 </>
               ) : (
                 "Save Changes"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Persona Generation Settings Dialog */}
+      <Dialog open={!!personaSettingsBlueprint} onOpenChange={(open) => !open && setPersonaSettingsBlueprint(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5" />
+              Generate AI Personas
+            </DialogTitle>
+            <DialogDescription>
+              Configure industry context for generating 5 realistic buyer personas.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="persona-region">Region</Label>
+              <Input
+                id="persona-region"
+                value={personaRegion}
+                onChange={(e) => setPersonaRegion(e.target.value)}
+                placeholder="e.g., UK, US, APAC, EMEA"
+                data-testid="input-persona-region"
+              />
+              <p className="text-xs text-muted-foreground">
+                Regional context for business etiquette and communication style
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="persona-vertical">Industry Vertical</Label>
+              <Input
+                id="persona-vertical"
+                value={personaVertical}
+                onChange={(e) => setPersonaVertical(e.target.value)}
+                placeholder="e.g., EdTech, FinTech, Healthcare, SaaS"
+                data-testid="input-persona-vertical"
+              />
+              <p className="text-xs text-muted-foreground">
+                Industry-specific pain points, terminology, and challenges
+              </p>
+            </div>
+
+            <div className="rounded-lg bg-muted/50 p-3 text-sm">
+              <div className="font-medium mb-1">5 Personas will be generated:</div>
+              <ul className="text-muted-foreground text-xs space-y-1">
+                <li>• The Skeptic</li>
+                <li>• The Visionary</li>
+                <li>• The Budget-Watchdog</li>
+                <li>• The Time-Pressed Executive</li>
+                <li>• The Risk-Averse Traditionalist</li>
+              </ul>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setPersonaSettingsBlueprint(null)}
+              data-testid="button-cancel-personas"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => personaSettingsBlueprint && handleGeneratePersonas(personaSettingsBlueprint)}
+              disabled={isGeneratingPersonas !== null}
+              className="gap-2"
+              data-testid="button-confirm-generate-personas"
+            >
+              {isGeneratingPersonas !== null ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Generate Personas
+                </>
               )}
             </Button>
           </DialogFooter>
