@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "wouter";
 import { 
@@ -216,6 +217,10 @@ export default function PartnerDashboard() {
   const [batchVertical, setBatchVertical] = useState("");
   const [batchAutoPersonas, setBatchAutoPersonas] = useState(true);
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
+  
+  // Multi-select delete state
+  const [selectedBlueprints, setSelectedBlueprints] = useState<Set<number>>(new Set());
+  const [isDeletingSelected, setIsDeletingSelected] = useState(false);
 
   // Lesson Builder state
   const [showLessonBuilder, setShowLessonBuilder] = useState(false);
@@ -651,6 +656,69 @@ export default function PartnerDashboard() {
         description: error.message || "Failed to delete blueprint.",
         variant: "destructive",
       });
+    }
+  };
+
+  // Delete multiple selected blueprints
+  const handleDeleteSelectedBlueprints = async () => {
+    if (!contentSelectedOrg || selectedBlueprints.size === 0) return;
+    
+    setIsDeletingSelected(true);
+    const ids = Array.from(selectedBlueprints);
+    let successCount = 0;
+    let failCount = 0;
+    
+    for (const blueprintId of ids) {
+      try {
+        const res = await apiRequest("DELETE", `/api/organizations/${contentSelectedOrg.id}/blueprints/${blueprintId}`);
+        if (res.ok) {
+          successCount++;
+        } else {
+          failCount++;
+        }
+      } catch {
+        failCount++;
+      }
+    }
+    
+    setSelectedBlueprints(new Set());
+    refetchBlueprints();
+    queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+    setIsDeletingSelected(false);
+    
+    if (failCount === 0) {
+      toast({
+        title: "Blueprints Deleted",
+        description: `Successfully deleted ${successCount} blueprint${successCount !== 1 ? 's' : ''}.`,
+      });
+    } else {
+      toast({
+        title: "Partial Success",
+        description: `Deleted ${successCount}, failed to delete ${failCount} blueprint${failCount !== 1 ? 's' : ''}.`,
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Toggle blueprint selection
+  const toggleBlueprintSelection = (blueprintId: number) => {
+    setSelectedBlueprints(prev => {
+      const next = new Set(prev);
+      if (next.has(blueprintId)) {
+        next.delete(blueprintId);
+      } else {
+        next.add(blueprintId);
+      }
+      return next;
+    });
+  };
+
+  // Select/deselect all blueprints
+  const toggleSelectAllBlueprints = () => {
+    if (selectedBlueprints.size === orgBlueprints.length) {
+      setSelectedBlueprints(new Set());
+    } else {
+      setSelectedBlueprints(new Set(orgBlueprints.map((bp: any) => bp.id)));
     }
   };
 
@@ -3162,10 +3230,40 @@ export default function PartnerDashboard() {
                       {/* Existing Blueprints List */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <Label className="text-sm font-medium">Existing Blueprints</Label>
-                          <Badge variant="outline">
-                            {orgBlueprints.length} blueprint{orgBlueprints.length !== 1 ? 's' : ''}
-                          </Badge>
+                          <div className="flex items-center gap-3">
+                            <Label className="text-sm font-medium">Existing Blueprints</Label>
+                            <Badge variant="outline">
+                              {orgBlueprints.length} blueprint{orgBlueprints.length !== 1 ? 's' : ''}
+                            </Badge>
+                          </div>
+                          {orgBlueprints.length > 0 && (
+                            <div className="flex items-center gap-2">
+                              {selectedBlueprints.size > 0 && (
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={handleDeleteSelectedBlueprints}
+                                  disabled={isDeletingSelected}
+                                  data-testid="button-delete-selected-blueprints"
+                                >
+                                  {isDeletingSelected ? (
+                                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                                  ) : (
+                                    <Trash2 className="h-4 w-4 mr-1" />
+                                  )}
+                                  Delete {selectedBlueprints.size} Selected
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={toggleSelectAllBlueprints}
+                                data-testid="button-select-all-blueprints"
+                              >
+                                {selectedBlueprints.size === orgBlueprints.length ? 'Deselect All' : 'Select All'}
+                              </Button>
+                            </div>
+                          )}
                         </div>
                         
                         {isLoadingBlueprints ? (
@@ -3177,10 +3275,15 @@ export default function PartnerDashboard() {
                             {orgBlueprints.map((bp: any) => (
                               <div
                                 key={bp.id}
-                                className="p-3 rounded-lg border space-y-3"
+                                className={`p-3 rounded-lg border space-y-3 ${selectedBlueprints.has(bp.id) ? 'border-primary bg-primary/5' : ''}`}
                               >
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-3">
+                                    <Checkbox
+                                      checked={selectedBlueprints.has(bp.id)}
+                                      onCheckedChange={() => toggleBlueprintSelection(bp.id)}
+                                      data-testid={`checkbox-blueprint-${bp.id}`}
+                                    />
                                     <FileText className="h-5 w-5 text-muted-foreground" />
                                     <div>
                                       <div className="font-medium text-sm">{bp.name}</div>
