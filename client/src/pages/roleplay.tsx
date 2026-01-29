@@ -34,6 +34,14 @@ interface Persona {
   stressors_2026?: Stressors2026;
 }
 
+interface DiscoveryProgress {
+  matched: number;
+  required: number;
+  total: number;
+  canFinish: boolean;
+  matchedQuestions: string[];
+}
+
 export default function RoleplayPage() {
   const [, params] = useRoute("/roleplay/:id");
   const id = params?.id ? parseInt(params.id) : null;
@@ -42,6 +50,7 @@ export default function RoleplayPage() {
   const chatMutation = useChat();
   const { toast } = useToast();
   const [currentPersona, setCurrentPersona] = useState<Persona | null>(null);
+  const [discoveryProgress, setDiscoveryProgress] = useState<DiscoveryProgress | null>(null);
 
   useEffect(() => {
     if (roleplay?.persona) {
@@ -54,7 +63,13 @@ export default function RoleplayPage() {
 
   const handleSendMessage = (content: string) => {
     if (!id) return;
-    chatMutation.mutate({ id, message: content });
+    chatMutation.mutate({ id, message: content }, {
+      onSuccess: (data) => {
+        if (data.discoveryProgress) {
+          setDiscoveryProgress(data.discoveryProgress);
+        }
+      },
+    });
   };
 
   if (isLoading) {
@@ -129,6 +144,7 @@ export default function RoleplayPage() {
               meddicStatus={meddicStatus}
               roleplay={roleplay}
               persona={currentPersona}
+              discoveryProgress={discoveryProgress}
             />
           </div>
 

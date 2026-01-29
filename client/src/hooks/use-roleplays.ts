@@ -121,15 +121,27 @@ export function useChat() {
         throw new Error(errorData.message || "Failed to send message");
       }
       
-      return api.roleplays.chat.responses[200].parse(await res.json());
+      const data = await res.json();
+      return {
+        roleplay: api.roleplays.chat.responses[200].shape.roleplay.parse(data.roleplay),
+        message: data.message,
+        discoveryProgress: data.discoveryProgress,
+        finishBlocked: data.finishBlocked,
+        finishBlockedReason: data.finishBlockedReason,
+      };
     },
-    // We optimistically update or invalidate. Since the backend returns the updated roleplay state (including new messages and MEDDIC status),
-    // we can update the cache directly.
     onSuccess: (data, variables) => {
       queryClient.setQueryData(
         [api.roleplays.get.path, variables.id], 
         data.roleplay
       );
+      
+      if (data.finishBlocked && data.finishBlockedReason) {
+        toast({
+          title: "Cannot Finish Yet",
+          description: data.finishBlockedReason,
+        });
+      }
     },
     onError: (error) => {
       toast({

@@ -826,9 +826,19 @@ export async function registerRoutes(
       const hiddenPains: string[] = [];
       const frictionObjections: string[] = [];
       const successIndicators: string[] = [];
+      let industryContext = '';
+      let regionContext = '';
       
       for (const bp of orgBlueprints) {
         const bpData = bp.extractedData as any;
+        
+        // Extract industry and regional context from blueprint settings
+        if (bp.vertical && !industryContext) {
+          industryContext = bp.vertical;
+        }
+        if (bp.region && !regionContext) {
+          regionContext = bp.region;
+        }
         
         // Extract discovery questions
         if (bpData?.discoveryQuestions && Array.isArray(bpData.discoveryQuestions)) {
@@ -887,6 +897,22 @@ export async function registerRoutes(
       
       // Generate blueprint injection for AI system prompt
       const injectionParts: string[] = [];
+      
+      // Add industry and regional context if available
+      if (industryContext || regionContext) {
+        const contextParts: string[] = [];
+        if (industryContext) {
+          contextParts.push(`Industry/Vertical: ${industryContext}`);
+        }
+        if (regionContext) {
+          contextParts.push(`Region: ${regionContext}`);
+        }
+        injectionParts.push(`
+=== INDUSTRY & REGIONAL CONTEXT ===
+${contextParts.join('\n')}
+
+BEHAVIOR: Incorporate industry-specific terminology, regional business practices, and cultural nuances into your responses. Reference relevant ${industryContext ? industryContext + ' industry ' : ''}challenges and ${regionContext ? regionContext + ' market ' : ''}dynamics naturally in conversation.`);
+      }
       
       if (hiddenPains.length > 0) {
         injectionParts.push(`

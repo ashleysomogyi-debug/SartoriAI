@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
@@ -47,6 +47,14 @@ interface Persona {
   blueprintPersona?: BlueprintPersona;
 }
 
+interface DiscoveryProgress {
+  matched: number;
+  required: number;
+  total: number;
+  canFinish: boolean;
+  matchedQuestions: string[];
+}
+
 interface ChatInterfaceProps {
   messages: ChatMessage[];
   onSendMessage: (msg: string) => void;
@@ -54,6 +62,7 @@ interface ChatInterfaceProps {
   meddicStatus?: any;
   roleplay?: any;
   persona?: Persona | null;
+  discoveryProgress?: DiscoveryProgress | null;
 }
 
 const MINIMUM_MESSAGES_FOR_SCORING = 8;
@@ -490,7 +499,7 @@ function PersonaDossier({
   );
 }
 
-export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay, persona }: ChatInterfaceProps) {
+export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus, roleplay, persona, discoveryProgress }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [isFinished, setIsFinished] = useState(false);
   const [showDossier, setShowDossier] = useState(true);
@@ -1299,6 +1308,18 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
 
         {!isFinished && messages.length > 0 && (
           <div className="flex flex-col items-center justify-center gap-2 mt-3">
+            {discoveryProgress && discoveryProgress.total > 0 && (
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-muted/50 rounded-full text-xs">
+                <Target className="w-3.5 h-3.5 text-primary" />
+                <span className="text-muted-foreground">Discovery:</span>
+                <span className={`font-medium ${discoveryProgress.canFinish ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                  {discoveryProgress.matched}/{discoveryProgress.required}
+                </span>
+                {discoveryProgress.canFinish && (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
+                )}
+              </div>
+            )}
             <div className="relative">
               <AnimatePresence>
                 {frictionTooltip && (

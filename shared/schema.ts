@@ -323,7 +323,18 @@ export type ChatRequest = {
   message: string;
 };
 
+export type DiscoveryProgress = {
+  matched: number;
+  required: number;
+  total: number;
+  canFinish: boolean;
+  matchedQuestions: string[];
+};
+
 export type ChatResponse = {
   roleplay: Roleplay;
   message: ChatMessage;
+  discoveryProgress?: DiscoveryProgress;
+  finishBlocked?: boolean;
+  finishBlockedReason?: string;
 };
