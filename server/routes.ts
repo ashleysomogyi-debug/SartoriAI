@@ -12,8 +12,28 @@ import * as path from "path";
 import { createRequire } from "module";
 
 // Use createRequire for CommonJS module compatibility
-const require = createRequire(import.meta.url);
-const pdfParse = require("pdf-parse");
+const requireCjs = createRequire(import.meta.url);
+let pdfParseFunc: ((buffer: Buffer) => Promise<{ text: string }>) | null = null;
+try {
+  const pdfModule = requireCjs("pdf-parse");
+  // pdf-parse exports the function directly when required via CommonJS
+  if (typeof pdfModule === 'function') {
+    pdfParseFunc = pdfModule;
+  } else if (typeof pdfModule.default === 'function') {
+    pdfParseFunc = pdfModule.default;
+  } else if (pdfModule && typeof pdfModule === 'object') {
+    // Try to find any function export
+    for (const key of Object.keys(pdfModule)) {
+      if (typeof pdfModule[key] === 'function') {
+        pdfParseFunc = pdfModule[key];
+        break;
+      }
+    }
+  }
+  console.log("[PDF Parser] Loaded successfully, type:", typeof pdfParseFunc);
+} catch (e) {
+  console.error("[PDF Parser] Failed to load:", e);
+}
 
 import personas from "../shared/personas.json";
 import curriculum from "../shared/curriculum.json";
@@ -107,8 +127,11 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
   
   try {
     if (mimeType === 'application/pdf' || ext === '.pdf') {
+      if (!pdfParseFunc) {
+        throw new Error("PDF parser not available");
+      }
       const dataBuffer = fs.readFileSync(filePath);
-      const data = await pdfParse(dataBuffer);
+      const data = await pdfParseFunc(dataBuffer);
       return data.text.slice(0, 15000); // Limit to ~15k chars
     }
     
