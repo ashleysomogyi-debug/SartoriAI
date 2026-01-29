@@ -126,13 +126,18 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
   const ext = path.extname(originalName).toLowerCase();
   
   try {
+    // PDF files - use officeparser which handles PDFs well
     if (mimeType === 'application/pdf' || ext === '.pdf') {
-      if (!pdfParseFunc) {
-        throw new Error("PDF parser not available");
+      const tempPathWithExt = filePath + ext;
+      fs.renameSync(filePath, tempPathWithExt);
+      try {
+        const text = await officeparser.parseOffice(tempPathWithExt);
+        return (typeof text === 'string' ? text : String(text)).slice(0, 15000);
+      } finally {
+        if (fs.existsSync(tempPathWithExt)) {
+          fs.renameSync(tempPathWithExt, filePath);
+        }
       }
-      const dataBuffer = fs.readFileSync(filePath);
-      const data = await pdfParseFunc(dataBuffer);
-      return data.text.slice(0, 15000); // Limit to ~15k chars
     }
     
     if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || 
@@ -150,9 +155,8 @@ async function extractTextFromDocument(filePath: string, mimeType: string, origi
       const tempPathWithExt = filePath + ext;
       fs.renameSync(filePath, tempPathWithExt);
       try {
-        const ast = await officeparser.parseOffice(tempPathWithExt);
-        const text = ast.toText();
-        return text.slice(0, 15000);
+        const text = await officeparser.parseOffice(tempPathWithExt);
+        return (typeof text === 'string' ? text : String(text)).slice(0, 15000);
       } finally {
         // Restore original path for cleanup in outer finally block
         if (fs.existsSync(tempPathWithExt)) {
