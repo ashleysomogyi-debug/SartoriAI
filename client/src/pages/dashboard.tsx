@@ -108,10 +108,56 @@ const weeklyMeddicTips = [
   },
 ];
 
-const getWeeklyTip = () => {
+// Industry-specific tips for organizational design consulting
+const orgDesignTips = [
+  {
+    letter: 'S',
+    title: 'Structure',
+    tip: 'Always start with strategy. Ask: "How does your current structure support your 3-year strategic goals?" Misalignment reveals immediate redesign opportunities.',
+    color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+  },
+  {
+    letter: 'A',
+    title: 'Alignment',
+    tip: 'Map decision rights clearly. Ask: "Who has authority to make this decision today, and is that working?" Unclear authority is the #1 source of org friction.',
+    color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+  },
+  {
+    letter: 'C',
+    title: 'Capabilities',
+    tip: 'Audit skills gaps early. Ask: "What capabilities will you need 18 months from now that you don\'t have today?" Future-proofing drives urgency.',
+    color: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
+  },
+  {
+    letter: 'P',
+    title: 'Process',
+    tip: 'Follow the friction. Ask: "Which cross-functional handoffs cause the most delays?" Process bottlenecks reveal structural design flaws.',
+    color: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
+  },
+  {
+    letter: 'G',
+    title: 'Governance',
+    tip: 'Clarify escalation paths. Ask: "When a decision stalls, what happens next?" Effective governance prevents transformation paralysis.',
+    color: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+  },
+  {
+    letter: 'M',
+    title: 'Metrics',
+    tip: 'Define success upfront. Ask: "How will you measure whether this redesign worked in 12 months?" Quantifiable outcomes justify investment.',
+    color: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400'
+  },
+];
+
+const getWeeklyTip = (vertical?: string | null) => {
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const weekNumber = Math.ceil(((now.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7);
+  
+  // Use industry-specific tips for organizational design
+  if (vertical?.toLowerCase().includes('organizational design')) {
+    return orgDesignTips[weekNumber % orgDesignTips.length];
+  }
+  
   return weeklyMeddicTips[weekNumber % weeklyMeddicTips.length];
 };
 
@@ -144,6 +190,7 @@ interface Blueprint {
   name: string;
   courseTitle?: string;
   lessonTitle?: string;
+  vertical?: string | null;
   extractedData: {
     buyerPersonas?: BlueprintPersona[];
     scenarioContext?: string;
@@ -702,9 +749,17 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Weekly MEDDIC Tip - hidden when organization has custom content or custom track */}
-        {!myOrg?.hasCustomContent && myOrg?.defaultTrack !== "custom" && (() => {
-          const tip = getWeeklyTip();
+        {/* Weekly Tip - shows for standard orgs and custom content orgs with industry vertical */}
+        {(() => {
+          // Get vertical from first active blueprint for custom content orgs
+          const vertical = blueprints?.[0]?.vertical;
+          // Show tips for standard orgs OR custom content orgs with a vertical
+          const shouldShowTip = (!myOrg?.hasCustomContent && myOrg?.defaultTrack !== "custom") || 
+                                (myOrg?.hasCustomContent && vertical);
+          
+          if (!shouldShowTip) return null;
+          
+          const tip = getWeeklyTip(vertical);
           return (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
