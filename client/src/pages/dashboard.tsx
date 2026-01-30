@@ -526,9 +526,10 @@ export default function Dashboard() {
                                   </AvatarFallback>
                                 </Avatar>
                                 <div>
-                                  <h4 className="font-semibold">{persona.lessonTitle}</h4>
-                                  <p className="text-sm text-muted-foreground line-clamp-1">
-                                    Practice with {persona.name || persona.title}
+                                  <h4 className="font-semibold">{persona.name || persona.title}</h4>
+                                  <p className="text-sm text-muted-foreground">{persona.title}</p>
+                                  <p className="text-xs text-muted-foreground/70">
+                                    {persona.archetype || persona.role_in_meddic || 'Buyer Persona'}
                                   </p>
                                 </div>
                               </div>
