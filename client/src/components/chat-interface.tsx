@@ -1078,15 +1078,15 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
           <div className="flex items-center gap-3 md:gap-4">
             <EnsoHUD status={currentMeddic} track={roleplay?.track} />
-            <div className="w-10 h-10 rounded-full bg-muted overflow-hidden flex-shrink-0 ml-2">
-              {persona?.avatar ? (
-                <img src={persona.avatar} alt={persona.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-muted-foreground" />
-                </div>
-              )}
-            </div>
+            <Avatar className="w-10 h-10 flex-shrink-0 ml-2" data-testid="avatar-persona-chat">
+              <AvatarImage 
+                src={persona?.avatar || persona?.blueprintPersona?.imageUrl} 
+                alt={persona?.name || persona?.title || 'Persona'} 
+              />
+              <AvatarFallback>
+                <Bot className="w-5 h-5 text-muted-foreground" />
+              </AvatarFallback>
+            </Avatar>
             <div>
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />

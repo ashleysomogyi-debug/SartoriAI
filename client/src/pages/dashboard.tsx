@@ -15,6 +15,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import type { User as UserType, ReviewProgress } from "@shared/schema";
@@ -518,13 +519,16 @@ export default function Dashboard() {
                           <CardContent className="p-4">
                             <div className="flex items-center justify-between gap-4">
                               <div className="flex items-center gap-3">
-                                <div className="p-2 rounded-full bg-primary/10">
-                                  <User className="w-5 h-5 text-primary" />
-                                </div>
+                                <Avatar className="w-10 h-10" data-testid={`avatar-persona-${index}`}>
+                                  <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
+                                  <AvatarFallback>
+                                    <User className="w-5 h-5" />
+                                  </AvatarFallback>
+                                </Avatar>
                                 <div>
                                   <h4 className="font-semibold">{persona.lessonTitle}</h4>
                                   <p className="text-sm text-muted-foreground line-clamp-1">
-                                    Practice with {persona.title}
+                                    Practice with {persona.name || persona.title}
                                   </p>
                                 </div>
                               </div>
