@@ -127,6 +127,27 @@ interface OrgAnalytics {
   completedRoleplays: number;
 }
 
+interface BlueprintPersona {
+  title: string;
+  description: string;
+  painPoints: string[];
+  motivations: string;
+  objections: string[];
+}
+
+interface Blueprint {
+  id: number;
+  name: string;
+  courseTitle?: string;
+  lessonTitle?: string;
+  extractedData: {
+    buyerPersonas?: BlueprintPersona[];
+    scenarioContext?: string;
+    discoveryMastery?: string[];
+    discoveryQuestions?: { question: string }[] | string[];
+  } | null;
+}
+
 export default function Dashboard() {
   const { data: roleplays, isLoading } = useRoleplays();
   const { data: users } = useQuery<UserType[]>({ queryKey: ["/api/users"] });
@@ -149,10 +170,18 @@ export default function Dashboard() {
     staleTime: 60000,
   });
   
+  // Fetch blueprints for custom content organizations
+  const { data: blueprints } = useQuery<Blueprint[]>({
+    queryKey: ["/api/my-blueprints"],
+    enabled: !!myOrg?.hasCustomContent,
+  });
+  
   const createMutation = useCreateRoleplay();
   const [, setLocation] = useLocation();
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [selectedMarket, setSelectedMarket] = useState<MarketKey | null>(null);
+  const [selectedBlueprintId, setSelectedBlueprintId] = useState<number | null>(null);
+  const [selectedCustomPersona, setSelectedCustomPersona] = useState<BlueprintPersona | null>(null);
   
   // Use organization's brand color or default
   const brandColor = myOrg?.brandColor || "#4900E7";
@@ -189,6 +218,43 @@ export default function Dashboard() {
       console.error(e);
     }
   };
+
+  const handleCustomPersonaPractice = async (blueprint: Blueprint, persona: BlueprintPersona) => {
+    try {
+      const discoveryQuestions = blueprint.extractedData?.discoveryMastery || 
+        blueprint.extractedData?.discoveryQuestions?.map(dq => 
+          typeof dq === 'string' ? dq : dq.question
+        ) || [];
+      
+      const newRoleplay = await createMutation.mutateAsync({
+        title: `Practice: ${persona.title}`,
+        persona: persona.title,
+        track: "custom",
+        blueprintId: blueprint.id,
+        scenarioContext: blueprint.extractedData?.scenarioContext || "",
+        discoveryQuestions
+      });
+      setSelectorOpen(false);
+      setSelectedBlueprintId(null);
+      setSelectedCustomPersona(null);
+      setLocation(`/roleplay/${newRoleplay.id}`);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Get all personas across all blueprints for custom content orgs
+  const allCustomPersonas = useMemo(() => {
+    if (!blueprints) return [];
+    return blueprints.flatMap(bp => 
+      (bp.extractedData?.buyerPersonas || []).map(persona => ({
+        ...persona,
+        blueprintId: bp.id,
+        blueprintName: bp.name,
+        blueprint: bp
+      }))
+    );
+  }, [blueprints]);
 
   // Calculate aggregated MEDDIC/MEDDPIC skills from diagnostic results and completed roleplay sessions
   const skillsData = useMemo(() => {
@@ -429,29 +495,87 @@ export default function Dashboard() {
 
             {myOrg?.hasCustomContent ? (
               <div className="mt-4 space-y-4">
-                <p className="text-muted-foreground">
-                  Your training is configured with your organization's custom methodology. 
-                  Visit the Lessons page to access your tailored training content.
-                </p>
-                <div className="flex gap-3">
-                  <Button 
-                    onClick={() => {
-                      setSelectorOpen(false);
-                      setLocation('/lessons');
-                    }}
-                    data-testid="button-go-to-lessons"
-                  >
-                    <BookOpen className="w-4 h-4 mr-2" />
-                    Go to Lessons
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => setSelectorOpen(false)}
-                    data-testid="button-close-dialog"
-                  >
-                    Close
-                  </Button>
-                </div>
+                {allCustomPersonas.length > 0 ? (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      Select a buyer persona to start an AI-powered practice session.
+                    </p>
+                    <div className="grid gap-3 max-h-[400px] overflow-y-auto">
+                      {allCustomPersonas.map((persona, index) => (
+                        <Card
+                          key={`${persona.blueprintId}-${index}`}
+                          className="cursor-pointer hover-elevate transition-all"
+                          onClick={() => handleCustomPersonaPractice(persona.blueprint, persona)}
+                          data-testid={`card-custom-persona-${index}`}
+                        >
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between gap-4">
+                              <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-full bg-primary/10">
+                                  <User className="w-5 h-5 text-primary" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold">{persona.title}</h4>
+                                  <p className="text-sm text-muted-foreground line-clamp-1">
+                                    {persona.description}
+                                  </p>
+                                  {blueprints && blueprints.length > 1 && (
+                                    <Badge variant="outline" className="mt-1 text-xs">
+                                      {persona.blueprintName}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                              <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                    <div className="flex justify-between pt-2 border-t">
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          setSelectorOpen(false);
+                          setLocation('/lessons');
+                        }}
+                        data-testid="button-go-to-lessons"
+                      >
+                        <BookOpen className="w-4 h-4 mr-2" />
+                        View Lessons
+                      </Button>
+                      <Button 
+                        variant="ghost"
+                        onClick={() => setSelectorOpen(false)}
+                        data-testid="button-close-dialog"
+                      >
+                        Close
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-6">
+                    <User className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                    <p className="text-muted-foreground mb-2">
+                      No AI personas have been configured yet.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Visit the Lessons page to explore your training content.
+                    </p>
+                    <div className="flex justify-center gap-3 mt-4">
+                      <Button 
+                        onClick={() => {
+                          setSelectorOpen(false);
+                          setLocation('/lessons');
+                        }}
+                        data-testid="button-go-to-lessons"
+                      >
+                        <BookOpen className="w-4 h-4 mr-2" />
+                        Go to Lessons
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : myOrg?.defaultTrack === "custom" ? (
               <div className="mt-4 space-y-4">
