@@ -128,11 +128,14 @@ interface OrgAnalytics {
 }
 
 interface BlueprintPersona {
+  name?: string;
   title: string;
+  archetype?: string;
   description: string;
   painPoints: string[];
   motivations: string;
   objections: string[];
+  imageUrl?: string;
 }
 
 interface Blueprint {

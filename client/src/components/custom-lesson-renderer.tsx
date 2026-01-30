@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { 
@@ -48,11 +49,14 @@ interface DiscoveryQuestion {
 }
 
 interface BuyerPersona {
+  name?: string;
   title: string;
+  archetype?: string;
   description: string;
   painPoints: string[];
   motivations: string;
   objections: string[];
+  imageUrl?: string;
 }
 
 interface CustomLessonData {
@@ -780,12 +784,24 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
               <CardContent className="p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-full bg-muted">
-                      <User className="w-6 h-6 text-muted-foreground" />
-                    </div>
+                    {persona.imageUrl ? (
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
+                        <AvatarFallback>
+                          <User className="w-6 h-6" />
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <div className="p-2 rounded-full bg-muted">
+                        <User className="w-6 h-6 text-muted-foreground" />
+                      </div>
+                    )}
                     <div>
-                      <h3 className="font-semibold">{persona.title}</h3>
-                      <p className="text-sm text-muted-foreground line-clamp-1">{persona.description}</p>
+                      {persona.name && <h3 className="font-semibold">{persona.name}</h3>}
+                      <p className={persona.name ? "text-sm text-muted-foreground" : "font-semibold"}>{persona.title}</p>
+                      {persona.archetype && (
+                        <Badge variant="outline" className="mt-1">{persona.archetype}</Badge>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

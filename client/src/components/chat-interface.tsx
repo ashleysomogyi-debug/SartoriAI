@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { type ChatMessage } from "@shared/schema";
@@ -20,12 +21,16 @@ interface Stressors2026 {
 }
 
 interface BlueprintPersona {
+  name?: string;
+  title?: string;
+  archetype?: string;
   role: string;
   industry: string;
   painPoints: string[];
   hiddenPain: string;
   motivations: string;
   objections: string[];
+  imageUrl?: string;
 }
 
 interface Persona {
@@ -347,14 +352,34 @@ function PersonaDossier({
           className="p-6 md:p-8 space-y-5"
         >
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-                Subject: {persona.track === 'enterprise' ? 'Enterprise Target' : persona.track === 'custom' ? 'Custom Target' : 'K-12 District Target'}
-              </p>
-              <h2 className="text-xl md:text-2xl font-bold text-foreground font-mono">
-                {persona.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">{persona.title}</p>
+            <div className="flex items-start gap-4">
+              {bp?.imageUrl ? (
+                <Avatar className="w-14 h-14 border-2 border-border">
+                  <AvatarImage src={bp.imageUrl} alt={bp.name || persona.name} />
+                  <AvatarFallback className="bg-muted">
+                    <User className="w-6 h-6" />
+                  </AvatarFallback>
+                </Avatar>
+              ) : persona.avatar ? (
+                <Avatar className="w-14 h-14 border-2 border-border">
+                  <AvatarImage src={persona.avatar} alt={persona.name} />
+                  <AvatarFallback className="bg-muted">
+                    <User className="w-6 h-6" />
+                  </AvatarFallback>
+                </Avatar>
+              ) : null}
+              <div className="space-y-1">
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
+                  Subject: {persona.track === 'enterprise' ? 'Enterprise Target' : persona.track === 'custom' ? 'Custom Target' : 'K-12 District Target'}
+                </p>
+                <h2 className="text-xl md:text-2xl font-bold text-foreground font-mono">
+                  {bp?.name || persona.name}
+                </h2>
+                <p className="text-sm text-muted-foreground">{bp?.title || persona.title}</p>
+                {bp?.archetype && (
+                  <Badge variant="outline" className="text-[10px]">{bp.archetype}</Badge>
+                )}
+              </div>
             </div>
             <div className="flex flex-col items-end gap-2">
               <Badge variant="outline" className="text-[10px] border-amber-500/50 text-amber-500 font-mono">
