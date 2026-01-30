@@ -241,6 +241,24 @@ export default function PartnerDashboard() {
   const [isCreatingLesson, setIsCreatingLesson] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
 
+  // Blueprint edit state
+  const [editingBlueprint, setEditingBlueprint] = useState<any | null>(null);
+  const [editBlueprintData, setEditBlueprintData] = useState({
+    name: "",
+    subjectName: "",
+    trackName: "",
+    courseTitle: "",
+    lessonTitle: "",
+    videoUrl: "",
+    region: "",
+    vertical: "",
+    theory: "",
+    knowledgeCheck: [{ question: "", options: ["", "", "", ""], answer: "" }],
+    discoveryMastery: ["", "", ""],
+    scenarioContext: "",
+  });
+  const [isUpdatingBlueprint, setIsUpdatingBlueprint] = useState(false);
+
   // Learner upload state
   const [learnerSelectedOrg, setLearnerSelectedOrg] = useState<Organization | null>(null);
   const [learnerFirstName, setLearnerFirstName] = useState("");
@@ -721,6 +739,115 @@ export default function PartnerDashboard() {
     } else {
       setSelectedBlueprints(new Set(orgBlueprints.map((bp: any) => bp.id)));
     }
+  };
+
+  // Open blueprint edit modal
+  const openEditBlueprint = (blueprint: any) => {
+    setEditingBlueprint(blueprint);
+    const ed = blueprint.extractedData || {};
+    setEditBlueprintData({
+      name: blueprint.name || "",
+      subjectName: blueprint.subjectName || ed.subjectName || "",
+      trackName: blueprint.trackName || ed.trackName || "",
+      courseTitle: blueprint.courseTitle || ed.courseTitle || "",
+      lessonTitle: blueprint.lessonTitle || ed.lessonTitle || "",
+      videoUrl: blueprint.videoUrl || "",
+      region: blueprint.region || "",
+      vertical: blueprint.vertical || "",
+      theory: ed.theory || ed.executiveSummary || "",
+      knowledgeCheck: ed.knowledgeCheck?.length > 0 
+        ? ed.knowledgeCheck.map((q: any) => ({
+            question: q.question || "",
+            options: q.options?.length === 4 ? q.options : ["", "", "", ""],
+            answer: q.answer || "",
+          }))
+        : [{ question: "", options: ["", "", "", ""], answer: "" }],
+      discoveryMastery: ed.discoveryMastery?.length > 0
+        ? ed.discoveryMastery
+        : ed.discoveryQuestions?.map((dq: any) => typeof dq === 'string' ? dq : dq.question) || ["", "", ""],
+      scenarioContext: ed.scenarioContext || "",
+    });
+  };
+
+  // Save edited blueprint
+  const handleSaveBlueprint = async () => {
+    if (!contentSelectedOrg || !editingBlueprint) return;
+    
+    setIsUpdatingBlueprint(true);
+    try {
+      const extractedData = {
+        theory: editBlueprintData.theory,
+        knowledgeCheck: editBlueprintData.knowledgeCheck.filter(q => q.question.trim()),
+        discoveryMastery: editBlueprintData.discoveryMastery.filter(q => q.trim()),
+        scenarioContext: editBlueprintData.scenarioContext,
+      };
+
+      const res = await apiRequest("PATCH", `/api/organizations/${contentSelectedOrg.id}/blueprints/${editingBlueprint.id}`, {
+        name: editBlueprintData.name,
+        subjectName: editBlueprintData.subjectName,
+        trackName: editBlueprintData.trackName,
+        courseTitle: editBlueprintData.courseTitle,
+        lessonTitle: editBlueprintData.lessonTitle,
+        videoUrl: editBlueprintData.videoUrl,
+        region: editBlueprintData.region,
+        vertical: editBlueprintData.vertical,
+        extractedData,
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update blueprint");
+      }
+
+      refetchBlueprints();
+      queryClient.invalidateQueries({ queryKey: ["/api/audit-logs"] });
+      setEditingBlueprint(null);
+      
+      toast({
+        title: "Blueprint Updated",
+        description: "Your changes have been saved successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update blueprint.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUpdatingBlueprint(false);
+    }
+  };
+
+  // Add knowledge check question in edit modal
+  const addEditKnowledgeCheck = () => {
+    setEditBlueprintData(prev => ({
+      ...prev,
+      knowledgeCheck: [...prev.knowledgeCheck, { question: "", options: ["", "", "", ""], answer: "" }]
+    }));
+  };
+
+  // Remove knowledge check question in edit modal
+  const removeEditKnowledgeCheck = (index: number) => {
+    setEditBlueprintData(prev => ({
+      ...prev,
+      knowledgeCheck: prev.knowledgeCheck.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Add discovery question in edit modal
+  const addEditDiscoveryQuestion = () => {
+    setEditBlueprintData(prev => ({
+      ...prev,
+      discoveryMastery: [...prev.discoveryMastery, ""]
+    }));
+  };
+
+  // Remove discovery question in edit modal
+  const removeEditDiscoveryQuestion = (index: number) => {
+    setEditBlueprintData(prev => ({
+      ...prev,
+      discoveryMastery: prev.discoveryMastery.filter((_, i) => i !== index)
+    }));
   };
 
   // Handle batch upload with framework alignment and auto-persona generation
@@ -3321,6 +3448,14 @@ export default function PartnerDashboard() {
                                     <Button
                                       size="icon"
                                       variant="ghost"
+                                      onClick={() => openEditBlueprint(bp)}
+                                      data-testid={`button-edit-blueprint-${bp.id}`}
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
                                       onClick={() => handleDeleteBlueprint(bp.id)}
                                       data-testid={`button-delete-blueprint-${bp.id}`}
                                     >
@@ -4194,6 +4329,237 @@ export default function PartnerDashboard() {
                   <Sparkles className="h-4 w-4" />
                   Generate Personas
                 </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Blueprint Edit Modal */}
+      <Dialog open={!!editingBlueprint} onOpenChange={(open) => !open && setEditingBlueprint(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Blueprint</DialogTitle>
+            <DialogDescription>
+              Modify the lesson content, metadata, and AI scenario details.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            {/* Basic Info */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Lesson Name *</Label>
+                <Input
+                  value={editBlueprintData.name}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g., MEDDIC Fundamentals"
+                  data-testid="input-edit-blueprint-name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Subject Name</Label>
+                <Input
+                  value={editBlueprintData.subjectName}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, subjectName: e.target.value }))}
+                  placeholder="e.g., Sales Training"
+                  data-testid="input-edit-blueprint-subject"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Course Title</Label>
+                <Input
+                  value={editBlueprintData.courseTitle}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, courseTitle: e.target.value }))}
+                  placeholder="e.g., Enterprise Sales Mastery"
+                  data-testid="input-edit-blueprint-course"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Lesson Title</Label>
+                <Input
+                  value={editBlueprintData.lessonTitle}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, lessonTitle: e.target.value }))}
+                  placeholder="e.g., Qualification Basics"
+                  data-testid="input-edit-blueprint-lesson"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Region</Label>
+                <Input
+                  value={editBlueprintData.region}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, region: e.target.value }))}
+                  placeholder="e.g., North America, EMEA"
+                  data-testid="input-edit-blueprint-region"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Industry Vertical</Label>
+                <Input
+                  value={editBlueprintData.vertical}
+                  onChange={(e) => setEditBlueprintData(prev => ({ ...prev, vertical: e.target.value }))}
+                  placeholder="e.g., Healthcare, FinTech"
+                  data-testid="input-edit-blueprint-vertical"
+                />
+              </div>
+            </div>
+
+            {/* Theory Section */}
+            <div className="space-y-2">
+              <Label>Theory / Methodology</Label>
+              <Textarea
+                value={editBlueprintData.theory}
+                onChange={(e) => setEditBlueprintData(prev => ({ ...prev, theory: e.target.value }))}
+                placeholder="Enter the core methodology, principles, and key terminology..."
+                className="min-h-[150px]"
+                data-testid="textarea-edit-blueprint-theory"
+              />
+            </div>
+
+            {/* Knowledge Check Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label>Knowledge Check Questions</Label>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={addEditKnowledgeCheck}
+                  data-testid="button-add-knowledge-check"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Question
+                </Button>
+              </div>
+              {editBlueprintData.knowledgeCheck.map((kc, idx) => (
+                <div key={idx} className="p-4 border rounded-lg space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Question {idx + 1}</span>
+                    {editBlueprintData.knowledgeCheck.length > 1 && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => removeEditKnowledgeCheck(idx)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    )}
+                  </div>
+                  <Input
+                    value={kc.question}
+                    onChange={(e) => {
+                      const updated = [...editBlueprintData.knowledgeCheck];
+                      updated[idx] = { ...updated[idx], question: e.target.value };
+                      setEditBlueprintData(prev => ({ ...prev, knowledgeCheck: updated }));
+                    }}
+                    placeholder="Enter question..."
+                    data-testid={`input-kc-question-${idx}`}
+                  />
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {kc.options.map((opt, optIdx) => (
+                      <Input
+                        key={optIdx}
+                        value={opt}
+                        onChange={(e) => {
+                          const updated = [...editBlueprintData.knowledgeCheck];
+                          const newOptions = [...updated[idx].options];
+                          newOptions[optIdx] = e.target.value;
+                          updated[idx] = { ...updated[idx], options: newOptions };
+                          setEditBlueprintData(prev => ({ ...prev, knowledgeCheck: updated }));
+                        }}
+                        placeholder={`Option ${optIdx + 1}`}
+                        data-testid={`input-kc-option-${idx}-${optIdx}`}
+                      />
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Correct Answer</Label>
+                    <Input
+                      value={kc.answer}
+                      onChange={(e) => {
+                        const updated = [...editBlueprintData.knowledgeCheck];
+                        updated[idx] = { ...updated[idx], answer: e.target.value };
+                        setEditBlueprintData(prev => ({ ...prev, knowledgeCheck: updated }));
+                      }}
+                      placeholder="Enter the correct answer (must match one of the options)"
+                      data-testid={`input-kc-answer-${idx}`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Discovery Questions Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label>Discovery Questions</Label>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={addEditDiscoveryQuestion}
+                  data-testid="button-add-discovery"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Question
+                </Button>
+              </div>
+              {editBlueprintData.discoveryMastery.map((dq, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Input
+                    value={dq}
+                    onChange={(e) => {
+                      const updated = [...editBlueprintData.discoveryMastery];
+                      updated[idx] = e.target.value;
+                      setEditBlueprintData(prev => ({ ...prev, discoveryMastery: updated }));
+                    }}
+                    placeholder={`Discovery question ${idx + 1}...`}
+                    data-testid={`input-discovery-${idx}`}
+                  />
+                  {editBlueprintData.discoveryMastery.length > 1 && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => removeEditDiscoveryQuestion(idx)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Scenario Context Section */}
+            <div className="space-y-2">
+              <Label>AI Roleplay Scenario Context</Label>
+              <Textarea
+                value={editBlueprintData.scenarioContext}
+                onChange={(e) => setEditBlueprintData(prev => ({ ...prev, scenarioContext: e.target.value }))}
+                placeholder="Describe the buyer persona, industry context, challenges, and success criteria for the AI roleplay scenario..."
+                className="min-h-[120px]"
+                data-testid="textarea-edit-scenario"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingBlueprint(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveBlueprint}
+              disabled={isUpdatingBlueprint || !editBlueprintData.name.trim()}
+              data-testid="button-save-blueprint"
+            >
+              {isUpdatingBlueprint ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
               )}
             </Button>
           </DialogFooter>

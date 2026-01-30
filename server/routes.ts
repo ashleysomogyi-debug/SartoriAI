@@ -3381,30 +3381,108 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
-  // Toggle blueprint active status (Partner Admin only)
+  // Update a blueprint (Partner Admin only)
+  const blueprintUpdateSchema = z.object({
+    name: z.string().max(255).optional(),
+    subjectName: z.string().max(255).optional(),
+    trackName: z.string().max(100).optional(),
+    courseTitle: z.string().max(255).optional(),
+    lessonTitle: z.string().max(255).optional(),
+    videoUrl: z.string().max(500).optional(),
+    region: z.string().max(100).optional(),
+    vertical: z.string().max(100).optional(),
+    isActive: z.boolean().optional(),
+    extractedData: z.object({
+      theory: z.string().optional(),
+      knowledgeCheck: z.array(z.object({
+        question: z.string(),
+        options: z.array(z.string()).length(4),
+        answer: z.string(),
+      })).optional(),
+      discoveryMastery: z.array(z.string()).optional(),
+      scenarioContext: z.string().optional(),
+    }).optional(),
+  }).strict();
+
   app.patch("/api/organizations/:orgId/blueprints/:blueprintId", requireAuthentication, async (req, res) => {
     try {
       if (!await requireBlueprintAccess(req, res)) return;
 
       const orgId = Number(req.params.orgId);
       const blueprintId = Number(req.params.blueprintId);
-      const { isActive } = req.body;
       
       if (isNaN(orgId) || isNaN(blueprintId)) {
         return res.status(400).json({ message: "Invalid IDs" });
       }
 
+      // Validate request body
+      const parseResult = blueprintUpdateSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: parseResult.error.flatten().fieldErrors 
+        });
+      }
+
+      // Get existing blueprint to verify ownership
+      const [existingBlueprint] = await db.select().from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.id, blueprintId),
+          eq(clientBlueprints.organizationId, orgId)
+        ));
+
+      if (!existingBlueprint) {
+        return res.status(404).json({ message: "Blueprint not found" });
+      }
+
+      const { 
+        name, 
+        subjectName, 
+        trackName, 
+        courseTitle, 
+        lessonTitle, 
+        videoUrl,
+        region,
+        vertical,
+        isActive,
+        extractedData 
+      } = parseResult.data;
+
+      // Build update object with only provided fields
+      const updateData: Record<string, any> = {};
+      
+      if (name !== undefined) updateData.name = name;
+      if (subjectName !== undefined) updateData.subjectName = subjectName;
+      if (trackName !== undefined) updateData.trackName = trackName;
+      if (courseTitle !== undefined) updateData.courseTitle = courseTitle;
+      if (lessonTitle !== undefined) updateData.lessonTitle = lessonTitle;
+      if (videoUrl !== undefined) updateData.videoUrl = videoUrl;
+      if (region !== undefined) updateData.region = region;
+      if (vertical !== undefined) updateData.vertical = vertical;
+      if (isActive !== undefined) updateData.isActive = isActive;
+      if (extractedData !== undefined) updateData.extractedData = extractedData;
+      
+      updateData.updatedAt = new Date();
+
       const [updated] = await db.update(clientBlueprints)
-        .set({ isActive, updatedAt: new Date() })
+        .set(updateData)
         .where(and(
           eq(clientBlueprints.id, blueprintId),
           eq(clientBlueprints.organizationId, orgId)
         ))
         .returning();
 
-      if (!updated) {
-        return res.status(404).json({ message: "Blueprint not found" });
-      }
+      await createAuditLog({
+        req,
+        action: "blueprint_settings_updated",
+        resourceType: "blueprint",
+        resourceId: String(blueprintId),
+        organizationId: orgId,
+        details: {
+          name: updated.name,
+          fieldsUpdated: Object.keys(updateData).filter(k => k !== 'updatedAt'),
+        },
+      });
 
       res.json({ success: true, blueprint: updated });
     } catch (error) {
