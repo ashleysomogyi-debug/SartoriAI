@@ -114,14 +114,31 @@ export default function RoleplayPage() {
   };
 
   const isEnterprise = roleplay.track === "enterprise";
-  const trackTips = {
-    metricsTip: isEnterprise
-      ? `In enterprise sales, "Metrics" mean hard ROI. Ask: "What's your current cost per employee for training, and what productivity gains would justify this investment?"`
-      : `In school districts, "Metrics" aren't just about dollars. Ask: "How would a 5% increase in literacy scores impact your Title I funding next year?"`,
-    coachTip: isEnterprise
-      ? `"Enterprise deals often stall in procurement. Finding the Economic Buyer and understanding their fiscal year timeline is critical to closing before budget freeze."`
-      : `"Don't forget to ask about the budget cycle early. Finding the Economic Buyer is key to closing before Q4."`,
+  const isCustom = roleplay.track === "custom";
+  
+  // Generate tips based on persona's subject matter
+  const getTrackTips = () => {
+    // For custom tracks with persona data, use persona-relevant tips
+    if (isCustom && currentPersona) {
+      const personaPain = currentPersona.primary_pain || "their core challenges";
+      return {
+        metricsTip: `Focus on understanding their specific challenges. Ask: "How does ${personaPain} impact your team's performance or bottom line?"`,
+        coachTip: `Listen actively to uncover their real priorities. The key is connecting your solution to what matters most to them.`,
+      };
+    }
+    
+    // Default track-specific tips
+    return {
+      metricsTip: isEnterprise
+        ? `In enterprise sales, "Metrics" mean hard ROI. Ask: "What's your current cost per employee for training, and what productivity gains would justify this investment?"`
+        : `In school districts, "Metrics" aren't just about dollars. Ask: "How would a 5% increase in literacy scores impact your Title I funding next year?"`,
+      coachTip: isEnterprise
+        ? `"Enterprise deals often stall in procurement. Finding the Economic Buyer and understanding their fiscal year timeline is critical to closing before budget freeze."`
+        : `"Don't forget to ask about the budget cycle early. Finding the Economic Buyer is key to closing before Q4."`,
+    };
   };
+  
+  const trackTips = getTrackTips();
 
   return (
     <Layout>

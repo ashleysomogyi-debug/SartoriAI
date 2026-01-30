@@ -959,19 +959,77 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
 
   const chartKey = trackLetters.map(item => currentMeddic[item.key] ? '1' : '0').join('');
 
-  // Track-specific coaching tips
-  const baseCoachingTips = [
-    "Try asking about their budget timeline to uncover the Economic Buyer.",
-    "Quantify the impact - ask about specific metrics they track.",
-    "Explore who else needs to approve this decision.",
-    "Dig deeper into what's causing them the most pain right now.",
-  ];
-  
-  // Add enterprise-specific tip for Paper Process
-  const coachingTips = isEnterprise 
-    ? [...baseCoachingTips, "Ask about their contract review process and procurement timeline."]
-    : baseCoachingTips;
+  // Generate coaching tips based on persona's subject matter
+  const getCoachingTips = (): string[] => {
+    const bp = persona?.blueprintPersona;
+    
+    // If we have custom persona data, generate relevant tips
+    if (bp) {
+      const tips: string[] = [];
+      
+      // Tips based on pain points
+      if (bp.painPoints && bp.painPoints.length > 0) {
+        const painPoint = bp.painPoints[0];
+        tips.push(`Explore their concern about "${painPoint}" - ask how it impacts their daily operations.`);
+        if (bp.painPoints.length > 1) {
+          tips.push(`Dig deeper into their challenges. Ask: "How does ${bp.painPoints[1]} affect your team?"`);
+        }
+      }
+      
+      // Tips based on hidden pain
+      if (bp.hiddenPain) {
+        tips.push(`Look for the underlying issue: "${bp.hiddenPain}" - probe gently to uncover this.`);
+      }
+      
+      // Tips based on objections
+      if (bp.objections && bp.objections.length > 0) {
+        tips.push(`Be ready to address their concern about: "${bp.objections[0]}"`);
+        if (bp.objections.length > 1) {
+          tips.push(`They may also worry about "${bp.objections[1]}" - have your response ready.`);
+        }
+      }
+      
+      // Tips based on motivations
+      if (bp.motivations) {
+        tips.push(`Connect your solution to what drives them: "${bp.motivations}"`);
+      }
+      
+      // Tips based on industry
+      if (bp.industry) {
+        tips.push(`Consider ${bp.industry}-specific challenges they might be facing.`);
+      }
+      
+      // Tips based on role
+      if (bp.role) {
+        tips.push(`As a ${bp.role}, they likely care about team performance and efficiency.`);
+      }
+      
+      // Add some general discovery tips
+      tips.push("Ask open-ended questions to understand their decision-making process.");
+      tips.push("Quantify the impact - ask about specific metrics they track.");
+      
+      return tips.length > 0 ? tips : [
+        "Ask open-ended questions to uncover their real needs.",
+        "Listen carefully and build on what they share.",
+        "Focus on understanding before proposing solutions.",
+      ];
+    }
+    
+    // Default track-specific coaching tips
+    const baseCoachingTips = [
+      "Try asking about their budget timeline to uncover the Economic Buyer.",
+      "Quantify the impact - ask about specific metrics they track.",
+      "Explore who else needs to approve this decision.",
+      "Dig deeper into what's causing them the most pain right now.",
+    ];
+    
+    // Add enterprise-specific tip for Paper Process
+    return isEnterprise 
+      ? [...baseCoachingTips, "Ask about their contract review process and procurement timeline."]
+      : baseCoachingTips;
+  };
 
+  const coachingTips = getCoachingTips();
   const currentTip = coachingTips[messages.length % coachingTips.length];
 
   if (showDossier && persona) {
