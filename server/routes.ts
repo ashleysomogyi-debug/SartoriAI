@@ -743,7 +743,34 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
-      res.json(roleplay);
+      // Include blueprint persona data if available
+      let blueprintPersona = null;
+      if (roleplay.blueprintId) {
+        const [blueprint] = await db.select().from(clientBlueprints).where(eq(clientBlueprints.id, roleplay.blueprintId)).limit(1);
+        const bpData = blueprint?.extractedData as any;
+        if (bpData?.buyerPersonas && Array.isArray(bpData.buyerPersonas)) {
+          // Find the persona matching the roleplay's persona title
+          const matchingPersona = bpData.buyerPersonas.find(
+            (p: any) => p.title === roleplay.persona || p.name === roleplay.persona
+          );
+          if (matchingPersona) {
+            blueprintPersona = {
+              name: matchingPersona.name,
+              title: matchingPersona.title,
+              archetype: matchingPersona.archetype,
+              role: matchingPersona.title || matchingPersona.role,
+              industry: (blueprint as any).vertical || matchingPersona.industry || '',
+              painPoints: matchingPersona.painPoints || [],
+              hiddenPain: matchingPersona.hiddenPain || '',
+              motivations: matchingPersona.motivations || '',
+              objections: matchingPersona.objections || [],
+              imageUrl: matchingPersona.imageUrl,
+            };
+          }
+        }
+      }
+      
+      res.json({ ...roleplay, blueprintPersona });
     } catch (error) {
       console.error("Error fetching roleplay:", error);
       res.status(500).json({ message: "Failed to fetch roleplay" });

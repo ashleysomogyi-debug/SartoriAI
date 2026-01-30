@@ -18,11 +18,25 @@ interface Stressors2026 {
   conversation_hooks: string[];
 }
 
+interface BlueprintPersona {
+  name?: string;
+  title?: string;
+  archetype?: string;
+  role: string;
+  industry: string;
+  painPoints: string[];
+  hiddenPain: string;
+  motivations: string;
+  objections: string[];
+  imageUrl?: string;
+}
+
 interface Persona {
   id: string;
   name: string;
   title: string;
   track: string;
+  avatar?: string;
   role_in_meddic: string;
   vibe: string;
   primary_pain: string;
@@ -32,6 +46,7 @@ interface Persona {
   fail_criteria: string;
   difficulty_multiplier: number;
   stressors_2026?: Stressors2026;
+  blueprintPersona?: BlueprintPersona;
 }
 
 export default function RoleplayPage() {
@@ -48,10 +63,35 @@ export default function RoleplayPage() {
     if (roleplay?.persona) {
       const found = (personas as Persona[]).find(p => p.name === roleplay.persona);
       if (found) {
-        setCurrentPersona(found);
+        // Attach blueprintPersona from roleplay response if available
+        const personaWithBlueprint = {
+          ...found,
+          blueprintPersona: (roleplay as any).blueprintPersona || undefined,
+        };
+        setCurrentPersona(personaWithBlueprint);
+      } else if ((roleplay as any).blueprintPersona) {
+        // For custom tracks without personas.json match, create persona from blueprint data
+        const bp = (roleplay as any).blueprintPersona;
+        const customPersona: Persona = {
+          id: `custom-${roleplay.blueprintId}`,
+          name: bp.name || roleplay.persona,
+          title: bp.title || roleplay.persona,
+          track: 'custom',
+          avatar: bp.imageUrl,
+          role_in_meddic: 'Custom Target',
+          vibe: 'professional',
+          primary_pain: bp.painPoints?.[0] || '',
+          how_to_play: 'Engage with empathy and discover their needs',
+          meddic_focus: [],
+          key_questions: [],
+          fail_criteria: '',
+          difficulty_multiplier: 1,
+          blueprintPersona: bp,
+        };
+        setCurrentPersona(customPersona);
       }
     }
-  }, [roleplay?.persona]);
+  }, [roleplay?.persona, (roleplay as any)?.blueprintPersona]);
 
   const handleSendMessage = (content: string) => {
     if (!id) return;
