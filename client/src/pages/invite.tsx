@@ -12,6 +12,7 @@ interface InviteOrgData {
   logoUrl: string | null;
   brandColor: string | null;
   track: string;
+  hasCustomContent: boolean;
 }
 
 export default function InvitePage() {
@@ -97,7 +98,9 @@ export default function InvitePage() {
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <CheckCircle2 className="h-4 w-4 text-green-500" />
-              {orgData.track === "enterprise" ? "MEDDPIC" : "MEDDIC"} qualification framework
+              {orgData.hasCustomContent 
+                ? "Organizational design framework" 
+                : `${orgData.track === "enterprise" ? "MEDDPIC" : "MEDDIC"} qualification framework`}
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <CheckCircle2 className="h-4 w-4 text-green-500" />

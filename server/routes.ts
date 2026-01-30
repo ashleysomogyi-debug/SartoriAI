@@ -4553,7 +4553,21 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(404).json({ message: "Invalid invite link" });
       }
 
-      res.json(result[0]);
+      const org = result[0];
+      
+      // Check if org has active custom content blueprints
+      const activeBlueprints = await db.select({ id: clientBlueprints.id })
+        .from(clientBlueprints)
+        .where(and(
+          eq(clientBlueprints.organizationId, org.id),
+          eq(clientBlueprints.isActive, true)
+        ))
+        .limit(1);
+      
+      res.json({
+        ...org,
+        hasCustomContent: activeBlueprints.length > 0
+      });
     } catch (error) {
       console.error("Error fetching organization by invite code:", error);
       res.status(500).json({ message: "Failed to fetch organization" });
