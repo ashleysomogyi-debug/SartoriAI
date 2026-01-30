@@ -243,17 +243,21 @@ export default function Dashboard() {
     }
   };
 
-  // Get all personas across all blueprints for custom content orgs
+  // Get one persona per blueprint/lesson for custom content orgs
   const allCustomPersonas = useMemo(() => {
     if (!blueprints) return [];
-    return blueprints.flatMap(bp => 
-      (bp.extractedData?.buyerPersonas || []).map(persona => ({
-        ...persona,
-        blueprintId: bp.id,
-        blueprintName: bp.name,
-        blueprint: bp
-      }))
-    );
+    return blueprints
+      .filter(bp => bp.extractedData?.buyerPersonas && bp.extractedData.buyerPersonas.length > 0)
+      .map(bp => {
+        const persona = bp.extractedData!.buyerPersonas![0];
+        return {
+          ...persona,
+          blueprintId: bp.id,
+          blueprintName: bp.name,
+          lessonTitle: bp.lessonTitle || bp.name,
+          blueprint: bp
+        };
+      });
   }, [blueprints]);
 
   // Calculate aggregated MEDDIC/MEDDPIC skills from diagnostic results and completed roleplay sessions
@@ -515,15 +519,10 @@ export default function Dashboard() {
                                   <User className="w-5 h-5 text-primary" />
                                 </div>
                                 <div>
-                                  <h4 className="font-semibold">{persona.title}</h4>
+                                  <h4 className="font-semibold">{persona.lessonTitle}</h4>
                                   <p className="text-sm text-muted-foreground line-clamp-1">
-                                    {persona.description}
+                                    Practice with {persona.title}
                                   </p>
-                                  {blueprints && blueprints.length > 1 && (
-                                    <Badge variant="outline" className="mt-1 text-xs">
-                                      {persona.blueprintName}
-                                    </Badge>
-                                  )}
                                 </div>
                               </div>
                               <ArrowRight className="w-5 h-5 text-muted-foreground" />
