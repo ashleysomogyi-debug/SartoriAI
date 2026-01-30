@@ -4609,15 +4609,15 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(404).json({ message: "Organization not found" });
       }
 
-      // Get Clerk user info
-      const { getAuth, clerkClient } = await import("@clerk/express");
-      const auth = getAuth(req);
+      // Get Clerk user info - use req.clerkUserId from middleware (already validated)
+      const clerkUserId = req.clerkUserId;
       
-      if (!auth.userId) {
+      if (!clerkUserId) {
         return res.status(401).json({ message: "Authentication required" });
       }
 
-      const clerkUser = await clerkClient.users.getUser(auth.userId);
+      const { clerkClient } = await import("@clerk/express");
+      const clerkUser = await clerkClient.users.getUser(clerkUserId);
       const primaryEmail = clerkUser.emailAddresses.find(e => e.id === clerkUser.primaryEmailAddressId);
       const userEmail = primaryEmail?.emailAddress;
 
@@ -4650,19 +4650,19 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       }
 
       // Check if user already has an organization assigned
-      const existingUsers = await db.select().from(users).where(eq(users.clerkUserId, auth.userId)).limit(1);
+      const existingUsers = await db.select().from(users).where(eq(users.clerkUserId, clerkUserId)).limit(1);
       
       if (existingUsers.length > 0) {
         const existingUser = existingUsers[0];
         // Only allow org change if user has no org yet, is joining the same org, or is a super admin
-        const isSuperAdmin = isSuperAdminUser(auth.userId);
+        const isSuperAdmin = isSuperAdminUser(clerkUserId);
         if (existingUser.organizationId && existingUser.organizationId !== Number(organizationId) && !isSuperAdmin) {
           return res.status(400).json({ 
             message: "You are already assigned to an organization. Contact support to change organizations." 
           });
         }
         // Update existing user's organization
-        await db.update(users).set({ organizationId: Number(organizationId) }).where(eq(users.clerkUserId, auth.userId));
+        await db.update(users).set({ organizationId: Number(organizationId) }).where(eq(users.clerkUserId, clerkUserId));
         res.json({ success: true, message: "Organization updated" });
       } else {
         // Create new user with organization assignment
@@ -4673,7 +4673,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         await db.insert(users).values({
           name: userName,
           email: userEmail || null,
-          clerkUserId: auth.userId,
+          clerkUserId: clerkUserId,
           organizationId: Number(organizationId),
         });
         res.json({ success: true, message: "User created and assigned to organization" });
@@ -4683,7 +4683,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         req,
         action: "user_assigned_to_organization",
         resourceType: "user",
-        resourceId: auth.userId,
+        resourceId: clerkUserId,
         organizationId: Number(organizationId),
         details: {
           after: { organizationId, email: userEmail },
