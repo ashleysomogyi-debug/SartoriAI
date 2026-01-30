@@ -3,12 +3,14 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity, Sparkles, RefreshCw, GraduationCap, Building2 } from "lucide-react";
+import { ArrowLeft, Users, TrendingUp, Target, Award, AlertTriangle, Download, Activity, Sparkles, RefreshCw, GraduationCap, Building2, Expand, ChevronDown } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { User, Roleplay } from "@shared/schema";
 import { format, subDays } from "date-fns";
 import { useState, useEffect, useMemo } from "react";
 import { apiRequest } from "@/lib/queryClient";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type MeddicStatus = {
   metrics: boolean;
@@ -48,10 +50,14 @@ interface AIInsight {
   fallbackTip: string;
 }
 
+type HeatmapSortOption = "alphabetical" | "performance" | "sessions" | "average" | "metrics" | "economic_buyer" | "decision_criteria" | "decision_process" | "paper_process" | "identify_pain" | "champion";
+
 export default function ManagerDashboard() {
   const [aiInsight, setAiInsight] = useState<AIInsight | null>(null);
   const [isLoadingInsight, setIsLoadingInsight] = useState(false);
   const [selectedTrackView, setSelectedTrackView] = useState<"k12" | "enterprise">("k12");
+  const [heatmapSortBy, setHeatmapSortBy] = useState<HeatmapSortOption>("alphabetical");
+  const [heatmapExpanded, setHeatmapExpanded] = useState(false);
 
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
@@ -294,6 +300,45 @@ export default function ManagerDashboard() {
       enterpriseSessionCount: userRoleplays.filter(r => r.track === "enterprise").length,
     };
   });
+
+  // Sorted user stats based on selected sort option
+  const sortedUserStats = useMemo(() => {
+    const sorted = [...userStats];
+    
+    switch (heatmapSortBy) {
+      case "alphabetical":
+        sorted.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        break;
+      case "performance":
+        // Sort by overall average of all skill percentages (descending)
+        sorted.sort((a, b) => {
+          const aAvg = Object.values(a.meddicPercentages).reduce((sum, v) => sum + v, 0) / Object.keys(a.meddicPercentages).length;
+          const bAvg = Object.values(b.meddicPercentages).reduce((sum, v) => sum + v, 0) / Object.keys(b.meddicPercentages).length;
+          return bAvg - aAvg;
+        });
+        break;
+      case "sessions":
+        sorted.sort((a, b) => b.sessionsCompleted - a.sessionsCompleted);
+        break;
+      case "average":
+        sorted.sort((a, b) => b.averageScore - a.averageScore);
+        break;
+      case "metrics":
+      case "economic_buyer":
+      case "decision_criteria":
+      case "decision_process":
+      case "paper_process":
+      case "identify_pain":
+      case "champion":
+        // Sort by specific skill (descending)
+        sorted.sort((a, b) => (b.meddicPercentages[heatmapSortBy] || 0) - (a.meddicPercentages[heatmapSortBy] || 0));
+        break;
+    }
+    
+    return sorted;
+  }, [userStats, heatmapSortBy]);
+
+  const HEATMAP_DISPLAY_LIMIT = 10;
 
   const teamMeddicWeaknesses: { category: string; percentage: number; scenario: string }[] = [];
   activeCategories.forEach(cat => {
@@ -658,34 +703,234 @@ export default function ManagerDashboard() {
         </Card>
 
         {/* Team Skill Heatmap */}
-        <Card>
+        <Card className="cursor-pointer hover-elevate" onClick={() => setHeatmapExpanded(true)} data-testid="card-team-skill-heatmap">
           <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
-                {selectedTrackView === "k12" ? (
-                  <GraduationCap className="h-5 w-5 text-blue-600" />
-                ) : (
-                  <Building2 className="h-5 w-5 text-purple-600" />
-                )}
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg ${selectedTrackView === "k12" ? "bg-blue-500/10" : "bg-purple-500/10"}`}>
+                  {selectedTrackView === "k12" ? (
+                    <GraduationCap className="h-5 w-5 text-blue-600" />
+                  ) : (
+                    <Building2 className="h-5 w-5 text-purple-600" />
+                  )}
+                </div>
+                <div>
+                  <CardTitle>Team Skill Heatmap</CardTitle>
+                  <CardDescription>
+                    {frameworkName} performance by rep (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+                  </CardDescription>
+                </div>
               </div>
-              <div>
-                <CardTitle>Team Skill Heatmap</CardTitle>
-                <CardDescription>
-                  {frameworkName} performance by rep (Red: below 40%, Yellow: 40-70%, Green: above 70%)
-                </CardDescription>
+              <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <Select value={heatmapSortBy} onValueChange={(v) => setHeatmapSortBy(v as HeatmapSortOption)}>
+                  <SelectTrigger className="w-[160px]" data-testid="select-heatmap-sort">
+                    <SelectValue placeholder="Sort by..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="alphabetical">Alphabetical</SelectItem>
+                    <SelectItem value="performance">Performance</SelectItem>
+                    <SelectItem value="sessions">Sessions</SelectItem>
+                    <SelectItem value="average">Average Score</SelectItem>
+                    <SelectItem value="metrics">Metrics</SelectItem>
+                    <SelectItem value="economic_buyer">Economic Buyer</SelectItem>
+                    <SelectItem value="decision_criteria">Decision Criteria</SelectItem>
+                    <SelectItem value="decision_process">Decision Process</SelectItem>
+                    {selectedTrackView === "enterprise" && (
+                      <SelectItem value="paper_process">Paper Process</SelectItem>
+                    )}
+                    <SelectItem value="identify_pain">Identify Pain</SelectItem>
+                    <SelectItem value="champion">Champion</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button variant="ghost" size="icon" data-testid="button-expand-heatmap">
+                  <Expand className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            {userStats.length === 0 ? (
+            {sortedUserStats.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">
                 No team members yet. Have your team take the diagnostic test to get started.
               </p>
-            ) : selectedTrackView === "k12" ? (
-              /* K-12 Heatmap */
-              <div className="overflow-x-auto">
-                <table className="w-full" data-testid="table-skill-heatmap-k12">
-                  <thead>
+            ) : (
+              <>
+                <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
+                  {selectedTrackView === "k12" ? (
+                    <table className="w-full" data-testid="table-skill-heatmap-k12">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          <th className="text-left p-3 font-medium">Rep</th>
+                          {MEDDIC_CATEGORIES.map(cat => (
+                            <th key={cat.key} className="text-center p-3 font-medium text-sm">
+                              {cat.label}
+                            </th>
+                          ))}
+                          <th className="text-center p-3 font-medium">Sessions</th>
+                          <th className="text-center p-3 font-medium">Avg</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedUserStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length === 0 ? (
+                          <tr>
+                            <td colSpan={MEDDIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
+                              No K-12 sessions recorded yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          sortedUserStats
+                            .filter(u => u.userTrack === "k12" || u.k12SessionCount > 0)
+                            .slice(0, HEATMAP_DISPLAY_LIMIT)
+                            .map((user) => (
+                              <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-${user.id}`}>
+                                <td className="p-3">
+                                  <div>
+                                    <p className="font-medium">{user.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {user.baselineLevel}
+                                    </p>
+                                  </div>
+                                </td>
+                                {MEDDIC_CATEGORIES.map(cat => {
+                                  const pct = user.meddicPercentages[cat.key] || 0;
+                                  return (
+                                    <td key={cat.key} className="p-2 text-center">
+                                      <div 
+                                        className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                        data-testid={`cell-k12-${user.id}-${cat.key}`}
+                                      >
+                                        {pct}%
+                                      </div>
+                                    </td>
+                                  );
+                                })}
+                                <td className="p-2 text-center">
+                                  <Badge variant="secondary">{user.k12SessionCount}</Badge>
+                                </td>
+                                <td className="p-2 text-center">
+                                  <Badge variant="outline">{user.averageScore}%</Badge>
+                                </td>
+                              </tr>
+                            ))
+                        )}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table className="w-full" data-testid="table-skill-heatmap-enterprise">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          <th className="text-left p-3 font-medium">Rep</th>
+                          {MEDDPIC_CATEGORIES.map(cat => (
+                            <th key={cat.key} className="text-center p-3 font-medium text-sm">
+                              {cat.label}
+                            </th>
+                          ))}
+                          <th className="text-center p-3 font-medium">Sessions</th>
+                          <th className="text-center p-3 font-medium">Avg</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedUserStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length === 0 ? (
+                          <tr>
+                            <td colSpan={MEDDPIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
+                              No Enterprise sessions recorded yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          sortedUserStats
+                            .filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0)
+                            .slice(0, HEATMAP_DISPLAY_LIMIT)
+                            .map((user) => (
+                              <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-${user.id}`}>
+                                <td className="p-3">
+                                  <div>
+                                    <p className="font-medium">{user.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {user.baselineLevel}
+                                    </p>
+                                  </div>
+                                </td>
+                                {MEDDPIC_CATEGORIES.map(cat => {
+                                  const pct = user.meddicPercentages[cat.key] || 0;
+                                  return (
+                                    <td key={cat.key} className="p-2 text-center">
+                                      <div 
+                                        className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                        data-testid={`cell-enterprise-${user.id}-${cat.key}`}
+                                      >
+                                        {pct}%
+                                      </div>
+                                    </td>
+                                  );
+                                })}
+                                <td className="p-2 text-center">
+                                  <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
+                                </td>
+                                <td className="p-2 text-center">
+                                  <Badge variant="outline">{user.averageScore}%</Badge>
+                                </td>
+                              </tr>
+                            ))
+                        )}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+                {(() => {
+                  const filteredCount = selectedTrackView === "k12" 
+                    ? sortedUserStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length
+                    : sortedUserStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length;
+                  return filteredCount > HEATMAP_DISPLAY_LIMIT && (
+                    <div className="text-center pt-4 border-t mt-4">
+                      <p className="text-sm text-muted-foreground">
+                        Showing {HEATMAP_DISPLAY_LIMIT} of {filteredCount} team members. Click to view all.
+                      </p>
+                    </div>
+                  );
+                })()}
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Expanded Heatmap Dialog */}
+        <Dialog open={heatmapExpanded} onOpenChange={setHeatmapExpanded}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5" />
+                Team Skill Heatmap - Full View
+              </DialogTitle>
+              <DialogDescription>
+                {frameworkName} performance by rep (Red: below 40%, Yellow: 40-70%, Green: above 70%)
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex items-center gap-2 pb-4">
+              <Select value={heatmapSortBy} onValueChange={(v) => setHeatmapSortBy(v as HeatmapSortOption)}>
+                <SelectTrigger className="w-[180px]" data-testid="select-heatmap-sort-dialog">
+                  <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="alphabetical">Alphabetical</SelectItem>
+                  <SelectItem value="performance">Performance</SelectItem>
+                  <SelectItem value="sessions">Sessions</SelectItem>
+                  <SelectItem value="average">Average Score</SelectItem>
+                  <SelectItem value="metrics">Metrics</SelectItem>
+                  <SelectItem value="economic_buyer">Economic Buyer</SelectItem>
+                  <SelectItem value="decision_criteria">Decision Criteria</SelectItem>
+                  <SelectItem value="decision_process">Decision Process</SelectItem>
+                  {selectedTrackView === "enterprise" && (
+                    <SelectItem value="paper_process">Paper Process</SelectItem>
+                  )}
+                  <SelectItem value="identify_pain">Identify Pain</SelectItem>
+                  <SelectItem value="champion">Champion</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-1 overflow-auto">
+              {selectedTrackView === "k12" ? (
+                <table className="w-full" data-testid="table-skill-heatmap-k12-expanded">
+                  <thead className="sticky top-0 bg-background z-10">
                     <tr className="border-b">
                       <th className="text-left p-3 font-medium">Rep</th>
                       {MEDDIC_CATEGORIES.map(cat => (
@@ -698,53 +943,51 @@ export default function ManagerDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length === 0 ? (
+                    {sortedUserStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).length === 0 ? (
                       <tr>
                         <td colSpan={MEDDIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
                           No K-12 sessions recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      userStats.filter(u => u.userTrack === "k12" || u.k12SessionCount > 0).map((user) => (
-                        <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-${user.id}`}>
-                          <td className="p-3">
-                            <div>
-                              <p className="font-medium">{user.name}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {user.baselineLevel}
-                              </p>
-                            </div>
-                          </td>
-                          {MEDDIC_CATEGORIES.map(cat => {
-                            const pct = user.meddicPercentages[cat.key] || 0;
-                            return (
-                              <td key={cat.key} className="p-2 text-center">
-                                <div 
-                                  className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
-                                  data-testid={`cell-k12-${user.id}-${cat.key}`}
-                                >
-                                  {pct}%
-                                </div>
-                              </td>
-                            );
-                          })}
-                          <td className="p-2 text-center">
-                            <Badge variant="secondary">{user.k12SessionCount}</Badge>
-                          </td>
-                          <td className="p-2 text-center">
-                            <Badge variant="outline">{user.averageScore}%</Badge>
-                          </td>
-                        </tr>
-                      ))
+                      sortedUserStats
+                        .filter(u => u.userTrack === "k12" || u.k12SessionCount > 0)
+                        .map((user) => (
+                          <tr key={user.id} className="border-b" data-testid={`row-heatmap-k12-expanded-${user.id}`}>
+                            <td className="p-3">
+                              <div>
+                                <p className="font-medium">{user.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {user.baselineLevel}
+                                </p>
+                              </div>
+                            </td>
+                            {MEDDIC_CATEGORIES.map(cat => {
+                              const pct = user.meddicPercentages[cat.key] || 0;
+                              return (
+                                <td key={cat.key} className="p-2 text-center">
+                                  <div 
+                                    className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                  >
+                                    {pct}%
+                                  </div>
+                                </td>
+                              );
+                            })}
+                            <td className="p-2 text-center">
+                              <Badge variant="secondary">{user.k12SessionCount}</Badge>
+                            </td>
+                            <td className="p-2 text-center">
+                              <Badge variant="outline">{user.averageScore}%</Badge>
+                            </td>
+                          </tr>
+                        ))
                     )}
                   </tbody>
                 </table>
-              </div>
-            ) : (
-              /* Enterprise Heatmap */
-              <div className="overflow-x-auto">
-                <table className="w-full" data-testid="table-skill-heatmap-enterprise">
-                  <thead>
+              ) : (
+                <table className="w-full" data-testid="table-skill-heatmap-enterprise-expanded">
+                  <thead className="sticky top-0 bg-background z-10">
                     <tr className="border-b">
                       <th className="text-left p-3 font-medium">Rep</th>
                       {MEDDPIC_CATEGORIES.map(cat => (
@@ -757,51 +1000,52 @@ export default function ManagerDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length === 0 ? (
+                    {sortedUserStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).length === 0 ? (
                       <tr>
                         <td colSpan={MEDDPIC_CATEGORIES.length + 3} className="p-8 text-center text-muted-foreground">
                           No Enterprise sessions recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      userStats.filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0).map((user) => (
-                        <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-${user.id}`}>
-                          <td className="p-3">
-                            <div>
-                              <p className="font-medium">{user.name}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {user.baselineLevel}
-                              </p>
-                            </div>
-                          </td>
-                          {MEDDPIC_CATEGORIES.map(cat => {
-                            const pct = user.meddicPercentages[cat.key] || 0;
-                            return (
-                              <td key={cat.key} className="p-2 text-center">
-                                <div 
-                                  className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
-                                  data-testid={`cell-enterprise-${user.id}-${cat.key}`}
-                                >
-                                  {pct}%
-                                </div>
-                              </td>
-                            );
-                          })}
-                          <td className="p-2 text-center">
-                            <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
-                          </td>
-                          <td className="p-2 text-center">
-                            <Badge variant="outline">{user.averageScore}%</Badge>
-                          </td>
-                        </tr>
-                      ))
+                      sortedUserStats
+                        .filter(u => u.userTrack === "enterprise" || u.enterpriseSessionCount > 0)
+                        .map((user) => (
+                          <tr key={user.id} className="border-b" data-testid={`row-heatmap-enterprise-expanded-${user.id}`}>
+                            <td className="p-3">
+                              <div>
+                                <p className="font-medium">{user.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {user.baselineLevel}
+                                </p>
+                              </div>
+                            </td>
+                            {MEDDPIC_CATEGORIES.map(cat => {
+                              const pct = user.meddicPercentages[cat.key] || 0;
+                              return (
+                                <td key={cat.key} className="p-2 text-center">
+                                  <div 
+                                    className={`inline-block px-3 py-1 rounded-md text-sm font-medium ${getHeatmapColor(pct)}`}
+                                  >
+                                    {pct}%
+                                  </div>
+                                </td>
+                              );
+                            })}
+                            <td className="p-2 text-center">
+                              <Badge variant="secondary">{user.enterpriseSessionCount}</Badge>
+                            </td>
+                            <td className="p-2 text-center">
+                              <Badge variant="outline">{user.averageScore}%</Badge>
+                            </td>
+                          </tr>
+                        ))
                     )}
                   </tbody>
                 </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {teamMeddicWeaknesses.length > 0 && (
           <Card className="border-yellow-500/50">
