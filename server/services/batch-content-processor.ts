@@ -17,6 +17,7 @@ export const batchProcessInputSchema = z.object({
     (val) => val === true || val === "true" || val === "1",
     z.boolean()
   ).default(true),
+  parsingInstructions: z.string().max(2000).optional().default(""),
 });
 
 export interface BatchProcessResult {
@@ -62,6 +63,7 @@ DOCUMENT TEXT:
 CLIENT CONTEXT:
 - Region: {REGION}
 - Industry Vertical: {VERTICAL}
+{CUSTOM_INSTRUCTIONS}
 
 TASK:
 1. **Framework Alignment**: Map the content to this sequence:
@@ -124,7 +126,8 @@ Return ONLY the JSON object, no markdown formatting.`;
 async function extractStructuredContent(
   documentText: string,
   region: string,
-  vertical: string
+  vertical: string,
+  parsingInstructions?: string
 ): Promise<{ success: boolean; content?: StructuredContent; error?: string }> {
   if (!documentText || documentText.length < 50) {
     return {
@@ -134,10 +137,15 @@ async function extractStructuredContent(
   }
 
   try {
+    const customInstructionsBlock = parsingInstructions?.trim() 
+      ? `\nADMIN PARSING INSTRUCTIONS:\n${parsingInstructions}\n\nIMPORTANT: Follow the admin's parsing instructions above carefully when extracting and categorizing content.`
+      : "";
+    
     const prompt = BATCH_EXTRACTION_PROMPT
       .replace("{DOCUMENT_TEXT}", documentText)
       .replace(/{REGION}/g, region || "Global")
-      .replace(/{VERTICAL}/g, vertical || "Technology");
+      .replace(/{VERTICAL}/g, vertical || "Technology")
+      .replace("{CUSTOM_INSTRUCTIONS}", customInstructionsBlock);
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4.1",
@@ -215,6 +223,7 @@ export async function batchProcessContent(
     region?: string;
     vertical?: string;
     autoGeneratePersonas?: boolean;
+    parsingInstructions?: string;
   } = {}
 ): Promise<BatchProcessResult> {
   const results: BatchProcessResult["results"] = [];
@@ -224,14 +233,18 @@ export async function batchProcessContent(
   const region = options.region || "Global";
   const vertical = options.vertical || "Technology";
   const autoGeneratePersonas = options.autoGeneratePersonas !== false;
+  const parsingInstructions = options.parsingInstructions || "";
 
   console.log(`Starting batch processing of ${files.length} files for org ${organizationId}`);
+  if (parsingInstructions) {
+    console.log(`Using custom parsing instructions: ${parsingInstructions.substring(0, 100)}...`);
+  }
 
   for (const file of files) {
     try {
       console.log(`Processing: ${file.fileName}`);
 
-      const extraction = await extractStructuredContent(file.text, region, vertical);
+      const extraction = await extractStructuredContent(file.text, region, vertical, parsingInstructions);
 
       if (!extraction.success || !extraction.content) {
         failed++;

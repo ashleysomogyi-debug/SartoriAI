@@ -216,6 +216,7 @@ export default function PartnerDashboard() {
   const [batchRegion, setBatchRegion] = useState("");
   const [batchVertical, setBatchVertical] = useState("");
   const [batchAutoPersonas, setBatchAutoPersonas] = useState(true);
+  const [batchParsingInstructions, setBatchParsingInstructions] = useState("");
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
   
   // Multi-select delete state
@@ -754,6 +755,9 @@ export default function PartnerDashboard() {
       if (batchVertical.trim()) {
         formData.append('vertical', batchVertical.trim());
       }
+      if (batchParsingInstructions.trim()) {
+        formData.append('parsingInstructions', batchParsingInstructions.trim());
+      }
       formData.append('autoGeneratePersonas', String(batchAutoPersonas));
 
       const res = await fetch(`/api/organizations/${contentSelectedOrg.id}/blueprints/batch-upload`, {
@@ -773,6 +777,7 @@ export default function PartnerDashboard() {
       setBatchFiles([]);
       setBatchRegion("");
       setBatchVertical("");
+      setBatchParsingInstructions("");
       
       // Refetch blueprints
       refetchBlueprints();
@@ -2908,6 +2913,20 @@ export default function PartnerDashboard() {
                               data-testid="input-batch-vertical"
                             />
                           </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Parsing Instructions (Optional)</Label>
+                          <textarea
+                            placeholder="Provide specific instructions for parsing and categorizing content. For example:&#10;- 'Treat each section header as a separate lesson'&#10;- 'Extract case studies as scenario contexts'&#10;- 'Focus on objection handling techniques'"
+                            value={batchParsingInstructions}
+                            onChange={(e) => setBatchParsingInstructions(e.target.value)}
+                            className="w-full min-h-[100px] px-3 py-2 text-sm rounded-md border border-input bg-background resize-y"
+                            maxLength={2000}
+                            data-testid="textarea-parsing-instructions"
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            {batchParsingInstructions.length}/2000 characters. These instructions guide the AI in how to parse and structure your documents into lessons.
+                          </p>
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="batch-files">Upload Documents (up to 10)</Label>

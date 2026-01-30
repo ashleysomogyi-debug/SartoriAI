@@ -3598,7 +3598,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       const options = parseResult.success ? parseResult.data : { 
         region: "", 
         vertical: "", 
-        autoGeneratePersonas: true 
+        autoGeneratePersonas: true,
+        parsingInstructions: ""
       };
 
       const parsedFiles: Array<{ fileName: string; text: string }> = [];
@@ -3640,6 +3641,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         region: options.region || "",
         vertical: options.vertical || "",
         autoGeneratePersonas: options.autoGeneratePersonas ?? true,
+        parsingInstructions: options.parsingInstructions || "",
       });
 
       await createAuditLog({
@@ -3654,6 +3656,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           filesFailed: result.failed,
           region: options.region,
           vertical: options.vertical,
+          hasCustomInstructions: !!options.parsingInstructions,
         },
       });
 
