@@ -38,11 +38,11 @@ const marketData = {
     description: "Focus on Board approvals, Grants, and Teacher Adoption.",
     icon: GraduationCap,
     personas: [
-      { id: 'economic_buyer', name: "Alessandro Flores", title: 'CFO / Assistant Superintendent of Finance', difficulty: 'Hard', description: 'Economic Buyer - Obsessed with ROI' },
-      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of Innovation / Digital Learning', difficulty: 'Easy', description: 'Champion - Your internal ally' },
-      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer (CIO)', difficulty: 'Medium', description: 'Tech Gatekeeper - Cold, technical' },
-      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Data Privacy & Security Officer', difficulty: 'Hard', description: 'Compliance Blocker - The Risk Manager' },
-      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Professional Development (PD) Coordinator', difficulty: 'Medium', description: 'Influencer - The Skeptical Trainer' },
+      { id: 'economic_buyer', name: "Alessandro Flores", title: 'CFO / Assistant Superintendent of Finance', difficulty: 'Hard', description: 'Economic Buyer - Obsessed with ROI', avatar: '/personas/alessandro-flores.png' },
+      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of Innovation / Digital Learning', difficulty: 'Easy', description: 'Champion - Your internal ally', avatar: '/personas/maya-patel.png' },
+      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer (CIO)', difficulty: 'Medium', description: 'Tech Gatekeeper - Cold, technical', avatar: '/personas/greg-simmons.png' },
+      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Data Privacy & Security Officer', difficulty: 'Hard', description: 'Compliance Blocker - The Risk Manager', avatar: '/personas/linda-wu.png' },
+      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Professional Development (PD) Coordinator', difficulty: 'Medium', description: 'Influencer - The Skeptical Trainer', avatar: '/personas/karen-whitmore.png' },
     ]
   },
   enterprise: {
@@ -50,12 +50,12 @@ const marketData = {
     description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
     icon: Building2,
     personas: [
-      { id: 'enterprise_procurement', name: 'Heidi Brockmeyer', title: 'Head of Procurement', difficulty: 'Easy', description: 'Initial Contact - Uncertain seeker needing guidance' },
-      { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed' },
-      { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator' },
-      { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect' },
-      { id: 'enterprise_compliance', name: 'Valeria Cruz', title: 'Chief Privacy Officer', difficulty: 'Medium', description: 'Compliance - Risk eliminator' },
-      { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner' },
+      { id: 'enterprise_procurement', name: 'Heidi Brockmeyer', title: 'Head of Procurement', difficulty: 'Easy', description: 'Initial Contact - Uncertain seeker needing guidance', avatar: '/personas/heidi-brockmeyer.png' },
+      { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed', avatar: '/personas/rick-morrison.png' },
+      { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator', avatar: '/personas/sarah-chen.png' },
+      { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect', avatar: '/personas/david-park.png' },
+      { id: 'enterprise_compliance', name: 'Valeria Cruz', title: 'Chief Privacy Officer', difficulty: 'Medium', description: 'Compliance - Risk eliminator', avatar: '/personas/valeria-cruz.png' },
+      { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner', avatar: '/personas/marcus-thompson.png' },
     ]
   }
 };
@@ -701,9 +701,12 @@ export default function Dashboard() {
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-                              <User className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-                            </div>
+                            <Avatar className="w-10 h-10" data-testid={`avatar-market-persona-${persona.id}`}>
+                              <AvatarImage src={persona.avatar} alt={persona.name} />
+                              <AvatarFallback>
+                                <User className="w-5 h-5" />
+                              </AvatarFallback>
+                            </Avatar>
                             <div>
                               <div className="font-bold">{persona.name}</div>
                               <div className="text-sm text-muted-foreground">{persona.title}</div>
