@@ -10,9 +10,24 @@ import officeparser from "officeparser";
 import * as fs from "fs";
 import * as path from "path";
 import { createRequire } from "module";
+import { fileURLToPath } from "url";
 
 // Use createRequire for CommonJS module compatibility
-const requireCjs = createRequire(import.meta.url);
+// Provide fallback for bundled builds where import.meta.url may be undefined
+const getRequire = () => {
+  try {
+    // Try using import.meta.url first (ESM environment)
+    if (typeof import.meta?.url === 'string') {
+      return createRequire(import.meta.url);
+    }
+    // Fallback: create require from file:// URL based on cwd
+    return createRequire(`file://${process.cwd()}/`);
+  } catch {
+    // Final fallback for bundled environments
+    return createRequire(`file://${process.cwd()}/`);
+  }
+};
+const requireCjs = getRequire();
 let pdfParseFunc: ((buffer: Buffer) => Promise<{ text: string }>) | null = null;
 try {
   const pdfModule = requireCjs("pdf-parse");
