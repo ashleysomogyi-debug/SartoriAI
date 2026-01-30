@@ -28,7 +28,6 @@ import {
   Trash2,
   Sparkles
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useCreateRoleplay } from "@/hooks/use-roleplays";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -93,9 +92,6 @@ interface UserRoles {
   isLearner: boolean;
 }
 
-type LessonSection = "theory" | "knowledge" | "discovery" | "scenario";
-
-const SECTION_ORDER: LessonSection[] = ["theory", "knowledge", "discovery", "scenario"];
 const REQUIRED_CORRECT_ANSWERS = 3;
 
 interface CustomLessonRendererProps {
@@ -108,7 +104,6 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
   const createMutation = useCreateRoleplay();
   const { toast } = useToast();
   
-  const [currentSection, setCurrentSection] = useState<LessonSection>("theory");
   const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<number, number>>({});
   const [knowledgeSubmitted, setKnowledgeSubmitted] = useState<Record<number, boolean>>({});
   const [correctAnswersCount, setCorrectAnswersCount] = useState(0);
@@ -148,19 +143,7 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
   const buyerPersonas = extractedData?.buyerPersonas || [];
   const scenarioContext = extractedData?.scenarioContext || "";
   
-  const isKnowledgeUnlocked = true;
   const isDiscoveryUnlocked = correctAnswersCount >= REQUIRED_CORRECT_ANSWERS || knowledgeChecks.length < REQUIRED_CORRECT_ANSWERS;
-  const isScenarioUnlocked = isDiscoveryUnlocked;
-  
-  const getSectionUnlocked = (section: LessonSection): boolean => {
-    switch (section) {
-      case "theory": return true;
-      case "knowledge": return isKnowledgeUnlocked;
-      case "discovery": return isDiscoveryUnlocked;
-      case "scenario": return isScenarioUnlocked;
-      default: return false;
-    }
-  };
   
   useEffect(() => {
     let count = 0;
@@ -342,79 +325,8 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
     }
   };
 
-  const navigateSection = (direction: 'prev' | 'next') => {
-    const currentIdx = SECTION_ORDER.indexOf(currentSection);
-    const newIdx = direction === 'next' ? currentIdx + 1 : currentIdx - 1;
-    if (newIdx >= 0 && newIdx < SECTION_ORDER.length) {
-      const newSection = SECTION_ORDER[newIdx];
-      if (getSectionUnlocked(newSection)) {
-        setCurrentSection(newSection);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-  };
-
-  const renderSectionNav = () => (
-    <div className="flex items-center gap-2 p-4 bg-muted/30 rounded-lg">
-      {SECTION_ORDER.map((section, idx) => {
-        const isUnlocked = getSectionUnlocked(section);
-        const isCurrent = section === currentSection;
-        const isCompleted = SECTION_ORDER.indexOf(currentSection) > idx;
-        
-        const sectionLabels: Record<LessonSection, string> = {
-          theory: "Theory",
-          knowledge: "Knowledge Check",
-          discovery: "Discovery Lab",
-          scenario: "Scenario"
-        };
-        
-        const sectionIcons: Record<LessonSection, React.ReactNode> = {
-          theory: <BookOpen className="w-4 h-4" />,
-          knowledge: <ClipboardList className="w-4 h-4" />,
-          discovery: <HelpCircle className="w-4 h-4" />,
-          scenario: <MessageSquare className="w-4 h-4" />
-        };
-        
-        return (
-          <div key={section} className="flex items-center gap-2 flex-1">
-            <button
-              onClick={() => isUnlocked && setCurrentSection(section)}
-              disabled={!isUnlocked}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all flex-1 ${
-                isCurrent 
-                  ? "bg-primary text-primary-foreground" 
-                  : isCompleted
-                  ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                  : isUnlocked
-                  ? "bg-background hover:bg-muted"
-                  : "bg-muted/50 text-muted-foreground cursor-not-allowed"
-              }`}
-              data-testid={`nav-section-${section}`}
-            >
-              {isUnlocked ? (
-                isCompleted ? <CheckCircle className="w-4 h-4" /> : sectionIcons[section]
-              ) : (
-                <Lock className="w-4 h-4" />
-              )}
-              <span className="text-sm font-medium hidden md:inline">{sectionLabels[section]}</span>
-            </button>
-            {idx < SECTION_ORDER.length - 1 && (
-              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-
   const renderTheorySection = () => (
-    <motion.div
-      key="theory"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-6"
-    >
+    <div className="space-y-6">
       {(lessonVideo || isAdmin) && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
@@ -528,28 +440,15 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
-        <Button onClick={() => navigateSection('next')} className="gap-2" data-testid="button-continue-to-knowledge">
-          Continue to Knowledge Check
-          <ChevronRight className="w-4 h-4" />
-        </Button>
-      </div>
-    </motion.div>
+    </div>
   );
 
   const renderKnowledgeSection = () => {
     const totalQuestions = knowledgeChecks.length;
-    const answeredCount = Object.keys(knowledgeSubmitted).filter(k => knowledgeSubmitted[parseInt(k)]).length;
     const progressPercent = totalQuestions > 0 ? (correctAnswersCount / Math.max(REQUIRED_CORRECT_ANSWERS, totalQuestions)) * 100 : 0;
     
     return (
-      <motion.div
-        key="knowledge"
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        className="space-y-6"
-      >
+      <div className="space-y-6">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-4">
@@ -690,42 +589,12 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
           </div>
         )}
 
-        <div className="flex justify-between">
-          <Button variant="outline" onClick={() => navigateSection('prev')} className="gap-2">
-            <ChevronLeft className="w-4 h-4" />
-            Back to Theory
-          </Button>
-          <Button 
-            onClick={() => navigateSection('next')} 
-            disabled={!isDiscoveryUnlocked}
-            className="gap-2"
-            data-testid="button-continue-to-discovery"
-          >
-            {isDiscoveryUnlocked ? (
-              <>
-                Continue to Discovery Lab
-                <ChevronRight className="w-4 h-4" />
-              </>
-            ) : (
-              <>
-                <Lock className="w-4 h-4" />
-                Answer {REQUIRED_CORRECT_ANSWERS - correctAnswersCount} more correctly
-              </>
-            )}
-          </Button>
-        </div>
-      </motion.div>
+      </div>
     );
   };
 
   const renderDiscoverySection = () => (
-    <motion.div
-      key="discovery"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-6"
-    >
+    <div className={`space-y-6 ${!isDiscoveryUnlocked ? 'opacity-50 pointer-events-none' : ''}`}>
       <Card>
         <CardHeader className="flex flex-row items-center gap-3">
           <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
@@ -785,27 +654,11 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
         </CardContent>
       </Card>
 
-      <div className="flex justify-between">
-        <Button variant="outline" onClick={() => navigateSection('prev')} className="gap-2">
-          <ChevronLeft className="w-4 h-4" />
-          Back to Knowledge Check
-        </Button>
-        <Button onClick={() => navigateSection('next')} className="gap-2" data-testid="button-continue-to-scenario">
-          Continue to Scenario
-          <ChevronRight className="w-4 h-4" />
-        </Button>
-      </div>
-    </motion.div>
+    </div>
   );
 
   const renderScenarioSection = () => (
-    <motion.div
-      key="scenario"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-6"
-    >
+    <div className={`space-y-6 ${!isDiscoveryUnlocked ? 'opacity-50 pointer-events-none' : ''}`}>
       {scenarioContext && (
         <Card>
           <CardHeader className="flex flex-row items-center gap-3">
@@ -829,11 +682,7 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
           </CardContent>
         </Card>
       ) : selectedPersonaIndex !== null ? (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="space-y-6"
-        >
+        <div className="space-y-6">
           <Button 
             variant="ghost" 
             onClick={() => setSelectedPersonaIndex(null)}
@@ -918,7 +767,7 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
               </>
             );
           })()}
-        </motion.div>
+        </div>
       ) : (
         <div className="grid gap-4">
           {buyerPersonas.map((persona, index) => (
@@ -949,20 +798,11 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
           ))}
         </div>
       )}
-
-      {selectedPersonaIndex === null && (
-        <div className="flex justify-start">
-          <Button variant="outline" onClick={() => navigateSection('prev')} className="gap-2">
-            <ChevronLeft className="w-4 h-4" />
-            Back to Discovery Lab
-          </Button>
-        </div>
-      )}
-    </motion.div>
+    </div>
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {onBack && (
         <Button variant="ghost" onClick={onBack} className="gap-2" data-testid="button-back">
           <ChevronLeft className="w-4 h-4" />
@@ -986,14 +826,23 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
         )}
       </div>
 
-      {renderSectionNav()}
-
-      <AnimatePresence mode="wait">
-        {currentSection === "theory" && renderTheorySection()}
-        {currentSection === "knowledge" && renderKnowledgeSection()}
-        {currentSection === "discovery" && renderDiscoverySection()}
-        {currentSection === "scenario" && renderScenarioSection()}
-      </AnimatePresence>
+      {/* All sections displayed on one scrolling page */}
+      {renderTheorySection()}
+      
+      {renderKnowledgeSection()}
+      
+      {!isDiscoveryUnlocked && (
+        <div className="flex items-center gap-2 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+          <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <p className="text-amber-700 dark:text-amber-300">
+            Answer at least {REQUIRED_CORRECT_ANSWERS} knowledge check questions correctly to unlock the sections below.
+          </p>
+        </div>
+      )}
+      
+      {renderDiscoverySection()}
+      
+      {renderScenarioSection()}
     </div>
   );
 }
