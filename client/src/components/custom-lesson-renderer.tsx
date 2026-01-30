@@ -111,7 +111,6 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
   const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<number, number>>({});
   const [knowledgeSubmitted, setKnowledgeSubmitted] = useState<Record<number, boolean>>({});
   const [correctAnswersCount, setCorrectAnswersCount] = useState(0);
-  const [selectedPersonaIndex, setSelectedPersonaIndex] = useState<number | null>(null);
   
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
@@ -661,161 +660,88 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
     </div>
   );
 
-  const renderScenarioSection = () => (
-    <div className={`space-y-6 ${!isDiscoveryUnlocked ? 'opacity-50 pointer-events-none' : ''}`}>
-      {scenarioContext && (
-        <Card>
-          <CardHeader className="flex flex-row items-center gap-3">
-            <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
-              <Sparkles className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-            </div>
-            <CardTitle>Scenario Context</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="p-4 bg-muted/50 rounded-lg border-l-4 border-l-primary">
-              <p className="text-foreground">{scenarioContext}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+  const renderScenarioSection = () => {
+    // Get the first persona for the simplified practice card
+    const persona = buyerPersonas.length > 0 ? buyerPersonas[0] : null;
+    
+    return (
+      <div className={`space-y-6 ${!isDiscoveryUnlocked ? 'opacity-50 pointer-events-none' : ''}`}>
+        {scenarioContext && (
+          <Card>
+            <CardHeader className="flex flex-row items-center gap-3">
+              <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
+                <Sparkles className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+              </div>
+              <CardTitle>Scenario Context</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="p-4 bg-muted/50 rounded-lg border-l-4 border-l-primary">
+                <p className="text-foreground">{scenarioContext}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-      {buyerPersonas.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center">
-            <p className="text-muted-foreground">No buyer personas available.</p>
-          </CardContent>
-        </Card>
-      ) : selectedPersonaIndex !== null ? (
-        <div className="space-y-6">
-          <Button 
-            variant="ghost" 
-            onClick={() => setSelectedPersonaIndex(null)}
-            className="gap-2"
-            data-testid="button-back-to-personas"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Scenarios
-          </Button>
-
-          {(() => {
-            const persona = buyerPersonas[selectedPersonaIndex];
-            return (
-              <>
-                <Card>
-                  <CardHeader className="flex flex-row items-center gap-3">
-                    <div className="p-2 rounded-full bg-muted">
-                      <User className="w-6 h-6 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <CardTitle>{persona.title}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{persona.description}</p>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div>
-                      <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <Target className="w-4 h-4 text-red-500" />
-                        Pain Points
-                      </h4>
-                      <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                        {persona.painPoints.map((point, i) => (
-                          <li key={i}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-500" />
-                        Motivations
-                      </h4>
-                      <p className="text-muted-foreground">{persona.motivations}</p>
-                    </div>
-
-                    <div>
-                      <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <XCircle className="w-4 h-4 text-amber-500" />
-                        Common Objections
-                      </h4>
-                      <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                        {persona.objections.map((obj, i) => (
-                          <li key={i}>{obj}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-primary/20 bg-primary/5">
-                  <CardHeader className="flex flex-row items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/20">
-                      <MessageSquare className="w-5 h-5 text-primary" />
-                    </div>
-                    <CardTitle>Practice with AI</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-muted-foreground">
-                      Ready to apply what you've learned? Practice your discovery questions with {persona.title}.
-                    </p>
-                    <Button 
-                      onClick={() => handleStartPractice(persona)}
-                      disabled={createMutation.isPending}
-                      className="w-full gap-2"
-                      data-testid="button-start-practice"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      {createMutation.isPending ? "Starting..." : "Start Practice Session"}
-                    </Button>
-                  </CardContent>
-                </Card>
-              </>
-            );
-          })()}
-        </div>
-      ) : (
-        <div className="grid gap-4">
-          {buyerPersonas.map((persona, index) => (
-            <Card
-              key={index}
-              className="hover-elevate cursor-pointer"
-              onClick={() => setSelectedPersonaIndex(index)}
-              data-testid={`card-persona-${index}`}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {persona.imageUrl ? (
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
-                        <AvatarFallback>
-                          <User className="w-6 h-6" />
-                        </AvatarFallback>
-                      </Avatar>
-                    ) : (
-                      <div className="p-2 rounded-full bg-muted">
-                        <User className="w-6 h-6 text-muted-foreground" />
-                      </div>
-                    )}
-                    <div>
-                      {persona.name && <h3 className="font-semibold">{persona.name}</h3>}
-                      <p className={persona.name ? "text-sm text-muted-foreground" : "font-semibold"}>{persona.title}</p>
-                      {persona.archetype && (
-                        <Badge variant="outline" className="mt-1">{persona.archetype}</Badge>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary">{persona.painPoints.length} pain points</Badge>
-                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
+        {persona ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <MessageSquare className="w-5 h-5 text-primary" />
+              </div>
+              <CardTitle>Practice with AI</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-muted-foreground">
+                Ready to apply what you've learned? Practice this concept with an AI roleplay partner.
+              </p>
+              
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  {persona.imageUrl ? (
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
+                      <AvatarFallback>
+                        <User className="w-5 h-5" />
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <Avatar className="w-10 h-10">
+                      <AvatarFallback className="bg-muted">
+                        <User className="w-5 h-5 text-muted-foreground" />
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  <div>
+                    <p className="font-medium">{persona.name || persona.title}</p>
+                    <p className="text-sm text-muted-foreground">{persona.title}</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+                {persona.archetype && (
+                  <Badge variant="outline" className="text-xs">{persona.archetype}</Badge>
+                )}
+              </div>
+
+              <Button 
+                onClick={() => handleStartPractice(persona)}
+                disabled={createMutation.isPending}
+                className="w-full gap-2"
+                data-testid="button-start-practice"
+              >
+                <MessageSquare className="w-4 h-4" />
+                {createMutation.isPending ? "Starting..." : "Start Practice Session"}
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardContent className="py-8 text-center">
+              <p className="text-muted-foreground">No practice scenarios available.</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-8">
