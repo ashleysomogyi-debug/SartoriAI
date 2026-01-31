@@ -2199,7 +2199,11 @@ export default function PartnerDashboard() {
                           </button>
                           <div 
                             className="flex items-center gap-3 flex-1"
-                            onClick={() => setLearnerSelectedOrg(org)}
+                            onClick={() => {
+                              setLearnerSelectedOrg(org);
+                              setEditWelcomeEmailSubject(org.welcomeEmailSubject || "");
+                              setEditWelcomeEmailBody(org.welcomeEmailBody || "");
+                            }}
                           >
                             {org.logoUrl ? (
                               <img
@@ -2634,6 +2638,82 @@ export default function PartnerDashboard() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Welcome Email Customization Card */}
+            {learnerSelectedOrg && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Mail className="h-5 w-5" />
+                    Welcome Email Customization
+                  </CardTitle>
+                  <CardDescription>
+                    Customize the welcome email sent to new learners in {learnerSelectedOrg.name}.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="welcome-subject">Email Subject</Label>
+                    <Input
+                      id="welcome-subject"
+                      value={editWelcomeEmailSubject}
+                      onChange={(e) => setEditWelcomeEmailSubject(e.target.value)}
+                      placeholder="Welcome to SartoriAI - You've been invited to {{organizationName}}"
+                      data-testid="input-welcome-subject"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Use {'{{organizationName}}'} to insert the organization name. Leave empty to use the default.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="welcome-body">Email Message</Label>
+                    <Textarea
+                      id="welcome-body"
+                      value={editWelcomeEmailBody}
+                      onChange={(e) => setEditWelcomeEmailBody(e.target.value)}
+                      placeholder="You've been invited to join our AI-powered sales training platform. Complete roleplay scenarios to sharpen your skills..."
+                      className="min-h-[120px]"
+                      data-testid="input-welcome-body"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      This message appears in the welcome email body. Leave empty to use the default message.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={async () => {
+                      try {
+                        const response = await fetch(`/api/organizations/${learnerSelectedOrg.id}`, {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          credentials: "include",
+                          body: JSON.stringify({
+                            welcomeEmailSubject: editWelcomeEmailSubject.trim() || null,
+                            welcomeEmailBody: editWelcomeEmailBody.trim() || null,
+                          }),
+                        });
+                        if (!response.ok) {
+                          throw new Error("Failed to update welcome email settings");
+                        }
+                        toast({
+                          title: "Welcome Email Updated",
+                          description: "Your welcome email customizations have been saved.",
+                        });
+                        queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+                      } catch (error: any) {
+                        toast({
+                          title: "Error",
+                          description: error.message,
+                          variant: "destructive",
+                        });
+                      }
+                    }}
+                    data-testid="button-save-welcome-email"
+                  >
+                    Save Welcome Email Settings
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Edit Learner Dialog */}
             <Dialog open={!!editingLearner} onOpenChange={(open) => !open && setEditingLearner(null)}>
@@ -4453,39 +4533,6 @@ export default function PartnerDashboard() {
               </p>
             </div>
 
-            <div className="space-y-3 pt-2 border-t">
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                <Label className="font-medium">Welcome Email Customization</Label>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-welcome-subject" className="text-sm">Email Subject</Label>
-                <Input
-                  id="edit-welcome-subject"
-                  value={editWelcomeEmailSubject}
-                  onChange={(e) => setEditWelcomeEmailSubject(e.target.value)}
-                  placeholder="Welcome to SartoriAI - You've been invited to {{organizationName}}"
-                  data-testid="input-edit-welcome-subject"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Use {'{{organizationName}}'} to insert the organization name.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-welcome-body" className="text-sm">Email Message</Label>
-                <Textarea
-                  id="edit-welcome-body"
-                  value={editWelcomeEmailBody}
-                  onChange={(e) => setEditWelcomeEmailBody(e.target.value)}
-                  placeholder="You've been invited to join our AI-powered sales training platform..."
-                  className="min-h-[100px]"
-                  data-testid="input-edit-welcome-body"
-                />
-                <p className="text-xs text-muted-foreground">
-                  This message appears in welcome emails. Leave empty to use the default message.
-                </p>
-              </div>
-            </div>
           </div>
 
           <DialogFooter>
@@ -4506,8 +4553,6 @@ export default function PartnerDashboard() {
                     brandColor: editBrandColor || null,
                     defaultTrack: editDefaultTrack,
                     emailDomain: editEmailDomain.trim() || null,
-                    welcomeEmailSubject: editWelcomeEmailSubject.trim() || null,
-                    welcomeEmailBody: editWelcomeEmailBody.trim() || null,
                   });
                 }
               }}
