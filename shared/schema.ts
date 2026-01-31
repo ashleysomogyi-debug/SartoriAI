@@ -319,6 +319,27 @@ export const insertLessonVideoSchema = createInsertSchema(lessonVideos).omit({
 export type LessonVideo = typeof lessonVideos.$inferSelect;
 export type InsertLessonVideo = z.infer<typeof insertLessonVideoSchema>;
 
+// Token Usage tracking for organizations
+export const tokenUsage = pgTable("token_usage", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  userId: integer("user_id"), // Optional - can track per user if needed
+  model: text("model").notNull(), // e.g., "gpt-4o", "gpt-4o-mini"
+  promptTokens: integer("prompt_tokens").notNull().default(0),
+  completionTokens: integer("completion_tokens").notNull().default(0),
+  totalTokens: integer("total_tokens").notNull().default(0),
+  feature: text("feature").notNull(), // e.g., "roleplay", "persona_generation", "blueprint_extraction"
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTokenUsageSchema = createInsertSchema(tokenUsage).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type TokenUsage = typeof tokenUsage.$inferSelect;
+export type InsertTokenUsage = z.infer<typeof insertTokenUsageSchema>;
+
 // API Types
 export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 

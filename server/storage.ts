@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { roleplays, users, reviewQuestionAttempts, organizations, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress, type Organization, type InsertOrganization } from "@shared/schema";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { roleplays, users, reviewQuestionAttempts, organizations, tokenUsage, type Roleplay, type InsertRoleplay, type User, type InsertUser, type ReviewQuestionAttempt, type InsertReviewQuestionAttempt, type ReviewProgress, type Organization, type InsertOrganization, type TokenUsage, type InsertTokenUsage } from "@shared/schema";
+import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   createRoleplay(roleplay: InsertRoleplay): Promise<Roleplay>;
@@ -27,6 +27,10 @@ export interface IStorage {
   updateOrganization(id: number, updates: Partial<Organization>): Promise<Organization>;
   deleteOrganization(id: number): Promise<void>;
   
+  // Token usage methods
+  logTokenUsage(usage: InsertTokenUsage): Promise<TokenUsage>;
+  getTokenUsageByOrg(orgId: number, startDate?: Date, endDate?: Date): Promise<TokenUsage[]>;
+  getTokenUsageSummaryByOrg(orgId: number, startDate?: Date, endDate?: Date): Promise<{ totalTokens: number; promptTokens: number; completionTokens: number; byFeature: Record<string, number>; byModel: Record<string, number> }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -162,6 +166,51 @@ export class DatabaseStorage implements IStorage {
 
   async deleteOrganization(id: number): Promise<void> {
     await db.delete(organizations).where(eq(organizations.id, id));
+  }
+
+  // Token usage methods
+  async logTokenUsage(usage: InsertTokenUsage): Promise<TokenUsage> {
+    const [logged] = await db.insert(tokenUsage).values(usage).returning();
+    return logged;
+  }
+
+  async getTokenUsageByOrg(orgId: number, startDate?: Date, endDate?: Date): Promise<TokenUsage[]> {
+    let query = db.select().from(tokenUsage).where(eq(tokenUsage.organizationId, orgId));
+    
+    if (startDate && endDate) {
+      query = db.select().from(tokenUsage).where(
+        and(
+          eq(tokenUsage.organizationId, orgId),
+          gte(tokenUsage.createdAt, startDate),
+          lte(tokenUsage.createdAt, endDate)
+        )
+      );
+    }
+    
+    return await query.orderBy(desc(tokenUsage.createdAt));
+  }
+
+  async getTokenUsageSummaryByOrg(orgId: number, startDate?: Date, endDate?: Date): Promise<{ totalTokens: number; promptTokens: number; completionTokens: number; byFeature: Record<string, number>; byModel: Record<string, number> }> {
+    const records = await this.getTokenUsageByOrg(orgId, startDate, endDate);
+    
+    const summary = {
+      totalTokens: 0,
+      promptTokens: 0,
+      completionTokens: 0,
+      byFeature: {} as Record<string, number>,
+      byModel: {} as Record<string, number>,
+    };
+    
+    for (const record of records) {
+      summary.totalTokens += record.totalTokens;
+      summary.promptTokens += record.promptTokens;
+      summary.completionTokens += record.completionTokens;
+      
+      summary.byFeature[record.feature] = (summary.byFeature[record.feature] || 0) + record.totalTokens;
+      summary.byModel[record.model] = (summary.byModel[record.model] || 0) + record.totalTokens;
+    }
+    
+    return summary;
   }
 }
 
