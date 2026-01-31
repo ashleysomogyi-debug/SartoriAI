@@ -10,11 +10,6 @@ const PII_PATTERNS = [
   { pattern: /\b(?:0?[1-9]|1[0-2])[-\/](?:0?[1-9]|[12]\d|3[01])[-\/](?:19|20)?\d{2}\b/g, replacement: "[DATE_REDACTED]" },
 ];
 
-const NAME_INDICATORS = [
-  /(?:my name is|i am|this is|call me|i'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/gi,
-  /(?:signed|regards|sincerely|best|thanks),?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/gi,
-];
-
 export function sanitizePII(text: string): string {
   if (!text || typeof text !== "string") {
     return text;
@@ -24,12 +19,6 @@ export function sanitizePII(text: string): string {
 
   for (const { pattern, replacement } of PII_PATTERNS) {
     sanitized = sanitized.replace(pattern, replacement);
-  }
-
-  for (const namePattern of NAME_INDICATORS) {
-    sanitized = sanitized.replace(namePattern, (match, name) => {
-      return match.replace(name, "[NAME_REDACTED]");
-    });
   }
 
   return sanitized;
