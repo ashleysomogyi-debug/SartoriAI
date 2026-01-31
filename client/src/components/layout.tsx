@@ -1,10 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3, Building2 } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Menu, Award, BookOpen, ClipboardCheck, BarChart3, Building2, LogOut } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useIsAdmin } from "@/components/auth/admin-protected-route";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useClerk, useUser } from "@clerk/clerk-react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -12,6 +13,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [showMobileMenu, setShowMobileMenu] = useState(true);
   const lastScrollY = useRef(0);
   const isAdmin = useIsAdmin();
+  const { signOut } = useClerk();
+  const { user } = useUser();
+
+  const handleLogout = () => {
+    signOut({ redirectUrl: "/" });
+  };
+
+  const userInitials = user?.firstName && user?.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    : user?.emailAddresses?.[0]?.emailAddress?.slice(0, 2).toUpperCase() || "U";
+  
+  const displayName = user?.fullName || user?.emailAddresses?.[0]?.emailAddress || "User";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -131,16 +144,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </Link>
       </nav>
 
-      <div className="mt-auto px-2 py-4 border-t border-sidebar-border">
+      <div className="mt-auto px-2 py-4 border-t border-sidebar-border space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center text-xs font-semibold text-white">
-            JD
+            {userInitials}
           </div>
-          <div className="overflow-hidden">
-            <p className="text-sm font-medium truncate">John Doe</p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">Enterprise Rep</p>
+          <div className="overflow-hidden flex-1">
+            <p className="text-sm font-medium truncate">{displayName}</p>
+            <p className="text-xs text-sidebar-foreground/60 truncate">Sales Trainee</p>
           </div>
         </div>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={handleLogout}
+          className="w-full justify-start text-sidebar-foreground/70 hover:text-sidebar-foreground"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Log out
+        </Button>
       </div>
     </div>
   );
