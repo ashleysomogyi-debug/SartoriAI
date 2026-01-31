@@ -23,6 +23,8 @@ export interface WelcomeEmailData {
   organizationName: string;
   loginUrl: string;
   tempPassword?: string;
+  customSubject?: string;
+  customBody?: string;
 }
 
 export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<{ success: boolean; error?: string }> {
@@ -42,6 +44,14 @@ export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<{ succes
       return { success: false, error: `Resend configuration error: ${credError.message}` };
     }
     
+    // Use custom body message or default
+    const bodyMessage = data.customBody 
+      ? data.customBody
+      : `You've been invited to join ${data.organizationName} on SartoriAI, our AI-powered sales training platform.\n\nSartoriAI helps you master sales qualification skills through realistic roleplay scenarios with AI-powered decision-makers. You'll receive real-time feedback on your progress as you develop your skills.`;
+    
+    // Convert newlines to HTML paragraphs for custom body
+    const bodyHtml = bodyMessage.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
     const htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -59,9 +69,7 @@ export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<{ succes
   <div style="background: #f9fafb; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
     <h2 style="color: #1f2937; margin-top: 0;">Hello ${data.learnerName},</h2>
     
-    <p>You've been invited to join <strong>${data.organizationName}</strong> on SartoriAI, our AI-powered sales training platform.</p>
-    
-    <p>SartoriAI helps you master sales qualification skills through realistic roleplay scenarios with AI-powered decision-makers. You'll receive real-time feedback on your progress as you develop your skills.</p>
+    ${bodyHtml}
     
     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin: 25px 0;">
       <h3 style="margin-top: 0; color: #374151;">Your Login Details</h3>
@@ -92,9 +100,7 @@ Welcome to SartoriAI
 
 Hello ${data.learnerName},
 
-You've been invited to join ${data.organizationName} on SartoriAI, our AI-powered sales training platform.
-
-SartoriAI helps you master sales qualification skills through realistic roleplay scenarios with AI-powered decision-makers.
+${bodyMessage}
 
 Your Login Details:
 - Email: ${data.toEmail}
@@ -107,11 +113,16 @@ ${data.tempPassword ? 'For security, please change your password after your firs
 If you have any questions, please contact your organization administrator.
     `;
 
+    // Use custom subject or default
+    const emailSubject = data.customSubject 
+      ? data.customSubject.replace('{{organizationName}}', data.organizationName)
+      : `Welcome to SartoriAI - You've been invited to ${data.organizationName}`;
+
     console.log(`[Email] Calling Resend API to send to ${data.toEmail}...`);
     const result = await client.emails.send({
       from: fromEmail,
       to: data.toEmail,
-      subject: `Welcome to SartoriAI - You've been invited to ${data.organizationName}`,
+      subject: emailSubject,
       html: htmlContent,
       text: textContent
     });

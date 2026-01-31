@@ -2547,6 +2547,8 @@ Generate a coaching tip that:
     brandColor: z.string().optional().nullable(),
     defaultTrack: z.enum(["k12", "enterprise", "custom"]).optional(),
     emailDomain: z.string().optional().nullable(),
+    welcomeEmailSubject: z.string().optional().nullable(),
+    welcomeEmailBody: z.string().optional().nullable(),
     systemPrompts: z.object({
       k12: z.string().optional(),
       enterprise: z.string().optional(),
@@ -4053,6 +4055,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
           learnerName: user.name || 'Learner',
           organizationName: targetOrg.name,
           loginUrl,
+          customSubject: targetOrg.welcomeEmailSubject || undefined,
+          customBody: targetOrg.welcomeEmailBody || undefined,
         }));
         
         console.log(`[Bulk Learners] Email data prepared:`, emailDataList.map(e => e.toEmail));

@@ -192,6 +192,8 @@ export default function PartnerDashboard() {
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
   const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise" | "custom">("k12");
   const [editEmailDomain, setEditEmailDomain] = useState("");
+  const [editWelcomeEmailSubject, setEditWelcomeEmailSubject] = useState("");
+  const [editWelcomeEmailBody, setEditWelcomeEmailBody] = useState("");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [logoLoadError, setLogoLoadError] = useState(false);
 
@@ -600,7 +602,7 @@ export default function PartnerDashboard() {
 
   // Update client mutation
   const updateClientMutation = useMutation({
-    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" | "custom"; emailDomain?: string | null }) => {
+    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" | "custom"; emailDomain?: string | null; welcomeEmailSubject?: string | null; welcomeEmailBody?: string | null }) => {
       const { id, ...updateData } = data;
       const res = await apiRequest("PATCH", `/api/organizations/${id}`, updateData);
       if (!res.ok) {
@@ -637,6 +639,8 @@ export default function PartnerDashboard() {
     setEditBrandColor(org.brandColor || "#4900E7");
     setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise" | "custom") || "k12");
     setEditEmailDomain(org.emailDomain || "");
+    setEditWelcomeEmailSubject(org.welcomeEmailSubject || "");
+    setEditWelcomeEmailBody(org.welcomeEmailBody || "");
     setIsEditOpen(true);
   };
 
@@ -4448,6 +4452,40 @@ export default function PartnerDashboard() {
                 Leave empty to allow any email domain.
               </p>
             </div>
+
+            <div className="space-y-3 pt-2 border-t">
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <Label className="font-medium">Welcome Email Customization</Label>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-welcome-subject" className="text-sm">Email Subject</Label>
+                <Input
+                  id="edit-welcome-subject"
+                  value={editWelcomeEmailSubject}
+                  onChange={(e) => setEditWelcomeEmailSubject(e.target.value)}
+                  placeholder="Welcome to SartoriAI - You've been invited to {{organizationName}}"
+                  data-testid="input-edit-welcome-subject"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Use {'{{organizationName}}'} to insert the organization name.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-welcome-body" className="text-sm">Email Message</Label>
+                <Textarea
+                  id="edit-welcome-body"
+                  value={editWelcomeEmailBody}
+                  onChange={(e) => setEditWelcomeEmailBody(e.target.value)}
+                  placeholder="You've been invited to join our AI-powered sales training platform..."
+                  className="min-h-[100px]"
+                  data-testid="input-edit-welcome-body"
+                />
+                <p className="text-xs text-muted-foreground">
+                  This message appears in welcome emails. Leave empty to use the default message.
+                </p>
+              </div>
+            </div>
           </div>
 
           <DialogFooter>
@@ -4468,6 +4506,8 @@ export default function PartnerDashboard() {
                     brandColor: editBrandColor || null,
                     defaultTrack: editDefaultTrack,
                     emailDomain: editEmailDomain.trim() || null,
+                    welcomeEmailSubject: editWelcomeEmailSubject.trim() || null,
+                    welcomeEmailBody: editWelcomeEmailBody.trim() || null,
                   });
                 }
               }}
