@@ -191,6 +191,7 @@ export default function PartnerDashboard() {
   const [editLogoUrl, setEditLogoUrl] = useState("");
   const [editBrandColor, setEditBrandColor] = useState("#4900E7");
   const [editDefaultTrack, setEditDefaultTrack] = useState<"k12" | "enterprise" | "custom">("k12");
+  const [editEmailDomain, setEditEmailDomain] = useState("");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [logoLoadError, setLogoLoadError] = useState(false);
 
@@ -599,7 +600,7 @@ export default function PartnerDashboard() {
 
   // Update client mutation
   const updateClientMutation = useMutation({
-    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" | "custom" }) => {
+    mutationFn: async (data: { id: number; name?: string; logoUrl?: string | null; brandColor?: string | null; defaultTrack?: "k12" | "enterprise" | "custom"; emailDomain?: string | null }) => {
       const { id, ...updateData } = data;
       const res = await apiRequest("PATCH", `/api/organizations/${id}`, updateData);
       if (!res.ok) {
@@ -635,6 +636,7 @@ export default function PartnerDashboard() {
     setLogoLoadError(false);
     setEditBrandColor(org.brandColor || "#4900E7");
     setEditDefaultTrack((org.defaultTrack as "k12" | "enterprise" | "custom") || "k12");
+    setEditEmailDomain(org.emailDomain || "");
     setIsEditOpen(true);
   };
 
@@ -4431,6 +4433,21 @@ export default function PartnerDashboard() {
                 </p>
               )}
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-email-domain">Email Domain (Optional)</Label>
+              <Input
+                id="edit-email-domain"
+                value={editEmailDomain}
+                onChange={(e) => setEditEmailDomain(e.target.value.toLowerCase().replace(/\s/g, ''))}
+                placeholder="alignorg.com"
+                data-testid="input-edit-email-domain"
+              />
+              <p className="text-xs text-muted-foreground">
+                If set, only users with this email domain can join this organization. 
+                Leave empty to allow any email domain.
+              </p>
+            </div>
           </div>
 
           <DialogFooter>
@@ -4450,6 +4467,7 @@ export default function PartnerDashboard() {
                     logoUrl: editLogoUrl || null,
                     brandColor: editBrandColor || null,
                     defaultTrack: editDefaultTrack,
+                    emailDomain: editEmailDomain.trim() || null,
                   });
                 }
               }}
