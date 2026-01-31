@@ -5,6 +5,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
 import multer from "multer";
+import { logTokenUsage } from "./utils/token-logger";
 import mammoth from "mammoth";
 import officeparser from "officeparser";
 import * as fs from "fs";
@@ -1084,6 +1085,18 @@ When the rep asks a question that semantically matches one of these, internally 
       const completionTokens = usage?.completion_tokens || 0;
       const costCalc = calculateLLMCost({ promptTokens, completionTokens }, "gpt-4o");
 
+      // Log token usage per organization
+      if (roleplay.organizationId) {
+        logTokenUsage({
+          organizationId: roleplay.organizationId,
+          userId: roleplay.userId || undefined,
+          model: "gpt-4o",
+          promptTokens,
+          completionTokens,
+          feature: "roleplay"
+        });
+      }
+
       const aiContent = completion.choices[0].message.content;
       if (!aiContent) throw new Error("No response from AI");
 
@@ -1433,6 +1446,19 @@ When the rep asks a question that semantically matches one of these, internally 
         max_completion_tokens: 4096
       });
       
+      // Log token usage for TTS (organization from request context)
+      const ttsUsage = response.usage;
+      const ttsOrgId = (req as any).organizationId;
+      if (ttsOrgId && ttsUsage) {
+        logTokenUsage({
+          organizationId: ttsOrgId,
+          model: "gpt-audio-mini",
+          promptTokens: ttsUsage.prompt_tokens || 0,
+          completionTokens: ttsUsage.completion_tokens || 0,
+          feature: "tts"
+        });
+      }
+
       // Extract audio data from response
       const audioData = (response.choices[0]?.message as any)?.audio?.data;
       
@@ -2317,6 +2343,19 @@ Generate a coaching tip that:
         max_tokens: 200,
       });
 
+      // Log token usage for coaching insights
+      const coachingUsage = completion.usage;
+      const coachingOrgId = (req as any).organizationId;
+      if (coachingOrgId && coachingUsage) {
+        logTokenUsage({
+          organizationId: coachingOrgId,
+          model: "gpt-4o-mini",
+          promptTokens: coachingUsage.prompt_tokens || 0,
+          completionTokens: coachingUsage.completion_tokens || 0,
+          feature: "coaching_insights"
+        });
+      }
+
       const aiTip = completion.choices[0]?.message?.content || insight.tip;
 
       res.json({
@@ -3148,6 +3187,18 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         max_completion_tokens: 3000,
       });
 
+      // Log token usage for blueprint extraction
+      const bpUsage = completion.usage;
+      if (orgId && bpUsage) {
+        logTokenUsage({
+          organizationId: orgId,
+          model: "gpt-4.1",
+          promptTokens: bpUsage.prompt_tokens || 0,
+          completionTokens: bpUsage.completion_tokens || 0,
+          feature: "blueprint_extraction"
+        });
+      }
+
       const responseText = completion.choices[0]?.message?.content || '';
       let extractedData;
       try {
@@ -3322,6 +3373,18 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         ],
         max_completion_tokens: 3000,
       });
+
+      // Log token usage for custom lesson extraction
+      const clUsage = completion.usage;
+      if (orgId && clUsage) {
+        logTokenUsage({
+          organizationId: orgId,
+          model: "gpt-4.1",
+          promptTokens: clUsage.prompt_tokens || 0,
+          completionTokens: clUsage.completion_tokens || 0,
+          feature: "custom_lesson_extraction"
+        });
+      }
 
       const responseText = completion.choices[0]?.message?.content || '';
       

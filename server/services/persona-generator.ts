@@ -3,6 +3,7 @@ import { db } from "../db";
 import { clientBlueprints } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { logTokenUsage } from "../utils/token-logger";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -110,7 +111,8 @@ async function generateSinglePersona(
   vertical: string,
   trackName: string,
   methodologySummary: string,
-  frictionPoints: string[]
+  frictionPoints: string[],
+  organizationId?: number
 ): Promise<GeneratedPersona | null> {
   try {
     const prompt = PERSONA_GENERATION_PROMPT
@@ -140,6 +142,18 @@ Consider these 2026 market factors when creating personas:
       ],
       max_completion_tokens: 1500,
     });
+
+    // Log token usage for persona generation
+    const personaUsage = completion.usage;
+    if (organizationId && personaUsage) {
+      logTokenUsage({
+        organizationId,
+        model: "gpt-4.1",
+        promptTokens: personaUsage.prompt_tokens || 0,
+        completionTokens: personaUsage.completion_tokens || 0,
+        feature: "persona_generation"
+      });
+    }
 
     const responseText = completion.choices[0]?.message?.content || "";
     const cleanedResponse = responseText.replace(/```json\n?|\n?```/g, "").trim();
@@ -172,6 +186,7 @@ export async function generateTrackPersonas(
     const region = blueprint.region || "Global";
     const vertical = blueprint.vertical || "Technology";
     const track = trackName || blueprint.trackName || "Enterprise";
+    const organizationId = blueprint.organizationId;
     
     const extractedData = blueprint.extractedData as {
       theory?: string;
@@ -189,7 +204,7 @@ export async function generateTrackPersonas(
     console.log(`Region: ${region}, Vertical: ${vertical}, Track: ${track}`);
 
     const personaPromises = PERSONA_ARCHETYPES.map(archetype =>
-      generateSinglePersona(archetype, region, vertical, track, methodologySummary, frictionPoints)
+      generateSinglePersona(archetype, region, vertical, track, methodologySummary, frictionPoints, organizationId)
     );
 
     const results = await Promise.all(personaPromises);
