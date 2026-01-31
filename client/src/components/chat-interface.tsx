@@ -903,7 +903,9 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   }, [playingMessageIndex, persona?.voice, persona?.id, toast]);
 
   useEffect(() => {
-    if (!autoTTS || isLoading || useVideoAvatar) return;
+    // Skip auto-TTS only when HeyGen video is actively connected (it handles its own speech)
+    // When useVideoAvatar is true but no session, we use 2D fallback with TTS
+    if (!autoTTS || isLoading || heygenSessionId) return;
     
     let lastAssistantIndex = -1;
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -937,7 +939,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         playTTS(content, lastAssistantIndex);
       }, 300);
     }
-  }, [messages, autoTTS, isLoading, useVideoAvatar, playTTS]);
+  }, [messages, autoTTS, isLoading, heygenSessionId, playTTS]);
 
   useEffect(() => {
     return () => {
