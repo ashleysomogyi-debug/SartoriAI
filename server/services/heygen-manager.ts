@@ -84,11 +84,11 @@ const ROLE_TO_AVATAR_MAP: Record<string, PersonaMapping> = {
 };
 
 const REGION_VOICE_MAP: Record<string, { male: string; female: string }> = {
-  "UK": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
-  "US": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
-  "APAC": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
-  "EU": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
-  "default": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" }
+  "UK": { male: "e17b99e1b86e47e8b7f4cae0f806aa78", female: "2f72ee82b83d4b00af16c4771d611752" },  // Liam, Jenny - Professional
+  "US": { male: "1ae3be1e24894ccabdb4d8139399f721", female: "1bd001e7e50f421d891986aad5158bc8" },  // Tony, Sara - Professional/Cheerful
+  "APAC": { male: "f5a3cb4edbfc4d37b5614ce118be7bc8", female: "628161fd1c79432d853b610e84dbc7a4" }, // Ryan, Bella - Professional/Friendly
+  "EU": { male: "beaa640abaa24c32bea33b280d2f5ea3", female: "727e9d6d492e456b9f27708fa8018744" },   // Johan, Clara - Friendly/Professional
+  "default": { male: "1ae3be1e24894ccabdb4d8139399f721", female: "1bd001e7e50f421d891986aad5158bc8" } // Tony, Sara
 };
 
 const MALE_AVATARS = ["josh_lite3_20230714"];
