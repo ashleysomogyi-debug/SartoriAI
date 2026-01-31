@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2, Video } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, VolumeX, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -543,6 +543,9 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [latestAiResponse, setLatestAiResponse] = useState<string | null>(null);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   const [useVideoAvatar, setUseVideoAvatar] = useState(true);
+  const [autoTTS, setAutoTTS] = useState(true);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const lastProcessedMessageIndexRef = useRef<number>(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -868,11 +871,13 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       
       audio.onended = () => {
         setPlayingMessageIndex(null);
+        setIsSpeaking(false);
         URL.revokeObjectURL(audioUrl);
       };
       
       audio.onerror = () => {
         setPlayingMessageIndex(null);
+        setIsSpeaking(false);
         URL.revokeObjectURL(audioUrl);
         toast({
           title: "Audio playback error",
@@ -883,10 +888,12 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       
       setLoadingTTSIndex(null);
       setPlayingMessageIndex(messageIndex);
+      setIsSpeaking(true);
       audio.play();
     } catch (error) {
       console.error('TTS error:', error);
       setLoadingTTSIndex(null);
+      setIsSpeaking(false);
       toast({
         title: "Voice unavailable",
         description: "Unable to generate voice response. Please try again.",
@@ -894,6 +901,43 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       });
     }
   }, [playingMessageIndex, persona?.voice, persona?.id, toast]);
+
+  useEffect(() => {
+    if (!autoTTS || isLoading || useVideoAvatar) return;
+    
+    let lastAssistantIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'assistant') {
+        lastAssistantIndex = i;
+        break;
+      }
+    }
+    
+    if (lastAssistantIndex === -1) return;
+    if (lastAssistantIndex <= lastProcessedMessageIndexRef.current) return;
+    
+    const lastMessage = messages[lastAssistantIndex];
+    let content = lastMessage.content;
+    try {
+      const parsed = JSON.parse(lastMessage.content);
+      content = parsed.reply;
+    } catch (e) {}
+    
+    if (content && content.trim()) {
+      lastProcessedMessageIndexRef.current = lastAssistantIndex;
+      
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+        setPlayingMessageIndex(null);
+        setIsSpeaking(false);
+      }
+      
+      setTimeout(() => {
+        playTTS(content, lastAssistantIndex);
+      }, 300);
+    }
+  }, [messages, autoTTS, isLoading, useVideoAvatar, playTTS]);
 
   useEffect(() => {
     return () => {
@@ -1546,16 +1590,42 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 <Video className="w-4 h-4 text-primary" />
                 Video Avatar
               </h3>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setUseVideoAvatar(false)}
-                className="h-7 text-xs"
-                data-testid="button-disable-video"
-              >
-                <X className="w-3 h-3 mr-1" />
-                Hide
-              </Button>
+              <div className="flex items-center gap-1">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={autoTTS ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => {
+                        setAutoTTS(!autoTTS);
+                        if (autoTTS && audioRef.current) {
+                          audioRef.current.pause();
+                          audioRef.current = null;
+                          setPlayingMessageIndex(null);
+                          setIsSpeaking(false);
+                        }
+                      }}
+                      className="h-7 px-2"
+                      data-testid="button-toggle-auto-tts"
+                    >
+                      {autoTTS ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {autoTTS ? "Auto-voice enabled" : "Auto-voice disabled"}
+                  </TooltipContent>
+                </Tooltip>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setUseVideoAvatar(false)}
+                  className="h-7 text-xs"
+                  data-testid="button-disable-video"
+                >
+                  <X className="w-3 h-3 mr-1" />
+                  Hide
+                </Button>
+              </div>
             </div>
             <HeyGenAvatar
               personaRole={persona?.blueprintPersona?.archetype || persona?.role_in_meddic || "default"}
@@ -1573,6 +1643,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               } : undefined}
               showSuccessAnimation={showSuccessAnimation}
               fallbackAvatar={persona?.avatar || persona?.blueprintPersona?.imageUrl}
+              isSpeaking={isSpeaking}
             />
           </div>
           

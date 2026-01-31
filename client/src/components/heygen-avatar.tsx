@@ -25,6 +25,7 @@ interface HeyGenAvatarProps {
   };
   showSuccessAnimation?: boolean;
   fallbackAvatar?: string;
+  isSpeaking?: boolean;
 }
 
 interface SessionInfo {
@@ -49,7 +50,8 @@ export function HeyGenAvatar({
   aiResponse,
   discoveryProgress,
   showSuccessAnimation = false,
-  fallbackAvatar
+  fallbackAvatar,
+  isSpeaking = false
 }: HeyGenAvatarProps) {
   const { toast } = useToast();
   const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
@@ -364,11 +366,52 @@ export function HeyGenAvatar({
     return (
       <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
         {fallbackAvatar ? (
-          <img 
-            src={fallbackAvatar} 
-            alt={personaName || "AI Persona"} 
-            className="w-full h-full object-cover"
-          />
+          <div className="relative w-full h-full">
+            <img 
+              src={fallbackAvatar} 
+              alt={personaName || "AI Persona"} 
+              className="w-full h-full object-cover"
+            />
+            {isSpeaking && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <motion.div
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/60 px-3 py-1.5 rounded-full"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                >
+                  <motion.div
+                    className="w-1.5 h-3 bg-primary rounded-full"
+                    animate={{ scaleY: [1, 1.8, 1] }}
+                    transition={{ duration: 0.4, repeat: Infinity, repeatDelay: 0.1 }}
+                  />
+                  <motion.div
+                    className="w-1.5 h-3 bg-primary rounded-full"
+                    animate={{ scaleY: [1, 2, 1] }}
+                    transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 0.05 }}
+                  />
+                  <motion.div
+                    className="w-1.5 h-3 bg-primary rounded-full"
+                    animate={{ scaleY: [1, 1.5, 1] }}
+                    transition={{ duration: 0.35, repeat: Infinity, repeatDelay: 0.15 }}
+                  />
+                  <motion.div
+                    className="w-1.5 h-3 bg-primary rounded-full"
+                    animate={{ scaleY: [1, 2.2, 1] }}
+                    transition={{ duration: 0.45, repeat: Infinity, repeatDelay: 0 }}
+                  />
+                  <motion.div
+                    className="w-1.5 h-3 bg-primary rounded-full"
+                    animate={{ scaleY: [1, 1.6, 1] }}
+                    transition={{ duration: 0.38, repeat: Infinity, repeatDelay: 0.08 }}
+                  />
+                </motion.div>
+              </div>
+            )}
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+              <p className="text-white text-sm font-medium">{personaName || "AI Persona"}</p>
+            </div>
+          </div>
         ) : (
           <div className="text-center p-4">
             <VideoOff className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
