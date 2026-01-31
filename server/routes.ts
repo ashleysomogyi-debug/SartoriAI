@@ -4665,6 +4665,20 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
       activeSessions: heygenManager.getActiveSessionCount()
     });
   });
+  
+  // List available HeyGen voices (for debugging voice IDs)
+  app.get("/api/heygen/voices", requireAuthentication, async (_req, res) => {
+    try {
+      const voices = await heygenManager.listVoices();
+      if (!voices) {
+        return res.status(503).json({ message: "Failed to fetch voices" });
+      }
+      res.json({ voices });
+    } catch (error) {
+      console.error("[HeyGen] Error listing voices:", error);
+      res.status(500).json({ message: "Internal error" });
+    }
+  });
 
   // Create a new HeyGen session
   app.post("/api/heygen/session", requireAuthentication, async (req, res) => {

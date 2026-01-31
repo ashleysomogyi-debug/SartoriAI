@@ -158,25 +158,32 @@ class HeyGenManager {
     }
 
     const mapping = this.getPersonaMapping(params.personaRole, params.region);
+    
+    console.log(`[HeyGenManager] Creating session with persona: ${params.personaRole}, region: ${params.region}`);
+    console.log(`[HeyGenManager] Using avatar: ${mapping.avatarId}, voice: ${mapping.voiceId}`);
 
     try {
+      const requestBody = {
+        version: "v2",
+        avatar_id: mapping.avatarId,
+        voice: {
+          voice_id: mapping.voiceId,
+          rate: 1.0,
+          emotion: mapping.defaultEmotion
+        },
+        video_encoding: "H264",
+        idle_timeout: 600
+      };
+      
+      console.log(`[HeyGenManager] Request body:`, JSON.stringify(requestBody));
+      
       const response = await fetch("https://api.heygen.com/v1/streaming.new", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-API-KEY": this.apiKey
         },
-        body: JSON.stringify({
-          version: "v2",
-          avatar_id: mapping.avatarId,
-          voice: {
-            voice_id: mapping.voiceId,
-            rate: 1.0,
-            emotion: mapping.defaultEmotion
-          },
-          video_encoding: "H264",
-          idle_timeout: 600
-        })
+        body: JSON.stringify(requestBody)
       });
 
       if (!response.ok) {
@@ -380,6 +387,35 @@ class HeyGenManager {
   getSessionsForOrg(organizationId: number): HeyGenSession[] {
     return Array.from(this.activeSessions.values())
       .filter(s => s.organizationId === organizationId);
+  }
+
+  async listVoices(): Promise<any[] | null> {
+    if (!this.apiKey) {
+      console.error("[HeyGenManager] API key not configured");
+      return null;
+    }
+
+    try {
+      const response = await fetch("https://api.heygen.com/v2/voices", {
+        method: "GET",
+        headers: {
+          "X-API-KEY": this.apiKey
+        }
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[HeyGenManager] Failed to list voices:", errorText);
+        return null;
+      }
+
+      const data = await response.json();
+      console.log("[HeyGenManager] Available voices:", JSON.stringify(data.data?.voices?.slice(0, 5) || [], null, 2));
+      return data.data?.voices || [];
+    } catch (error) {
+      console.error("[HeyGenManager] Error listing voices:", error);
+      return null;
+    }
   }
 }
 
