@@ -4108,16 +4108,45 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
 
   // Helper to check if user has master org (Partner Admin) access
   async function requireMasterOrgAccess(req: any, res: any): Promise<boolean> {
-    if (!req.organizationId) {
-      res.status(403).json({ message: "Access denied: No organization context" });
-      return false;
+    const clerkUserId = req.clerkUserId;
+    
+    // Super admins always have access
+    if (isSuperAdminUser(clerkUserId)) {
+      return true;
     }
-    const userOrg = await storage.getOrganization(req.organizationId);
-    if (!userOrg?.isMaster) {
-      res.status(403).json({ message: "Access denied: Partner Admin access required" });
-      return false;
+    
+    // Check if user's current org is master org
+    if (req.organizationId) {
+      const userOrg = await storage.getOrganization(req.organizationId);
+      if (userOrg?.isMaster) {
+        return true;
+      }
     }
-    return true;
+    
+    // Check if user has a record linked to the master org (Partner Admin who is viewing a client org)
+    if (clerkUserId) {
+      const [masterOrg] = await db.select()
+        .from(organizations)
+        .where(eq(organizations.isMaster, true));
+      
+      if (masterOrg) {
+        const [masterOrgUser] = await db.select()
+          .from(users)
+          .where(
+            and(
+              eq(users.clerkUserId, clerkUserId),
+              eq(users.organizationId, masterOrg.id)
+            )
+          );
+        
+        if (masterOrgUser) {
+          return true;
+        }
+      }
+    }
+    
+    res.status(403).json({ message: "Access denied: Partner Admin access required" });
+    return false;
   }
 
   // Generate demo data for testing (Partner Admin only)
