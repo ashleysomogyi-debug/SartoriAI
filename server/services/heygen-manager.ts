@@ -30,55 +30,55 @@ const ROLE_TO_AVATAR_MAP: Record<string, PersonaMapping> = {
   "Executive": {
     role: "Executive",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "The Skeptic": {
     role: "The Skeptic",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "The Visionary": {
     role: "The Visionary",
     avatarId: "Angela-inblackskirt-20220820",
-    voiceId: "1bd001e7e50f421d891986aad5158bc8",
+    voiceId: "1bd001e7e50f421d891986aad5158bc8",  // Sara - Cheerful (female)
     defaultEmotion: "Excited"
   },
   "The Budget-Watchdog": {
     role: "The Budget-Watchdog",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "The Time-Pressed Executive": {
     role: "The Time-Pressed Executive",
     avatarId: "Angela-inblackskirt-20220820",
-    voiceId: "1bd001e7e50f421d891986aad5158bc8",
+    voiceId: "1bd001e7e50f421d891986aad5158bc8",  // Sara - Cheerful (female)
     defaultEmotion: "Serious"
   },
   "The Risk-Averse Traditionalist": {
     role: "The Risk-Averse Traditionalist",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "Technical Lead": {
     role: "Technical Lead",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "CFO": {
     role: "CFO",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   },
   "default": {
     role: "default",
     avatarId: "josh_lite3_20230714",
-    voiceId: "2d5b0e6cf36f460aa7fc47e3eee4ba54",
+    voiceId: "1ae3be1e24894ccabdb4d8139399f721",  // Tony - Professional (male)
     defaultEmotion: "Serious"
   }
 };
@@ -133,15 +133,15 @@ class HeyGenManager {
   getPersonaMapping(personaRole: string, region?: string): PersonaMapping {
     const mapping = ROLE_TO_AVATAR_MAP[personaRole] || ROLE_TO_AVATAR_MAP["default"];
     
-    if (region && REGION_VOICE_MAP[region]) {
-      const isMale = MALE_AVATARS.includes(mapping.avatarId);
-      const regionVoices = REGION_VOICE_MAP[region];
-      return {
-        ...mapping,
-        voiceId: isMale ? regionVoices.male : regionVoices.female
-      };
-    }
-    return mapping;
+    // Always apply gender-appropriate voice, defaulting to "default" region if not specified
+    const effectiveRegion = (region && REGION_VOICE_MAP[region]) ? region : "default";
+    const regionVoices = REGION_VOICE_MAP[effectiveRegion];
+    const isMale = MALE_AVATARS.includes(mapping.avatarId);
+    
+    return {
+      ...mapping,
+      voiceId: isMale ? regionVoices.male : regionVoices.female
+    };
   }
 
   async createSession(params: {
