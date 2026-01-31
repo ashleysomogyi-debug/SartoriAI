@@ -43,7 +43,8 @@ import {
   UserPlus,
   Pencil,
   Sparkles,
-  Layers
+  Layers,
+  Zap
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -141,6 +142,16 @@ interface DemoStatus {
   organizations: number;
   users: number;
   roleplays: number;
+}
+
+interface TokenUsageByOrg {
+  organizationId: number;
+  organizationName: string;
+  totalTokens: number;
+  promptTokens: number;
+  completionTokens: number;
+  byFeature: Record<string, number>;
+  byModel: Record<string, number>;
 }
 
 function formatAction(action: string): string {
@@ -380,6 +391,16 @@ export default function PartnerDashboard() {
     queryFn: async () => {
       const res = await fetch("/api/demo/status");
       if (!res.ok) throw new Error("Failed to fetch demo status");
+      return res.json();
+    },
+  });
+
+  // Token usage query
+  const { data: tokenUsageData, isLoading: isLoadingTokenUsage } = useQuery<{ usageByOrg: TokenUsageByOrg[] }>({
+    queryKey: ["/api/token-usage/all"],
+    queryFn: async () => {
+      const res = await fetch("/api/token-usage/all");
+      if (!res.ok) throw new Error("Failed to fetch token usage");
       return res.json();
     },
   });
@@ -1685,6 +1706,10 @@ export default function PartnerDashboard() {
             <TabsTrigger value="demo" className="flex items-center gap-2" data-testid="tab-demo">
               <Activity className="h-4 w-4" />
               Demo
+            </TabsTrigger>
+            <TabsTrigger value="usage" className="flex items-center gap-2" data-testid="tab-usage">
+              <Zap className="h-4 w-4" />
+              Usage
             </TabsTrigger>
           </TabsList>
 
@@ -4324,6 +4349,155 @@ export default function PartnerDashboard() {
                     <li>Status changes to "Active" once they've signed up</li>
                   </ol>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Usage Tab */}
+          <TabsContent value="usage" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Zap className="h-5 w-5" />
+                  AI Token Usage by Organization
+                </CardTitle>
+                <CardDescription>
+                  Track AI token consumption across all client organizations. Usage is tracked by feature and model for cost visibility.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoadingTokenUsage ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : tokenUsageData?.usageByOrg && tokenUsageData.usageByOrg.length > 0 ? (
+                  <div className="space-y-6">
+                    {/* Summary Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Total Tokens Used</p>
+                              <p className="text-2xl font-bold">
+                                {tokenUsageData.usageByOrg.reduce((sum, org) => sum + org.totalTokens, 0).toLocaleString()}
+                              </p>
+                            </div>
+                            <Zap className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Organizations Tracked</p>
+                              <p className="text-2xl font-bold">
+                                {tokenUsageData.usageByOrg.filter(org => org.totalTokens > 0).length}
+                              </p>
+                            </div>
+                            <Building2 className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Est. Cost (GPT-4o rate)</p>
+                              <p className="text-2xl font-bold">
+                                ${(tokenUsageData.usageByOrg.reduce((sum, org) => sum + org.totalTokens, 0) * 0.000005).toFixed(2)}
+                              </p>
+                            </div>
+                            <BarChart3 className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Usage by Organization Table */}
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Organization</TableHead>
+                            <TableHead className="text-right">Total Tokens</TableHead>
+                            <TableHead className="text-right">Prompt</TableHead>
+                            <TableHead className="text-right">Completion</TableHead>
+                            <TableHead>Top Feature</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {tokenUsageData.usageByOrg
+                            .filter(org => org.totalTokens > 0)
+                            .sort((a, b) => b.totalTokens - a.totalTokens)
+                            .map((org) => {
+                              const topFeature = Object.entries(org.byFeature || {})
+                                .sort(([,a], [,b]) => b - a)[0];
+                              return (
+                                <TableRow key={org.organizationId} data-testid={`row-usage-${org.organizationId}`}>
+                                  <TableCell className="font-medium">{org.organizationName}</TableCell>
+                                  <TableCell className="text-right font-mono">
+                                    {org.totalTokens.toLocaleString()}
+                                  </TableCell>
+                                  <TableCell className="text-right font-mono text-muted-foreground">
+                                    {org.promptTokens.toLocaleString()}
+                                  </TableCell>
+                                  <TableCell className="text-right font-mono text-muted-foreground">
+                                    {org.completionTokens.toLocaleString()}
+                                  </TableCell>
+                                  <TableCell>
+                                    {topFeature ? (
+                                      <Badge variant="outline">
+                                        {topFeature[0].replace(/_/g, ' ')}
+                                      </Badge>
+                                    ) : (
+                                      <span className="text-muted-foreground">—</span>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                        </TableBody>
+                      </Table>
+                    </div>
+
+                    {/* Feature Breakdown */}
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg">Usage by Feature</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                          {(() => {
+                            const featureTotals: Record<string, number> = {};
+                            tokenUsageData.usageByOrg.forEach(org => {
+                              Object.entries(org.byFeature || {}).forEach(([feature, tokens]) => {
+                                featureTotals[feature] = (featureTotals[feature] || 0) + tokens;
+                              });
+                            });
+                            return Object.entries(featureTotals)
+                              .sort(([,a], [,b]) => b - a)
+                              .map(([feature, tokens]) => (
+                                <div key={feature} className="p-3 rounded-lg border bg-muted/50">
+                                  <p className="text-sm text-muted-foreground capitalize">
+                                    {feature.replace(/_/g, ' ')}
+                                  </p>
+                                  <p className="text-lg font-semibold">{tokens.toLocaleString()}</p>
+                                </div>
+                              ));
+                          })()}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Zap className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No token usage data yet.</p>
+                    <p className="text-sm">Usage will appear here as users interact with AI features.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

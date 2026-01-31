@@ -47,6 +47,21 @@ The platform supports multi-tenancy with a Partner Admin Dashboard for managing 
 - API endpoints (`/api/demo/*`) are restricted to Partner Admin (master org) users only
 - **Reset Environment**: Complete environment reset that deletes ALL organizations, users, and roleplays except the Master org and Admin accounts - ideal for post-presentation cleanup
 
+**Token Usage Tracking:**
+- Independent token usage tracking per organization for AI API cost visibility
+- Tracks usage across 6 features: roleplay, persona_generation, blueprint_extraction, custom_lesson_extraction, tts, coaching_insights
+- Database table `token_usage` stores: organizationId, userId, model, promptTokens, completionTokens, totalTokens, feature, createdAt
+- API endpoints (Partner Admin only):
+  - `GET /api/organizations/:id/token-usage` - Get raw token usage records for an organization
+  - `GET /api/organizations/:id/token-usage/summary` - Get aggregated summary with byFeature and byModel breakdowns
+  - `GET /api/token-usage/all` - Get usage summary for all organizations
+- Usage tab in Partner Dashboard displays:
+  - Total tokens used across all organizations
+  - Organizations tracked with active usage
+  - Estimated cost (based on GPT-4o rate)
+  - Per-organization breakdown with top feature badges
+  - Feature-level usage aggregation
+
 **Universal Lesson Factory:**
 The platform supports creating custom lessons following a consistent scaffold: Theory → Quiz → Discovery → AI Scenario.
 
