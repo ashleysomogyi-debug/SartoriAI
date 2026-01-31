@@ -137,12 +137,12 @@ export function HeyGenAvatar({
 
   const connectToStream = async (session: SessionInfo) => {
     try {
+      console.log("[HeyGen] Creating room with URL:", session.url);
+      console.log("[HeyGen] Token preview:", session.accessToken.substring(0, 50) + "...");
+      
       const room = new LiveKitClient.Room({
         adaptiveStream: true,
         dynacast: true,
-        videoCaptureDefaults: {
-          resolution: { width: 1280, height: 720, frameRate: 30 }
-        }
       });
       roomRef.current = room;
 
@@ -169,19 +169,41 @@ export function HeyGenAvatar({
       });
 
       room.on(LiveKitClient.RoomEvent.Connected, async () => {
-        console.log("[HeyGen] Room connected, starting session...");
+        console.log("[HeyGen] Room connected, starting HeyGen session...");
         try {
           await startSessionMutation.mutateAsync(session.sessionId);
+          console.log("[HeyGen] Session started successfully");
           startKeepalive(session.sessionId);
         } catch (err) {
           console.error("[HeyGen] Failed to start session after connect:", err);
+          toast({
+            title: "Session Start Failed",
+            description: "Connected to stream but failed to start avatar.",
+            variant: "destructive"
+          });
         }
       });
 
-      room.on(LiveKitClient.RoomEvent.Disconnected, () => {
-        console.log("[HeyGen] Room disconnected");
+      room.on(LiveKitClient.RoomEvent.Reconnecting, () => {
+        console.log("[HeyGen] Room reconnecting...");
+      });
+
+      room.on(LiveKitClient.RoomEvent.Reconnected, () => {
+        console.log("[HeyGen] Room reconnected");
+      });
+
+      room.on(LiveKitClient.RoomEvent.Disconnected, (reason) => {
+        console.log("[HeyGen] Room disconnected, reason:", reason);
         setIsConnected(false);
         onSessionEnd?.();
+      });
+
+      room.on(LiveKitClient.RoomEvent.SignalConnected, () => {
+        console.log("[HeyGen] Signal connected");
+      });
+
+      room.on(LiveKitClient.RoomEvent.MediaDevicesError, (error) => {
+        console.error("[HeyGen] Media devices error:", error);
       });
 
       room.on(LiveKitClient.RoomEvent.DataReceived, (payload) => {
@@ -198,15 +220,27 @@ export function HeyGenAvatar({
         }
       });
 
-      console.log("[HeyGen] Connecting to room:", session.url);
+      console.log("[HeyGen] Attempting to connect to room...");
       await room.connect(session.url, session.accessToken);
-      console.log("[HeyGen] Room connection initiated");
+      console.log("[HeyGen] Room.connect() completed, state:", room.state);
 
-    } catch (error) {
-      console.error("Failed to connect to LiveKit:", error);
+      if (room.state === LiveKitClient.ConnectionState.Connected) {
+        console.log("[HeyGen] Already connected, starting session...");
+        try {
+          await startSessionMutation.mutateAsync(session.sessionId);
+          console.log("[HeyGen] Session started successfully");
+          startKeepalive(session.sessionId);
+        } catch (err) {
+          console.error("[HeyGen] Failed to start session:", err);
+        }
+      }
+
+    } catch (error: any) {
+      console.error("[HeyGen] Failed to connect to LiveKit:", error);
+      console.error("[HeyGen] Error details:", error?.message, error?.code);
       toast({
         title: "Stream Connection Failed",
-        description: "Could not establish video stream. Please try again.",
+        description: error?.message || "Could not establish video stream. Please try again.",
         variant: "destructive"
       });
       cleanupSession();
