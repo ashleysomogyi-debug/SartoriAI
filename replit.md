@@ -141,7 +141,7 @@ The platform supports creating custom lessons following a consistent scaffold: T
 - **Clerk**: For user authentication, authorization, and SSO capabilities.
 
 ### Email
-- **Resend**: For sending transactional welcome emails to new learners with login instructions. Configured via Replit connector pattern for secure API key management.
+- **Resend**: For sending transactional welcome emails to new learners with login instructions. Configured via Replit connector pattern for secure API key management. Supports customizable email subject and body per organization (via `welcomeEmailSubject` and `welcomeEmailBody` fields). Use `{{organizationName}}` placeholder in subject for dynamic organization name insertion.
 
 ### Key Libraries
 - `drizzle-orm` / `drizzle-kit`: Database ORM and migration tools.
