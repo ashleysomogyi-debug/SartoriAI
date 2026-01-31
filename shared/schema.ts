@@ -174,6 +174,8 @@ export const organizations = pgTable("organizations", {
   }>(),
   require2FA: boolean("require_2fa").notNull().default(false),
   sessionTimeoutMinutes: integer("session_timeout_minutes").notNull().default(30),
+  welcomeEmailSubject: text("welcome_email_subject"), // Custom email subject line
+  welcomeEmailBody: text("welcome_email_body"), // Custom email body/message
   createdAt: timestamp("created_at").defaultNow(),
 });
 
