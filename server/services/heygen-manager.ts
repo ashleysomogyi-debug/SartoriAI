@@ -83,13 +83,16 @@ const ROLE_TO_AVATAR_MAP: Record<string, PersonaMapping> = {
   }
 };
 
-const REGION_VOICE_MAP: Record<string, string> = {
-  "UK": "1bd001e7e50f421d891986aad5158bc8",
-  "US": "2d5b0e6cf36f460aa7fc47e3eee4ba54",
-  "APAC": "2d5b0e6cf36f460aa7fc47e3eee4ba54",
-  "EU": "1bd001e7e50f421d891986aad5158bc8",
-  "default": "2d5b0e6cf36f460aa7fc47e3eee4ba54"
+const REGION_VOICE_MAP: Record<string, { male: string; female: string }> = {
+  "UK": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
+  "US": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
+  "APAC": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
+  "EU": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" },
+  "default": { male: "2d5b0e6cf36f460aa7fc47e3eee4ba54", female: "1bd001e7e50f421d891986aad5158bc8" }
 };
+
+const MALE_AVATARS = ["josh_lite3_20230714"];
+const FEMALE_AVATARS = ["Angela-inblackskirt-20220820"];
 
 const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -129,10 +132,13 @@ class HeyGenManager {
 
   getPersonaMapping(personaRole: string, region?: string): PersonaMapping {
     const mapping = ROLE_TO_AVATAR_MAP[personaRole] || ROLE_TO_AVATAR_MAP["default"];
+    
     if (region && REGION_VOICE_MAP[region]) {
+      const isMale = MALE_AVATARS.includes(mapping.avatarId);
+      const regionVoices = REGION_VOICE_MAP[region];
       return {
         ...mapping,
-        voiceId: REGION_VOICE_MAP[region]
+        voiceId: isMale ? regionVoices.male : regionVoices.female
       };
     }
     return mapping;

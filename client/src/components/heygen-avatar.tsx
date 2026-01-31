@@ -327,11 +327,14 @@ export function HeyGenAvatar({
     }
   }, [sessionInfo, cleanupSession]);
 
+  const lastSpokenRef = useRef<string | null>(null);
+  
   useEffect(() => {
-    if (aiResponse && sessionInfo && isConnected) {
+    if (aiResponse && sessionInfo && isConnected && aiResponse !== lastSpokenRef.current) {
+      lastSpokenRef.current = aiResponse;
       speakMutation.mutate({ sessionId: sessionInfo.sessionId, text: aiResponse });
     }
-  }, [aiResponse]);
+  }, [aiResponse, sessionInfo, isConnected]);
 
   useEffect(() => {
     if (showSuccessAnimation) {
