@@ -17,7 +17,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
 
   const handleLogout = () => {
+    // Clear guest token from localStorage
+    localStorage.removeItem("guestToken");
+    localStorage.removeItem("guest_org_id");
+    // Sign out from Clerk (if applicable)
     signOut({ redirectUrl: "/" });
+    // Force redirect for guest users
+    window.location.href = "/";
   };
 
   const userInitials = user?.firstName && user?.lastName 
