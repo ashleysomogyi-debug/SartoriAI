@@ -33,7 +33,9 @@ export type AuditAction =
   | "lesson_video_deleted"
   | "personas_generated"
   | "blueprint_settings_updated"
-  | "batch_content_processed";
+  | "batch_content_processed"
+  | "sales_team_account_created"
+  | "sales_team_account_deleted";
 
 export type ResourceType = 
   | "lesson"

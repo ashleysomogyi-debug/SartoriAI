@@ -14,6 +14,7 @@ export const users = pgTable("users", {
   clerkUserId: text("clerk_user_id"), // Clerk user ID for auth mapping
   isDemo: boolean("is_demo").notNull().default(false), // Demo data for testing
   isGuest: boolean("is_guest").notNull().default(false), // Guest login users
+  isSalesTeam: boolean("is_sales_team").notNull().default(false), // Sales team demo accounts
   // Organization roles - users can be learner, admin, or both
   // Learner: Can only see own learning data, take lessons, engage with AI
   // Admin: Can see org-wide data and metrics for their organization

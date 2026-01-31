@@ -76,7 +76,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Organization, AuditLog } from "@shared/schema";
+import type { Organization, AuditLog, User } from "@shared/schema";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 interface AuditLogsResponse {
@@ -454,6 +454,69 @@ export default function PartnerDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to reset environment.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Sales team accounts state
+  const [newSalesTeamName, setNewSalesTeamName] = useState("");
+  const [newSalesTeamEmail, setNewSalesTeamEmail] = useState("");
+
+  // Sales team accounts query
+  const { data: salesTeamAccounts, isLoading: isLoadingSalesTeam, refetch: refetchSalesTeam } = useQuery<User[]>({
+    queryKey: ["/api/sales-team"],
+    queryFn: async () => {
+      const res = await fetch("/api/sales-team");
+      if (!res.ok) throw new Error("Failed to fetch sales team accounts");
+      return res.json();
+    },
+  });
+
+  const createSalesTeamMutation = useMutation({
+    mutationFn: async (data: { name: string; email: string }) => {
+      const res = await apiRequest("POST", "/api/sales-team", data);
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to create account");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sales-team"] });
+      setNewSalesTeamName("");
+      setNewSalesTeamEmail("");
+      toast({
+        title: "Account Created",
+        description: "Sales team member can now sign up and access the platform.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create sales team account.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteSalesTeamMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      const res = await apiRequest("DELETE", `/api/sales-team/${userId}`, {});
+      if (!res.ok) throw new Error("Failed to delete account");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sales-team"] });
+      toast({
+        title: "Account Deleted",
+        description: "Sales team member account has been removed.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete account.",
         variant: "destructive",
       });
     },
@@ -4020,6 +4083,161 @@ export default function PartnerDashboard() {
                     </Card>
                   </>
                 )}
+              </CardContent>
+            </Card>
+
+            {/* Sales Team Accounts Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <UserPlus className="h-5 w-5" />
+                  Sales Team Accounts
+                </CardTitle>
+                <CardDescription>
+                  Create accounts for your sales team to demo the product to potential buyers. These accounts have full access to all features.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Add New Account Form */}
+                <div className="flex flex-col gap-4 p-4 rounded-lg border bg-muted/50">
+                  <h4 className="font-medium">Add New Sales Team Member</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="sales-team-name">Name</Label>
+                      <Input
+                        id="sales-team-name"
+                        placeholder="John Smith"
+                        value={newSalesTeamName}
+                        onChange={(e) => setNewSalesTeamName(e.target.value)}
+                        data-testid="input-sales-team-name"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="sales-team-email">Email Address</Label>
+                      <Input
+                        id="sales-team-email"
+                        type="email"
+                        placeholder="john@company.com"
+                        value={newSalesTeamEmail}
+                        onChange={(e) => setNewSalesTeamEmail(e.target.value)}
+                        data-testid="input-sales-team-email"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => createSalesTeamMutation.mutate({ 
+                      name: newSalesTeamName, 
+                      email: newSalesTeamEmail 
+                    })}
+                    disabled={!newSalesTeamEmail || createSalesTeamMutation.isPending}
+                    className="w-full md:w-auto"
+                    data-testid="button-add-sales-team"
+                  >
+                    {createSalesTeamMutation.isPending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-4 w-4 mr-2" />
+                        Add Team Member
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Existing Accounts List */}
+                <div className="space-y-3">
+                  <h4 className="font-medium">Current Sales Team ({salesTeamAccounts?.length || 0})</h4>
+                  {isLoadingSalesTeam ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : salesTeamAccounts && salesTeamAccounts.length > 0 ? (
+                    <div className="rounded-lg border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {salesTeamAccounts.map((account) => (
+                            <TableRow key={account.id} data-testid={`row-sales-team-${account.id}`}>
+                              <TableCell className="font-medium">{account.name}</TableCell>
+                              <TableCell>{account.email}</TableCell>
+                              <TableCell>
+                                {account.clerkUserId ? (
+                                  <Badge variant="default" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                                    Active
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="secondary">
+                                    <Clock className="h-3 w-3 mr-1" />
+                                    Pending Signup
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="text-destructive hover:text-destructive"
+                                      data-testid={`button-delete-sales-team-${account.id}`}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Remove Team Member?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        This will remove {account.name} ({account.email}) from the sales team. They will no longer have access to demo the product.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => deleteSalesTeamMutation.mutate(account.id)}
+                                      >
+                                        Remove
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>No sales team members yet.</p>
+                      <p className="text-sm">Add team members above to give them demo access.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* How It Works */}
+                <div className="rounded-lg border p-4 bg-muted/50">
+                  <h4 className="font-medium mb-2">How It Works</h4>
+                  <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+                    <li>Add your sales team member's name and email above</li>
+                    <li>They will receive a "Pending Signup" status</li>
+                    <li>Share the platform login URL with them</li>
+                    <li>When they sign up with that email, they'll get full demo access</li>
+                    <li>Status changes to "Active" once they've signed up</li>
+                  </ol>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

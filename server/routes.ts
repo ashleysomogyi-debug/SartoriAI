@@ -4197,6 +4197,121 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // ============ SALES TEAM ACCOUNTS API (Partner Admin) ============
+
+  // Get all sales team accounts
+  app.get("/api/sales-team", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const salesTeamUsers = await db.select()
+        .from(users)
+        .where(eq(users.isSalesTeam, true))
+        .orderBy(users.createdAt);
+      
+      res.json(salesTeamUsers);
+    } catch (error) {
+      console.error("Error fetching sales team accounts:", error);
+      res.status(500).json({ message: "Failed to fetch sales team accounts" });
+    }
+  });
+
+  // Create a sales team account
+  app.post("/api/sales-team", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const { name, email } = req.body;
+      
+      if (!email || !email.includes("@")) {
+        return res.status(400).json({ message: "Valid email address is required" });
+      }
+      
+      // Check if email already exists
+      const existingUser = await db.select()
+        .from(users)
+        .where(eq(users.email, email.toLowerCase()))
+        .limit(1);
+      
+      if (existingUser.length > 0) {
+        return res.status(400).json({ message: "A user with this email already exists" });
+      }
+      
+      // Get master organization
+      const [masterOrg] = await db.select()
+        .from(organizations)
+        .where(eq(organizations.isMaster, true));
+      
+      if (!masterOrg) {
+        return res.status(500).json({ message: "Master organization not found. Please contact support." });
+      }
+      
+      // Create sales team account
+      const [newUser] = await db.insert(users).values({
+        name: name || "Sales Team Member",
+        email: email.toLowerCase(),
+        organizationId: masterOrg?.id || null,
+        isSalesTeam: true,
+        orgRoles: ["learner", "admin"], // Sales team gets both roles
+        baselineLevel: "advanced",
+        preferredTrack: "enterprise",
+      }).returning();
+      
+      await createAuditLog({
+        req,
+        action: "sales_team_account_created",
+        resourceType: "user",
+        resourceId: String(newUser.id),
+        details: { name, email },
+      });
+      
+      res.json(newUser);
+    } catch (error) {
+      console.error("Error creating sales team account:", error);
+      res.status(500).json({ message: "Failed to create sales team account" });
+    }
+  });
+
+  // Delete a sales team account
+  app.delete("/api/sales-team/:id", requireAuthentication, async (req, res) => {
+    try {
+      if (!await requireMasterOrgAccess(req, res)) return;
+      
+      const userId = Number(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      // Verify user is a sales team member
+      const [user] = await db.select()
+        .from(users)
+        .where(and(eq(users.id, userId), eq(users.isSalesTeam, true)));
+      
+      if (!user) {
+        return res.status(404).json({ message: "Sales team account not found" });
+      }
+      
+      // Delete associated roleplays first
+      await db.delete(roleplays).where(eq(roleplays.userId, userId));
+      
+      // Delete the user
+      await db.delete(users).where(eq(users.id, userId));
+      
+      await createAuditLog({
+        req,
+        action: "sales_team_account_deleted",
+        resourceType: "user",
+        resourceId: String(userId),
+        details: { name: user.name, email: user.email },
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting sales team account:", error);
+      res.status(500).json({ message: "Failed to delete sales team account" });
+    }
+  });
+
   // ============ LEARNER PREVIEW API (Partner Admin) ============
 
   // Get learner preview data for an organization
