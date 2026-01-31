@@ -65,6 +65,8 @@ import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
 import { ObjectStorageService, objectStorageClient } from "./replit_integrations/object_storage";
+import { heygenManager } from "./services/heygen-manager";
+import { validateDiscoveryQuestion, validateUserProgress, shouldMaintainSkepticBehavior, getSkepticPromptModifier } from "./utils/semantic-validator";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -4651,6 +4653,200 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     } catch (error) {
       console.error("Error fetching all token usage:", error);
       res.status(500).json({ message: "Failed to fetch token usage" });
+    }
+  });
+
+  // ============ HEYGEN INTERACTIVE AVATAR API ============
+
+  // Check if HeyGen is configured
+  app.get("/api/heygen/status", requireAuthentication, async (_req, res) => {
+    res.json({ 
+      configured: heygenManager.isConfigured(),
+      activeSessions: heygenManager.getActiveSessionCount()
+    });
+  });
+
+  // Create a new HeyGen session
+  app.post("/api/heygen/session", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const userId = (req as any).userId;
+      
+      if (!heygenManager.isConfigured()) {
+        return res.status(503).json({ message: "HeyGen is not configured" });
+      }
+
+      const { personaRole, region, vertical, industryContext, blueprintId } = req.body;
+
+      // Get blueprint data if blueprintId is provided
+      let blueprintRegion = region;
+      let blueprintVertical = vertical;
+      
+      if (blueprintId && orgId) {
+        const [blueprint] = await db.select()
+          .from(clientBlueprints)
+          .where(and(
+            eq(clientBlueprints.id, blueprintId),
+            eq(clientBlueprints.organizationId, orgId)
+          ));
+        
+        if (blueprint) {
+          blueprintRegion = blueprint.region || region;
+          blueprintVertical = blueprint.vertical || vertical;
+        }
+      }
+
+      const session = await heygenManager.createSession({
+        organizationId: orgId,
+        userId,
+        personaRole: personaRole || "default",
+        region: blueprintRegion,
+        vertical: blueprintVertical,
+        industryContext
+      });
+
+      if (!session) {
+        return res.status(500).json({ message: "Failed to create HeyGen session" });
+      }
+
+      res.json(session);
+    } catch (error) {
+      console.error("Error creating HeyGen session:", error);
+      res.status(500).json({ message: "Failed to create session" });
+    }
+  });
+
+  // Start a HeyGen session
+  app.post("/api/heygen/session/:sessionId/start", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const success = await heygenManager.startSession(sessionId);
+      
+      if (!success) {
+        return res.status(500).json({ message: "Failed to start session" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error starting HeyGen session:", error);
+      res.status(500).json({ message: "Failed to start session" });
+    }
+  });
+
+  // Make avatar speak
+  app.post("/api/heygen/session/:sessionId/speak", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { text, taskType = "talk" } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ message: "Text is required" });
+      }
+
+      const success = await heygenManager.speak(sessionId, text, taskType);
+      
+      if (!success) {
+        return res.status(500).json({ message: "Failed to send speak command" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error sending speak command:", error);
+      res.status(500).json({ message: "Failed to send speak command" });
+    }
+  });
+
+  // Interrupt avatar speech
+  app.post("/api/heygen/session/:sessionId/interrupt", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const success = await heygenManager.interrupt(sessionId);
+      res.json({ success });
+    } catch (error) {
+      console.error("Error interrupting HeyGen session:", error);
+      res.status(500).json({ message: "Failed to interrupt" });
+    }
+  });
+
+  // Stop a HeyGen session
+  app.post("/api/heygen/session/:sessionId/stop", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const success = await heygenManager.stopSession(sessionId);
+      res.json({ success });
+    } catch (error) {
+      console.error("Error stopping HeyGen session:", error);
+      res.status(500).json({ message: "Failed to stop session" });
+    }
+  });
+
+  // Keep session alive (ping)
+  app.post("/api/heygen/session/:sessionId/keepalive", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      heygenManager.updateActivity(sessionId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update activity" });
+    }
+  });
+
+  // Validate discovery question against blueprint
+  app.post("/api/heygen/validate-discovery", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const { userMessage, blueprintId, conversationHistory } = req.body;
+
+      if (!userMessage) {
+        return res.status(400).json({ message: "User message is required" });
+      }
+
+      // Get discovery questions from blueprint
+      let discoveryQuestions: string[] = [];
+      
+      if (blueprintId && orgId) {
+        const [blueprint] = await db.select()
+          .from(clientBlueprints)
+          .where(and(
+            eq(clientBlueprints.id, blueprintId),
+            eq(clientBlueprints.organizationId, orgId)
+          ));
+        
+        if (blueprint && blueprint.extractedData) {
+          const data = blueprint.extractedData as any;
+          discoveryQuestions = data.discoveryMastery || data.discoveryQuestions || [];
+        }
+      }
+
+      if (discoveryQuestions.length === 0) {
+        return res.json({ 
+          isMatch: false, 
+          progress: { matched: 0, required: 3, total: 0, canFinish: false, matchedQuestions: [] }
+        });
+      }
+
+      // Validate the user's message
+      const validation = validateDiscoveryQuestion(userMessage, discoveryQuestions);
+      
+      // Get overall progress
+      const allMessages = conversationHistory || [userMessage];
+      const progress = validateUserProgress(allMessages, discoveryQuestions, 3);
+
+      // Get skeptic behavior modifier
+      const skepticModifier = getSkepticPromptModifier(progress.matched, progress.required);
+      const maintainSkeptic = shouldMaintainSkepticBehavior(allMessages, discoveryQuestions);
+
+      res.json({
+        isMatch: validation.isMatch,
+        matchedQuestion: validation.matchedQuestion,
+        similarity: validation.similarity,
+        progress,
+        skepticModifier,
+        maintainSkeptic
+      });
+    } catch (error) {
+      console.error("Error validating discovery:", error);
+      res.status(500).json({ message: "Failed to validate" });
     }
   });
 

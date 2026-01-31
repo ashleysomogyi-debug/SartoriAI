@@ -1,0 +1,420 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Loader2, Video, VideoOff, AlertCircle, Clock, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import * as LiveKitClient from "livekit-client";
+
+interface HeyGenAvatarProps {
+  personaRole: string;
+  personaName?: string;
+  blueprintId?: number;
+  region?: string;
+  vertical?: string;
+  onMessage?: (message: string) => void;
+  onSessionStart?: (sessionId: string) => void;
+  onSessionEnd?: () => void;
+  aiResponse?: string;
+  discoveryProgress?: {
+    matched: number;
+    required: number;
+    canFinish: boolean;
+  };
+  showSuccessAnimation?: boolean;
+  fallbackAvatar?: string;
+}
+
+interface SessionInfo {
+  sessionId: string;
+  accessToken: string;
+  url: string;
+  avatarId: string;
+}
+
+const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
+const KEEPALIVE_INTERVAL_MS = 30 * 1000;
+
+export function HeyGenAvatar({
+  personaRole,
+  personaName,
+  blueprintId,
+  region,
+  vertical,
+  onMessage,
+  onSessionStart,
+  onSessionEnd,
+  aiResponse,
+  discoveryProgress,
+  showSuccessAnimation = false,
+  fallbackAvatar
+}: HeyGenAvatarProps) {
+  const { toast } = useToast();
+  const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
+  
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const roomRef = useRef<LiveKitClient.Room | null>(null);
+  const keepaliveIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const sessionStartTimeRef = useRef<number | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
+
+  const { data: heygenStatus } = useQuery<{ configured: boolean; activeSessions: number }>({
+    queryKey: ["/api/heygen/status"],
+    refetchInterval: 60000,
+  });
+
+  const createSessionMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/heygen/session", {
+        personaRole,
+        blueprintId,
+        region,
+        vertical
+      });
+      if (!res.ok) throw new Error("Failed to create session");
+      return res.json();
+    },
+    onSuccess: async (data: SessionInfo) => {
+      setSessionInfo(data);
+      sessionStartTimeRef.current = Date.now();
+      onSessionStart?.(data.sessionId);
+      await connectToStream(data);
+    },
+    onError: (error) => {
+      toast({
+        title: "Connection Failed",
+        description: "Could not connect to avatar. Using fallback mode.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const startSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const res = await apiRequest("POST", `/api/heygen/session/${sessionId}/start`, {});
+      if (!res.ok) throw new Error("Failed to start session");
+      return res.json();
+    }
+  });
+
+  const speakMutation = useMutation({
+    mutationFn: async ({ sessionId, text }: { sessionId: string; text: string }) => {
+      const res = await apiRequest("POST", `/api/heygen/session/${sessionId}/speak`, {
+        text,
+        taskType: "talk"
+      });
+      if (!res.ok) throw new Error("Failed to send speak command");
+      return res.json();
+    },
+    onSuccess: () => {
+      setIsAvatarSpeaking(true);
+      lastActivityRef.current = Date.now();
+    }
+  });
+
+  const stopSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const res = await apiRequest("POST", `/api/heygen/session/${sessionId}/stop`, {});
+      return res.json();
+    },
+    onSuccess: () => {
+      cleanupSession();
+    }
+  });
+
+  const keepaliveMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const res = await apiRequest("POST", `/api/heygen/session/${sessionId}/keepalive`, {});
+      return res.json();
+    }
+  });
+
+  const connectToStream = async (session: SessionInfo) => {
+    try {
+      const room = new LiveKitClient.Room();
+      roomRef.current = room;
+
+      room.on(LiveKitClient.RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === "video" && videoRef.current) {
+          track.attach(videoRef.current);
+          setIsConnected(true);
+        }
+      });
+
+      room.on(LiveKitClient.RoomEvent.TrackUnsubscribed, (track) => {
+        if (track.kind === "video" && videoRef.current) {
+          track.detach(videoRef.current);
+        }
+      });
+
+      room.on(LiveKitClient.RoomEvent.Disconnected, () => {
+        setIsConnected(false);
+        onSessionEnd?.();
+      });
+
+      room.on(LiveKitClient.RoomEvent.DataReceived, (payload) => {
+        try {
+          const message = new TextDecoder().decode(payload);
+          const data = JSON.parse(message);
+          if (data.type === "avatar_stop_talking") {
+            setIsAvatarSpeaking(false);
+          }
+          onMessage?.(message);
+        } catch (e) {
+          console.error("Error parsing message:", e);
+        }
+      });
+
+      await room.connect(session.url, session.accessToken);
+      await startSessionMutation.mutateAsync(session.sessionId);
+
+      startKeepalive(session.sessionId);
+
+    } catch (error) {
+      console.error("Failed to connect to LiveKit:", error);
+      toast({
+        title: "Stream Connection Failed",
+        description: "Could not establish video stream.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const startKeepalive = (sessionId: string) => {
+    if (keepaliveIntervalRef.current) {
+      clearInterval(keepaliveIntervalRef.current);
+    }
+
+    keepaliveIntervalRef.current = setInterval(() => {
+      const inactiveTime = Date.now() - lastActivityRef.current;
+      
+      if (inactiveTime >= SESSION_TIMEOUT_MS) {
+        toast({
+          title: "Session Timeout",
+          description: "Session ended due to inactivity to preserve credits.",
+        });
+        stopSession();
+        return;
+      }
+
+      keepaliveMutation.mutate(sessionId);
+      
+      if (sessionStartTimeRef.current) {
+        const elapsed = Date.now() - sessionStartTimeRef.current;
+        const remaining = Math.max(0, SESSION_TIMEOUT_MS - (Date.now() - lastActivityRef.current));
+        setTimeRemaining(Math.floor(remaining / 1000));
+      }
+    }, KEEPALIVE_INTERVAL_MS);
+  };
+
+  const cleanupSession = useCallback(() => {
+    if (keepaliveIntervalRef.current) {
+      clearInterval(keepaliveIntervalRef.current);
+      keepaliveIntervalRef.current = null;
+    }
+
+    if (roomRef.current) {
+      roomRef.current.disconnect();
+      roomRef.current = null;
+    }
+
+    setSessionInfo(null);
+    setIsConnected(false);
+    setIsAvatarSpeaking(false);
+    setTimeRemaining(null);
+    sessionStartTimeRef.current = null;
+    onSessionEnd?.();
+  }, [onSessionEnd]);
+
+  const stopSession = useCallback(() => {
+    if (sessionInfo) {
+      stopSessionMutation.mutate(sessionInfo.sessionId);
+    } else {
+      cleanupSession();
+    }
+  }, [sessionInfo, cleanupSession]);
+
+  useEffect(() => {
+    if (aiResponse && sessionInfo && isConnected) {
+      speakMutation.mutate({ sessionId: sessionInfo.sessionId, text: aiResponse });
+    }
+  }, [aiResponse]);
+
+  useEffect(() => {
+    if (showSuccessAnimation) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 2000);
+    }
+  }, [showSuccessAnimation]);
+
+  useEffect(() => {
+    return () => {
+      cleanupSession();
+    };
+  }, [cleanupSession]);
+
+  const updateActivity = useCallback(() => {
+    lastActivityRef.current = Date.now();
+  }, []);
+
+  const isConfigured = heygenStatus?.configured ?? false;
+
+  if (!isConfigured) {
+    return (
+      <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
+        {fallbackAvatar ? (
+          <img 
+            src={fallbackAvatar} 
+            alt={personaName || "AI Persona"} 
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="text-center p-4">
+            <VideoOff className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Video avatar not available</p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full aspect-video bg-black rounded-lg overflow-hidden" onClick={updateActivity}>
+      <video 
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted={false}
+        className={`w-full h-full object-cover transition-opacity duration-300 ${
+          isConnected ? "opacity-100" : "opacity-0"
+        }`}
+        data-testid="video-heygen-avatar"
+      />
+
+      {!isConnected && !createSessionMutation.isPending && !sessionInfo && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/80 to-background">
+          {fallbackAvatar ? (
+            <div className="relative w-full h-full">
+              <img 
+                src={fallbackAvatar} 
+                alt={personaName || "AI Persona"} 
+                className="w-full h-full object-cover opacity-50"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Button
+                  onClick={() => createSessionMutation.mutate()}
+                  size="lg"
+                  className="gap-2"
+                  data-testid="button-start-avatar"
+                >
+                  <Video className="w-5 h-5" />
+                  Start Video Avatar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              onClick={() => createSessionMutation.mutate()}
+              size="lg"
+              className="gap-2"
+              data-testid="button-start-avatar"
+            >
+              <Video className="w-5 h-5" />
+              Start Video Avatar
+            </Button>
+          )}
+        </div>
+      )}
+
+      {(createSessionMutation.isPending || (sessionInfo && !isConnected)) && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/80">
+          <div className="text-center space-y-3">
+            <Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" />
+            <p className="text-sm text-muted-foreground">Connecting to avatar...</p>
+          </div>
+        </div>
+      )}
+
+      {isConnected && (
+        <>
+          <div className="absolute top-3 left-3 flex items-center gap-2">
+            <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30">
+              <div className="w-2 h-2 rounded-full bg-green-400 mr-1.5 animate-pulse" />
+              Live
+            </Badge>
+            {isAvatarSpeaking && (
+              <Badge variant="secondary" className="bg-blue-500/20 text-blue-400 border-blue-500/30">
+                Speaking
+              </Badge>
+            )}
+          </div>
+
+          {timeRemaining !== null && timeRemaining < 120 && (
+            <div className="absolute top-3 right-3">
+              <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
+                <Clock className="w-3 h-3 mr-1" />
+                {Math.floor(timeRemaining / 60)}:{(timeRemaining % 60).toString().padStart(2, "0")}
+              </Badge>
+            </div>
+          )}
+
+          <div className="absolute bottom-3 right-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={stopSession}
+              className="bg-background/50 backdrop-blur-sm"
+              data-testid="button-stop-avatar"
+            >
+              <VideoOff className="w-4 h-4 mr-1" />
+              End
+            </Button>
+          </div>
+        </>
+      )}
+
+      <AnimatePresence>
+        {showSuccess && (
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          >
+            <motion.div
+              animate={{ 
+                scale: [1, 1.2, 1],
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{ duration: 0.5 }}
+              className="bg-green-500/30 backdrop-blur-md rounded-full p-6"
+            >
+              <CheckCircle2 className="w-16 h-16 text-green-400" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {discoveryProgress && (
+        <div className="absolute bottom-3 left-3">
+          <Badge 
+            variant="secondary" 
+            className={`backdrop-blur-sm ${
+              discoveryProgress.canFinish 
+                ? "bg-green-500/20 text-green-400 border-green-500/30" 
+                : "bg-background/50"
+            }`}
+          >
+            Discovery: {discoveryProgress.matched}/{discoveryProgress.required}
+          </Badge>
+        </div>
+      )}
+    </div>
+  );
+}

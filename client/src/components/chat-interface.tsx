@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2 } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trophy, Lightbulb, Check, Lock, Flag, Mic, MicOff, Play, Pause, Volume2, Target, AlertTriangle, X, Zap, Eye, EyeOff, FileWarning, Shield, Paperclip, FileText, CheckCircle2, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
+import { HeyGenAvatar } from "./heygen-avatar";
 
 interface Stressors2026 {
   headline: string;
@@ -538,6 +539,10 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [isUploading, setIsUploading] = useState(false);
   const [playingMessageIndex, setPlayingMessageIndex] = useState<number | null>(null);
   const [loadingTTSIndex, setLoadingTTSIndex] = useState<number | null>(null);
+  const [heygenSessionId, setHeygenSessionId] = useState<string | null>(null);
+  const [latestAiResponse, setLatestAiResponse] = useState<string | null>(null);
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [useVideoAvatar, setUseVideoAvatar] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -651,6 +656,35 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
     setShowMeddicInfo(false);
     localStorage.setItem('sartori_meddic_info_seen', 'true');
   };
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+      if (lastMessage.role === 'assistant') {
+        try {
+          const parsed = JSON.parse(lastMessage.content);
+          if (parsed.reply && heygenSessionId) {
+            setLatestAiResponse(parsed.reply);
+          }
+        } catch (e) {
+          if (heygenSessionId) {
+            setLatestAiResponse(lastMessage.content);
+          }
+        }
+      }
+    }
+  }, [messages, heygenSessionId]);
+
+  useEffect(() => {
+    if (discoveryProgress && discoveryProgress.matched > 0) {
+      const prevMatched = (window as any).__prevDiscoveryMatched || 0;
+      if (discoveryProgress.matched > prevMatched) {
+        setShowSuccessAnimation(true);
+        setTimeout(() => setShowSuccessAnimation(false), 2000);
+      }
+      (window as any).__prevDiscoveryMatched = discoveryProgress.matched;
+    }
+  }, [discoveryProgress?.matched]);
 
   const getStarterSuggestion = (p: Persona | null | undefined): string => {
     if (!p) return "Hi, I'd like to learn more about your current challenges and see if there's a way we can help.";
@@ -1078,15 +1112,17 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         <div className="p-3 md:p-4 border-b border-border/30 bg-card/30 flex justify-between items-center gap-4">
           <div className="flex items-center gap-3 md:gap-4">
             <EnsoHUD status={currentMeddic} track={roleplay?.track} />
-            <Avatar className="w-10 h-10 flex-shrink-0 ml-2" data-testid="avatar-persona-chat">
-              <AvatarImage 
-                src={persona?.avatar || persona?.blueprintPersona?.imageUrl} 
-                alt={persona?.name || persona?.title || 'Persona'} 
-              />
-              <AvatarFallback>
-                <Bot className="w-5 h-5 text-muted-foreground" />
-              </AvatarFallback>
-            </Avatar>
+            {!useVideoAvatar && (
+              <Avatar className="w-10 h-10 flex-shrink-0 ml-2" data-testid="avatar-persona-chat">
+                <AvatarImage 
+                  src={persona?.avatar || persona?.blueprintPersona?.imageUrl} 
+                  alt={persona?.name || persona?.title || 'Persona'} 
+                />
+                <AvatarFallback>
+                  <Bot className="w-5 h-5 text-muted-foreground" />
+                </AvatarFallback>
+              </Avatar>
+            )}
             <div>
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isFinished ? "bg-muted" : "bg-primary animate-pulse"}`} />
@@ -1501,6 +1537,100 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         )}
       </div>
       </div>
+
+      {useVideoAvatar && (
+        <div className="hidden lg:flex flex-col w-80 xl:w-96 border-l border-border/30 bg-card/30">
+          <div className="p-4 border-b border-border/30">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Video className="w-4 h-4 text-primary" />
+                Video Avatar
+              </h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setUseVideoAvatar(false)}
+                className="h-7 text-xs"
+                data-testid="button-disable-video"
+              >
+                <X className="w-3 h-3 mr-1" />
+                Hide
+              </Button>
+            </div>
+            <HeyGenAvatar
+              personaRole={persona?.blueprintPersona?.archetype || persona?.role_in_meddic || "default"}
+              personaName={persona?.name}
+              blueprintId={roleplay?.blueprintId}
+              region={roleplay?.region}
+              vertical={roleplay?.vertical}
+              aiResponse={latestAiResponse || undefined}
+              onSessionStart={(sessionId) => setHeygenSessionId(sessionId)}
+              onSessionEnd={() => setHeygenSessionId(null)}
+              discoveryProgress={discoveryProgress ? {
+                matched: discoveryProgress.matched,
+                required: discoveryProgress.required,
+                canFinish: discoveryProgress.canFinish
+              } : undefined}
+              showSuccessAnimation={showSuccessAnimation}
+              fallbackAvatar={persona?.avatar || persona?.blueprintPersona?.imageUrl}
+            />
+          </div>
+          
+          <div className="p-4 flex-1 overflow-y-auto">
+            <div className="space-y-4">
+              <div className="relative">
+                <div className="flex justify-center">
+                  <EnsoHUD status={currentMeddic} track={roleplay?.track} />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Session Info</h4>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Persona</span>
+                    <span className="font-medium text-foreground">{persona?.name || "Unknown"}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Track</span>
+                    <Badge variant="outline" className="text-xs">
+                      {roleplay?.track === "enterprise" ? "MEDDPIC" : roleplay?.track === "custom" ? "Custom" : "MEDDIC"}
+                    </Badge>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Messages</span>
+                    <span className="font-medium text-foreground">{messages.length}</span>
+                  </div>
+                  {discoveryProgress && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Discovery</span>
+                      <span className={`font-medium ${discoveryProgress.canFinish ? "text-green-500" : "text-amber-500"}`}>
+                        {discoveryProgress.matched}/{discoveryProgress.required}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {persona?.blueprintPersona?.archetype && (
+                <div className="p-3 bg-muted/50 rounded-lg border border-border/30">
+                  <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Persona Type</p>
+                  <p className="text-sm font-semibold text-foreground">{persona.blueprintPersona.archetype}</p>
+                </div>
+              )}
+
+              {currentTip && (
+                <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                  <div className="flex items-start gap-2">
+                    <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-foreground leading-relaxed">{currentTip}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }
