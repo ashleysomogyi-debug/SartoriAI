@@ -63,6 +63,8 @@ export function HeyGenAvatar({
   const keepaliveIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionStartTimeRef = useRef<number | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
+  const isConnectingRef = useRef<boolean>(false);
+  const mountedRef = useRef<boolean>(true);
 
   const { data: heygenStatus } = useQuery<{ configured: boolean; activeSessions: number }>({
     queryKey: ["/api/heygen/status"],
@@ -142,6 +144,12 @@ export function HeyGenAvatar({
   });
 
   const connectToStream = async (session: SessionInfo) => {
+    if (isConnectingRef.current) {
+      console.log("[HeyGen] Already connecting, skipping...");
+      return;
+    }
+    isConnectingRef.current = true;
+    
     try {
       console.log("[HeyGen] Creating room with URL:", session.url);
       console.log("[HeyGen] Token preview:", session.accessToken.substring(0, 50) + "...");
@@ -176,17 +184,24 @@ export function HeyGenAvatar({
 
       room.on(LiveKitClient.RoomEvent.Connected, async () => {
         console.log("[HeyGen] Room connected, starting HeyGen session...");
+        isConnectingRef.current = false;
+        if (!mountedRef.current) {
+          console.log("[HeyGen] Component unmounted, aborting session start");
+          return;
+        }
         try {
           await startSessionMutation.mutateAsync(session.sessionId);
           console.log("[HeyGen] Session started successfully");
           startKeepalive(session.sessionId);
         } catch (err) {
           console.error("[HeyGen] Failed to start session after connect:", err);
-          toast({
-            title: "Session Start Failed",
-            description: "Connected to stream but failed to start avatar.",
-            variant: "destructive"
-          });
+          if (mountedRef.current) {
+            toast({
+              title: "Session Start Failed",
+              description: "Connected to stream but failed to start avatar.",
+              variant: "destructive"
+            });
+          }
         }
       });
 
@@ -244,12 +259,15 @@ export function HeyGenAvatar({
     } catch (error: any) {
       console.error("[HeyGen] Failed to connect to LiveKit:", error);
       console.error("[HeyGen] Error details:", error?.message, error?.code);
-      toast({
-        title: "Stream Connection Failed",
-        description: error?.message || "Could not establish video stream. Please try again.",
-        variant: "destructive"
-      });
-      cleanupSession();
+      isConnectingRef.current = false;
+      if (mountedRef.current) {
+        toast({
+          title: "Stream Connection Failed",
+          description: error?.message || "Could not establish video stream. Please try again.",
+          variant: "destructive"
+        });
+        cleanupSession();
+      }
     }
   };
 
@@ -321,10 +339,20 @@ export function HeyGenAvatar({
   }, [showSuccessAnimation]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      cleanupSession();
+      mountedRef.current = false;
+      isConnectingRef.current = false;
+      if (keepaliveIntervalRef.current) {
+        clearInterval(keepaliveIntervalRef.current);
+        keepaliveIntervalRef.current = null;
+      }
+      if (roomRef.current) {
+        roomRef.current.disconnect();
+        roomRef.current = null;
+      }
     };
-  }, [cleanupSession]);
+  }, []);
 
   const updateActivity = useCallback(() => {
     lastActivityRef.current = Date.now();
