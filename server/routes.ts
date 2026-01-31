@@ -4574,6 +4574,86 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // ============ TOKEN USAGE API (Partner Admin) ============
+
+  // Get token usage for an organization
+  app.get("/api/organizations/:id/token-usage", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      const callerOrgId = (req as any).organizationId;
+      
+      // Verify access - must be same org or master org
+      const callerOrg = callerOrgId ? await storage.getOrganization(callerOrgId) : null;
+      if (!callerOrg?.isMaster && callerOrgId !== orgId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const usage = await storage.getTokenUsageByOrg(orgId, startDate, endDate);
+      res.json({ usage });
+    } catch (error) {
+      console.error("Error fetching token usage:", error);
+      res.status(500).json({ message: "Failed to fetch token usage" });
+    }
+  });
+
+  // Get token usage summary for an organization
+  app.get("/api/organizations/:id/token-usage/summary", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = Number(req.params.id);
+      const callerOrgId = (req as any).organizationId;
+      
+      // Verify access - must be same org or master org
+      const callerOrg = callerOrgId ? await storage.getOrganization(callerOrgId) : null;
+      if (!callerOrg?.isMaster && callerOrgId !== orgId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const summary = await storage.getTokenUsageSummaryByOrg(orgId, startDate, endDate);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching token usage summary:", error);
+      res.status(500).json({ message: "Failed to fetch token usage summary" });
+    }
+  });
+
+  // Get token usage summary for all organizations (Partner Admin only)
+  app.get("/api/token-usage/all", requireAuthentication, async (req, res) => {
+    try {
+      const callerOrgId = (req as any).organizationId;
+      const callerOrg = callerOrgId ? await storage.getOrganization(callerOrgId) : null;
+      
+      if (!callerOrg?.isMaster) {
+        return res.status(403).json({ message: "Unauthorized - Partner Admin access required" });
+      }
+      
+      const orgs = await storage.getOrganizations();
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const usageByOrg = await Promise.all(
+        orgs.map(async (org) => {
+          const summary = await storage.getTokenUsageSummaryByOrg(org.id, startDate, endDate);
+          return {
+            organizationId: org.id,
+            organizationName: org.name,
+            ...summary
+          };
+        })
+      );
+      
+      res.json({ usageByOrg });
+    } catch (error) {
+      console.error("Error fetching all token usage:", error);
+      res.status(500).json({ message: "Failed to fetch token usage" });
+    }
+  });
+
   // ============ GLOBAL ANALYTICS API (Partner Admin) ============
 
   // Get global analytics summary
