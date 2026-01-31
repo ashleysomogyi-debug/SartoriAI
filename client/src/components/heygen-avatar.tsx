@@ -77,7 +77,10 @@ export function HeyGenAvatar({
         region,
         vertical
       });
-      if (!res.ok) throw new Error("Failed to create session");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to create session");
+      }
       return res.json();
     },
     onSuccess: async (data: SessionInfo) => {
@@ -86,10 +89,13 @@ export function HeyGenAvatar({
       onSessionStart?.(data.sessionId);
       await connectToStream(data);
     },
-    onError: (error) => {
+    onError: (error: Error) => {
+      const isLimitError = error.message?.includes("limit") || error.message?.includes("concurrent");
       toast({
-        title: "Connection Failed",
-        description: "Could not connect to avatar. Using fallback mode.",
+        title: isLimitError ? "Session Limit Reached" : "Connection Failed",
+        description: isLimitError 
+          ? "HeyGen session limit reached. Please wait a few minutes for previous sessions to expire, or upgrade your HeyGen plan."
+          : "Could not connect to avatar. Using fallback mode.",
         variant: "destructive"
       });
     }
