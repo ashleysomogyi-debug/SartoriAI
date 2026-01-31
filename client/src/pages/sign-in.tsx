@@ -149,11 +149,21 @@ export default function SignInPage() {
                     headerSubtitle: "hidden",
                     socialButtonsBlockButton: "w-full",
                     formButtonPrimary: "w-full bg-primary hover:bg-primary/90",
+                    footerActionLink: "text-primary hover:text-primary/80",
                   }
                 }}
                 routing="hash"
                 fallbackRedirectUrl="/dashboard"
               />
+              <div className="text-center">
+                <a 
+                  href="#/sign-in/forgot-password" 
+                  className="text-sm text-primary hover:text-primary/80 hover:underline"
+                  data-testid="link-forgot-password"
+                >
+                  Forgot Password?
+                </a>
+              </div>
               <div className="flex items-center space-x-2">
                 <Checkbox 
                   id="remember-me" 
