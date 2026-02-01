@@ -2,12 +2,13 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
-import { Loader2, Video, VideoOff, Clock, CheckCircle2, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Video, VideoOff, Clock, CheckCircle2, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { GENDER_AVATARS, getVideoPresenterForPersona, getVoiceStyleForPersona, getPersonaProfile } from "@/lib/avatar-utils";
 import genericBusinessAvatar from "@/assets/images/generic-business-avatar.png";
+import { useAvatarSync } from "@/hooks/use-avatar-sync";
 
 interface StreamingAvatarProps {
   personaRole: string;
@@ -68,10 +69,12 @@ export function StreamingAvatar({
   const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [autoTTS, setAutoTTS] = useState(true);
+  const [autoTTS, setAutoTTS] = useState(false);
   const [localIsSpeaking, setLocalIsSpeaking] = useState(false);
+  const [useWebSocketSync, setUseWebSocketSync] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
+  const wsAudioRef = useRef<HTMLAudioElement | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const keepaliveIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionStartTimeRef = useRef<number | null>(null);
@@ -84,6 +87,52 @@ export function StreamingAvatar({
     queryKey: ["/api/streaming/status"],
     refetchInterval: 60000,
     enabled: isMasterOrg,
+  });
+
+  const playWsAudio = useCallback((audioBase64: string, format: string) => {
+    try {
+      const audioBlob = new Blob(
+        [Uint8Array.from(atob(audioBase64), c => c.charCodeAt(0))],
+        { type: `audio/${format}` }
+      );
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      if (wsAudioRef.current) {
+        wsAudioRef.current.pause();
+      }
+      
+      const audio = new Audio(audioUrl);
+      wsAudioRef.current = audio;
+      
+      setLocalIsSpeaking(true);
+      audio.onended = () => {
+        setLocalIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+      audio.onerror = () => {
+        setLocalIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+      
+      audio.play().catch(err => {
+        console.error("[StreamingAvatar] WebSocket audio play error:", err);
+        setLocalIsSpeaking(false);
+      });
+    } catch (error) {
+      console.error("[StreamingAvatar] Error playing WebSocket audio:", error);
+    }
+  }, []);
+
+  const avatarSync = useAvatarSync({
+    organizationId: 1,
+    voiceStyle: voiceStyle,
+    autoConnect: isMasterOrg && useWebSocketSync,
+    onAudioReceived: playWsAudio,
+    onSpeakingStarted: () => setLocalIsSpeaking(true),
+    onSpeakingEnded: () => setLocalIsSpeaking(false),
+    onError: (error) => {
+      console.error("[StreamingAvatar] WebSocket sync error:", error);
+    }
   });
 
   const buildSourceUrl = useCallback(() => {
@@ -375,12 +424,19 @@ export function StreamingAvatar({
       lastSpokenRef.current = aiResponse;
       
       if (sessionInfo && isConnected) {
-        speakMutation.mutate({ sessionId: sessionInfo.sessionId, text: aiResponse });
+        if (useWebSocketSync && avatarSync.isConnected) {
+          avatarSync.setDIDSession(sessionInfo.sessionId);
+          avatarSync.speak(aiResponse);
+        } else {
+          speakMutation.mutate({ sessionId: sessionInfo.sessionId, text: aiResponse });
+        }
+      } else if (useWebSocketSync && avatarSync.isConnected) {
+        avatarSync.speak(aiResponse);
       } else if (autoTTS && !sessionInfo) {
         playTTS(aiResponse);
       }
     }
-  }, [aiResponse, sessionInfo, isConnected, autoTTS, playTTS]);
+  }, [aiResponse, sessionInfo, isConnected, autoTTS, playTTS, useWebSocketSync, avatarSync]);
 
   useEffect(() => {
     if (showSuccessAnimation) {
@@ -422,8 +478,13 @@ export function StreamingAvatar({
         audioRef.current.pause();
         audioRef.current = null;
       }
+      if (wsAudioRef.current) {
+        wsAudioRef.current.pause();
+        wsAudioRef.current = null;
+      }
+      avatarSync.disconnect();
     };
-  }, []);
+  }, [avatarSync]);
 
   const updateActivity = useCallback(() => {
     lastActivityRef.current = Date.now();
@@ -491,7 +552,26 @@ export function StreamingAvatar({
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
             <p className="text-white text-sm font-medium">{personaName || "AI Persona"}</p>
           </div>
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 flex gap-2">
+            {isMasterOrg && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setUseWebSocketSync(!useWebSocketSync);
+                  if (!useWebSocketSync) {
+                    avatarSync.connect();
+                  } else {
+                    avatarSync.disconnect();
+                  }
+                }}
+                className={`bg-black/40 hover:bg-black/60 text-white ${useWebSocketSync && avatarSync.isConnected ? 'ring-2 ring-green-400' : ''}`}
+                data-testid="button-toggle-ws-sync"
+                title={useWebSocketSync ? "WebSocket Sync Active" : "Enable WebSocket Sync"}
+              >
+                {useWebSocketSync && avatarSync.isConnected ? <Wifi className="h-4 w-4 text-green-400" /> : <WifiOff className="h-4 w-4" />}
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -559,7 +639,13 @@ export function StreamingAvatar({
               <div className="w-2 h-2 rounded-full bg-green-400 mr-1.5 animate-pulse" />
               Live
             </Badge>
-            {isAvatarSpeaking && (
+            {useWebSocketSync && avatarSync.isConnected && (
+              <Badge variant="secondary" className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+                <Wifi className="w-3 h-3 mr-1" />
+                WS Sync
+              </Badge>
+            )}
+            {(isAvatarSpeaking || avatarSync.isSpeaking) && (
               <Badge variant="secondary" className="bg-blue-500/20 text-blue-400 border-blue-500/30">
                 Speaking
               </Badge>
