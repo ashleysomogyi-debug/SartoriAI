@@ -19,6 +19,7 @@ import SignInPage from "@/pages/sign-in";
 import SignupPage from "@/pages/signup";
 import LearnerPreviewPage from "@/pages/learner-preview";
 import InvitePage from "@/pages/invite";
+import PracticeLabPage from "@/pages/practice-lab";
 
 function ProtectedPartnerDashboard() {
   return (
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/roleplay/:id" component={RoleplayPage} />
       <Route path="/learner-preview/:orgId" component={LearnerPreviewPage} />
       <Route path="/invite/:code" component={InvitePage} />
+      <Route path="/practice-lab" component={PracticeLabPage} />
       <Route component={NotFound} />
     </Switch>
   );

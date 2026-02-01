@@ -4813,6 +4813,45 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // Demo chat endpoint for Practice Lab testing
+  app.post("/api/chat/demo", requireAuthentication, chatRateLimiter, async (req, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const openai = await createOpenAI();
+      if (!openai) {
+        return res.status(503).json({ message: "AI service not available" });
+      }
+
+      const systemPrompt = `You are a friendly AI sales training assistant in the Practice Lab. 
+You help sales professionals practice their skills through roleplay scenarios.
+Keep your responses concise (2-3 sentences max) and conversational.
+If the user greets you, respond warmly and ask how you can help them practice today.
+If they ask a sales-related question, give a brief, helpful tip.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message }
+        ],
+        max_tokens: 150,
+        temperature: 0.7
+      });
+
+      const response = completion.choices[0]?.message?.content || "I'm here to help you practice your sales skills!";
+      
+      res.json({ response });
+    } catch (error: any) {
+      console.error("[Demo Chat] Error:", error);
+      res.status(500).json({ message: "Chat failed", error: error.message });
+    }
+  });
+
   // Check if D-ID streaming is configured
   app.get("/api/streaming/status", requireAuthentication, async (_req, res) => {
     res.json({ 
