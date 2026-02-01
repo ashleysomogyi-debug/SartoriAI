@@ -480,19 +480,37 @@ export function StreamingAvatar({
   }, [region, localIsSpeaking]);
 
   const lastSpokenRef = useRef<string | null>(null);
+  const pendingResponseRef = useRef<string | null>(null);
+  
+  // Store response that arrived before WebRTC failed
+  useEffect(() => {
+    if (aiResponse && !webRtcFailed) {
+      pendingResponseRef.current = aiResponse;
+    }
+  }, [aiResponse, webRtcFailed]);
+  
+  // When webRtcFailed becomes true with autoTTS, speak the pending response
+  useEffect(() => {
+    if (webRtcFailed && autoTTS && pendingResponseRef.current && pendingResponseRef.current !== lastSpokenRef.current) {
+      console.log("[StreamingAvatar] WebRTC fallback activated - playing pending TTS");
+      lastSpokenRef.current = pendingResponseRef.current;
+      playTTS(pendingResponseRef.current);
+      pendingResponseRef.current = null;
+    }
+  }, [webRtcFailed, autoTTS, playTTS]);
   
   useEffect(() => {
     if (aiResponse && aiResponse !== lastSpokenRef.current) {
-      lastSpokenRef.current = aiResponse;
-      
       // If WebRTC failed, always use TTS fallback
       if (webRtcFailed && autoTTS) {
         console.log("[StreamingAvatar] Playing TTS (WebRTC fallback mode)");
+        lastSpokenRef.current = aiResponse;
         playTTS(aiResponse);
         return;
       }
       
       if (sessionInfo && isConnected) {
+        lastSpokenRef.current = aiResponse;
         if (useWebSocketSync && avatarSync.isConnected) {
           avatarSync.setDIDSession(sessionInfo.sessionId);
           avatarSync.speak(aiResponse);
@@ -500,8 +518,10 @@ export function StreamingAvatar({
           speakMutation.mutate({ sessionId: sessionInfo.sessionId, text: aiResponse });
         }
       } else if (useWebSocketSync && avatarSync.isConnected) {
+        lastSpokenRef.current = aiResponse;
         avatarSync.speak(aiResponse);
       } else if (autoTTS && !sessionInfo) {
+        lastSpokenRef.current = aiResponse;
         playTTS(aiResponse);
       }
     }
