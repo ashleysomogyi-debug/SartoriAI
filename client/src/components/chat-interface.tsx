@@ -1647,6 +1647,8 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               fallbackAvatar={persona?.avatar || persona?.blueprintPersona?.imageUrl}
               isSpeaking={isSpeaking}
               isMasterOrg={roleplay?.organizationId === 1}
+              autoStartOnEngage={true}
+              hasUserEngaged={messages.some(m => m.role === "user")}
             />
           </div>
           

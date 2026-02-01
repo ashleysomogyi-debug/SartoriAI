@@ -27,6 +27,8 @@ interface StreamingAvatarProps {
   fallbackAvatar?: string;
   isSpeaking?: boolean;
   isMasterOrg?: boolean;
+  autoStartOnEngage?: boolean;
+  hasUserEngaged?: boolean;
 }
 
 interface SessionInfo {
@@ -53,7 +55,9 @@ export function StreamingAvatar({
   showSuccessAnimation = false,
   fallbackAvatar,
   isSpeaking = false,
-  isMasterOrg = false
+  isMasterOrg = false,
+  autoStartOnEngage = true,
+  hasUserEngaged = false
 }: StreamingAvatarProps) {
   const { toast } = useToast();
   const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
@@ -398,6 +402,22 @@ export function StreamingAvatar({
       setTimeout(() => setShowSuccess(false), 2000);
     }
   }, [showSuccessAnimation]);
+
+  const hasAutoStartedRef = useRef(false);
+  
+  useEffect(() => {
+    if (
+      autoStartOnEngage && 
+      hasUserEngaged && 
+      canUseStreaming && 
+      !sessionInfo && 
+      !createSessionMutation.isPending &&
+      !hasAutoStartedRef.current
+    ) {
+      hasAutoStartedRef.current = true;
+      createSessionMutation.mutate();
+    }
+  }, [autoStartOnEngage, hasUserEngaged, canUseStreaming, sessionInfo, createSessionMutation.isPending]);
 
   useEffect(() => {
     mountedRef.current = true;
