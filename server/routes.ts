@@ -66,6 +66,7 @@ import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-lo
 import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
 import { ObjectStorageService, objectStorageClient } from "./replit_integrations/object_storage";
 import { didStreamingManager } from "./services/did-streaming-manager";
+import { avatarWebSocketSync } from "./services/avatar-websocket-sync";
 import { validateDiscoveryQuestion, validateUserProgress, shouldMaintainSkepticBehavior, getSkepticPromptModifier } from "./utils/semantic-validator";
 
 // Configure multer for file uploads
@@ -5411,6 +5412,9 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     });
     console.log("Seeded database with master organization");
   }
+
+  avatarWebSocketSync.initialize(httpServer);
+  console.log("[Routes] Avatar WebSocket sync initialized");
 
   return httpServer;
 }
