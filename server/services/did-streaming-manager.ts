@@ -56,12 +56,27 @@ const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
 class DIDStreamingManager {
   private activeSessions: Map<string, DIDSession> = new Map();
   private didApiKey: string | null = null;
+  private didAuthHeader: string | null = null;
   private elevenLabsApiKey: string | null = null;
   private timeoutChecker: NodeJS.Timeout | null = null;
 
   constructor() {
-    this.didApiKey = process.env.DID_API_KEY || null;
+    const rawApiKey = process.env.DID_API_KEY || null;
+    this.didApiKey = rawApiKey;
+    
+    // D-ID expects Basic auth - the API key is used directly in the Authorization header
+    // Format: "Basic {api_key}" where api_key is the value from D-ID dashboard
+    if (rawApiKey) {
+      this.didAuthHeader = rawApiKey;
+      console.log(`[DIDManager] D-ID API key configured (length: ${rawApiKey.length}, starts with: ${rawApiKey.substring(0, 8)}...)`);
+    } else {
+      console.log("[DIDManager] D-ID API key not configured");
+    }
+    
     this.elevenLabsApiKey = process.env.ELEVENLABS_API_KEY || null;
+    if (this.elevenLabsApiKey) {
+      console.log("[DIDManager] ElevenLabs API key configured");
+    }
     this.startTimeoutChecker();
   }
 
@@ -187,7 +202,7 @@ class DIDStreamingManager {
         headers: {
           "Accept": "application/json",
           "Content-Type": "application/json",
-          "Authorization": `Basic ${this.didApiKey}`
+          "Authorization": `Basic ${this.didAuthHeader}`
         },
         body: JSON.stringify({
           source_url: params.sourceUrl,
@@ -201,7 +216,9 @@ class DIDStreamingManager {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("[DIDManager] Failed to create D-ID stream:", errorText);
+        console.error("[DIDManager] Failed to create D-ID stream - Status:", response.status);
+        console.error("[DIDManager] Error response:", errorText);
+        console.error("[DIDManager] Source URL used:", params.sourceUrl);
         return null;
       }
 
@@ -251,7 +268,7 @@ class DIDStreamingManager {
       const headers: Record<string, string> = {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "Authorization": `Basic ${this.didApiKey}`
+        "Authorization": `Basic ${this.didAuthHeader}`
       };
       
       if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
@@ -294,7 +311,7 @@ class DIDStreamingManager {
       const headers: Record<string, string> = {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "Authorization": `Basic ${this.didApiKey}`
+        "Authorization": `Basic ${this.didAuthHeader}`
       };
       
       if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
@@ -332,7 +349,7 @@ class DIDStreamingManager {
       const headers: Record<string, string> = {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "Authorization": `Basic ${this.didApiKey}`
+        "Authorization": `Basic ${this.didAuthHeader}`
       };
       
       if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
@@ -382,7 +399,7 @@ class DIDStreamingManager {
       const headers: Record<string, string> = {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "Authorization": `Basic ${this.didApiKey}`
+        "Authorization": `Basic ${this.didAuthHeader}`
       };
       
       if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
@@ -447,7 +464,7 @@ class DIDStreamingManager {
         method: "DELETE",
         headers: {
           "Accept": "application/json",
-          "Authorization": `Basic ${this.didApiKey}`
+          "Authorization": `Basic ${this.didAuthHeader}`
         }
       });
 
