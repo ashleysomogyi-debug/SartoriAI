@@ -80,13 +80,43 @@ export function StreamingAvatar({
   });
 
   const buildSourceUrl = useCallback(() => {
-    const avatar = genericBusinessAvatar;
-    if (avatar.startsWith("http://") || avatar.startsWith("https://") || avatar.startsWith("data:")) {
-      return avatar;
+    const didPresenterImages: Record<string, string> = {
+      "sarah chen": "https://create-images-results.d-id.com/DefaultPresenters/Tina_f/image.jpeg",
+      "sarah": "https://create-images-results.d-id.com/DefaultPresenters/Tina_f/image.jpeg",
+      "chen": "https://create-images-results.d-id.com/DefaultPresenters/Tina_f/image.jpeg",
+      "mei": "https://create-images-results.d-id.com/DefaultPresenters/Tina_f/image.jpeg",
+      "lisa": "https://create-images-results.d-id.com/DefaultPresenters/Emma_f/image.jpeg",
+      "emma": "https://create-images-results.d-id.com/DefaultPresenters/Emma_f/image.jpeg",
+      "jennifer": "https://create-images-results.d-id.com/DefaultPresenters/Emma_f/image.jpeg",
+      "maria": "https://create-images-results.d-id.com/DefaultPresenters/Mariana_f/image.jpeg",
+      "mariana": "https://create-images-results.d-id.com/DefaultPresenters/Mariana_f/image.jpeg",
+      "james": "https://create-images-results.d-id.com/DefaultPresenters/Josh_m/image.jpeg",
+      "josh": "https://create-images-results.d-id.com/DefaultPresenters/Josh_m/image.jpeg",
+      "michael": "https://create-images-results.d-id.com/DefaultPresenters/Josh_m/image.jpeg",
+      "david": "https://create-images-results.d-id.com/DefaultPresenters/Matthew_m/image.jpeg",
+      "matthew": "https://create-images-results.d-id.com/DefaultPresenters/Matthew_m/image.jpeg",
+      "john": "https://create-images-results.d-id.com/DefaultPresenters/Matthew_m/image.jpeg",
+      "robert": "https://create-images-results.d-id.com/DefaultPresenters/Will_m/image.jpeg",
+      "will": "https://create-images-results.d-id.com/DefaultPresenters/Will_m/image.jpeg",
+      "default_female": "https://create-images-results.d-id.com/DefaultPresenters/Emma_f/image.jpeg",
+      "default_male": "https://create-images-results.d-id.com/DefaultPresenters/Josh_m/image.jpeg"
+    };
+    
+    if (personaName) {
+      const nameLower = personaName.toLowerCase();
+      for (const [key, url] of Object.entries(didPresenterImages)) {
+        if (nameLower.includes(key)) {
+          return url;
+        }
+      }
+      const firstName = nameLower.split(" ")[0];
+      if (didPresenterImages[firstName]) {
+        return didPresenterImages[firstName];
+      }
     }
-    const avatarPath = avatar.startsWith("/") ? avatar : `/${avatar}`;
-    return window.location.origin + avatarPath;
-  }, []);
+    
+    return didPresenterImages["default_female"];
+  }, [personaName]);
 
   const canUseStreaming = isMasterOrg && streamingStatus?.configured === true;
 
