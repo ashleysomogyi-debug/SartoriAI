@@ -333,14 +333,33 @@ export function StreamingAvatar({
       setConnectionState('ready');
       
     } catch (error: any) {
-      console.error("[StreamingAvatar] SDK initialization failed:", error);
-      setSdkError(error.message || 'Failed to connect');
+      // Extract error message from various error formats
+      let errorMessage = 'Connection failed';
+      if (error?.message) {
+        errorMessage = error.message;
+      } else if (error?.name) {
+        errorMessage = error.name;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      } else {
+        try {
+          const stringified = JSON.stringify(error);
+          if (stringified !== '{}') {
+            errorMessage = stringified;
+          }
+        } catch (e) {
+          // Ignore stringify errors
+        }
+      }
+      
+      console.error("[StreamingAvatar] SDK initialization failed:", errorMessage, error);
+      setSdkError(errorMessage);
       setConnectionState('error');
       setAutoTTS(true); // Enable TTS fallback
       
       toast({
         title: "Video streaming unavailable",
-        description: error.message || "Using voice fallback",
+        description: "Using voice-only mode. The avatar will respond with audio.",
       });
     }
   }, [connectionState, buildSourceUrl, personaName, personaRole, onSessionStart, onSessionEnd, toast]);
@@ -507,8 +526,8 @@ export function StreamingAvatar({
     );
   }
 
-  // Show 2D avatar fallback for non-Master orgs
-  if (!canUseStreaming) {
+  // Show 2D avatar fallback for non-Master orgs or when SDK fails
+  if (!canUseStreaming || connectionState === 'error') {
     return (
       <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
         <div className="relative w-full h-full">
@@ -611,81 +630,6 @@ export function StreamingAvatar({
           <div className="text-center space-y-3">
             <Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" />
             <p className="text-sm text-muted-foreground">Connecting to video avatar...</p>
-          </div>
-        </div>
-      )}
-
-      {/* Error state with fallback */}
-      {connectionState === 'error' && (
-        <div className="absolute inset-0">
-          <img 
-            src={avatarImage} 
-            alt={personaName || "AI Persona"} 
-            className="w-full h-full object-cover"
-          />
-          {showSpeakingIndicator && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <motion.div
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/60 px-3 py-1.5 rounded-full"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                {[0.4, 0.5, 0.35, 0.45, 0.38].map((duration, i) => (
-                  <motion.div
-                    key={i}
-                    className="w-1.5 h-3 bg-primary rounded-full"
-                    animate={{ scaleY: [1, 1.5 + i * 0.2, 1] }}
-                    transition={{ duration, repeat: Infinity, repeatDelay: i * 0.05 }}
-                  />
-                ))}
-              </motion.div>
-            </div>
-          )}
-          {audioBlocked && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
-              <Button
-                onClick={handleEnableAudio}
-                className="bg-primary hover:bg-primary/90 text-white px-6 py-3"
-                data-testid="button-enable-audio"
-              >
-                <Volume2 className="w-5 h-5 mr-2" />
-                Click to Enable Audio
-              </Button>
-            </div>
-          )}
-          <div className="absolute top-3 left-3">
-            <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
-              Voice Only Mode
-            </Badge>
-          </div>
-          <div className="absolute top-3 right-3 flex gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setConnectionState('idle');
-                setSdkError(null);
-                hasAutoStartedRef.current = false;
-              }}
-              className="bg-black/40 hover:bg-black/60 text-white"
-              data-testid="button-retry-connection"
-              title="Retry video connection"
-            >
-              <Video className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setAutoTTS(!autoTTS)}
-              className="bg-black/40 hover:bg-black/60 text-white"
-              data-testid="button-toggle-tts"
-            >
-              {autoTTS ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </Button>
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-            <p className="text-white text-sm font-medium">{personaName || "AI Persona"}</p>
-            {sdkError && <p className="text-yellow-400 text-xs">{sdkError}</p>}
           </div>
         </div>
       )}
