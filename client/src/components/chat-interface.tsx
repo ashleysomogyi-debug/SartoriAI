@@ -1635,6 +1635,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               blueprintId={roleplay?.blueprintId}
               region={roleplay?.region}
               vertical={roleplay?.vertical}
+              gender={(persona?.blueprintPersona?.gender || persona?.gender || "female") as "male" | "female"}
               aiResponse={latestAiResponse || undefined}
               onSessionStart={(sessionId) => setStreamingSessionId(sessionId)}
               onSessionEnd={() => setStreamingSessionId(null)}

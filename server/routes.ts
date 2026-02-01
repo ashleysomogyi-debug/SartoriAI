@@ -4676,7 +4676,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(503).json({ message: "D-ID streaming is not configured" });
       }
 
-      const { personaRole, region, vertical, sourceUrl, blueprintId } = req.body;
+      const { personaRole, region, vertical, sourceUrl, blueprintId, gender = "female" } = req.body;
 
       // Get blueprint data if blueprintId is provided
       let blueprintRegion = region;
@@ -4756,13 +4756,13 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
   app.post("/api/streaming/session/:sessionId/speak", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      const { text, region } = req.body;
+      const { text, region, gender = "female" } = req.body;
 
       if (!text) {
         return res.status(400).json({ message: "Text is required" });
       }
 
-      const voiceId = didStreamingManager.getVoiceId(region, "male");
+      const voiceId = didStreamingManager.getVoiceId(region, gender as "male" | "female");
       const success = await didStreamingManager.speakWithText(sessionId, text, voiceId);
       
       if (!success) {
@@ -4806,7 +4806,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     try {
       const orgId = (req as any).organizationId;
       const userId = (req as any).userId;
-      const { text, region, gender = "male" } = req.body;
+      const { text, region, gender = "female" } = req.body;
 
       if (!text) {
         return res.status(400).json({ message: "Text is required" });
@@ -4816,7 +4816,7 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(503).json({ message: "ElevenLabs TTS is not configured" });
       }
 
-      const voiceId = didStreamingManager.getVoiceId(region, gender);
+      const voiceId = didStreamingManager.getVoiceId(region, gender as "male" | "female");
       const audioBuffer = await didStreamingManager.generateSpeechFromElevenLabs(
         text,
         voiceId,

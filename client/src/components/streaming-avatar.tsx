@@ -14,6 +14,7 @@ interface StreamingAvatarProps {
   blueprintId?: number;
   region?: string;
   vertical?: string;
+  gender?: "male" | "female";
   onMessage?: (message: string) => void;
   onSessionStart?: (sessionId: string) => void;
   onSessionEnd?: () => void;
@@ -47,6 +48,7 @@ export function StreamingAvatar({
   blueprintId,
   region,
   vertical,
+  gender = "female",
   onMessage,
   onSessionStart,
   onSessionEnd,
@@ -84,8 +86,11 @@ export function StreamingAvatar({
   });
 
   const buildSourceUrl = useCallback(() => {
-    // Use D-ID's sample presenter from their API examples
-    const DEFAULT_DID_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg";
+    // Gender-appropriate default presenters from D-ID's public samples
+    const FEMALE_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg";
+    const MALE_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg";
+    
+    const DEFAULT_DID_PRESENTER = gender === "male" ? MALE_PRESENTER : FEMALE_PRESENTER;
     
     const avatar = fallbackAvatar;
     if (!avatar) {
@@ -97,7 +102,7 @@ export function StreamingAvatar({
     }
     
     return DEFAULT_DID_PRESENTER;
-  }, [fallbackAvatar]);
+  }, [fallbackAvatar, gender]);
 
   const canUseStreaming = isMasterOrg && streamingStatus?.configured === true;
 
@@ -118,7 +123,8 @@ export function StreamingAvatar({
         blueprintId,
         region,
         vertical,
-        sourceUrl
+        sourceUrl,
+        gender
       });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
@@ -148,7 +154,8 @@ export function StreamingAvatar({
       }
       const res = await apiRequest("POST", `/api/streaming/session/${sessionId}/speak`, {
         text,
-        region
+        region,
+        gender
       });
       if (!res.ok) throw new Error("Failed to send speak command");
       return res.json();
