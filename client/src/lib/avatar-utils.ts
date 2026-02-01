@@ -19,112 +19,119 @@ export interface PersonaProfile {
 }
 
 export const GENDER_AVATARS = {
-  female: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
-  male: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+  female: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+  male: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+} as const;
+
+const DID_PRESENTERS = {
+  noelle: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+  amy: "https://clips-presenters.d-id.com/amy/Aq6OmGZnMt/Vcq0R4a8F0/image.png",
+  amber: "https://clips-presenters.d-id.com/v2/Amber/0zSz8kflCN/OUM7xZOuD5/image.png",
+  zivva: "https://create-images-results.d-id.com/DefaultPresenters/Zivva_f/thumbnail.jpeg",
 } as const;
 
 export const PERSONA_PROFILES: Record<string, PersonaProfile> = {
   "sarah chen": {
     staticAvatar: sarahChen,
-    videoPresenter: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "david park": {
     staticAvatar: davidPark,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "linda wu": {
     staticAvatar: lindaWu,
-    videoPresenter: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+    videoPresenter: DID_PRESENTERS.amy,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "maya patel": {
     staticAvatar: mayaPatel,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.amber,
     gender: "female",
     ageGroup: "young",
     voiceStyle: "female_professional"
   },
   "dr. maya patel": {
     staticAvatar: mayaPatel,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.amber,
     gender: "female",
     ageGroup: "young",
     voiceStyle: "female_professional"
   },
   "greg simmons": {
     staticAvatar: gregSimmons,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "karen whitmore": {
     staticAvatar: karenWhitmore,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.zivva,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "heidi brockmeyer": {
     staticAvatar: heidiBrockmeyer,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.amy,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "richard 'rick' morrison": {
     staticAvatar: rickMorrison,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
   },
   "rick morrison": {
     staticAvatar: rickMorrison,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
   },
   "marcus thompson": {
     staticAvatar: marcusThompson,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "valeria cruz": {
     staticAvatar: amandaFoster,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.amber,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "alessandro flores": {
     staticAvatar: robertSterling,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_professional"
   },
   "amanda foster": {
     staticAvatar: amandaFoster,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg",
+    videoPresenter: DID_PRESENTERS.zivva,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "robert sterling": {
     staticAvatar: robertSterling,
-    videoPresenter: "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg",
+    videoPresenter: DID_PRESENTERS.noelle,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
