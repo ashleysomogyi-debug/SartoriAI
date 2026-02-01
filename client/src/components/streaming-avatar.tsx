@@ -298,21 +298,24 @@ export function StreamingAvatar({
       };
 
       console.log("[StreamingAvatar] Setting remote description from D-ID offer...");
+      console.log("[StreamingAvatar] SDP offer length:", session.sdpOffer?.length);
       
-      try {
-        await peerConnection.setRemoteDescription(new RTCSessionDescription({
-          type: "offer",
-          sdp: session.sdpOffer
-        }));
-        console.log("[StreamingAvatar] Remote description set successfully");
-      } catch (sdpError) {
-        console.error("[StreamingAvatar] Failed to set remote description:", sdpError);
-        throw sdpError;
+      if (!session.sdpOffer) {
+        throw new Error("No SDP offer received from D-ID");
       }
+
+      const offer = new RTCSessionDescription({
+        type: "offer",
+        sdp: session.sdpOffer
+      });
+      
+      await peerConnection.setRemoteDescription(offer);
+      console.log("[StreamingAvatar] Remote description set successfully");
 
       console.log("[StreamingAvatar] Creating answer...");
       const answer = await peerConnection.createAnswer();
-      console.log("[StreamingAvatar] Answer created, setting local description...");
+      console.log("[StreamingAvatar] Answer created with SDP length:", answer.sdp?.length);
+      
       await peerConnection.setLocalDescription(answer);
       console.log("[StreamingAvatar] Local description set");
 
