@@ -304,18 +304,23 @@ export function StreamingAvatar({
         throw new Error("No SDP offer received from D-ID");
       }
 
+      // Remove data channel section from SDP to avoid potential issues
+      let modifiedSdp = session.sdpOffer;
+      const dataChannelIndex = modifiedSdp.indexOf("m=application");
+      if (dataChannelIndex > 0) {
+        modifiedSdp = modifiedSdp.substring(0, dataChannelIndex);
+        // Also remove data channel from BUNDLE group
+        modifiedSdp = modifiedSdp.replace("a=group:BUNDLE a v d", "a=group:BUNDLE a v");
+        console.log("[StreamingAvatar] Removed data channel from SDP");
+      }
+
       const offer = new RTCSessionDescription({
         type: "offer",
-        sdp: session.sdpOffer
+        sdp: modifiedSdp
       });
       
-      // Add timeout for setRemoteDescription
-      const setRemotePromise = peerConnection.setRemoteDescription(offer);
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error("setRemoteDescription timeout after 10s")), 10000)
-      );
-      
-      await Promise.race([setRemotePromise, timeoutPromise]);
+      console.log("[StreamingAvatar] Calling setRemoteDescription...");
+      await peerConnection.setRemoteDescription(offer);
       console.log("[StreamingAvatar] Remote description set successfully");
 
       console.log("[StreamingAvatar] Creating answer...");
