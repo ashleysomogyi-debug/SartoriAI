@@ -309,7 +309,13 @@ export function StreamingAvatar({
         sdp: session.sdpOffer
       });
       
-      await peerConnection.setRemoteDescription(offer);
+      // Add timeout for setRemoteDescription
+      const setRemotePromise = peerConnection.setRemoteDescription(offer);
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error("setRemoteDescription timeout after 10s")), 10000)
+      );
+      
+      await Promise.race([setRemotePromise, timeoutPromise]);
       console.log("[StreamingAvatar] Remote description set successfully");
 
       console.log("[StreamingAvatar] Creating answer...");
