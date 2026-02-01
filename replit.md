@@ -149,6 +149,34 @@ The platform supports creating custom lessons following a consistent scaffold: T
 ### AI Services
 - **OpenAI API**: For AI persona responses and image generation (via Replit AI Integrations).
 
+### Hybrid Avatar Bridge (D-ID + ElevenLabs)
+The platform features a hybrid avatar system for immersive roleplay experiences:
+
+**Master Organization (ID=1) - D-ID Streaming:**
+- Real-time WebRTC video streaming with animated talking avatars
+- D-ID Streaming API creates interactive video sessions with < 2s latency
+- ElevenLabs voice integration for natural speech synthesis
+- WebRTC peer connection for low-latency video delivery
+- Session timeout handling with 30-second keepalive pings
+
+**Client Organizations - 2D Avatar Fallback:**
+- Static avatar images with ElevenLabs text-to-speech
+- Regional voice mapping (UK, US, APAC, EU) with gender-appropriate voices
+- Speaking indicator animation during TTS playback
+
+**API Endpoints:**
+- `GET /api/streaming/status` - Check D-ID configuration status
+- `POST /api/streaming/session` - Create new D-ID streaming session
+- `POST /api/streaming/session/:id/start` - Start stream with SDP answer
+- `POST /api/streaming/session/:id/ice` - Send ICE candidates
+- `POST /api/streaming/session/:id/speak` - Make avatar speak
+- `POST /api/streaming/session/:id/close` - Close streaming session
+- `POST /api/tts/speak` - Generate ElevenLabs TTS audio
+
+**Components:**
+- `server/services/did-streaming-manager.ts` - D-ID + ElevenLabs backend service
+- `client/src/components/streaming-avatar.tsx` - React component with WebRTC
+
 ### Database
 - **PostgreSQL**: Primary data store, accessed via Drizzle ORM.
 

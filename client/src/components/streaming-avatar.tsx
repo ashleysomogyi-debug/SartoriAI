@@ -73,14 +73,35 @@ export function StreamingAvatar({
   const mountedRef = useRef<boolean>(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const { data: streamingStatus } = useQuery<{ configured: boolean; activeSessions: number }>({
+  const { data: streamingStatus, isLoading: isStatusLoading } = useQuery<{ configured: boolean; activeSessions: number }>({
     queryKey: ["/api/streaming/status"],
     refetchInterval: 60000,
+    enabled: isMasterOrg,
   });
+
+  const buildSourceUrl = useCallback(() => {
+    const avatar = genericBusinessAvatar;
+    if (avatar.startsWith("http://") || avatar.startsWith("https://") || avatar.startsWith("data:")) {
+      return avatar;
+    }
+    const avatarPath = avatar.startsWith("/") ? avatar : `/${avatar}`;
+    return window.location.origin + avatarPath;
+  }, []);
+
+  const canUseStreaming = isMasterOrg && streamingStatus?.configured === true;
 
   const createSessionMutation = useMutation({
     mutationFn: async () => {
-      const sourceUrl = window.location.origin + genericBusinessAvatar;
+      if (!canUseStreaming) {
+        throw new Error("Streaming not available for this organization");
+      }
+      
+      const sourceUrl = buildSourceUrl();
+      
+      if (!sourceUrl.startsWith("http") && !sourceUrl.startsWith("data:")) {
+        throw new Error("Invalid source URL for streaming avatar");
+      }
+      
       const res = await apiRequest("POST", "/api/streaming/session", {
         personaRole,
         blueprintId,
@@ -111,6 +132,9 @@ export function StreamingAvatar({
 
   const speakMutation = useMutation({
     mutationFn: async ({ sessionId, text }: { sessionId: string; text: string }) => {
+      if (!canUseStreaming) {
+        throw new Error("Streaming not available");
+      }
       const res = await apiRequest("POST", `/api/streaming/session/${sessionId}/speak`, {
         text,
         region
@@ -369,11 +393,21 @@ export function StreamingAvatar({
     lastActivityRef.current = Date.now();
   }, []);
 
-  const isConfigured = streamingStatus?.configured ?? false;
   const avatarImage = fallbackAvatar || genericBusinessAvatar;
   const showSpeakingIndicator = isSpeaking || localIsSpeaking || isAvatarSpeaking;
 
-  if (!isConfigured || !isMasterOrg) {
+  if (isMasterOrg && isStatusLoading) {
+    return (
+      <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+          <p className="text-sm text-muted-foreground">Checking video availability...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!canUseStreaming) {
     return (
       <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
         <div className="relative w-full h-full">
