@@ -84,7 +84,8 @@ export function StreamingAvatar({
   });
 
   const buildSourceUrl = useCallback(() => {
-    const DEFAULT_DID_PRESENTER = "https://create-images-results.d-id.com/DefaultPresenters/Noelle_f/image.jpeg";
+    // Use D-ID's sample presenter from their API examples
+    const DEFAULT_DID_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg";
     
     const avatar = fallbackAvatar;
     if (!avatar) {
