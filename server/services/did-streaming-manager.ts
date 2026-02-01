@@ -3,6 +3,7 @@ import { logTokenUsage } from "../utils/token-logger";
 interface DIDSession {
   sessionId: string;
   streamId: string;
+  didSessionId: string;
   organizationId: number;
   userId?: number;
   personaRole: string;
@@ -169,6 +170,7 @@ class DIDStreamingManager {
   }): Promise<{
     sessionId: string;
     streamId: string;
+    didSessionId: string;
     iceServers: any[];
     sdpOffer: string;
   } | null> {
@@ -204,11 +206,12 @@ class DIDStreamingManager {
       }
 
       const data = await response.json();
-      console.log("[DIDManager] D-ID stream created:", data.id);
+      console.log("[DIDManager] D-ID stream created:", data.id, "session_id:", data.session_id);
 
       const session: DIDSession = {
         sessionId: data.id,
         streamId: data.id,
+        didSessionId: data.session_id || data.id,
         organizationId: params.organizationId,
         userId: params.userId,
         personaRole: params.personaRole,
@@ -224,6 +227,7 @@ class DIDStreamingManager {
       return {
         sessionId: session.sessionId,
         streamId: session.streamId,
+        didSessionId: session.didSessionId,
         iceServers: session.iceServers,
         sdpOffer: session.sdpOffer
       };
@@ -255,7 +259,7 @@ class DIDStreamingManager {
             type: "answer",
             sdp: sdpAnswer
           },
-          session_id: sessionId
+          session_id: session.didSessionId
         })
       });
 
@@ -292,7 +296,7 @@ class DIDStreamingManager {
           candidate: candidate,
           sdpMid: sdpMid,
           sdpMLineIndex: sdpMLineIndex,
-          session_id: sessionId
+          session_id: session.didSessionId
         })
       });
 
