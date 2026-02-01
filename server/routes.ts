@@ -4659,6 +4659,160 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
 
   // ============ D-ID STREAMING AVATAR API ============
 
+  // Get D-ID client token for frontend SDK (secure token exchange)
+  app.post("/api/get-did-token", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      
+      // Only allow Master Organization (ID=1) to use D-ID streaming
+      if (orgId !== 1) {
+        return res.status(403).json({ 
+          message: "D-ID streaming is only available for Master Organization" 
+        });
+      }
+
+      const didApiKey = process.env.DID_API_KEY;
+      if (!didApiKey) {
+        return res.status(503).json({ message: "D-ID API key not configured" });
+      }
+
+      // Get allowed domains for CORS security
+      const host = req.get('host') || '';
+      const protocol = req.get('x-forwarded-proto') || 'https';
+      const allowedDomains = [
+        `${protocol}://${host}`,
+        'https://localhost:5000',
+        'http://localhost:5000'
+      ];
+
+      console.log("[DID Token] Requesting client key for domains:", allowedDomains);
+
+      // Request temporary client key from D-ID
+      const response = await fetch('https://api.d-id.com/agents/client-key', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${didApiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[DID Token] Failed to get client key:", response.status, errorText);
+        return res.status(response.status).json({ 
+          message: "Failed to obtain D-ID client key",
+          error: errorText 
+        });
+      }
+
+      const data = await response.json();
+      console.log("[DID Token] Successfully obtained client key");
+
+      // Return the client key to frontend
+      // Note: agentId would need to be created in D-ID Studio or via API
+      res.json({ 
+        clientKey: data.client_key || data.key,
+        token: data.token, // Some responses use 'token' instead
+        expiresAt: data.expires_at
+      });
+    } catch (error: any) {
+      console.error("[DID Token] Error:", error);
+      res.status(500).json({ message: "Failed to fetch D-ID token", error: error.message });
+    }
+  });
+
+  // Create a D-ID Agent for use with client SDK
+  app.post("/api/did-agent/create", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      
+      if (orgId !== 1) {
+        return res.status(403).json({ message: "Only Master Organization can create agents" });
+      }
+
+      const didApiKey = process.env.DID_API_KEY;
+      if (!didApiKey) {
+        return res.status(503).json({ message: "D-ID API key not configured" });
+      }
+
+      const { name, sourceUrl, voiceId } = req.body;
+
+      // Create agent via D-ID API
+      const response = await fetch('https://api.d-id.com/agents', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Basic ${didApiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          presenter: {
+            type: "talk",
+            source_url: sourceUrl || "https://create-images-results.d-id.com/DefaultPresenters/Noelle_f/thumbnail.jpeg",
+            voice: {
+              type: "microsoft",
+              voice_id: voiceId || "en-US-JennyNeural"
+            }
+          },
+          llm: {
+            type: "openai",
+            provider: "openai"
+          },
+          preview_name: name || "SartoriAI Sales Persona"
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[DID Agent] Failed to create agent:", errorText);
+        return res.status(response.status).json({ message: "Failed to create agent", error: errorText });
+      }
+
+      const agent = await response.json();
+      console.log("[DID Agent] Created agent:", agent.id);
+
+      res.json({ 
+        agentId: agent.id,
+        agent 
+      });
+    } catch (error: any) {
+      console.error("[DID Agent] Error:", error);
+      res.status(500).json({ message: "Failed to create D-ID agent", error: error.message });
+    }
+  });
+
+  // List available D-ID Agents
+  app.get("/api/did-agents", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      
+      if (orgId !== 1) {
+        return res.status(403).json({ message: "Only Master Organization can list agents" });
+      }
+
+      const didApiKey = process.env.DID_API_KEY;
+      if (!didApiKey) {
+        return res.status(503).json({ message: "D-ID API key not configured" });
+      }
+
+      const response = await fetch('https://api.d-id.com/agents', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${didApiKey}`
+        }
+      });
+
+      if (!response.ok) {
+        return res.status(response.status).json({ message: "Failed to fetch agents" });
+      }
+
+      const data = await response.json();
+      res.json({ agents: data.agents || data });
+    } catch (error: any) {
+      console.error("[DID Agents] Error:", error);
+      res.status(500).json({ message: "Failed to list agents", error: error.message });
+    }
+  });
+
   // Check if D-ID streaming is configured
   app.get("/api/streaming/status", requireAuthentication, async (_req, res) => {
     res.json({ 
