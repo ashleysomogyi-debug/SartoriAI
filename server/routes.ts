@@ -65,7 +65,7 @@ import { eq, sql, count, sum, and, gte, desc } from "drizzle-orm";
 import { createAuditLog, getAuditLogs, getAuditLogCount } from "./utils/audit-logger";
 import { sendWelcomeEmail, sendBulkWelcomeEmails, WelcomeEmailData } from "./services/email";
 import { ObjectStorageService, objectStorageClient } from "./replit_integrations/object_storage";
-import { heygenManager } from "./services/heygen-manager";
+import { didStreamingManager } from "./services/did-streaming-manager";
 import { validateDiscoveryQuestion, validateUserProgress, shouldMaintainSkepticBehavior, getSkepticPromptModifier } from "./utils/semantic-validator";
 
 // Configure multer for file uploads
@@ -4656,41 +4656,27 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
-  // ============ HEYGEN INTERACTIVE AVATAR API ============
+  // ============ D-ID STREAMING AVATAR API ============
 
-  // Check if HeyGen is configured
-  app.get("/api/heygen/status", requireAuthentication, async (_req, res) => {
+  // Check if D-ID streaming is configured
+  app.get("/api/streaming/status", requireAuthentication, async (_req, res) => {
     res.json({ 
-      configured: heygenManager.isConfigured(),
-      activeSessions: heygenManager.getActiveSessionCount()
+      configured: didStreamingManager.isConfigured(),
+      activeSessions: didStreamingManager.getActiveSessionCount()
     });
   });
-  
-  // List available HeyGen voices (for debugging voice IDs)
-  app.get("/api/heygen/voices", requireAuthentication, async (_req, res) => {
-    try {
-      const voices = await heygenManager.listVoices();
-      if (!voices) {
-        return res.status(503).json({ message: "Failed to fetch voices" });
-      }
-      res.json({ voices });
-    } catch (error) {
-      console.error("[HeyGen] Error listing voices:", error);
-      res.status(500).json({ message: "Internal error" });
-    }
-  });
 
-  // Create a new HeyGen session
-  app.post("/api/heygen/session", requireAuthentication, async (req, res) => {
+  // Create a new D-ID streaming session
+  app.post("/api/streaming/session", requireAuthentication, async (req, res) => {
     try {
       const orgId = (req as any).organizationId;
       const userId = (req as any).userId;
       
-      if (!heygenManager.isConfigured()) {
-        return res.status(503).json({ message: "HeyGen is not configured" });
+      if (!didStreamingManager.isDIDConfigured()) {
+        return res.status(503).json({ message: "D-ID streaming is not configured" });
       }
 
-      const { personaRole, region, vertical, industryContext, blueprintId } = req.body;
+      const { personaRole, region, vertical, sourceUrl, blueprintId } = req.body;
 
       // Get blueprint data if blueprintId is provided
       let blueprintRegion = region;
@@ -4710,54 +4696,74 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         }
       }
 
-      const session = await heygenManager.createSession({
+      const session = await didStreamingManager.createStreamingSession({
         organizationId: orgId,
         userId,
         personaRole: personaRole || "default",
-        region: blueprintRegion,
-        vertical: blueprintVertical,
-        industryContext
+        sourceUrl: sourceUrl,
+        region: blueprintRegion
       });
 
       if (!session) {
-        return res.status(500).json({ message: "Failed to create HeyGen session" });
+        return res.status(500).json({ message: "Failed to create D-ID streaming session" });
       }
 
       res.json(session);
     } catch (error) {
-      console.error("Error creating HeyGen session:", error);
+      console.error("Error creating D-ID streaming session:", error);
       res.status(500).json({ message: "Failed to create session" });
     }
   });
 
-  // Start a HeyGen session
-  app.post("/api/heygen/session/:sessionId/start", requireAuthentication, async (req, res) => {
+  // Start D-ID stream with SDP answer
+  app.post("/api/streaming/session/:sessionId/start", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      const success = await heygenManager.startSession(sessionId);
+      const { sdpAnswer } = req.body;
+      
+      if (!sdpAnswer) {
+        return res.status(400).json({ message: "SDP answer is required" });
+      }
+      
+      const success = await didStreamingManager.startStream(sessionId, sdpAnswer);
       
       if (!success) {
-        return res.status(500).json({ message: "Failed to start session" });
+        return res.status(500).json({ message: "Failed to start stream" });
       }
 
       res.json({ success: true });
     } catch (error) {
-      console.error("Error starting HeyGen session:", error);
-      res.status(500).json({ message: "Failed to start session" });
+      console.error("Error starting D-ID stream:", error);
+      res.status(500).json({ message: "Failed to start stream" });
     }
   });
 
-  // Make avatar speak
-  app.post("/api/heygen/session/:sessionId/speak", requireAuthentication, async (req, res) => {
+  // Send ICE candidate
+  app.post("/api/streaming/session/:sessionId/ice", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      const { text, taskType = "talk" } = req.body;
+      const { candidate, sdpMid, sdpMLineIndex } = req.body;
+
+      const success = await didStreamingManager.sendIceCandidate(sessionId, candidate, sdpMid, sdpMLineIndex);
+      res.json({ success });
+    } catch (error) {
+      console.error("Error sending ICE candidate:", error);
+      res.status(500).json({ message: "Failed to send ICE candidate" });
+    }
+  });
+
+  // Make avatar speak with text (uses ElevenLabs via D-ID)
+  app.post("/api/streaming/session/:sessionId/speak", requireAuthentication, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { text, region } = req.body;
 
       if (!text) {
         return res.status(400).json({ message: "Text is required" });
       }
 
-      const success = await heygenManager.speak(sessionId, text, taskType);
+      const voiceId = didStreamingManager.getVoiceId(region, "male");
+      const success = await didStreamingManager.speakWithText(sessionId, text, voiceId);
       
       if (!success) {
         return res.status(500).json({ message: "Failed to send speak command" });
@@ -4770,43 +4776,71 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
-  // Interrupt avatar speech
-  app.post("/api/heygen/session/:sessionId/interrupt", requireAuthentication, async (req, res) => {
+  // Close D-ID streaming session
+  app.post("/api/streaming/session/:sessionId/close", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      const success = await heygenManager.interrupt(sessionId);
+      const success = await didStreamingManager.closeSession(sessionId);
       res.json({ success });
     } catch (error) {
-      console.error("Error interrupting HeyGen session:", error);
-      res.status(500).json({ message: "Failed to interrupt" });
-    }
-  });
-
-  // Stop a HeyGen session
-  app.post("/api/heygen/session/:sessionId/stop", requireAuthentication, async (req, res) => {
-    try {
-      const { sessionId } = req.params;
-      const success = await heygenManager.stopSession(sessionId);
-      res.json({ success });
-    } catch (error) {
-      console.error("Error stopping HeyGen session:", error);
-      res.status(500).json({ message: "Failed to stop session" });
+      console.error("Error closing D-ID stream:", error);
+      res.status(500).json({ message: "Failed to close session" });
     }
   });
 
   // Keep session alive (ping)
-  app.post("/api/heygen/session/:sessionId/keepalive", requireAuthentication, async (req, res) => {
+  app.post("/api/streaming/session/:sessionId/keepalive", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      heygenManager.updateActivity(sessionId);
+      didStreamingManager.updateActivity(sessionId);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to update activity" });
     }
   });
 
+  // ============ ELEVENLABS TTS API ============
+
+  // Generate TTS audio from text
+  app.post("/api/tts/speak", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const userId = (req as any).userId;
+      const { text, region, gender = "male" } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ message: "Text is required" });
+      }
+
+      if (!didStreamingManager.isElevenLabsConfigured()) {
+        return res.status(503).json({ message: "ElevenLabs TTS is not configured" });
+      }
+
+      const voiceId = didStreamingManager.getVoiceId(region, gender);
+      const audioBuffer = await didStreamingManager.generateSpeechFromElevenLabs(
+        text,
+        voiceId,
+        orgId,
+        userId
+      );
+
+      if (!audioBuffer) {
+        return res.status(500).json({ message: "Failed to generate speech" });
+      }
+
+      res.set({
+        "Content-Type": "audio/mpeg",
+        "Content-Length": audioBuffer.length.toString()
+      });
+      res.send(audioBuffer);
+    } catch (error) {
+      console.error("Error generating TTS:", error);
+      res.status(500).json({ message: "Failed to generate speech" });
+    }
+  });
+
   // Validate discovery question against blueprint
-  app.post("/api/heygen/validate-discovery", requireAuthentication, async (req, res) => {
+  app.post("/api/streaming/validate-discovery", requireAuthentication, async (req, res) => {
     try {
       const orgId = (req as any).organizationId;
       const { userMessage, blueprintId, conversationHistory } = req.body;

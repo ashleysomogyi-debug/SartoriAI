@@ -11,7 +11,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
-import { HeyGenAvatar } from "./heygen-avatar";
+import { StreamingAvatar } from "./streaming-avatar";
 
 interface Stressors2026 {
   headline: string;
@@ -539,7 +539,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [isUploading, setIsUploading] = useState(false);
   const [playingMessageIndex, setPlayingMessageIndex] = useState<number | null>(null);
   const [loadingTTSIndex, setLoadingTTSIndex] = useState<number | null>(null);
-  const [heygenSessionId, setHeygenSessionId] = useState<string | null>(null);
+  const [streamingSessionId, setStreamingSessionId] = useState<string | null>(null);
   const [latestAiResponse, setLatestAiResponse] = useState<string | null>(null);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   const [useVideoAvatar, setUseVideoAvatar] = useState(true);
@@ -666,17 +666,17 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
       if (lastMessage.role === 'assistant') {
         try {
           const parsed = JSON.parse(lastMessage.content);
-          if (parsed.reply && heygenSessionId) {
+          if (parsed.reply && streamingSessionId) {
             setLatestAiResponse(parsed.reply);
           }
         } catch (e) {
-          if (heygenSessionId) {
+          if (streamingSessionId) {
             setLatestAiResponse(lastMessage.content);
           }
         }
       }
     }
-  }, [messages, heygenSessionId]);
+  }, [messages, streamingSessionId]);
 
   useEffect(() => {
     if (discoveryProgress && discoveryProgress.matched > 0) {
@@ -905,7 +905,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   useEffect(() => {
     // Skip auto-TTS only when HeyGen video is actively connected (it handles its own speech)
     // When useVideoAvatar is true but no session, we use 2D fallback with TTS
-    if (!autoTTS || isLoading || heygenSessionId) return;
+    if (!autoTTS || isLoading || streamingSessionId) return;
     
     let lastAssistantIndex = -1;
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -939,7 +939,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
         playTTS(content, lastAssistantIndex);
       }, 300);
     }
-  }, [messages, autoTTS, isLoading, heygenSessionId, playTTS]);
+  }, [messages, autoTTS, isLoading, streamingSessionId, playTTS]);
 
   useEffect(() => {
     return () => {
@@ -1629,15 +1629,15 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 </Button>
               </div>
             </div>
-            <HeyGenAvatar
+            <StreamingAvatar
               personaRole={persona?.blueprintPersona?.archetype || persona?.role_in_meddic || "default"}
               personaName={persona?.name}
               blueprintId={roleplay?.blueprintId}
               region={roleplay?.region}
               vertical={roleplay?.vertical}
               aiResponse={latestAiResponse || undefined}
-              onSessionStart={(sessionId) => setHeygenSessionId(sessionId)}
-              onSessionEnd={() => setHeygenSessionId(null)}
+              onSessionStart={(sessionId) => setStreamingSessionId(sessionId)}
+              onSessionEnd={() => setStreamingSessionId(null)}
               discoveryProgress={discoveryProgress ? {
                 matched: discoveryProgress.matched,
                 required: discoveryProgress.required,
@@ -1646,6 +1646,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
               showSuccessAnimation={showSuccessAnimation}
               fallbackAvatar={persona?.avatar || persona?.blueprintPersona?.imageUrl}
               isSpeaking={isSpeaking}
+              isMasterOrg={roleplay?.organizationId === 1}
             />
           </div>
           
