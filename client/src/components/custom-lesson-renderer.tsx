@@ -33,6 +33,7 @@ import { useCreateRoleplay } from "@/hooks/use-roleplays";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getAvatarForPersona, GENDER_AVATARS } from "@/lib/avatar-utils";
 
 interface KnowledgeCheckQuestion {
   question: string;
@@ -697,20 +698,12 @@ export default function CustomLessonRenderer({ blueprint, onBack }: CustomLesson
               
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  {persona.imageUrl ? (
-                    <Avatar className="w-10 h-10">
-                      <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
-                      <AvatarFallback>
-                        <User className="w-5 h-5" />
-                      </AvatarFallback>
-                    </Avatar>
-                  ) : (
-                    <Avatar className="w-10 h-10">
-                      <AvatarFallback className="bg-muted">
-                        <User className="w-5 h-5 text-muted-foreground" />
-                      </AvatarFallback>
-                    </Avatar>
-                  )}
+                  <Avatar className="w-10 h-10">
+                    <AvatarImage src={getAvatarForPersona(persona)} alt={persona.name || persona.title} />
+                    <AvatarFallback>
+                      <User className="w-5 h-5" />
+                    </AvatarFallback>
+                  </Avatar>
                   <div>
                     <p className="font-medium">{persona.name || persona.title}</p>
                     <p className="text-sm text-muted-foreground">{persona.title}</p>

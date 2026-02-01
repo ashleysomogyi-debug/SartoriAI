@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import type { User as UserType, ReviewProgress } from "@shared/schema";
+import { getAvatarForPersona, inferGenderFromName, GENDER_AVATARS } from "@/lib/avatar-utils";
 
 interface MyOrganization {
   id: number;
@@ -38,11 +39,11 @@ const marketData = {
     description: "Focus on Board approvals, Grants, and Teacher Adoption.",
     icon: GraduationCap,
     personas: [
-      { id: 'economic_buyer', name: "Alessandro Flores", title: 'CFO / Assistant Superintendent of Finance', difficulty: 'Hard', description: 'Economic Buyer - Obsessed with ROI', avatar: '/personas/alessandro-flores.png' },
-      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of Innovation / Digital Learning', difficulty: 'Easy', description: 'Champion - Your internal ally', avatar: '/personas/maya-patel.png' },
-      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer (CIO)', difficulty: 'Medium', description: 'Tech Gatekeeper - Cold, technical', avatar: '/personas/greg-simmons.png' },
-      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Data Privacy & Security Officer', difficulty: 'Hard', description: 'Compliance Blocker - The Risk Manager', avatar: '/personas/linda-wu.png' },
-      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Professional Development (PD) Coordinator', difficulty: 'Medium', description: 'Influencer - The Skeptical Trainer', avatar: '/personas/karen-whitmore.png' },
+      { id: 'economic_buyer', name: "Alessandro Flores", title: 'CFO / Assistant Superintendent of Finance', difficulty: 'Hard', description: 'Economic Buyer - Obsessed with ROI', avatar: GENDER_AVATARS.male, gender: 'male' as const },
+      { id: 'champion_maya', name: 'Dr. Maya Patel', title: 'Director of Innovation / Digital Learning', difficulty: 'Easy', description: 'Champion - Your internal ally', avatar: GENDER_AVATARS.female, gender: 'female' as const },
+      { id: 'tech_gatekeeper_greg', name: 'Greg Simmons', title: 'Chief Information Officer (CIO)', difficulty: 'Medium', description: 'Tech Gatekeeper - Cold, technical', avatar: GENDER_AVATARS.male, gender: 'male' as const },
+      { id: 'compliance_blocker', name: 'Linda Wu', title: 'Data Privacy & Security Officer', difficulty: 'Hard', description: 'Compliance Blocker - The Risk Manager', avatar: GENDER_AVATARS.female, gender: 'female' as const },
+      { id: 'influencer_karen', name: 'Karen Whitmore', title: 'Professional Development (PD) Coordinator', difficulty: 'Medium', description: 'Influencer - The Skeptical Trainer', avatar: GENDER_AVATARS.female, gender: 'female' as const },
     ]
   },
   enterprise: {
@@ -50,12 +51,12 @@ const marketData = {
     description: "Focus on ROI, HR Tech stacks, and Procurement cycles.",
     icon: Building2,
     personas: [
-      { id: 'enterprise_procurement', name: 'Heidi Brockmeyer', title: 'Head of Procurement', difficulty: 'Easy', description: 'Initial Contact - Uncertain seeker needing guidance', avatar: '/personas/heidi-brockmeyer.png' },
-      { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed', avatar: '/personas/rick-morrison.png' },
-      { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator', avatar: '/personas/sarah-chen.png' },
-      { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect', avatar: '/personas/david-park.png' },
-      { id: 'enterprise_compliance', name: 'Valeria Cruz', title: 'Chief Privacy Officer', difficulty: 'Medium', description: 'Compliance - Risk eliminator', avatar: '/personas/valeria-cruz.png' },
-      { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner', avatar: '/personas/marcus-thompson.png' },
+      { id: 'enterprise_procurement', name: 'Heidi Brockmeyer', title: 'Head of Procurement', difficulty: 'Easy', description: 'Initial Contact - Uncertain seeker needing guidance', avatar: GENDER_AVATARS.female, gender: 'female' as const },
+      { id: 'enterprise_economic_buyer', name: "Richard 'Rick' Morrison", title: 'Chief Financial Officer (CFO)', difficulty: 'Hard', description: 'Economic Buyer - ROI obsessed', avatar: GENDER_AVATARS.male, gender: 'male' as const },
+      { id: 'enterprise_champion', name: 'Sarah Chen', title: 'VP of Learning & Development', difficulty: 'Easy', description: 'Champion - Ambitious L&D innovator', avatar: GENDER_AVATARS.female, gender: 'female' as const },
+      { id: 'enterprise_cio', name: 'David Park', title: 'Chief Information Officer (CIO)', difficulty: 'Hard', description: 'Tech Gatekeeper - Integration architect', avatar: GENDER_AVATARS.male, gender: 'male' as const },
+      { id: 'enterprise_compliance', name: 'Valeria Cruz', title: 'Chief Privacy Officer', difficulty: 'Medium', description: 'Compliance - Risk eliminator', avatar: GENDER_AVATARS.female, gender: 'female' as const },
+      { id: 'enterprise_influencer', name: 'Marcus Thompson', title: 'Director of Talent Development', difficulty: 'Medium', description: 'Influencer - Skeptical practitioner', avatar: GENDER_AVATARS.male, gender: 'male' as const },
     ]
   }
 };
@@ -567,7 +568,7 @@ export default function Dashboard() {
                             <div className="flex items-center justify-between gap-4">
                               <div className="flex items-center gap-3">
                                 <Avatar className="w-10 h-10" data-testid={`avatar-persona-${index}`}>
-                                  <AvatarImage src={persona.imageUrl} alt={persona.name || persona.title} />
+                                  <AvatarImage src={getAvatarForPersona(persona)} alt={persona.name || persona.title} />
                                   <AvatarFallback>
                                     <User className="w-5 h-5" />
                                   </AvatarFallback>
@@ -702,7 +703,7 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-10 h-10" data-testid={`avatar-market-persona-${persona.id}`}>
-                              <AvatarImage src={persona.avatar} alt={persona.name} />
+                              <AvatarImage src={getAvatarForPersona(persona)} alt={persona.name} />
                               <AvatarFallback>
                                 <User className="w-5 h-5" />
                               </AvatarFallback>

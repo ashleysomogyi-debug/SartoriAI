@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
 import { StreamingAvatar } from "./streaming-avatar";
+import { getAvatarForPersona, inferGenderFromName } from "@/lib/avatar-utils";
 
 interface Stressors2026 {
   headline: string;
@@ -32,6 +33,7 @@ interface BlueprintPersona {
   motivations: string;
   objections: string[];
   imageUrl?: string;
+  gender?: "male" | "female";
 }
 
 interface Persona {
@@ -41,6 +43,7 @@ interface Persona {
   track: string;
   avatar?: string;
   voice?: string;
+  gender?: "male" | "female";
   role_in_meddic: string;
   vibe: string;
   primary_pain: string;
@@ -1161,7 +1164,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             {!useVideoAvatar && (
               <Avatar className="w-10 h-10 flex-shrink-0 ml-2" data-testid="avatar-persona-chat">
                 <AvatarImage 
-                  src={persona?.avatar || persona?.blueprintPersona?.imageUrl} 
+                  src={getAvatarForPersona(persona?.blueprintPersona || persona)} 
                   alt={persona?.name || persona?.title || 'Persona'} 
                 />
                 <AvatarFallback>
@@ -1233,10 +1236,8 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                   `}>
                     {msg.role === "user" ? (
                       <User className="w-3.5 h-3.5" />
-                    ) : persona?.avatar ? (
-                      <img src={persona.avatar} alt={persona.name} className="w-full h-full object-cover" />
                     ) : (
-                      <Bot className="w-3.5 h-3.5" />
+                      <img src={getAvatarForPersona(persona?.blueprintPersona || persona)} alt={persona?.name || "AI"} className="w-full h-full object-cover rounded-full" />
                     )}
                   </div>
 
@@ -1645,7 +1646,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 canFinish: discoveryProgress.canFinish
               } : undefined}
               showSuccessAnimation={showSuccessAnimation}
-              fallbackAvatar={persona?.avatar || persona?.blueprintPersona?.imageUrl}
+              fallbackAvatar={getAvatarForPersona(persona?.blueprintPersona || persona)}
               isSpeaking={isSpeaking}
               isMasterOrg={roleplay?.organizationId === 1}
               autoStartOnEngage={true}

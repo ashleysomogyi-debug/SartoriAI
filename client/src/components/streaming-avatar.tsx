@@ -6,6 +6,7 @@ import { Loader2, Video, VideoOff, Clock, CheckCircle2, Volume2, VolumeX } from 
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { GENDER_AVATARS } from "@/lib/avatar-utils";
 import genericBusinessAvatar from "@/assets/images/generic-business-avatar.png";
 
 interface StreamingAvatarProps {
@@ -86,11 +87,7 @@ export function StreamingAvatar({
   });
 
   const buildSourceUrl = useCallback(() => {
-    // Gender-appropriate default presenters from D-ID's public samples
-    const FEMALE_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/alice.jpg";
-    const MALE_PRESENTER = "https://d-id-public-bucket.s3.us-west-2.amazonaws.com/or-serban.jpg";
-    
-    const DEFAULT_DID_PRESENTER = gender === "male" ? MALE_PRESENTER : FEMALE_PRESENTER;
+    const DEFAULT_DID_PRESENTER = GENDER_AVATARS[gender];
     
     const avatar = fallbackAvatar;
     if (!avatar) {
