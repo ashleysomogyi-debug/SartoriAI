@@ -19,119 +19,127 @@ export interface PersonaProfile {
 }
 
 export const GENDER_AVATARS = {
-  female: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
-  male: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
+  female: "https://clips-presenters.d-id.com/v2/Amber/0zSz8kflCN/OUM7xZOuD5/image.png",
+  male: "https://clips-presenters.d-id.com/v2/Adam/0GLJgELXjc/j0HIbyxjap/image.png",
 } as const;
 
 const DID_PRESENTERS = {
-  noelle: "https://create-images-results.d-id.com/api_docs/assets/noelle.jpeg",
-  amy: "https://clips-presenters.d-id.com/amy/Aq6OmGZnMt/Vcq0R4a8F0/image.png",
+  adam: "https://clips-presenters.d-id.com/v2/Adam/0GLJgELXjc/j0HIbyxjap/image.png",
+  william: "https://clips-presenters.d-id.com/v2/William_NoHands_BlackShirt_GreenScreen/1tBxWRlClh/wlUp9qlBmz/image.png",
+  darren: "https://clips-presenters.d-id.com/v2/darren/88QjSpCkcq/WxKwqVL9H4/image.png",
+  eugene: "https://clips-presenters.d-id.com/v2/eugene_black_shirt_lobby/CthhIOV7vW/GrsTVHDhB7/image.png",
+  frank: "https://clips-presenters.d-id.com/v2/Frank_NoHands_GreyJacket_CoffeeShop/HT3CCjVvV3/lqbOUGqSDE/image.png",
+  lily: "https://clips-presenters.d-id.com/v2/Lily_NoHands_RedShirt_Office/JDOtgQlb_L/XuasfjTBLY/image.png",
+  anita: "https://clips-presenters.d-id.com/v2/anita/Os4oKCBIgZ/yTLykkbYHr/image.png",
   amber: "https://clips-presenters.d-id.com/v2/Amber/0zSz8kflCN/OUM7xZOuD5/image.png",
-  zivva: "https://create-images-results.d-id.com/DefaultPresenters/Zivva_f/thumbnail.jpeg",
+  fiona: "https://clips-presenters.d-id.com/v2/Fiona_NoHands_BlackJacket_ClassRoom/1BOeggEufb/dbRUIwY6KY/image.png",
+  alyssa: "https://clips-presenters.d-id.com/v2/Alyssa_NoHands_BlackShirt_Home/Mvn6Nalx90/y0J6MTfOaZ/image.png",
+  mary: "https://clips-presenters.d-id.com/v2/Mary_NoHands_PurpleShirt_Office/vA__Ta4xnN/ce7awSA_b3/image.png",
+  diana: "https://clips-presenters.d-id.com/v2/diana/so9Pg73d6N/T5Ts5WC1R0/image.png",
 } as const;
 
 export const PERSONA_PROFILES: Record<string, PersonaProfile> = {
   "sarah chen": {
     staticAvatar: sarahChen,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.lily,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "david park": {
     staticAvatar: davidPark,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.eugene,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "linda wu": {
     staticAvatar: lindaWu,
-    videoPresenter: DID_PRESENTERS.amy,
+    videoPresenter: DID_PRESENTERS.lily,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "maya patel": {
     staticAvatar: mayaPatel,
-    videoPresenter: DID_PRESENTERS.amber,
+    videoPresenter: DID_PRESENTERS.anita,
     gender: "female",
     ageGroup: "young",
     voiceStyle: "female_professional"
   },
   "dr. maya patel": {
     staticAvatar: mayaPatel,
-    videoPresenter: DID_PRESENTERS.amber,
+    videoPresenter: DID_PRESENTERS.anita,
     gender: "female",
     ageGroup: "young",
     voiceStyle: "female_professional"
   },
   "greg simmons": {
     staticAvatar: gregSimmons,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.adam,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "karen whitmore": {
     staticAvatar: karenWhitmore,
-    videoPresenter: DID_PRESENTERS.zivva,
+    videoPresenter: DID_PRESENTERS.mary,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "heidi brockmeyer": {
     staticAvatar: heidiBrockmeyer,
-    videoPresenter: DID_PRESENTERS.amy,
+    videoPresenter: DID_PRESENTERS.fiona,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "richard 'rick' morrison": {
     staticAvatar: rickMorrison,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.frank,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
   },
   "rick morrison": {
     staticAvatar: rickMorrison,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.frank,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
   },
   "marcus thompson": {
     staticAvatar: marcusThompson,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.william,
     gender: "male",
     ageGroup: "middle",
     voiceStyle: "male_professional"
   },
   "valeria cruz": {
     staticAvatar: amandaFoster,
-    videoPresenter: DID_PRESENTERS.amber,
+    videoPresenter: DID_PRESENTERS.diana,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "alessandro flores": {
     staticAvatar: robertSterling,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.darren,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_professional"
   },
   "amanda foster": {
     staticAvatar: amandaFoster,
-    videoPresenter: DID_PRESENTERS.zivva,
+    videoPresenter: DID_PRESENTERS.alyssa,
     gender: "female",
     ageGroup: "middle",
     voiceStyle: "female_professional"
   },
   "robert sterling": {
     staticAvatar: robertSterling,
-    videoPresenter: DID_PRESENTERS.noelle,
+    videoPresenter: DID_PRESENTERS.frank,
     gender: "male",
     ageGroup: "senior",
     voiceStyle: "male_british"
