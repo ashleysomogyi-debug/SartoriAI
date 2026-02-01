@@ -49,15 +49,20 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
   
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempts = useRef(0);
-  const maxReconnectAttempts = 5;
+  const maxReconnectAttempts = 3;
   const audioChunksRef = useRef<string[]>([]);
   const manualDisconnectRef = useRef(false);
+  const isConnectingRef = useRef(false);
 
   const connect = useCallback(() => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
+    // Prevent multiple simultaneous connection attempts
+    if (wsRef.current?.readyState === WebSocket.OPEN || 
+        wsRef.current?.readyState === WebSocket.CONNECTING ||
+        isConnectingRef.current) {
       return;
     }
 
+    isConnectingRef.current = true;
     manualDisconnectRef.current = false;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws/avatar-sync`;
@@ -67,15 +72,19 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
       
       wsRef.current.onopen = () => {
         console.log("[AvatarSync] WebSocket connected");
+        isConnectingRef.current = false;
         setIsConnected(true);
         reconnectAttempts.current = 0;
         
-        wsRef.current?.send(JSON.stringify({
-          type: "init",
-          organizationId,
-          userId,
-          voiceStyle
-        }));
+        // Verify socket is truly ready before sending
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(JSON.stringify({
+            type: "init",
+            organizationId,
+            userId,
+            voiceStyle
+          }));
+        }
       };
 
       wsRef.current.onmessage = (event) => {
@@ -89,21 +98,29 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
 
       wsRef.current.onclose = () => {
         console.log("[AvatarSync] WebSocket closed");
+        isConnectingRef.current = false;
         setIsConnected(false);
         setSessionId(null);
         
-        if (!manualDisconnectRef.current && reconnectAttempts.current < maxReconnectAttempts) {
+        // Only reconnect if it was a clean disconnect and we haven't hit max attempts
+        // Don't auto-reconnect on errors to prevent spam
+        if (!manualDisconnectRef.current && reconnectAttempts.current < maxReconnectAttempts && reconnectAttempts.current > 0) {
+          const delay = Math.min(5000, 2000 * reconnectAttempts.current);
           reconnectAttempts.current++;
-          setTimeout(() => connect(), 2000 * reconnectAttempts.current);
+          setTimeout(() => connect(), delay);
         }
       };
 
       wsRef.current.onerror = (error) => {
         console.error("[AvatarSync] WebSocket error:", error);
+        isConnectingRef.current = false;
+        // Don't trigger reconnection on errors - just notify
+        manualDisconnectRef.current = true; // Prevent auto-reconnect on error
         onError?.("WebSocket connection error");
       };
     } catch (error) {
       console.error("[AvatarSync] Failed to create WebSocket:", error);
+      isConnectingRef.current = false;
       onError?.("Failed to create WebSocket connection");
     }
   }, [organizationId, userId, voiceStyle, onError]);
