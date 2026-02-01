@@ -72,6 +72,7 @@ export function StreamingAvatar({
   const [autoTTS, setAutoTTS] = useState(false);
   const [localIsSpeaking, setLocalIsSpeaking] = useState(false);
   const [useWebSocketSync, setUseWebSocketSync] = useState(false);
+  const [webRtcFailed, setWebRtcFailed] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const wsAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -320,7 +321,14 @@ export function StreamingAvatar({
       });
       
       console.log("[StreamingAvatar] Calling setRemoteDescription...");
-      await peerConnection.setRemoteDescription(offer);
+      
+      // Add timeout for setRemoteDescription (5 seconds) - if it hangs, WebRTC isn't working
+      const setRemotePromise = peerConnection.setRemoteDescription(offer);
+      const timeoutPromise = new Promise<never>((_, reject) => 
+        setTimeout(() => reject(new Error("WebRTC connection timeout - falling back to 2D avatar")), 5000)
+      );
+      
+      await Promise.race([setRemotePromise, timeoutPromise]);
       console.log("[StreamingAvatar] Remote description set successfully");
 
       console.log("[StreamingAvatar] Creating answer...");
@@ -349,12 +357,26 @@ export function StreamingAvatar({
     } catch (error: any) {
       console.error("[StreamingAvatar] Failed to setup WebRTC:", error);
       isConnectingRef.current = false;
+      
       if (mountedRef.current) {
-        toast({
-          title: "Stream Connection Failed",
-          description: error?.message || "Could not establish video stream.",
-          variant: "destructive"
-        });
+        // Check if this is a timeout error - indicates WebRTC environment issue
+        const isTimeoutError = error?.message?.includes("timeout") || error?.message?.includes("falling back");
+        
+        if (isTimeoutError) {
+          console.log("[StreamingAvatar] WebRTC failed, enabling 2D avatar fallback with TTS");
+          setWebRtcFailed(true);
+          setAutoTTS(true); // Enable auto TTS for the fallback mode
+          toast({
+            title: "Video streaming unavailable",
+            description: "Using animated avatar with voice instead.",
+          });
+        } else {
+          toast({
+            title: "Stream Connection Failed",
+            description: error?.message || "Could not establish video stream.",
+            variant: "destructive"
+          });
+        }
         cleanupSession();
       }
     }
@@ -542,7 +564,8 @@ export function StreamingAvatar({
     );
   }
 
-  if (!canUseStreaming) {
+  // Show 2D avatar if streaming not available OR if WebRTC failed (fallback mode)
+  if (!canUseStreaming || webRtcFailed) {
     return (
       <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
         <div className="relative w-full h-full">
