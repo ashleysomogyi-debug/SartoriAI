@@ -4822,11 +4822,6 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
         return res.status(400).json({ message: "Message is required" });
       }
 
-      const openai = await createOpenAI();
-      if (!openai) {
-        return res.status(503).json({ message: "AI service not available" });
-      }
-
       const systemPrompt = `You are a friendly AI sales training assistant in the Practice Lab. 
 You help sales professionals practice their skills through roleplay scenarios.
 Keep your responses concise (2-3 sentences max) and conversational.

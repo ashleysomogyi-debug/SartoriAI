@@ -12,9 +12,11 @@ import { motion, AnimatePresence } from "framer-motion";
 type ConnectionState = 'idle' | 'connecting' | 'ready' | 'speaking' | 'error';
 
 interface DIDTokenResponse {
-  token: string;
-  agentId: string;
-  expiresAt: string;
+  clientKey: string;
+}
+
+interface DIDAgentsResponse {
+  agents: Array<{ id: string; preview_name: string }>;
 }
 
 export default function PracticeLabPage() {
@@ -38,6 +40,14 @@ export default function PracticeLabPage() {
     staleTime: 4 * 60 * 1000,
   });
 
+  const { data: agentsData, isLoading: isAgentsLoading } = useQuery<DIDAgentsResponse>({
+    queryKey: ["/api/did-agents"],
+    enabled: !!tokenData?.clientKey,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const selectedAgentId = agentsData?.agents?.[0]?.id;
+
   const cleanup = useCallback(async () => {
     if (agentManagerRef.current) {
       try {
@@ -57,8 +67,8 @@ export default function PracticeLabPage() {
   }, []);
 
   const initializeSDK = useCallback(async () => {
-    if (!tokenData?.token || !tokenData?.agentId) {
-      console.log("[PracticeLab] Missing token or agentId");
+    if (!tokenData?.clientKey || !selectedAgentId) {
+      console.log("[PracticeLab] Missing clientKey or agentId");
       return;
     }
 
@@ -71,10 +81,10 @@ export default function PracticeLabPage() {
       console.log("[PracticeLab] Loading D-ID Client SDK...");
       const didSdk = await import("@d-id/client-sdk");
       
-      console.log("[PracticeLab] Creating agent manager with agentId:", tokenData.agentId);
+      console.log("[PracticeLab] Creating agent manager with agentId:", selectedAgentId);
       
-      const agentManager = await didSdk.createAgentManager(tokenData.agentId, {
-        auth: { type: "key", clientKey: tokenData.token },
+      const agentManager = await didSdk.createAgentManager(selectedAgentId, {
+        auth: { type: "key", clientKey: tokenData.clientKey },
         callbacks: {
           onConnectionStateChange: (state: string) => {
             console.log("[PracticeLab] Connection state:", state);
@@ -119,7 +129,7 @@ export default function PracticeLabPage() {
       setSdkError(error?.message || "Failed to initialize SDK");
       setConnectionState('error');
     }
-  }, [tokenData, cleanup]);
+  }, [tokenData, selectedAgentId, cleanup]);
 
   const playAvatarResponse = useCallback(async (text: string) => {
     if (!agentManagerRef.current || connectionState !== 'ready') {
@@ -249,10 +259,10 @@ export default function PracticeLabPage() {
                         <p className="text-sm text-muted-foreground">Avatar not connected</p>
                         <Button 
                           onClick={initializeSDK}
-                          disabled={isTokenLoading || !tokenData}
+                          disabled={isTokenLoading || isAgentsLoading || !tokenData || !selectedAgentId}
                           data-testid="button-connect"
                         >
-                          {isTokenLoading ? (
+                          {isTokenLoading || isAgentsLoading ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                               Loading...
@@ -428,7 +438,7 @@ export default function PracticeLabPage() {
               <div>
                 <p className="text-muted-foreground">Agent ID</p>
                 <p className="font-mono text-xs truncate">
-                  {tokenData?.agentId || "—"}
+                  {selectedAgentId || "—"}
                 </p>
               </div>
               <div>
