@@ -206,7 +206,8 @@ class DIDStreamingManager {
       }
 
       const data = await response.json();
-      console.log("[DIDManager] D-ID stream created:", data.id, "session_id:", data.session_id);
+      console.log("[DIDManager] D-ID API full response:", JSON.stringify(data, null, 2));
+      console.log("[DIDManager] D-ID stream created - id:", data.id, "session_id:", data.session_id);
 
       const session: DIDSession = {
         sessionId: data.id,
