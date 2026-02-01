@@ -254,7 +254,8 @@ class DIDStreamingManager {
           answer: {
             type: "answer",
             sdp: sdpAnswer
-          }
+          },
+          session_id: sessionId
         })
       });
 
