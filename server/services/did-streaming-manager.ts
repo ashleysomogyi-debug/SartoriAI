@@ -319,13 +319,19 @@ class DIDStreamingManager {
     }
 
     try {
+      const headers: Record<string, string> = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Authorization": `Basic ${this.didApiKey}`
+      };
+      
+      if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
+        headers["Cookie"] = session.didSessionId;
+      }
+      
       const response = await fetch(`https://api.d-id.com/talks/streams/${sessionId}`, {
         method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-          "Authorization": `Basic ${this.didApiKey}`
-        },
+        headers,
         body: JSON.stringify({
           script: {
             type: "audio",
@@ -334,7 +340,8 @@ class DIDStreamingManager {
           config: {
             stitch: true,
             fluent: true
-          }
+          },
+          session_id: session.didSessionId
         })
       });
 
@@ -363,13 +370,19 @@ class DIDStreamingManager {
     }
 
     try {
+      const headers: Record<string, string> = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Authorization": `Basic ${this.didApiKey}`
+      };
+      
+      if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
+        headers["Cookie"] = session.didSessionId;
+      }
+      
       const response = await fetch(`https://api.d-id.com/talks/streams/${sessionId}`, {
         method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-          "Authorization": `Basic ${this.didApiKey}`
-        },
+        headers,
         body: JSON.stringify({
           script: {
             type: "text",
@@ -382,7 +395,8 @@ class DIDStreamingManager {
           config: {
             stitch: true,
             fluent: true
-          }
+          },
+          session_id: session.didSessionId
         })
       });
 
