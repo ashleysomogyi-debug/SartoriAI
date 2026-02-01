@@ -4668,6 +4668,17 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     });
   });
 
+  // Clear all D-ID sessions (useful for debugging session limit issues)
+  app.post("/api/streaming/clear-all", requireAuthentication, async (_req, res) => {
+    try {
+      const closed = await didStreamingManager.closeAllSessions();
+      res.json({ success: true, closedSessions: closed });
+    } catch (error) {
+      console.error("Error clearing D-ID sessions:", error);
+      res.status(500).json({ message: "Failed to clear sessions" });
+    }
+  });
+
   // Create a new D-ID streaming session
   app.post("/api/streaming/session", requireAuthentication, async (req, res) => {
     try {

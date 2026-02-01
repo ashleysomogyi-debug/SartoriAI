@@ -513,6 +513,40 @@ class DIDStreamingManager {
     return Array.from(this.activeSessions.values())
       .filter(s => s.organizationId === organizationId);
   }
+
+  async closeAllSessions(): Promise<number> {
+    const sessions = Array.from(this.activeSessions.keys());
+    let closed = 0;
+    for (const sessionId of sessions) {
+      try {
+        await this.closeSession(sessionId);
+        closed++;
+      } catch (e) {
+        console.error(`[DIDManager] Failed to close session ${sessionId}:`, e);
+      }
+    }
+    console.log(`[DIDManager] Closed ${closed} sessions`);
+    return closed;
+  }
+
+  async forceDestroySession(streamId: string): Promise<boolean> {
+    if (!this.didApiKey) return false;
+    try {
+      const response = await fetch(`https://api.d-id.com/talks/streams/${streamId}`, {
+        method: "DELETE",
+        headers: {
+          "Accept": "application/json",
+          "Authorization": `Basic ${this.didAuthHeader}`
+        }
+      });
+      console.log(`[DIDManager] Force destroy session ${streamId}: ${response.status}`);
+      this.activeSessions.delete(streamId);
+      return response.ok || response.status === 404;
+    } catch (error) {
+      console.error("[DIDManager] Error force destroying session:", error);
+      return false;
+    }
+  }
 }
 
 export const didStreamingManager = new DIDStreamingManager();
