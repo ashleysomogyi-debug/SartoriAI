@@ -252,9 +252,14 @@ export function StreamingAvatar({
       peerConnectionRef.current = peerConnection;
 
       peerConnection.ontrack = (event) => {
-        console.log("[StreamingAvatar] Received track:", event.track.kind);
+        console.log("[StreamingAvatar] Received track:", event.track.kind, "streams:", event.streams.length);
         if (event.track.kind === "video" && videoRef.current) {
+          console.log("[StreamingAvatar] Setting video srcObject");
           videoRef.current.srcObject = event.streams[0];
+          videoRef.current.onloadedmetadata = () => {
+            console.log("[StreamingAvatar] Video metadata loaded, playing...");
+            videoRef.current?.play().catch(e => console.error("[StreamingAvatar] Play error:", e));
+          };
           setIsConnected(true);
         }
       };
@@ -276,14 +281,20 @@ export function StreamingAvatar({
 
       peerConnection.oniceconnectionstatechange = () => {
         console.log("[StreamingAvatar] ICE connection state:", peerConnection.iceConnectionState);
-        if (peerConnection.iceConnectionState === "connected") {
+        if (peerConnection.iceConnectionState === "connected" || peerConnection.iceConnectionState === "completed") {
+          console.log("[StreamingAvatar] ICE connected! Starting keepalive...");
           setIsConnected(true);
           startKeepalive(session.sessionId);
         } else if (peerConnection.iceConnectionState === "disconnected" || 
                    peerConnection.iceConnectionState === "failed") {
+          console.log("[StreamingAvatar] ICE failed/disconnected");
           setIsConnected(false);
           onSessionEnd?.();
         }
+      };
+
+      peerConnection.onconnectionstatechange = () => {
+        console.log("[StreamingAvatar] Connection state:", peerConnection.connectionState);
       };
 
       peerConnection.addTransceiver("video", { direction: "recvonly" });
@@ -297,15 +308,20 @@ export function StreamingAvatar({
       const answer = await peerConnection.createAnswer();
       await peerConnection.setLocalDescription(answer);
 
+      console.log("[StreamingAvatar] Sending SDP answer to start stream...");
       const res = await apiRequest("POST", `/api/streaming/session/${session.sessionId}/start`, {
         sdpAnswer: answer.sdp
       });
 
+      const responseText = await res.text();
+      console.log("[StreamingAvatar] Start stream response:", res.status, responseText);
+
       if (!res.ok) {
+        console.error("[StreamingAvatar] Start stream failed:", responseText);
         throw new Error("Failed to start stream");
       }
 
-      console.log("[StreamingAvatar] WebRTC connection established");
+      console.log("[StreamingAvatar] WebRTC connection established, waiting for ICE...");
       isConnectingRef.current = false;
 
     } catch (error: any) {

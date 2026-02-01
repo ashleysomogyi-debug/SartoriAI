@@ -263,15 +263,21 @@ class DIDStreamingManager {
   }
 
   async startStream(sessionId: string, sdpAnswer: string): Promise<boolean> {
-    if (!this.didApiKey) return false;
+    if (!this.didApiKey) {
+      console.error("[DIDManager] No API key configured");
+      return false;
+    }
 
     const session = this.activeSessions.get(sessionId);
     if (!session) {
       console.error("[DIDManager] Session not found:", sessionId);
+      console.log("[DIDManager] Active sessions:", Array.from(this.activeSessions.keys()));
       return false;
     }
 
     try {
+      console.log(`[DIDManager] Starting stream ${sessionId} with didSessionId: ${session.didSessionId?.substring(0, 50)}...`);
+      
       const headers: Record<string, string> = {
         "Accept": "application/json",
         "Content-Type": "application/json",
@@ -280,6 +286,7 @@ class DIDStreamingManager {
       
       if (session.didSessionId && session.didSessionId.startsWith("AWSALB")) {
         headers["Cookie"] = session.didSessionId;
+        console.log("[DIDManager] Cookie header set for D-ID session");
       }
       
       const response = await fetch(`https://api.d-id.com/talks/streams/${sessionId}/sdp`, {
@@ -293,6 +300,8 @@ class DIDStreamingManager {
         })
       });
 
+      console.log(`[DIDManager] D-ID SDP response status: ${response.status}`);
+      
       if (!response.ok) {
         const errorText = await response.text();
         console.error("[DIDManager] Failed to start stream:", errorText);
@@ -300,7 +309,7 @@ class DIDStreamingManager {
       }
 
       session.lastActivity = new Date();
-      console.log(`[DIDManager] Stream started: ${sessionId}`);
+      console.log(`[DIDManager] Stream started successfully: ${sessionId}`);
       return true;
     } catch (error) {
       console.error("[DIDManager] Error starting stream:", error);
