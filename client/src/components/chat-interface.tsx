@@ -546,7 +546,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
   const [latestAiResponse, setLatestAiResponse] = useState<string | null>(null);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   const [useVideoAvatar, setUseVideoAvatar] = useState(true);
-  const [autoTTS, setAutoTTS] = useState(true);
+  const [autoTTS, setAutoTTS] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const lastProcessedMessageIndexRef = useRef<number>(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
