@@ -118,6 +118,13 @@ class DIDStreamingManager {
     return DEFAULT_VOICES[voiceKey].voiceId;
   }
 
+  getVoiceIdByStyle(voiceStyle?: string, region?: string, gender: "male" | "female" = "female"): string {
+    if (voiceStyle && DEFAULT_VOICES[voiceStyle]) {
+      return DEFAULT_VOICES[voiceStyle].voiceId;
+    }
+    return this.getVoiceId(region, gender);
+  }
+
   async generateSpeechFromElevenLabs(
     text: string,
     voiceId: string,

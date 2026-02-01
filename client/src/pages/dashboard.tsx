@@ -19,7 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import type { User as UserType, ReviewProgress } from "@shared/schema";
-import { getAvatarForPersona, inferGenderFromName, GENDER_AVATARS } from "@/lib/avatar-utils";
+import { getStaticAvatarForPersona, inferGenderFromName, GENDER_AVATARS, PERSONA_PROFILES } from "@/lib/avatar-utils";
 
 interface MyOrganization {
   id: number;
@@ -568,7 +568,7 @@ export default function Dashboard() {
                             <div className="flex items-center justify-between gap-4">
                               <div className="flex items-center gap-3">
                                 <Avatar className="w-10 h-10" data-testid={`avatar-persona-${index}`}>
-                                  <AvatarImage src={getAvatarForPersona(persona)} alt={persona.name || persona.title} />
+                                  <AvatarImage src={getStaticAvatarForPersona(persona)} alt={persona.name || persona.title} />
                                   <AvatarFallback>
                                     <User className="w-5 h-5" />
                                   </AvatarFallback>
@@ -703,7 +703,7 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-10 h-10" data-testid={`avatar-market-persona-${persona.id}`}>
-                              <AvatarImage src={getAvatarForPersona(persona)} alt={persona.name} />
+                              <AvatarImage src={getStaticAvatarForPersona(persona)} alt={persona.name} />
                               <AvatarFallback>
                                 <User className="w-5 h-5" />
                               </AvatarFallback>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Loader2, Video, VideoOff, Clock, CheckCircle2, Volume2, VolumeX } from 
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { GENDER_AVATARS } from "@/lib/avatar-utils";
+import { GENDER_AVATARS, getVideoPresenterForPersona, getVoiceStyleForPersona, getPersonaProfile } from "@/lib/avatar-utils";
 import genericBusinessAvatar from "@/assets/images/generic-business-avatar.png";
 
 interface StreamingAvatarProps {
@@ -87,19 +87,23 @@ export function StreamingAvatar({
   });
 
   const buildSourceUrl = useCallback(() => {
-    const DEFAULT_DID_PRESENTER = GENDER_AVATARS[gender];
-    
-    const avatar = fallbackAvatar;
-    if (!avatar) {
-      return DEFAULT_DID_PRESENTER;
+    const profile = getPersonaProfile(personaName);
+    if (profile) {
+      return profile.videoPresenter;
     }
     
-    if (avatar.startsWith("https://")) {
-      return avatar;
+    const DEFAULT_DID_PRESENTER = GENDER_AVATARS[gender];
+    
+    if (fallbackAvatar && fallbackAvatar.startsWith("https://")) {
+      return fallbackAvatar;
     }
     
     return DEFAULT_DID_PRESENTER;
-  }, [fallbackAvatar, gender]);
+  }, [fallbackAvatar, gender, personaName]);
+  
+  const voiceStyle = useMemo(() => {
+    return getVoiceStyleForPersona(personaName);
+  }, [personaName]);
 
   const canUseStreaming = isMasterOrg && streamingStatus?.configured === true;
 
@@ -152,7 +156,8 @@ export function StreamingAvatar({
       const res = await apiRequest("POST", `/api/streaming/session/${sessionId}/speak`, {
         text,
         region,
-        gender
+        gender,
+        voiceStyle
       });
       if (!res.ok) throw new Error("Failed to send speak command");
       return res.json();

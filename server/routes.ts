@@ -4756,13 +4756,13 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
   app.post("/api/streaming/session/:sessionId/speak", requireAuthentication, async (req, res) => {
     try {
       const { sessionId } = req.params;
-      const { text, region, gender = "female" } = req.body;
+      const { text, region, gender = "female", voiceStyle } = req.body;
 
       if (!text) {
         return res.status(400).json({ message: "Text is required" });
       }
 
-      const voiceId = didStreamingManager.getVoiceId(region, gender as "male" | "female");
+      const voiceId = didStreamingManager.getVoiceIdByStyle(voiceStyle, region, gender as "male" | "female");
       const success = await didStreamingManager.speakWithText(sessionId, text, voiceId);
       
       if (!success) {

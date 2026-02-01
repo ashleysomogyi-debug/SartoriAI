@@ -38,7 +38,7 @@ import ReviewQuestions, { type ReviewQuestion } from "@/components/review-questi
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Input } from "@/components/ui/input";
-import { getAvatarForPersona, GENDER_AVATARS } from "@/lib/avatar-utils";
+import { getStaticAvatarForPersona, GENDER_AVATARS } from "@/lib/avatar-utils";
 import { useToast } from "@/hooks/use-toast";
 import CustomLessonRenderer from "@/components/custom-lesson-renderer";
 
@@ -855,7 +855,7 @@ export default function LessonsPage() {
                 </p>
                 <div className="flex items-center gap-4 p-4 bg-background rounded-lg">
                   <div className="w-10 h-10 rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                    <img src={getAvatarForPersona(persona)} alt={persona.name} className="w-full h-full object-cover" />
+                    <img src={getStaticAvatarForPersona(persona)} alt={persona.name} className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1">
                     <p className="font-medium">{persona.name}</p>

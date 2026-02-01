@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
 import { StreamingAvatar } from "./streaming-avatar";
-import { getAvatarForPersona, inferGenderFromName } from "@/lib/avatar-utils";
+import { getStaticAvatarForPersona, inferGenderFromName } from "@/lib/avatar-utils";
 
 interface Stressors2026 {
   headline: string;
@@ -1164,7 +1164,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
             {!useVideoAvatar && (
               <Avatar className="w-10 h-10 flex-shrink-0 ml-2" data-testid="avatar-persona-chat">
                 <AvatarImage 
-                  src={getAvatarForPersona(persona?.blueprintPersona || persona)} 
+                  src={getStaticAvatarForPersona(persona?.blueprintPersona || persona)} 
                   alt={persona?.name || persona?.title || 'Persona'} 
                 />
                 <AvatarFallback>
@@ -1237,7 +1237,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                     {msg.role === "user" ? (
                       <User className="w-3.5 h-3.5" />
                     ) : (
-                      <img src={getAvatarForPersona(persona?.blueprintPersona || persona)} alt={persona?.name || "AI"} className="w-full h-full object-cover rounded-full" />
+                      <img src={getStaticAvatarForPersona(persona?.blueprintPersona || persona)} alt={persona?.name || "AI"} className="w-full h-full object-cover rounded-full" />
                     )}
                   </div>
 
@@ -1646,7 +1646,7 @@ export function ChatInterface({ messages, onSendMessage, isLoading, meddicStatus
                 canFinish: discoveryProgress.canFinish
               } : undefined}
               showSuccessAnimation={showSuccessAnimation}
-              fallbackAvatar={getAvatarForPersona(persona?.blueprintPersona || persona)}
+              fallbackAvatar={getStaticAvatarForPersona(persona?.blueprintPersona || persona)}
               isSpeaking={isSpeaking}
               isMasterOrg={roleplay?.organizationId === 1}
               autoStartOnEngage={true}
