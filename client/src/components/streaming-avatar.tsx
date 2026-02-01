@@ -366,6 +366,8 @@ export function StreamingAvatar({
           console.log("[StreamingAvatar] WebRTC failed, enabling 2D avatar fallback with TTS");
           setWebRtcFailed(true);
           setAutoTTS(true); // Enable auto TTS for the fallback mode
+          setSessionInfo(null); // Clear session to ensure clean fallback state
+          setIsConnected(false);
           toast({
             title: "Video streaming unavailable",
             description: "Using animated avatar with voice instead.",
@@ -483,6 +485,13 @@ export function StreamingAvatar({
     if (aiResponse && aiResponse !== lastSpokenRef.current) {
       lastSpokenRef.current = aiResponse;
       
+      // If WebRTC failed, always use TTS fallback
+      if (webRtcFailed && autoTTS) {
+        console.log("[StreamingAvatar] Playing TTS (WebRTC fallback mode)");
+        playTTS(aiResponse);
+        return;
+      }
+      
       if (sessionInfo && isConnected) {
         if (useWebSocketSync && avatarSync.isConnected) {
           avatarSync.setDIDSession(sessionInfo.sessionId);
@@ -496,7 +505,7 @@ export function StreamingAvatar({
         playTTS(aiResponse);
       }
     }
-  }, [aiResponse, sessionInfo, isConnected, autoTTS, playTTS, useWebSocketSync, avatarSync]);
+  }, [aiResponse, sessionInfo, isConnected, autoTTS, playTTS, useWebSocketSync, avatarSync, webRtcFailed]);
 
   useEffect(() => {
     if (showSuccessAnimation) {
