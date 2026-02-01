@@ -4812,6 +4812,63 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
     }
   });
 
+  // ============ D-ID TALKS API (Video Generation - No WebRTC) ============
+
+  // Create a talk video (generates video file, no WebRTC required)
+  app.post("/api/talks/create", requireAuthentication, async (req, res) => {
+    try {
+      const orgId = (req as any).organizationId;
+      const userId = (req as any).userId;
+      const { text, sourceUrl, voiceId, gender = "female", region } = req.body;
+
+      if (!text || !sourceUrl) {
+        return res.status(400).json({ message: "Text and sourceUrl are required" });
+      }
+
+      if (!didStreamingManager.isDIDConfigured()) {
+        return res.status(503).json({ message: "D-ID is not configured" });
+      }
+
+      // Get voice ID based on preferences
+      const finalVoiceId = voiceId || didStreamingManager.getVoiceId(region, gender as "male" | "female");
+
+      const result = await didStreamingManager.createTalkVideo({
+        text,
+        sourceUrl,
+        voiceId: finalVoiceId,
+        organizationId: orgId,
+        userId
+      });
+
+      if (!result) {
+        return res.status(500).json({ message: "Failed to create talk video" });
+      }
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error creating talk video:", error);
+      res.status(500).json({ message: "Failed to create talk video" });
+    }
+  });
+
+  // Check talk video status
+  app.get("/api/talks/:talkId/status", requireAuthentication, async (req, res) => {
+    try {
+      const { talkId } = req.params;
+
+      const result = await didStreamingManager.getTalkStatus(talkId);
+      
+      if (!result) {
+        return res.status(404).json({ message: "Talk not found" });
+      }
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error getting talk status:", error);
+      res.status(500).json({ message: "Failed to get talk status" });
+    }
+  });
+
   // ============ ELEVENLABS TTS API ============
 
   // Generate TTS audio from text

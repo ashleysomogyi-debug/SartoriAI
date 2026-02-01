@@ -183,6 +183,109 @@ class DIDStreamingManager {
     }
   }
 
+  // D-ID Talks API - generates video file (no WebRTC required)
+  async createTalkVideo(params: {
+    text: string;
+    sourceUrl: string;
+    voiceId?: string;
+    organizationId: number;
+    userId?: number;
+  }): Promise<{ talkId: string; resultUrl?: string } | null> {
+    if (!this.didApiKey) {
+      console.error("[DIDManager] D-ID API key not configured");
+      return null;
+    }
+
+    console.log(`[DIDManager] Creating talk video for text: "${params.text.substring(0, 50)}..."`);
+
+    try {
+      // Use D-ID's Talks API with text-to-speech
+      const response = await fetch("https://api.d-id.com/talks", {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": `Basic ${this.didAuthHeader}`
+        },
+        body: JSON.stringify({
+          source_url: params.sourceUrl,
+          script: {
+            type: "text",
+            input: params.text,
+            provider: {
+              type: "elevenlabs",
+              voice_id: params.voiceId || "21m00Tcm4TlvDq8ikWAM" // Rachel by default
+            }
+          },
+          config: {
+            fluent: true,
+            stitch: true
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[DIDManager] Failed to create D-ID talk - Status:", response.status);
+        console.error("[DIDManager] Error response:", errorText);
+        return null;
+      }
+
+      const data = await response.json();
+      console.log("[DIDManager] D-ID talk created - id:", data.id, "status:", data.status);
+
+      // Log token usage
+      const estimatedTokens = Math.ceil(params.text.length / 4);
+      logTokenUsage({
+        organizationId: params.organizationId,
+        userId: params.userId,
+        model: "d-id-talks",
+        promptTokens: estimatedTokens,
+        completionTokens: 0,
+        feature: "roleplay"
+      });
+
+      return {
+        talkId: data.id,
+        resultUrl: data.result_url
+      };
+    } catch (error) {
+      console.error("[DIDManager] Error creating talk:", error);
+      return null;
+    }
+  }
+
+  // Poll for talk video completion
+  async getTalkStatus(talkId: string): Promise<{ status: string; resultUrl?: string } | null> {
+    if (!this.didApiKey) {
+      return null;
+    }
+
+    try {
+      const response = await fetch(`https://api.d-id.com/talks/${talkId}`, {
+        method: "GET",
+        headers: {
+          "Accept": "application/json",
+          "Authorization": `Basic ${this.didAuthHeader}`
+        }
+      });
+
+      if (!response.ok) {
+        console.error("[DIDManager] Failed to get talk status:", response.status);
+        return null;
+      }
+
+      const data = await response.json();
+      return {
+        status: data.status,
+        resultUrl: data.result_url
+      };
+    } catch (error) {
+      console.error("[DIDManager] Error getting talk status:", error);
+      return null;
+    }
+  }
+
   async createStreamingSession(params: {
     organizationId: number;
     userId?: number;

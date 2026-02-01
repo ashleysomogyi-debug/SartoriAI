@@ -73,8 +73,13 @@ export function StreamingAvatar({
   const [localIsSpeaking, setLocalIsSpeaking] = useState(false);
   const [useWebSocketSync, setUseWebSocketSync] = useState(false);
   const [webRtcFailed, setWebRtcFailed] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [pendingAudioUrl, setPendingAudioUrl] = useState<string | null>(null);
+  const [talkVideoUrl, setTalkVideoUrl] = useState<string | null>(null);
+  const [isGeneratingTalkVideo, setIsGeneratingTalkVideo] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
+  const talkVideoRef = useRef<HTMLVideoElement>(null);
   const wsAudioRef = useRef<HTMLAudioElement | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const keepaliveIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -441,20 +446,8 @@ export function StreamingAvatar({
     }
   }, [sessionInfo, cleanupSession]);
 
-  const playTTS = useCallback(async (text: string) => {
-    if (!text || localIsSpeaking) return;
-    
+  const playAudioFromUrl = useCallback(async (audioUrl: string, retryOnBlock = true) => {
     try {
-      setLocalIsSpeaking(true);
-      const response = await apiRequest("POST", "/api/tts/speak", { text, region });
-      
-      if (!response.ok) {
-        throw new Error("TTS request failed");
-      }
-      
-      const blob = await response.blob();
-      const audioUrl = URL.createObjectURL(blob);
-      
       if (audioRef.current) {
         audioRef.current.pause();
       }
@@ -464,20 +457,144 @@ export function StreamingAvatar({
       
       audio.onended = () => {
         setLocalIsSpeaking(false);
+        setAudioBlocked(false);
         URL.revokeObjectURL(audioUrl);
       };
       
       audio.onerror = () => {
+        console.error("[StreamingAvatar] Audio error during playback");
         setLocalIsSpeaking(false);
         URL.revokeObjectURL(audioUrl);
       };
       
       await audio.play();
+      setAudioBlocked(false);
+      console.log("[StreamingAvatar] Audio playing successfully");
+    } catch (error: any) {
+      console.error("[StreamingAvatar] Audio play error:", error?.name, error?.message);
+      
+      if (error?.name === "NotAllowedError" && retryOnBlock) {
+        console.log("[StreamingAvatar] Autoplay blocked - waiting for user interaction");
+        setAudioBlocked(true);
+        setPendingAudioUrl(audioUrl);
+        setLocalIsSpeaking(false);
+      } else {
+        setLocalIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+      }
+    }
+  }, []);
+
+  const playTTS = useCallback(async (text: string) => {
+    if (!text || localIsSpeaking) return;
+    
+    try {
+      setLocalIsSpeaking(true);
+      console.log("[StreamingAvatar] Requesting TTS for:", text.substring(0, 50) + "...");
+      const response = await apiRequest("POST", "/api/tts/speak", { text, region });
+      
+      if (!response.ok) {
+        throw new Error("TTS request failed");
+      }
+      
+      const blob = await response.blob();
+      console.log("[StreamingAvatar] Received TTS audio:", blob.size, "bytes");
+      const audioUrl = URL.createObjectURL(blob);
+      
+      await playAudioFromUrl(audioUrl);
     } catch (error) {
       console.error("[StreamingAvatar] TTS error:", error);
       setLocalIsSpeaking(false);
     }
-  }, [region, localIsSpeaking]);
+  }, [region, localIsSpeaking, playAudioFromUrl]);
+
+  const handleEnableAudio = useCallback(() => {
+    if (pendingAudioUrl) {
+      setLocalIsSpeaking(true);
+      playAudioFromUrl(pendingAudioUrl, false);
+      setPendingAudioUrl(null);
+    }
+  }, [pendingAudioUrl, playAudioFromUrl]);
+
+  const pollTalkStatusRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const generateTalkVideo = useCallback(async (text: string) => {
+    try {
+      setIsGeneratingTalkVideo(true);
+      console.log("[StreamingAvatar] Creating D-ID talk video...");
+      
+      const sourceUrl = buildSourceUrl();
+      const profile = getPersonaProfile(personaName);
+      const voiceId = profile?.voice || "21m00Tcm4TlvDq8ikWAM";
+      
+      const response = await apiRequest("POST", "/api/talks/create", {
+        text,
+        sourceUrl,
+        voiceId,
+        gender,
+        region
+      });
+      
+      if (!response.ok) {
+        console.error("[StreamingAvatar] Failed to create talk:", await response.text());
+        return null;
+      }
+      
+      const data = await response.json();
+      console.log("[StreamingAvatar] Talk created:", data.talkId);
+      
+      const pollStatus = async (attempts = 0) => {
+        if (attempts > 30) {
+          console.error("[StreamingAvatar] Talk generation timed out");
+          setIsGeneratingTalkVideo(false);
+          return;
+        }
+        
+        const statusResponse = await apiRequest("GET", `/api/talks/${data.talkId}/status`);
+        if (!statusResponse.ok) return;
+        
+        const status = await statusResponse.json();
+        console.log("[StreamingAvatar] Talk status:", status.status);
+        
+        if (status.status === "done" && status.resultUrl) {
+          setTalkVideoUrl(status.resultUrl);
+          setIsGeneratingTalkVideo(false);
+        } else if (status.status === "error") {
+          console.error("[StreamingAvatar] Talk generation failed");
+          setIsGeneratingTalkVideo(false);
+          playTTS(text);
+        } else {
+          pollTalkStatusRef.current = setTimeout(() => pollStatus(attempts + 1), 1000);
+        }
+      };
+      
+      if (data.resultUrl) {
+        setTalkVideoUrl(data.resultUrl);
+        setIsGeneratingTalkVideo(false);
+      } else {
+        pollStatus();
+      }
+      
+      return data.talkId;
+    } catch (error) {
+      console.error("[StreamingAvatar] Error generating talk video:", error);
+      setIsGeneratingTalkVideo(false);
+      playTTS(text);
+      return null;
+    }
+  }, [buildSourceUrl, personaName, gender, region, playTTS]);
+
+  useEffect(() => {
+    if (talkVideoUrl && talkVideoRef.current) {
+      console.log("[StreamingAvatar] Playing talk video:", talkVideoUrl);
+      setLocalIsSpeaking(true);
+      talkVideoRef.current.src = talkVideoUrl;
+      talkVideoRef.current.play().catch(err => {
+        console.error("[StreamingAvatar] Talk video play error:", err);
+        setLocalIsSpeaking(false);
+      });
+    }
+  }, [talkVideoUrl]);
 
   const lastSpokenRef = useRef<string | null>(null);
   const pendingResponseRef = useRef<string | null>(null);
@@ -571,6 +688,10 @@ export function StreamingAvatar({
         wsAudioRef.current.pause();
         wsAudioRef.current = null;
       }
+      if (pollTalkStatusRef.current) {
+        clearTimeout(pollTalkStatusRef.current);
+        pollTalkStatusRef.current = null;
+      }
       avatarSync.disconnect();
     };
   }, [avatarSync]);
@@ -598,11 +719,36 @@ export function StreamingAvatar({
     return (
       <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
         <div className="relative w-full h-full">
-          <img 
-            src={avatarImage} 
-            alt={personaName || "AI Persona"} 
-            className="w-full h-full object-cover"
-          />
+          {talkVideoUrl ? (
+            <video
+              ref={talkVideoRef}
+              className="w-full h-full object-cover"
+              autoPlay
+              onEnded={() => {
+                setLocalIsSpeaking(false);
+                setTalkVideoUrl(null);
+              }}
+              onError={() => {
+                console.error("[StreamingAvatar] Talk video error");
+                setLocalIsSpeaking(false);
+                setTalkVideoUrl(null);
+              }}
+            />
+          ) : (
+            <img 
+              src={avatarImage} 
+              alt={personaName || "AI Persona"} 
+              className="w-full h-full object-cover"
+            />
+          )}
+          {isGeneratingTalkVideo && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 z-10">
+              <div className="flex items-center gap-2 bg-black/60 px-4 py-2 rounded-full">
+                <Loader2 className="w-5 h-5 animate-spin text-white" />
+                <span className="text-white text-sm">Generating video...</span>
+              </div>
+            </div>
+          )}
           {showSpeakingIndicator && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <motion.div
@@ -637,6 +783,18 @@ export function StreamingAvatar({
                   transition={{ duration: 0.38, repeat: Infinity, repeatDelay: 0.08 }}
                 />
               </motion.div>
+            </div>
+          )}
+          {audioBlocked && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
+              <Button
+                onClick={handleEnableAudio}
+                className="bg-primary hover:bg-primary/90 text-white px-6 py-3"
+                data-testid="button-enable-audio"
+              >
+                <Volume2 className="w-5 h-5 mr-2" />
+                Click to Enable Audio
+              </Button>
             </div>
           )}
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
