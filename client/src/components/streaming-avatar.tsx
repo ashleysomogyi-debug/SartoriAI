@@ -297,16 +297,24 @@ export function StreamingAvatar({
         console.log("[StreamingAvatar] Connection state:", peerConnection.connectionState);
       };
 
-      peerConnection.addTransceiver("video", { direction: "recvonly" });
-      peerConnection.addTransceiver("audio", { direction: "recvonly" });
+      console.log("[StreamingAvatar] Setting remote description from D-ID offer...");
+      
+      try {
+        await peerConnection.setRemoteDescription(new RTCSessionDescription({
+          type: "offer",
+          sdp: session.sdpOffer
+        }));
+        console.log("[StreamingAvatar] Remote description set successfully");
+      } catch (sdpError) {
+        console.error("[StreamingAvatar] Failed to set remote description:", sdpError);
+        throw sdpError;
+      }
 
-      await peerConnection.setRemoteDescription(new RTCSessionDescription({
-        type: "offer",
-        sdp: session.sdpOffer
-      }));
-
+      console.log("[StreamingAvatar] Creating answer...");
       const answer = await peerConnection.createAnswer();
+      console.log("[StreamingAvatar] Answer created, setting local description...");
       await peerConnection.setLocalDescription(answer);
+      console.log("[StreamingAvatar] Local description set");
 
       console.log("[StreamingAvatar] Sending SDP answer to start stream...");
       const res = await apiRequest("POST", `/api/streaming/session/${session.sessionId}/start`, {
