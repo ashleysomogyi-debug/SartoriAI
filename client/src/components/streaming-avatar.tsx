@@ -89,6 +89,10 @@ export function StreamingAvatar({
     enabled: isMasterOrg,
   });
 
+  const voiceStyle = useMemo(() => {
+    return getVoiceStyleForPersona(personaName);
+  }, [personaName]);
+
   const playWsAudio = useCallback((audioBase64: string, format: string) => {
     try {
       const audioBlob = new Blob(
@@ -149,10 +153,6 @@ export function StreamingAvatar({
     
     return DEFAULT_DID_PRESENTER;
   }, [fallbackAvatar, gender, personaName]);
-  
-  const voiceStyle = useMemo(() => {
-    return getVoiceStyleForPersona(personaName);
-  }, [personaName]);
 
   const canUseStreaming = isMasterOrg && streamingStatus?.configured === true;
 

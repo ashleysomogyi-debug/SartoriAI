@@ -51,12 +51,14 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
   const reconnectAttempts = useRef(0);
   const maxReconnectAttempts = 5;
   const audioChunksRef = useRef<string[]>([]);
+  const manualDisconnectRef = useRef(false);
 
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       return;
     }
 
+    manualDisconnectRef.current = false;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws/avatar-sync`;
     
@@ -90,7 +92,7 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
         setIsConnected(false);
         setSessionId(null);
         
-        if (reconnectAttempts.current < maxReconnectAttempts) {
+        if (!manualDisconnectRef.current && reconnectAttempts.current < maxReconnectAttempts) {
           reconnectAttempts.current++;
           setTimeout(() => connect(), 2000 * reconnectAttempts.current);
         }
@@ -172,6 +174,8 @@ export function useAvatarSync(options: UseAvatarSyncOptions = {}) {
   }, [onAudioReceived, onAudioChunk, onSpeakingStarted, onSpeakingEnded, onStreamEnded, onError]);
 
   const disconnect = useCallback(() => {
+    manualDisconnectRef.current = true;
+    reconnectAttempts.current = 0;
     if (wsRef.current) {
       wsRef.current.close();
       wsRef.current = null;

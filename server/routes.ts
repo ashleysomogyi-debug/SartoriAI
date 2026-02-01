@@ -4663,7 +4663,8 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
   app.get("/api/streaming/status", requireAuthentication, async (_req, res) => {
     res.json({ 
       configured: didStreamingManager.isConfigured(),
-      activeSessions: didStreamingManager.getActiveSessionCount()
+      activeSessions: didStreamingManager.getActiveSessionCount(),
+      webSocketSyncActive: avatarWebSocketSync.getActiveSessionCount()
     });
   });
 
